@@ -6,8 +6,8 @@ Servo cánh lái (lựa chọn B1 trong docs/LUA_CHON.md): giới hạn tốc đ
   hình thang (chạy ở tốc độ tối đa rồi dừng), không phải đáp ứng của hệ tuyến tính.
   Giá trị của cánh liệng được dùng cho cả ba cánh lái (giả thiết của nhóm: nguồn chỉ đo cánh liệng).
   Giới hạn góc lệch, tốc độ lệch và trễ là SIÊU THAM SỐ (khoảng trong config/aerosonde.toml [actuators]).
-Ga (lựa chọn C2): 0 <= delta_t <= 1 (BM tr.55) và tốc độ thay đổi ga <= 0,3 /s (tham số PX4 FW_THR_SLEW_MAX khi
-  bay thử hệ lai, bài 43 Phụ lục K tr.257).
+Ga (lựa chọn C2): 0 <= delta_t <= 1 (BM tr.55) và tốc độ thay đổi ga <= 0,3 /s (tham số PX4 FW_THR_SLEW_MAX trong cấu hình
+  bộ lái các chuyến bay HWIL của bài 43, Phụ lục K, tr. in 226).
 """
 from collections import deque
 import numpy as np

@@ -17,7 +17,7 @@ class PI:
 
 
 class Autopilot:
-    def __init__(self, P, trim, limits):
+    def __init__(self, P, trim, limits, wn_th=15.0):
         x, u = trim["x"], trim["u"]
         Va = trim["aux"]["Va"]
         rho, S, b, c, Jy = P["rho"], P["S"], P["b"], P["c"], P["Jy"]
@@ -35,7 +35,7 @@ class Autopilot:
         wn_chi = wn_phi / 25                                           # THIẾT KẾ tách dải thông (BM: W_chi > 5)
         self.chi = PI(2 * 0.9 * wn_chi * Va / 9.81, wn_chi ** 2 * Va / 9.81,
                       -limits["phi_max"], limits["phi_max"])           # BM Eq. 6.5-6.6
-        wn_th, z_th = 15.0, 0.8                                        # THIẾT KẾ: wn_th^2 phải lớn hơn a_th2 (~100 ở 25 m/s)
+        z_th = 0.8                                                     # THIẾT KẾ; wn_th^2 phải lớn hơn a_th2 (BM tr.~100)
         self.kp_th = (wn_th ** 2 - a_th2) / a_th3                      # BM Eq. 6.9-6.11
         self.kd_th = (2 * z_th * wn_th - a_th1) / a_th3
         K_dc = self.kp_th * a_th3 / wn_th ** 2

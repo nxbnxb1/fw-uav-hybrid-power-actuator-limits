@@ -59,8 +59,11 @@ def _load(name, overrides):
 
 
 class HybridUAV:
-    def __init__(self, dt=0.01, overrides=None):
+    def __init__(self, dt=0.01, overrides=None, gioi_han_nguon=True):
+        """gioi_han_nguon=False chỉ dùng cho thí nghiệm đối chứng (T1): ga không bị cắt theo công suất nguồn
+        (phần tải nguồn không cấp được vẫn được ghi ở khóa 'short' của kết quả step)."""
         overrides = dict(overrides or {})
+        self.gioi_han_nguon = gioi_han_nguon
         known = {sec for f in ("aerosonde.toml", "hybrid.toml") for sec in _load(f, {})}
         for key in overrides:
             if key.split(".", 1)[0] not in known:
@@ -134,7 +137,7 @@ class HybridUAV:
         def p_motor(d):
             _, a_ = forces_moments(P, x, (d_surf[0], d_surf[1], d_surf[2], d), bus["V_bus"], wind_ned, gust_body)
             return a_["V_in"] * max(a_["i_m"], 0.0)
-        power_limited = p_motor(dth) + bus["p_avionics"] > p_avail
+        power_limited = self.gioi_han_nguon and p_motor(dth) + bus["p_avionics"] > p_avail
         if power_limited:
             lo, hi = 0.0, dth
             for _ in range(30):
