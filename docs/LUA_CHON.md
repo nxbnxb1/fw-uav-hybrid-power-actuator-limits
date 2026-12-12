@@ -122,4 +122,5 @@ Nếu chưa chốt vận tốc hành trình → **siêu tham số** số stack �
 
 | Mục | Lựa chọn | Lý do | Ngày | Người chốt |
 |---|---|---|---|---|
-| | | | | |
+| Khung máy bay | Aerosonde theo Beard & McLain (11 kg, tham số Bảng E.1/E.2) | khung 6 bậc tự do chuẩn giáo khoa, tham số đầy đủ; cùng cỡ với UAV pin nhiên liệu bay lâu Ion Tiger của NRL (≈16 kg, ≈550 W, bay 26–48 h). Không hệ bay lâu nào công bố đủ cả mô hình bay lẫn mô hình nguồn; hệ của Gong (bài 43) đủ cả hai nhưng chỉ bay khoảng 15–20 phút | 2026-12-12 | trưởng nhóm |
+| Cỡ hệ nguồn | loại bay lâu: pin nhiên liệu ≈500–600 W lo toàn bộ bay hành trình, ắc quy + siêu tụ lo phần đỉnh; mô hình pin nhiên liệu cỡ 500 W lấy từ nguồn đo thật (đang tìm) | theo cỡ Ion Tiger; bay bằng 25 m/s cần 382 W ở động cơ | 2026-12-12 | trưởng nhóm |
