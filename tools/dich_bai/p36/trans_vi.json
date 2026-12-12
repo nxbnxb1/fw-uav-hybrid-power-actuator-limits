@@ -1,0 +1,380 @@
+{
+ "0:3": [
+  "Quản lý năng lượng và thiết kế hệ thống cho phương tiện bay không người lái lai pin nhiên liệu"
+ ],
+ "0:10": [
+  "Tóm tắt"
+ ],
+ "0:11": [
+  "Việc sử dụng ngày càng nhiều phương tiện bay không người lái (UAV) đã tạo ra nhu cầu ngày càng tăng về các hệ thống nguồn hiệu quả năng lượng và thân thiện môi trường. Trong bài báo này, chúng tôi đánh giá các chiến lược quản lý năng lượng (EMS) và các phương pháp thiết kế tối ưu hóa hệ thống cho UAV lai dùng pin nhiên liệu/ắc quy (HUAV). Các EMS nhằm tối ưu hóa thời gian bay và độ bền của pin nhiên liệu được đề xuất dựa trên logic mờ, quy hoạch động, tối thiểu hóa tiêu thụ tương đương và nguyên lý cực tiểu Pontryagin (PMP). Các phương pháp thiết kế tối ưu hóa hệ thống, gồm thiết kế tĩnh và thiết kế tối ưu hóa kích thước đồng bộ, cũng được xây dựng. Tối ưu hóa kích thước đồng bộ dựa trên tối ưu hóa đa mục tiêu, còn việc tối ưu hóa EMS sử dụng thuật toán di truyền sắp xếp không trội. Hiệu quả của các EMS và thiết kế tối ưu đề xuất sau đó được kiểm chứng bằng mô phỏng. Kết quả cho thấy các EMS đề xuất vừa có thời gian bay dài vừa đảm bảo độ bền tốt cho pin nhiên liệu; PMP cải tiến kéo dài thời gian bay thêm 4.64% và giảm dòng điện trung bình của pin nhiên liệu 16.1% so với logic mờ. Tối ưu hóa kích thước mang lại cải thiện đáng kể, và độ nhạy tham số cũng được phân tích. Kết quả nghiên cứu có thể hỗ trợ sự phát triển của UAV dùng pin nhiên liệu trong tương lai."
+ ],
+ "0:24": [
+  "1 | GIỚI THIỆU"
+ ],
+ "0:25": [
+  "Những tiến bộ trong công nghệ vi xử lý đã giúp phương tiện bay không người lái (UAV) có các ưu điểm như chi phí thấp và tính cơ động cao; các UAV này đã thu hút sự quan tâm đáng kể trong vài năm qua.<sup>1</sup> Thị trường UAV được dự báo đạt tốc độ tăng trưởng kép hằng năm tương ứng với giá trị thị trường"
+ ],
+ "0:26": [
+  "45.8 tỷ USD vào năm 2025.<sup>2</sup> UAV đa cánh quạt chạy điện được ưa chuộng nhờ độ tin cậy, giảm tiếng ồn và ô nhiễm nhiệt, hiệu suất cao, không phát thải chất ô nhiễm, khả năng tự khởi động và tính cơ động cao.<sup>3</sup>"
+ ],
+ "0:27": [
+  "Nâng cao thời gian bay là điều quan trọng để tăng khả năng tác chiến của UAV. Hiện nay, năng lượng điện chủ yếu do ắc quy cung cấp, vốn không thể cung cấp đủ năng lượng trong thời gian dài. Do đó, việc kéo dài"
+ ],
+ "1:0": [
+  "thời gian bay của UAV đòi hỏi sử dụng thêm các nguồn năng lượng bổ sung, đồng thời vẫn tuân thủ các giới hạn về khối lượng và không gian. Habib đã tổng quan kiến trúc hệ truyền động của xe điện, các hệ thống lưu trữ năng lượng có thể áp dụng và các loại mạch cân bằng.<sup>4</sup> Một hướng đổi mới tiềm năng là sử dụng hệ thống đẩy điện lai có ít nhất hai nguồn năng lượng. Sự phát triển nhanh chóng của nghiên cứu và công nghệ pin nhiên liệu đã mở ra triển vọng lớn cho xe điện lai (HEV), có ý nghĩa tham khảo cho các lĩnh vực khác.<sup>5</sup> Các nghiên cứu cho thấy hệ thống đẩy điện lai có thể cải thiện khả năng bay lâu của UAV,<sup>6</sup> và một số công nghệ đã được điều chỉnh để dùng cho UAV lai (HUAV).<sup>7</sup> Pin nhiên liệu hydro được xem là triển vọng nhất trong ngành hàng không, vì pin nhiên liệu có hiệu suất và năng lượng riêng cao.<sup>8</sup> Các UAV dùng pin nhiên liệu đã được chế tạo và cho thấy thời gian bay dài.<sup>9</sup> Wang đã tổng quan những phát triển hiện nay của hệ thống đẩy lai pin nhiên liệu ứng dụng cho UAV.<sup>10</sup> Phát triển các thiết kế mới cho hệ thống nguồn lai pin nhiên liệu hiệu năng cao là ưu tiên đối với các ứng dụng giao thông và hàng không.<sup>11</sup>"
+ ],
+ "1:3": [
+  "Sự quan tâm ngày càng tăng đối với HUAV dùng pin nhiên liệu/ắc quy thể hiện qua số lượng ngày càng nhiều các nghiên cứu về điện hóa hoặc lai hóa các hệ thống nguồn hiện có,<sup>12</sup> đặc biệt tập trung vào việc kết hợp pin nhiên liệu với ắc quy lithium-ion để kéo dài thời gian bay. Tuy nhiên, cho đến nay, ngay cả với các hệ thống tiên tiến, thiết kế HUAV hiếm khi xét đến sự cộng hưởng giữa tối ưu hóa kích thước và các chiến lược quản lý năng lượng (EMS) trong bối cảnh hồ sơ nhiệm vụ. Một trong những mục tiêu chính của nghiên cứu này là khắc phục điều đó bằng cách trình bày các phương pháp toàn diện về quản lý năng lượng và tối ưu hóa kích thước. Các phương pháp điều khiển chuyển động tiên tiến, như lý thuyết thích nghi và phản hồi, có thể bảo đảm UAV thực hiện nhiều chuyển động bay khác nhau.<sup>13</sup> Các phương pháp điều khiển này vẫn có thể áp dụng cho HUAV, nhưng cần xét đến các vấn đề mới phát sinh khi đưa vào hệ thống nguồn lai. Để lai hóa UAV, bước đầu tiên là tối ưu hóa kích thước các nguồn năng lượng trên khoang. Mazur và Domanski đã nghiên cứu tính khả thi của việc dùng các nguồn năng lượng thân thiện môi trường làm hệ thống đẩy cho UAV và nhận thấy cách tiếp cận này mang lại hiệu suất, độ tin cậy, khả năng điều khiển cao, không có dấu hiệu nhiệt và tiếng ồn, nhờ đó tạo ra lực đẩy êm, sạch với mức rung thấp.<sup>14</sup> Các yếu tố then chốt cần xét là hiệu suất năng lượng, khối lượng hệ thống, mật độ năng lượng, mật độ công suất, biến thiên công suất, thời gian bay, tuổi thọ các nguồn năng lượng và mức độ hoàn thiện của công nghệ. Với UAV nhỏ có hệ thống pin nhiên liệu, có thể cải thiện đáng kể"
+ ],
+ "1:4": [
+  "thời gian bay chỉ bằng tối ưu hóa thiết kế.<sup>15</sup> Trong quá trình thiết kế, kích thước các nguồn năng lượng có thể được tối ưu hóa theo cách định lượng để điều chỉnh EMS phù hợp với hồ sơ nhiệm vụ. Donateo đề xuất phương pháp tối ưu hóa dựa trên thuật toán di truyền sắp xếp không trội II (NSGA-II) và thuật toán tiến hóa đa mục tiêu chọn lọc theo chỉ số S, với tối ưu hóa được thực hiện ở hai cấp khác nhau nhằm khảo sát hiệu ứng cộng hưởng của lai hóa.<sup>16</sup> Trong khi đó, Kamjoo dùng NSGA-II để thiết kế hệ thống năng lượng tái tạo lai với hai mục tiêu là tổng chi phí hệ thống nhỏ nhất và độ tin cậy lớn nhất.<sup>17</sup> Nghiên cứu này khảo sát sự cộng hưởng giữa việc lựa chọn EMS và quá trình tối ưu hóa kích thước. NSGA được dùng làm thuật toán tối ưu hóa, sau một phân tích hiệu năng.",
+  "Hiệu năng của HUAV phụ thuộc chủ yếu vào kiến trúc hệ thống, các tham số kích thước và EMS. Công suất phải được chia tối ưu giữa các nguồn để sử dụng năng lượng hiệu quả và cho phép vận hành hiệu năng cao, đồng thời kéo dài thời gian bay tối đa. EMS phải phân phối hợp lý hệ thống lai, có xét đến hiệu suất hệ thống và thời gian bay. Karunarathne đề xuất hệ thống đẩy điện lai cho UAV pin nhiên liệu/ắc quy và đưa vào một hệ thống quản lý năng lượng để tối ưu hóa hiệu năng hệ thống.<sup>18</sup> Do đó, một kiến trúc lai với EMS tối ưu là hết sức quan trọng. EMS của HUAV có thể chia thành hai loại chính: thuật toán dựa trên luật và thuật toán điều khiển tối ưu.<sup>19,20</sup> Loại thứ nhất, với các điều kiện định trước, được dùng rộng rãi nhờ tính đơn giản và tin cậy. Đại diện tiêu biểu nhất là logic mờ, thường có chi phí tính toán rất thấp cho phép thực hiện EMS trực tuyến. Zhang đề xuất một EMS mờ trực tuyến cho UAV được đẩy bởi hệ thống nguồn lai pin nhiên liệu/ắc quy.<sup>21</sup> EMS dựa trên logic mờ có thể nâng cao hiệu suất năng lượng nhờ cải thiện việc phân bổ nguồn cấp cho HUAV.",
+  "Các thuật toán điều khiển tối ưu đã được thảo luận rộng rãi cho HEV pin nhiên liệu, và chúng hoàn toàn áp dụng được cho nhiều loại HUAV do có cùng nguyên lý hoạt động. Các thuật toán điều khiển tối ưu có thể dựa trên quy hoạch động, nguyên lý cực tiểu Pontryagin (PMP), quy hoạch tuyến tính, chiến lược tối thiểu hóa tiêu thụ tương đương (ECMS) và điều khiển dự báo mô hình (MPC).<sup>22</sup> Các thuật toán này rất quan trọng để giải các bài toán quản lý năng lượng phức tạp của HUAV. Quy hoạch động có thể đạt tối ưu toàn cục, nhưng thường đòi hỏi biết trước đầy đủ điều kiện vận hành tương lai và khối lượng tính toán lớn. Vì vậy, nó thường được thực hiện ngoại tuyến và dùng làm chuẩn so sánh.<sup>23</sup> Ansarey đề xuất một lời giải tối ưu cho"
+ ],
+ "2:0": [
+  "bài toán quản lý năng lượng của HEV pin nhiên liệu nhằm tiết kiệm nhiên liệu bằng quy hoạch động đa chiều.<sup>24</sup> PMP có thể tối ưu hóa phân bổ công suất trực tuyến, và hàm chi phí có thể xét đến hiệu năng pin nhiên liệu và tính kinh tế nhiên liệu. Ou phát triển một EMS giám sát thích nghi và một PMP thích nghi để tối ưu hóa hệ thống vận hành lai pin nhiên liệu/ắc quy.<sup>25</sup> Nguyen đề xuất đơn giản hóa EMS PMP để tránh cơ chế thích nghi thời gian thực, cách này hiệu quả trong việc tạo ra kết quả gần tối ưu tương tự kết quả của quy hoạch động.<sup>26</sup> ECMS và MPC là hai thuật toán nhân quả điển hình. ECMS là ứng viên tốt để giải bài toán quản lý năng lượng, có thể tính mức tiêu thụ nhiên liệu tối ưu trực tuyến tức thời. Tian trình bày một EMS thích nghi hướng thực tiễn cho HEV song song, kết hợp hệ suy luận mờ-nơron thích nghi và ECMS.<sup>27</sup> Li trình bày ECMS thích nghi trực tuyến cho HEV dùng pin nhiên liệu, ắc quy và siêu tụ điện. Chiến lược được thiết kế để điều chỉnh hệ số tương đương và dòng động của pin nhiên liệu theo tình trạng sức khỏe của pin nhiên liệu và ắc quy, nhằm kéo dài tuổi thọ pin nhiên liệu.<sup>28</sup> MPC có thể liên tục tối ưu hóa quyết định trực tuyến trên các tầm thời gian ngắn trong tương lai mà không cần biết trước thông tin. He đề xuất EMS MPC để phân phối dòng công suất, với hàm mục tiêu mới trong các ràng buộc tuổi thọ xác định và giới hạn trạng thái sạc (SoC) của ắc quy.<sup>29</sup> Trước đây chúng tôi đã đề xuất các EMS cho HEV pin nhiên liệu và nhận thấy các thuật toán trên đạt hiệu quả điều khiển tốt.<sup>30,31</sup> EMS cần được xây dựng theo đặc tính và yêu cầu hiệu năng của HUAV. Một mục tiêu khác của nghiên cứu này là phát triển EMS phù hợp cho HUAV và đánh giá các EMS khác nhau cho mục tiêu bay lâu.",
+  "Mục tiêu của nghiên cứu này là đánh giá việc ứng dụng hệ thống lai pin nhiên liệu cho UAV và đóng góp vào sự phát triển HUAV trong tương lai, đặc biệt trong thiết kế tối ưu tham số hệ thống. Các đóng góp chính của bài báo được tóm tắt như sau:"
+ ],
+ "2:2": [
+  "(1) Xây dựng mô hình toán học của HUAV pin nhiên liệu, gồm hệ thống đẩy và hệ thống lai. Mô hình là cơ sở cho thiết kế tối ưu hệ thống và phát triển EMS.",
+  "(2) Đề xuất các EMS tối ưu cho thời gian bay dài và tuổi thọ pin nhiên liệu của HUAV dựa trên các thuật toán logic mờ, quy hoạch động, ECMS và PMP. Hiệu quả của các EMS đề xuất được kiểm chứng và so sánh bằng mô phỏng.",
+  "(3) Khảo sát sự cộng hưởng giữa tối ưu hóa kích thước và EMS trong HUAV nhằm thiết kế hệ thống tốt hơn."
+ ],
+ "2:3": [
+  "Đề xuất phương pháp NSGA-III đa mục tiêu để thiết kế tối ưu hiệu quả các tham số hệ thống. Phương pháp thiết kế tối ưu này có thể đạt được các phương án hợp lý theo mục tiêu cụ thể.",
+  "(4) Dựa trên thiết kế tối ưu hệ thống, phân tích độ nhạy tham số của HUAV. Phân tích độ nhạy giúp đánh giá tốt hơn các kết quả thiết kế, qua đó hỗ trợ tối ưu hóa thiết kế hệ thống."
+ ],
+ "2:4": [
+  "Phần còn lại của bài báo được tổ chức như sau: Mục 2 xây dựng mô hình hệ thống HUAV đa cánh quạt. Mục 3 mô tả năm EMS cho HUAV pin nhiên liệu. Mục 4 đề xuất phương pháp thiết kế tối ưu hệ thống. Mục 5 trình bày kết quả mô phỏng và thảo luận. Cuối cùng, Mục 6 trình bày tóm tắt và kết luận."
+ ],
+ "2:5": [
+  "2 | MÔ HÌNH HÓA HỆ THỐNG"
+ ],
+ "2:6": [
+  "2.1 | Mô tả hệ thống"
+ ],
+ "2:7": [
+  "Trong mục này, chúng tôi trình bày cấu trúc hệ thống, mô hình toán học và cơ sở lý thuyết của HUAV. Mặc dù các nguyên lý này dựa trên một máy bay đa cánh quạt nhỏ, để dễ hiểu và dễ triển khai thực tế, chúng có thể được tổng quát hóa cho bất kỳ HUAV nào. Ở đây, cấu trúc hệ thống ví dụ gồm pin nhiên liệu/ắc quy. Ắc quy lithium thường được dùng làm nguồn năng lượng vì dễ thích ứng, ít cần bảo dưỡng, mật độ năng lượng cao và tốc độ tự xả thấp. Trong các kiến trúc hệ thống lai hiện có, các cấu trúc chủ động, bán chủ động và thụ động đều đã được xem xét rộng rãi.<sup>32</sup> Chúng tôi dùng cấu trúc bán chủ động, trong đó ắc quy được nối với bus DC qua bộ biến đổi DC/DC hai chiều, đồng thời đóng vai trò bộ điều chỉnh.<sup>33</sup> Kiến trúc hệ thống lai pin nhiên liệu/ắc quy được thể hiện trên Hình 1. Pin nhiên liệu được nối với bus DC qua bộ biến đổi DC/DC một chiều, còn ắc quy được nối qua bộ biến đổi hai chiều. Các động cơ DC không chổi than dẫn động cánh quạt để tạo công suất bay cho UAV. Bộ điều khiển trên bo mạch chủ, các cảm biến và một số tải điện tử khác tiêu thụ một lượng công suất nhất định; trong bài báo này, công suất tiêu thụ đó được giả thiết là hằng số.",
+  "Pin nhiên liệu và ắc quy, làm việc song song, có thể đáp ứng yêu cầu công suất. Như trên Hình 1, chúng cấp công suất cho bus DC qua các bộ biến đổi một chiều và hai chiều. Các bộ biến đổi này nhận tín hiệu từ bộ điều khiển quản lý năng lượng đảm nhận việc phân phối công suất. Bộ biến đổi hai chiều"
+ ],
+ "3:0": [
+  "có thể nạp và xả ắc quy, giảm công suất đỉnh hoặc bù vùng trũng công suất. Hai mục tiêu chính của nghiên cứu là tối ưu hóa kích thước các nguồn năng lượng và phát triển EMS phù hợp. Vì vậy cần một mô hình hệ thống chính xác. Do chuyển động bay rất đa dạng, việc xây dựng mô hình động học và động lực học đầy đủ ít có ý nghĩa đối với thiết kế tham số. Hiệu năng của HUAV chủ yếu do hệ thống đẩy quyết định, gồm cánh quạt, động cơ, bộ điều tốc điện tử (ESC), pin nhiên liệu, ắc quy và bộ biến đổi DC/DC. Trong HUAV có quan hệ công suất như Phương trình (1); tức là công suất đầu ra của pin nhiên liệu qua DCDC và của ắc quy qua DCDC cung cấp công suất cho toàn hệ. Công suất tiêu thụ của HUAV chủ yếu là của các động cơ dẫn động. Các bộ điều khiển cũng tiêu thụ một lượng công suất khá nhỏ. Biểu thức toán học của lực đẩy và công suất có thể thu được từ mô hình cánh quạt và động cơ, sau đó được dùng để suy ra biến thiên công suất của pin nhiên liệu và ắc quy. Trong nghiên cứu này, mọi đầu vào mô hình đều dựa trên khuyến nghị của nhà sản xuất và tài liệu."
+ ],
+ "3:6": [
+  "trong đó <i>P</i><sub>FCDC</sub> và <i>P</i><sub>BDC</sub> lần lượt là công suất đầu ra của pin nhiên liệu qua DCDC và công suất đầu ra của ắc quy qua DCDC. <i>P</i><sub>m</sub> là công suất dẫn động của động cơ. <i>P</i><sub>aux</sub> là công suất tiêu thụ của các bộ điều khiển. <i>num</i><sub>m</sub> là số động cơ."
+ ],
+ "3:7": [
+  "2.2 | Cánh quạt"
+ ],
+ "3:8": [
+  "Hệ thống đẩy là thiết bị chính trên khoang chịu trách nhiệm tiêu thụ công suất và chuyển năng lượng điện thành cơ năng. Chúng tôi trình bày mô hình cánh quạt dựa trên lý thuyết mạch trong tài liệu.<sup>34</sup> Khi bay treo, hiệu năng cánh quạt phụ thuộc vào lực đẩy và mô-men, được biểu diễn như sau:"
+ ],
+ "3:28": [
+  "<b>HÌNH 1</b> Cấu trúc hệ thống HUAV. (A) Hệ thống nguồn và (B) các cấu hình bốn, sáu và tám cánh quạt của UAV. HUAV, phương tiện bay không người lái lai; UAV, phương tiện bay không người lái."
+ ],
+ "4:7": [
+  "trong đó<i> m</i>,<i> m<sub>N</sub></i> và<i> m<sub>L</sub></i> lần lượt là khối lượng tổng, khối lượng không tải và khối lượng tải của HUAV.<i> m<sub>0</sub></i>,<i> m<sub>p</sub></i>, <i>m<sub>m</sub></i>,<i> m<sub>FC</sub></i>,<i> m<sub>B</sub></i>,<i> m<sub>H</sub></i><sub>2</sub> và<i> m<sub>DC</sub></i> lần lượt là khối lượng khung UAV, cánh quạt, động cơ, một pin nhiên liệu đơn, một cell ắc quy, bình hydro trên mỗi lít và bộ biến đổi DC/DC.<i> num<sub>P</sub></i>,<i> num<sub>FC</sub></i>,<i> num<sub>B</sub></i> và<i> num<sub>H</sub></i><sub>2</sub> lần lượt là số cánh quạt, số pin nhiên liệu, số cell ắc quy và dung tích hydro.<i> F<sub>P</sub></i>,<i> N<sub>P</sub></i> và<i> T<sub>P</sub></i> lần lượt là lực đẩy, tốc độ và mô-men của cánh quạt.<i> N<sub>m</sub></i> là tốc độ động cơ.<i> g</i> là gia tốc trọng trường;<i> ρ</i> là mật độ không khí của môi trường bay;<i> D<sub>P</sub></i> là đường kính cánh quạt;<i> C<sub>T</sub></i> và<i> C<sub>M</sub></i> là hệ số lực đẩy và hệ số mô-men của cánh quạt.<i> N<sub>m</sub></i> là tốc độ động cơ, bằng<i> N<sub>P</sub></i>."
+ ],
+ "4:8": [
+  "2.3 | Động cơ"
+ ],
+ "4:9": [
+  "Động cơ DC dùng trong UAV đa cánh quạt là loại không chổi than, tương đương động cơ DC nam châm vĩnh cửu. Dòng điện và điện áp tương đương của chúng thể hiện tải đặt lên ESC.<sup>35</sup> Chúng được biểu diễn như sau."
+ ],
+ "4:32": [
+  "trong đó<i> I<sub>m</sub></i> và<i> U<sub>m</sub></i> lần lượt là dòng điện và điện áp tương đương của động cơ.<i> I<sub>m0</sub></i> và<i> U<sub>m0</sub></i> là dòng điện và điện áp không tải danh định của động cơ, xấp xỉ không đổi.<i> R<sub>m</sub></i> là điện trở phần ứng, và<i> K<sub>V</sub></i> là hằng số động cơ không tải danh định."
+ ],
+ "4:33": [
+  "2.4 | Bộ điều tốc điện tử"
+ ],
+ "4:34": [
+  "ESC hoạt động như bộ điều khiển tốc độ động cơ, đáp ứng tín hiệu ga từ bộ điều khiển bay. Nó được mô tả như sau:"
+ ],
+ "4:38": [
+  "trong đó<i> I<sub>e</sub></i>,<i> R<sub>e</sub></i>,<i> U<sub>e</sub></i> và<i> P<sub>e</sub></i> lần lượt là dòng điện vào, điện trở, điện áp và công suất của ESC. Điện áp ESC do pin nhiên liệu và ắc quy cung cấp qua bộ biến đổi DC/DC."
+ ],
+ "4:39": [
+  "2.5 | Pin nhiên liệu"
+ ],
+ "4:40": [
+  "Hệ thống nguồn pin nhiên liệu cung cấp công suất cho UAV. Mô hình pin nhiên liệu chủ yếu gồm mô hình thực nghiệm và mô hình cơ chế.<sup>36</sup> Mô hình cơ chế khá phức tạp, còn mô hình thực nghiệm, chủ yếu dựa trên các tham số thu được từ thực nghiệm, được dùng rộng rãi trong nghiên cứu hệ thống lai. Trong bài báo này, mô hình pin nhiên liệu đại diện được xây dựng như sau:"
+ ],
+ "4:55": [
+  "trong đó<i> U<sub>OC</sub></i> là điện áp hở mạch thuận nghịch, và<i> I<sub>FC</sub></i> là dòng điện FCS.<i> A<sub>T</sub></i> là độ dốc đường Tafel, và<i> r</i> là điện trở riêng theo diện tích.<i> A</i> là diện tích hoạt động của pin nhiên liệu, còn<i> B</i> và <i>C</i> là các hằng số trong phương trình quá áp truyền khối.<i> m<sub>H</sub></i><sub>2</sub> ,<i> M<sub>H</sub></i><sub>2</sub> ,<i> n<sub>e</sub></i>,<i> F</i>,<i> U<sub>FC</sub></i>,<i> I<sub>FCS</sub></i> và<i> P<sub>FC</sub></i> lần lượt là lượng tiêu thụ hydro, khối lượng mol của hydro, số electron, hằng số Faraday, điện áp làm việc, dòng điện làm việc và công suất đầu ra của pin nhiên liệu. Các hệ số của pin nhiên liệu lấy từ tài liệu.<sup>37,38</sup>"
+ ],
+ "4:56": [
+  "2.6 | Độ bền pin nhiên liệu"
+ ],
+ "4:57": [
+  "Pin nhiên liệu và ắc quy có xu hướng suy giảm sau thời gian dài sử dụng.<sup>39,40</sup> Trong hệ thống lai, tuổi thọ pin nhiên liệu nhạy với tải hơn.<sup>41</sup> Cần lưu ý rằng pin nhiên liệu và ắc quy cùng cấp công suất. Khi một nguồn hoạt động thận trọng thì nguồn kia sẽ hoạt động mạnh. Để bảo đảm đầu ra pin nhiên liệu ổn định, ắc quy cần dao động theo tải. Vì vậy, xét đến đặc tính,"
+ ],
+ "5:0": [
+  "chi phí và độ bền của pin nhiên liệu, cần ưu tiên bảo đảm tuổi thọ pin nhiên liệu. Pin nhiên liệu bị suy giảm có thể hạn chế khả năng bay và gây ra vấn đề về tính cơ động, từ đó làm tăng nguy cơ va chạm. Do đó, tuổi thọ pin nhiên liệu cần được xét trong quá trình tối ưu hóa, và sự lão hóa pin nhiên liệu cần được xét trong bối cảnh hiệu năng dài hạn.",
+  "Nhiều yếu tố làm giảm hiệu năng và dung lượng pin nhiên liệu. Tốc độ suy giảm tuổi thọ pin nhiên liệu tăng đáng kể theo thời gian ở mật độ dòng cao.<sup>42</sup> Thời gian và mật độ dòng ảnh hưởng mạnh đến độ bền của hệ thống pin nhiên liệu. Nói chung, chu trình vận hành được dùng như một dạng giao thức chuẩn phản ánh các thời gian và mật độ dòng khác nhau.<sup>43</sup> Do đó, mô hình độ bền pin nhiên liệu có thể được mô phỏng để đánh giá tốc độ suy giảm dưới các chu trình vận hành khác nhau.<sup>44</sup> Vì vậy, trong bài báo này, đặc tính tải dòng của pin nhiên liệu được xét theo ảnh hưởng của chúng đến tuổi thọ pin nhiên liệu. Nhiều giá trị đặc trưng có thể được trích từ dữ liệu dòng điện, thể hiện tải trung bình, biên độ, độ lệch chuẩn, giá trị cực trị, v.v. Do khó trích các giá trị đặc trưng từ tải dòng, nghiên cứu này trích hai giá trị đặc trưng tiêu biểu: (1) Giá trị trung bình, phản ánh mức dòng tổng thể. (2) Độ lệch chuẩn, phản ánh mức độ phân tán và dao động của dòng. Giá trị trung bình càng lớn thì tải pin nhiên liệu càng lớn. Độ lệch chuẩn càng lớn thì dao động tải càng mạnh."
+ ],
+ "5:9": [
+  "trong đó<i> I̅<sub>B</sub></i> và<i> S<sub>I</sub></i> lần lượt là giá trị trung bình và độ lệch chuẩn của dòng điện pin nhiên liệu."
+ ],
+ "5:10": [
+  "2.7 | Ắc quy"
+ ],
+ "5:11": [
+  "Ắc quy là thiết bị lưu trữ năng lượng quan trọng trong HUAV. Wen đã tổng quan các nghiên cứu nhằm nâng cao mật độ lưu trữ năng lượng của ắc quy và hiệu suất chuyển đổi năng lượng tái tạo.<sup>45</sup> Ắc quy lithium-ion có điện áp làm việc cao hơn, năng lượng riêng cao hơn, nhẹ hơn và tốc độ tự xả thấp hơn, phù hợp với HUAV.<sup>40,46</sup> Ở đây, mô hình ắc quy dựa trên mô hình PNGV cải tiến, như trên Hình 2. Mô hình ắc quy như sau:"
+ ],
+ "5:38": [
+  "trong đó<i> U<sub>B</sub></i>,<i> P<sub>B</sub></i>,<i> U<sub>OCV</sub></i>,<i> I<sub>B</sub></i> và<i> R<sub>B</sub></i> lần lượt là điện áp phân cực, công suất đầu ra, điện áp hở mạch lý tưởng, dòng tải và điện trở trong của ắc quy.<i> R<sub>P1</sub></i> và<i> R<sub>P2</sub></i> là các điện trở,<i> C<sub>P</sub></i><sub>1</sub> và<i> C<sub>P</sub></i><sub>2</sub> là các tụ điện.<i> U<sub>P</sub></i><sub>10</sub> và<i> U<sub>P</sub></i><sub>12</sub> là điện áp phân cực ban đầu.<i> SoC<sub>B</sub></i> là SoC của ắc quy, và<i> Q<sub>B</sub></i> là dung lượng ắc quy. Các tham số của mô hình không thể đo trực tiếp mà cần được nhận dạng. Đã có các phương pháp nhận dạng chuẩn và quy trình cụ thể để nhận dạng tham số mạch.<sup>46,47</sup>"
+ ],
+ "5:39": [
+  "2.8 | Bộ biến đổi DC/DC"
+ ],
+ "5:40": [
+  "Bộ biến đổi DC/DC là thiết bị quan trọng để điều chỉnh công suất. Hằng số thời gian của cuộn cảm được giả thiết dài hơn nhiều so với chu kỳ đóng cắt. Định luật Kirchhoff được dùng để xác định hiệu suất bộ biến đổi. Do đó, bộ biến đổi DC/DC dùng mô hình tĩnh tương đương có thể biểu diễn như sau:"
+ ],
+ "5:45": [
+  "trong đó<i> U<sub>IN</sub></i>,<i> U<sub>DC</sub></i> là điện áp vào và ra của bộ biến đổi.<i> R<sub>L</sub></i> là điện trở cuộn cảm,<i> L</i> là điện cảm,<i> κ<sub>DC</sub></i> là một hệ số.<i> I<sub>L</sub></i> và<i> I<sub>DC</sub></i> lần lượt là dòng điện"
+ ],
+ "5:47": [
+  "<b>HÌNH 2</b> Mô hình mạch tương đương của ắc quy"
+ ],
+ "6:0": [
+  "qua cuộn cảm và dòng điện ra của bộ biến đổi.<i> η<sub>DC</sub></i> là hiệu suất của bộ biến đổi."
+ ],
+ "6:1": [
+  "3 | XÂY DỰNG EMS"
+ ],
+ "6:2": [
+  "EMS có nhiệm vụ xác định cách phân phối năng lượng từ các nguồn khác nhau được tối ưu hóa để đáp ứng các mục tiêu cụ thể. Bài báo này phát triển EMS cho HUAV, có xét đến các yêu cầu riêng của UAV: thời gian bay dài và độ bền pin nhiên liệu. Chúng tôi đề xuất năm EMS tiêu biểu cho HUAV pin nhiên liệu, dựa trên các thuật toán logic mờ, quy hoạch động, ECMS và PMP.",
+  "Do đó, logic mờ là một EMS quan trọng, thường được dùng làm chuẩn so sánh."
+ ],
+ "6:3": [
+  "3.1 | Chiến lược dựa trên logic mờ"
+ ],
+ "6:4": [
+  "Phương pháp logic mờ có độ bền vững và khả năng chịu lỗi cao, không cần mô hình, và đặc biệt phù hợp cho điều khiển trực tuyến thời gian thực trong môi trường phức tạp. Logic mờ là bộ điều khiển kinh điển trong"
+ ],
+ "6:5": [
+  "lĩnh vực quản lý năng lượng cho HEV, và thường làm chuẩn tham chiếu cho các bài toán quản lý năng lượng trực tuyến. Bài báo này đề xuất một EMS dựa trên logic mờ. Mục tiêu điều khiển là điều chỉnh đầu ra pin nhiên liệu theo công suất yêu cầu và SoC của ắc quy, kết hợp với kinh nghiệm chuyên gia. Dựa trên công suất yêu cầu và SoC thời gian thực, chiến lược này có thể phân phối công suất hiệu quả. Mặc dù logic mờ không đạt được thời gian bay tối ưu, độ bền vững cao của nó có thể bảo đảm ổn định hệ thống trong môi trường phức tạp của UAV. Tham số đầu vào là công suất yêu cầu chuẩn hóa và SoC của ắc quy, còn tham số đầu ra là công suất đầu ra của pin nhiên liệu. Công suất yêu cầu và SoC ắc quy dùng hàm thành viên Gauss hai phía, còn công suất pin nhiên liệu dùng hàm thành viên tam giác. Công suất yêu cầu được chuyển về [0, 1] bằng hàm chuẩn hóa, và công suất đầu ra được chuyển về [0,<i> P<sub>FC</sub></i><sub>max</sub>] bằng hàm chuẩn hóa ngược. Sơ đồ chiến lược và mặt luật được thiết kế trong công cụ fuzzy logic designer của MATLAB® (MathWorks) như trên Hình 3. Hệ thống điều khiển phải vận hành trong các ràng buộc nhất định, đối với động cơ, ắc quy, pin nhiên liệu và việc điều chỉnh điện, như sau:"
+ ],
+ "6:7": [
+  "<b>HÌNH 3</b> Sơ đồ chiến lược dựa trên logic mờ. (A) Sơ đồ và (B) mặt luật."
+ ],
+ "7:22": [
+  "trong đó<i> I<sub>m</sub></i><sub>min</sub>,<i> I<sub>B</sub></i><sub> min</sub>,<i> I<sub>B</sub></i><sub> max</sub> và<i> I<sub>FC</sub></i><sub> max</sub> là các ràng buộc về dòng động cơ, dòng ắc quy và dòng pin nhiên liệu; Δ<i>I<sub>B</sub></i><sub> min</sub>, Δ<i>I<sub>B</sub></i><sub> max</sub> và Δ<i>I<sub>FC</sub></i><sub> max</sub> là các ràng buộc về tốc độ biến thiên dòng ắc quy và dòng pin nhiên liệu; <i>SOC<sub>B</sub></i><sub>min</sub> và <i>SOC<sub>B</sub></i><sub>max</sub> là các ràng buộc về SoC của ắc quy."
+ ],
+ "7:23": [
+  "3.2 | Chiến lược dựa trên quy hoạch động"
+ ],
+ "7:24": [
+  "Quy hoạch động là phương pháp số giải các bài toán nhiều giai đoạn có liên quan đến việc ra quyết định. Nó bảo đảm lời giải tối ưu toàn cục. Thông thường cần biết đầy đủ thông tin tương lai, nên chuẩn so sánh thường được tính ngoại tuyến. Ở đây chúng tôi đề xuất EMS cho HUAV dựa trên quy hoạch động ngoại tuyến. Trong khung điều khiển, SoC của ắc quy là một biến. Do thời gian bay không thể tính trực tiếp, nó thường được quy đổi thành lượng tiêu thụ hydro thời gian thực của pin nhiên liệu. Hàm mục tiêu của quy hoạch động là tiêu thụ năng lượng nhỏ nhất, như sau:"
+ ],
+ "7:39": [
+  "trong đó<i> α</i><sub>1</sub> và<i> α</i><sub>2</sub> là các hệ số,<i> SoC<sub>BRef</sub></i> là giá trị SoC trung vị của ắc quy. Trong bài báo này, chúng được đặt<i> α</i><sub>1</sub> = 0.25 và<i> α</i><sub>2</sub> = 0.001.",
+  "Theo nguyên lý Bellman, phương trình truy hồi giải hàm mục tiêu trên như sau:"
+ ],
+ "7:61": [
+  "trong đó<i> J</i>*<i><sub>k</sub></i> là lời giải tối ưu tại thời điểm thứ<i> k</i>, và<i> J</i>*<i><sub>N</sub></i> = 0."
+ ],
+ "7:62": [
+  "Như Phương trình (18) cho thấy, hàm mục tiêu của quy hoạch động gồm một thành phần về tiêu thụ hydro, một thành phần về độ lệch SoC và một thành phần về dòng pin nhiên liệu. Bộ điều khiển phải thỏa mãn các ràng buộc trong Phương trình (17). Cốt lõi của quy hoạch động là phân rã quá trình nhiều giai đoạn thành chuỗi các quá trình đơn giai đoạn liên quan với nhau, rồi giải chuỗi theo thứ tự xuôi hoặc ngược."
+ ],
+ "7:63": [
+  "3.3 | Chiến lược dựa trên ECMS"
+ ],
+ "7:64": [
+  "ECMS là thuật toán điều khiển trực tuyến, thường cho mức tiêu thụ nhiên liệu thấp hơn các thuật toán khác. Là thuật toán điều khiển nhân quả, nó không bị ràng buộc bởi điều kiện cụ thể nào và nhằm tối thiểu hóa tiêu thụ tại mỗi thời điểm lấy mẫu. Chiến lược được trình bày chia tổng tiêu thụ năng lượng thành hai phần: tiêu thụ hydro của pin nhiên liệu và tiêu thụ tương đương của ắc quy. Do đó, biến thiên năng lượng trong ắc quy cần tương đương với của pin nhiên liệu. Hàm chi phí như sau:"
+ ],
+ "7:71": [
+  "trong đó<i> k<sub>S</sub></i>,<i> β</i> và<i> β<sub>0</sub></i> là các hệ số, có thể chọn dựa trên lượng lớn dữ liệu thực nghiệm hoặc kinh nghiệm. Trong bài báo này, chúng được đặt<i> k<sub>S</sub></i> = 0.5 và<i> β<sub>0</sub></i> = 0.8.",
+  "Ở đây, tốc độ tiêu thụ năng lượng tức thời bằng khối lượng hydro tiêu thụ cộng với năng lượng tương đương do ắc quy tiêu thụ. Để tính chính xác tốc độ tiêu thụ, ECMS dùng hệ số tương đương biến đổi (<i>β</i>), được xác định dựa trên điều kiện làm việc của HUAV và sau đó điều chỉnh theo thời gian thực theo SoC của ắc quy."
+ ],
+ "7:72": [
+  "3.4 | Chiến lược dựa trên PMP"
+ ],
+ "7:73": [
+  "EMS dựa trên PMP có thể cung cấp lời giải ngoại tuyến và trực tuyến hiệu quả nhằm tối đa hóa thời gian bay của HUAV và tuổi thọ pin nhiên liệu. Để đạt thời gian bay và tuổi thọ pin nhiên liệu dài, cần xác định phân bổ công suất tối ưu giữa pin nhiên liệu và ắc quy, đồng thời tối thiểu hóa năng lượng cấp cho hệ thống lai trên một đơn vị thời gian. PMP là"
+ ],
+ "8:0": [
+  "thuật toán tối ưu tức thời có thể thu được lời giải tối ưu cục bộ. Chúng tôi xét hai loại PMP: loại chỉ xét tiêu thụ năng lượng, và loại xét thêm các mục tiêu cụ thể. Như đã biết, các biến thiên dòng đỉnh tần số cao làm giảm tuổi thọ vận hành của pin nhiên liệu.",
+  "Để kéo dài tuổi thọ pin nhiên liệu, chúng tôi xét dòng pin nhiên liệu và tốc độ biến thiên của nó trong quá trình tối ưu hóa. Theo mô hình lão hóa pin nhiên liệu, về lý thuyết có thể kéo dài tuổi thọ bằng cách điều khiển hai biến này. Do đó, với mọi khối công suất, phải xét giới hạn công suất đầu ra và tốc độ biến thiên tức thời. Hàm Hamilton của PMP cơ bản được định nghĩa trong Phương trình (21), và của PMP cải tiến trong Phương trình (22)."
+ ],
+ "8:14": [
+  "trong đó<i> λ</i> là biến đồng trạng thái.<i> γ</i><sub>1</sub> và<i> γ</i><sub>2</sub> là các tham số hiệu chỉnh, có thể chọn dựa trên lượng lớn dữ liệu thực nghiệm hoặc kinh nghiệm. Trong bài báo này, chúng được đặt<i> λ</i> = −2.5,<i> γ</i><sub>1</sub> = 0.05 và<i> γ</i><sub>2</sub> = 0.005.",
+  "Các hàm Hamilton dùng để giải các phương trình trên như sau."
+ ],
+ "8:60": [
+  "trong đó * là giá trị tối ưu của biến.",
+  "Tập ràng buộc cần thiết được nêu trong Phương trình (21), và một số ràng buộc cuối như sau:"
+ ],
+ "8:78": [
+  "trong đó<i> T<sub>end</sub></i> là thời điểm kết thúc chuyến bay."
+ ],
+ "8:79": [
+  "4 | THIẾT KẾ TỐI ƯU HỆ THỐNG"
+ ],
+ "8:80": [
+  "Máy bay đa cánh quạt có nhiều tham số thiết kế. Để thiết kế HUAV, cần xét các thành phần thỏa mãn những yêu cầu hiệu năng nhất định, như thời gian bay treo tốt, hiệu suất hệ thống và tải trọng tối đa. Nhiều thiết kế là kết quả của thử nghiệm hoặc kinh nghiệm, và thường có hiệu năng kém, chi phí cao. Mối liên hệ giữa lựa chọn thành phần và hiệu năng vẫn là một bài toán phức tạp, khó giải chỉ bằng thử nghiệm hay kinh nghiệm. Với HUAV, kích thước thành phần là tham số phức tạp và thường được tính theo lý thuyết. Trong bài báo này, chúng tôi xét sự cộng hưởng giữa tối ưu hóa kích thước và EMS để phản ánh sát thực điều kiện vận hành của HUAV. Ở đây, nhiệm vụ thiết kế tham số được chia làm hai phần: thiết kế tĩnh và tối ưu hóa kích thước đồng bộ. Phần thứ nhất tập trung vào các tham số bay cơ bản, như trạng thái bay treo và tốc độ không đổi; tải công suất động được dùng để biểu diễn cánh quạt và động cơ. Phần thứ hai tập trung điều chỉnh tham số hệ thống theo hiệu năng của các chiến lược điều khiển."
+ ],
+ "8:81": [
+  "4.1 | Thiết kế tĩnh"
+ ],
+ "8:82": [
+  "Thuật toán thiết kế tham số tĩnh nhất quán với phương pháp thiết kế truyền thống. Tham số của từng thành phần được tính theo hiệu năng mong muốn. Chúng tôi áp dụng cách suy diễn ngược, với điểm xuất phát là yêu cầu hiệu năng. Thông tin được truyền ngược qua các thành phần công suất, gồm cánh quạt, động cơ, ESC và các nguồn năng lượng. Suy diễn ngược xét đến hiệu suất chuyển đổi của toàn bộ hệ truyền động cũng như tương tác giữa các thành phần. Năng lượng điện mà các thành phần yêu cầu được phân chia hợp lý. Cách này cần một mô hình toán học chính xác của hệ thống như trình bày ở Mục 2. Quy trình của phương pháp thiết kế là: Tạo mọi tổ hợp tham số thiết kế và chọn ngẫu nhiên một nhóm tham số; Đặt tham số thiết kế cho mô hình hệ thống; Lấy phổ tải đại diện của"
+ ],
+ "9:0": [
+  "UAV làm đầu vào cho mô hình hệ thống; Chạy mô phỏng với EMS cụ thể; Đánh giá phương án thiết kế theo kết quả mô phỏng, gồm tiêu thụ hydro, thời gian bay, trạng thái dòng của pin nhiên liệu; Lặp lại quá trình trên để thu được mọi tổ hợp tham số thiết kế hợp lệ. Lưu đồ thiết kế tĩnh được minh họa trên Hình 4.",
+  "HUAV có nhiều tham số thiết kế, trong đó một số tham số quan trọng cần đặc biệt chú ý, như kích thước cánh quạt và kích thước ắc quy. Các tham số then chốt này liên quan chặt chẽ đến hiệu năng sản phẩm. Vì vậy, người thiết kế cần hiểu rõ hiệu năng các bộ phận để thiết kế HUAV tốt hơn. Bài báo này tập trung vào phương pháp thiết kế tham số. Trong trường hợp đang xét, giả thiết các cánh quạt có cùng đặc tính và động cơ cùng ESC có thể cấp đủ công suất trong dải rộng. Giả thiết công suất định mức của một pin nhiên liệu đơn là 5 W, và cell ắc quy là module 3.7 V/3700 mAh. Cuối cùng, bài báo"
+ ],
+ "9:1": [
+  "chọn đường kính cánh quạt, số cánh quạt, công suất ngăn xếp pin nhiên liệu, số cell ắc quy và dung tích bình hydro làm các biến để kiểm tra phương pháp đề xuất. Tức là biến thiết kế là <i>X</i> = {<i>D</i><sub>P</sub>, <i>num</i><sub>P</sub>, <i>num</i><sub>FC</sub>, <i>num</i><sub>B</sub>, <i>num</i><sub>H2</sub>}<sup>T</sup>. Phạm vi các biến thiết kế được liệt kê trong Bảng 1, cùng với cận dưới và cận trên.",
+  "Dùng các tham số trong Bảng 1–3, có thể thu được nhiều kết quả thiết kế bằng phương pháp thiết kế tĩnh. Với các phương án bốn, sáu và tám cánh quạt, có nhiều kết quả thiết kế áp dụng được, một số ví dụ nêu trong Bảng 4. Các tiêu chí hiệu năng gồm khối lượng nhỏ nhất, lực nâng lớn nhất (khối lượng tải lớn nhất) và thời gian bay. Khi tính lực nâng lớn nhất, giả thiết hiệu năng của động cơ và cánh quạt đủ tốt trong các ràng buộc đã cho. Vì khối lượng tải lớn nhất là khả năng mang tải ở lực nâng lớn nhất, hai tiêu chí này thuộc cùng một mục tiêu tối ưu."
+ ],
+ "9:3": [
+  "<b>HÌNH 4</b> Sơ đồ thiết kế tĩnh"
+ ],
+ "10:3": [
+  "trong đó<i> E<sub>H</sub></i><sub>2</sub> và<i> E<sub>BAT</sub></i> lần lượt là điện năng do hydro và ắc quy cung cấp.<i> T<sub>FET</sub></i> là thời gian bay của HUAV.",
+  "Như thấy trong Bảng 4, thời gian bay dài và khả năng mang tải nặng là các mục tiêu khả thi. Với phương án 1 (bốn cánh quạt), khối lượng không tải chỉ 5.16 kg với bình hydro 3 L, mặc dù bình hydro nhỏ làm thời gian bay ngắn hơn. Tuy nhiên, với các ứng dụng UAV nhẹ và nhỏ, phương án 1 là khả thi. Phương án 2 (sáu cánh quạt) dùng pin nhiên liệu 1400 W, bảy cell ắc quy và bình hydro 6 L, với thời gian bay chỉ sau phương án 3. Trong các phương án tám cánh quạt, phương án 3 có công suất pin nhiên liệu thấp nhất (1200 W) nhưng"
+ ],
+ "10:4": [
+  "thời gian bay dài nhất (319.7 phút), phù hợp với UAV bay cực lâu. Phương án 4 có khối lượng tải tối đa lớn nhất (3.43 kg) và công suất pin nhiên liệu lớn nhất (2000 W), phù hợp để mang thiết bị nặng. Nhìn chung, các phương án này hợp lý và khả thi, vì đáp ứng yêu cầu hiệu năng cơ bản của HUAV và có ưu điểm nổi bật ở một số tiêu chí cụ thể. Phương án tối ưu có thể được chọn theo tình hình thực tế hoặc yêu cầu hiệu năng cụ thể, như trên Hình 4. Ảnh hưởng của từng tham số đến hiệu năng rất quan trọng với thiết kế HUAV; điều này sẽ được phân tích chi tiết ở Mục 5.",
+  "Trong cách tiếp cận trên, tham số của từng thành phần HUAV được tính ngược theo yêu cầu cụ thể trước khi đạt tới một điểm vận hành đại diện. Cách này phù hợp với hệ thống nguồn đơn giản nhưng khó áp dụng"
+ ],
+ "10:5": [
+  "<b>BẢNG 1</b> Phạm vi các biến thiết kế"
+ ],
+ "10:12": [
+  "<b>BẢNG 2</b> Tham số mô hình"
+ ],
+ "10:28": [
+  "<b>BẢNG 3</b> Ràng buộc thiết kế"
+ ],
+ "10:11": [
+  "<i>Ghi chú</i>: Các biến này thuộc nhóm tham số hệ truyền động, đặc trưng cho kích thước và điều kiện làm việc của các thành phần khác nhau trong hệ thống lai. Lưu ý số lượng lớn các ràng buộc, bảo đảm kết quả khả thi về mặt vật lý và hình học. Các ràng buộc cho hệ thống lai của HUAV được nêu ở Phương trình (17). Một số tham số mô hình và ràng buộc hiệu năng của HUAV được nêu trong Bảng 2 và 3."
+ ],
+ "11:0": [
+  "cho hệ thống có nhiều nguồn năng lượng. Cách tiếp cận này cũng không xét được sự cộng hưởng giữa tải công việc và EMS, và không đánh giá hiệu quả được hiệu năng của pin nhiên liệu và ắc quy."
+ ],
+ "11:1": [
+  "4.2 | Phân tích độ nhạy của các biến thiết kế"
+ ],
+ "11:2": [
+  "Trong thiết kế hệ thống, cần làm rõ các biến thiết kế ảnh hưởng thế nào đến hiệu năng hệ thống. Đặc tính hiệu năng của HUAV thay đổi khi các biến thiết kế thay đổi. Vì vậy, bài báo phân tích độ nhạy của các biến thiết kế. Dựa trên thiết kế tĩnh, bài báo tập trung vào hai chỉ tiêu quan trọng của HUAV—thời gian bay và khối lượng tải—và phân tích sự thay đổi hiệu năng theo biến thiết kế. Dựa trên yêu cầu hiệu năng và các cận biến thiết kế trong Bảng 1–3, bài báo chọn một số bộ biến thiết kế cụ thể để phân tích, giữ nguyên các biến khác. Các biến thiết kế được lấy từ giá trị nhỏ nhất đến lớn nhất. Phương pháp thiết kế tĩnh được dùng để thu được hiệu năng tương ứng với các tham số đã chọn. Kết quả thể hiện trên Hình 5–9.",
+  "Từ Hình 5 có thể thấy, khi kích thước cánh quạt tăng dần đến 15–16 inch, thời gian bay và khối lượng tải tăng dần: thời gian bay tăng 10.9% và khối lượng tải tăng 23.8%. Khi kích thước cánh quạt tiếp tục tăng, hiệu năng bắt đầu giảm. Về lý thuyết, cánh quạt càng lớn thì thời gian bay treo càng dài, vì với cánh quạt lớn, tốc độ thấp hơn vẫn tạo ra cùng lực đẩy. Tuy nhiên, quan hệ này chỉ đúng trong một phạm vi nhất định. Kết quả cho thấy việc lựa chọn"
+ ],
+ "11:3": [
+  "kích thước cánh quạt cần phù hợp với ứng dụng. Như thấy trên Hình 6, hiệu năng tăng dần khi số rotor tăng: so với cấu hình bốn rotor, thời gian bay của cấu hình sáu và tám rotor tăng lần lượt 18.8% và 31%, còn khối lượng tải tăng lần lượt 35% và 65%. Nói chung, với cùng khối lượng cất cánh, càng nhiều rotor thì thời gian bay treo càng dài, do đó nhiều rotor hơn có thể cho hiệu năng tổng thể tốt hơn.",
+  "Như Hình 7 cho thấy, thời gian bay giảm dần còn khối lượng tải tăng dần khi kích thước pin nhiên liệu tăng. Hình 8 cho thấy thời gian bay giảm dần khi kích thước ắc quy tăng, nhưng chênh lệch không quá 7.5%. Đồng thời, khối lượng tải thay đổi từ 3.3 đến 3.4 kg, nghĩa là biến này không nhạy. Cuối cùng, Hình 9 cho thấy kích thước bình hydro ảnh hưởng đáng kể đến thời gian bay. Khi dung tích bình hydro tăng từ 5 lên 9 L, thời gian bay tăng"
+ ],
+ "11:4": [
+  "<b>BẢNG 4</b> Ví dụ các kết quả thiết kế"
+ ],
+ "11:17": [
+  "<b>HÌNH 5</b> Hiệu năng của HUAV theo kích thước cánh quạt (8 cánh quạt, pin nhiên liệu 1200 W, 4 cell ắc quy, bình hydro 6 L). HUAV, phương tiện bay không người lái lai."
+ ],
+ "12:0": [
+  "từ 210.5 lên 377.4 phút—tăng 179.3%. Kết quả này cho thấy kích thước bình hydro là biến chính quyết định thời gian bay. Tuy nhiên, khối lượng tải không thay đổi theo kích thước bình hydro. Tóm lại, cần cân nhắc kỹ độ nhạy của các biến thiết kế và chọn tham số theo ứng dụng."
+ ],
+ "12:1": [
+  "4.3 | Tối ưu hóa kích thước đồng bộ"
+ ],
+ "12:2": [
+  "Trong hệ thống lai, dòng năng lượng phức tạp hơn nhiều. EMS ảnh hưởng đến phân phối năng lượng, tác động trực tiếp đến hiệu năng từng thành phần. Để tối ưu hóa tham số hệ thống HUAV, phải xét ảnh hưởng của EMS. Điều này cần mô hình hệ thống như ở Mục 2 và một EMS phù hợp như ở Mục 3. Với hệ thống lai, điều kiện vận hành cũng ảnh hưởng đến thiết kế tham số. Dưới điều kiện công suất yêu cầu thay đổi, ưu điểm của hệ thống lai sẽ thể hiện đầy đủ, và cần tối ưu hóa kích thước đồng bộ. Chúng tôi đề xuất phương pháp tối ưu hóa kích thước đồng bộ dựa trên tối ưu hóa đa mục tiêu. Các mục tiêu tối ưu cần được xác lập theo nhu cầu công việc, với thời gian bay là mục tiêu hàng đầu. Nghiên cứu này đưa giá trị trung bình và độ lệch chuẩn của dòng pin nhiên liệu vào làm mục tiêu tối ưu. Do đó, trong bài toán này, biến tối ưu vẫn là <i>X</i> = {<i>D</i><sub>P</sub>, <i>num</i><sub>P</sub>, <i>num</i><sub>FC</sub>, <i>num</i><sub>B</sub>, <i>num</i><sub>H2</sub>}<sup>T</sup>, và các mục tiêu tối ưu là thời gian bay và tuổi thọ pin nhiên liệu tối ưu, như Phương trình (29). Các ràng buộc giống như phương pháp thiết kế tĩnh."
+ ],
+ "12:17": [
+  "Tối ưu hóa kích thước đồng bộ dựa trên lý thuyết tối ưu hóa và EMS. Tải công việc thực tế được dùng làm đầu vào, và một EMS cụ thể được dùng để mô phỏng điều kiện làm việc thực tế. Tối ưu hóa kích thước đồng bộ có đặc trưng là tối ưu hóa đa mục tiêu và"
+ ],
+ "12:19": [
+  "<b>HÌNH 6</b> Hiệu năng của HUAV theo số cánh quạt (đường kính cánh quạt 16 inch, pin nhiên liệu 1600 W, 4 cell ắc quy, bình hydro 9 L). HUAV, phương tiện bay không người lái lai."
+ ],
+ "12:21": [
+  "<b>HÌNH 7</b> Hiệu năng của HUAV theo kích thước pin nhiên liệu (đường kính cánh quạt 16 inch, 8 cánh quạt, 4 cell ắc quy, bình hydro 9 L). HUAV, phương tiện bay không người lái lai."
+ ],
+ "12:23": [
+  "<b>HÌNH 8</b> Hiệu năng của HUAV theo kích thước ắc quy (đường kính cánh quạt 16 inch, 8 cánh quạt, pin nhiên liệu 1600 W, bình hydro 6 L). HUAV, phương tiện bay không người lái lai."
+ ],
+ "12:25": [
+  "<b>HÌNH 9</b> Hiệu năng của HUAV theo kích thước bình hydro (đường kính cánh quạt 16 inch, 8 cánh quạt, pin nhiên liệu 1600 W, 4 cell ắc quy). HUAV, phương tiện bay không người lái lai."
+ ],
+ "13:0": [
+  "đưa vào dữ liệu mô phỏng ở điều kiện làm việc điển hình với EMS cụ thể. Do đó, thiết kế tối ưu hóa kích thước đồng bộ phù hợp hơn với điều kiện làm việc thực tế và hệ thống điều khiển trong thiết kế HUAV. Một thuật toán tối ưu đa mục tiêu được áp dụng để thu được tập nghiệm biên tối ưu. Nghiên cứu cho thấy, với các bài toán tối ưu đa mục tiêu số chiều thấp, thuật toán NSGA-III rất hiệu quả trong việc tìm tập nghiệm Pareto tối ưu.<sup>48</sup> Trong nghiên cứu này, NSGA-III kinh điển từ tài liệu<sup>49</sup> được dùng để giải bài toán tối ưu hóa kích thước đa mục tiêu. Lưu đồ chi tiết của phương án tối ưu được minh họa trên Hình 10. Mã giả của NSGA-III được trình bày trong Bảng 5. Tham số thiết kế của mọi nhóm được tối ưu trong một lần chạy. Độ chính xác của kết quả, thảo luận ở Mục 5, phụ thuộc vào chất lượng mô hình."
+ ],
+ "13:1": [
+  "5 | KẾT QUẢ VÀ THẢO LUẬN"
+ ],
+ "13:2": [
+  "Để kiểm chứng đầy đủ ưu thế của các EMS đề xuất, một HUAV cỡ nhỏ đã được thử nghiệm. Thông số kỹ thuật của HUAV dùng cho mô phỏng được liệt kê trong Bảng 6. Mô phỏng được thực hiện trong MATLAB. Thiết kế tham số hệ thống là hàm của tải làm việc, nhưng do điều kiện làm việc phức tạp, không có tải chuẩn cho UAV. Vì vậy, nghiên cứu này dùng đường cong công suất điện yêu cầu tham chiếu của một máy bay sáu cánh quạt chạy hoàn toàn bằng điện cỡ nhỏ lấy từ tài liệu,<sup>50</sup> như trên Hình 11. Do công suất yêu cầu tỷ lệ với khối lượng mũ 1.5, có thể từ đó suy ra công suất yêu cầu cho các máy bay đa cánh quạt lớn hơn.<sup>51</sup> Các EMS đề xuất được kiểm chứng bằng cách phân tích điều kiện làm việc qua mô phỏng. Trong mô phỏng, phổ tải trên Hình 11 được áp dụng hai lần liên tiếp."
+ ],
+ "13:4": [
+  "<b>HÌNH 10</b> Sơ đồ tối ưu hóa kích thước đồng bộ"
+ ],
+ "14:0": [
+  "<b>BẢNG 5</b> Mã giả của NSGA-III"
+ ],
+ "14:16": [
+  "<b>BẢNG 6</b> Thông số kỹ thuật HUAV tham chiếu"
+ ],
+ "14:30": [
+  "<b>HÌNH 11</b> Công suất yêu cầu đại diện của UAV tham chiếu (lấy từ Donateo và cộng sự<sup>50</sup>)"
+ ],
+ "14:31": [
+  "5.1 | Phân tích các EMS"
+ ],
+ "14:32": [
+  "Dựa trên mô hình hệ thống, các EMS được mô phỏng và kiểm chứng trong MATLAB với chu kỳ tính toán 0.1 s. Trong quá trình mô phỏng hệ thống, công suất"
+ ],
+ "14:33": [
+  "đại diện được đưa vào mô hình hệ thống. Theo EMS đã thiết lập, đầu ra của pin nhiên liệu và ắc quy được phân phối động, để HUAV đáp ứng công suất yêu cầu và đạt các mục tiêu quản lý năng lượng. Năm EMS dựa trên logic mờ, quy hoạch động, ECMS, PMP và PMP cải tiến được dùng để phân phối công suất giữa pin nhiên liệu và ắc quy. Các tiêu chí đánh giá gồm tiêu thụ hydro tương đương (đã quy đổi biến thiên SoC ắc quy thành tiêu thụ hydro), thời gian bay lý thuyết, giá trị trung bình và độ lệch chuẩn dòng của một pin nhiên liệu đơn. Kết quả mô phỏng được trình bày trong Bảng 7 và Hình 12–14.",
+  "Như thấy trên Hình 12, đường công suất pin nhiên liệu khác nhau rất nhiều giữa các EMS. Công suất pin nhiên liệu dưới PMP cải tiến rất trơn và ổn định. Trong khi đó, dưới quy hoạch động, nó dao động mạnh giữa 650 W và 224 W, biên độ lớn nhất trong các chiến lược. Lý do là quy hoạch động có thể tận dụng đầy đủ thông tin tải và thu được lời giải tối ưu toàn cục, nhưng không có giới hạn về tốc độ biến thiên công suất pin nhiên liệu, nên dao động tương đối lớn trong phạm vi giới hạn (80 W/s). ECMS cũng có dao động công suất rõ rệt và tốc độ biến thiên lớn, do ECMS được thiết kế để tối thiểu hóa tiêu thụ tương đương và không ràng buộc tốc độ biến thiên công suất. Biến thiên công suất dưới logic mờ rất đặc trưng, với biên độ giữa cực đại và cực tiểu nhỏ nhất, nhờ tính bền vững của logic mờ. Vì vậy, logic mờ là phương pháp điều khiển trực tuyến rất thực tiễn. Cả hai đường công suất dưới hai PMP đều có dao động nhất định; ngoại trừ khi tải thay đổi mạnh nhất, công suất biến đổi rất trơn. Đó là vì PMP xét SoC ắc quy để giảm thiểu dao động. PMP cải tiến xét thêm giá trị trung bình và độ lệch chuẩn của dòng pin nhiên liệu trên cơ sở PMP cơ bản, nên dòng pin nhiên liệu dưới PMP cải tiến dao động đặc biệt trơn."
+ ],
+ "15:0": [
+  "Hình 13 và 14 thể hiện biến thiên công suất và SoC của ắc quy, hai đại lượng liên quan trực tiếp. Công suất ắc quy có thể xem là hiệu giữa tải và công suất pin nhiên liệu. Trên Hình 13, kết quả của quy hoạch động và ECMS khác với các chiến lược còn lại. Ắc quy dưới quy hoạch động có xu hướng cung cấp đầu ra/đầu vào ổn định hơn trong khoảng 308.8 đến 240.6 W. Do đó, SoC ắc quy tương ứng trên Hình 14 cũng ít thay đổi, trong khoảng 0.798 đến 0.811. Dưới ECMS, ắc quy không tham gia bù công suất"
+ ],
+ "15:1": [
+  "phần lớn thời gian, nên công suất ắc quy gần bằng 0, và dao động SoC ắc quy trên Hình 14 cũng rất nhỏ, trong khoảng 0.8 đến 0.811. Dưới logic mờ, ắc quy luôn làm việc để duy trì cân bằng SoC, và nhờ tính bền vững, dao động công suất ắc quy không lớn; SoC tương ứng nằm trong khoảng 0.732 đến 0.806. Dưới cả PMP cơ bản và cải tiến, công suất ắc quy dao động rõ rệt hơn so với các thuật toán khác và dao động liên tục. Hiệu quả điều khiển của hai chiến lược dựa trên PMP tương tự nhau, nhưng dao động công suất của PMP cải tiến nhỏ hơn. Đó là vì các chiến lược dựa trên PMP có xu hướng tận dụng tối đa ắc quy. Đường SoC của PMP cơ bản và cải tiến dao động và nằm lần lượt trong khoảng [0.604, 0.8] và [0.595, 0.8].",
+  "Bảng 7 cho các chỉ số hiệu năng của mô phỏng. Tiêu thụ hydro tương đương dưới các chiến lược logic mờ, quy hoạch động, ECMS, PMP và PMP cải tiến lần lượt là 2.48, 2.56, 2.46, 2.40 và 2.37 g. Giả sử HUAV tiếp tục bay dưới tải chu kỳ đã cho, thời gian bay lý thuyết tương ứng lần lượt là 319.2, 309.2, 321.8, 331.2 và 334 phút. Quy hoạch động có mức tiêu thụ hydro"
+ ],
+ "15:2": [
+  "<b>BẢNG 7</b> Kết quả mô phỏng các EMS"
+ ],
+ "15:11": [
+  "<b>HÌNH 12</b> Công suất pin nhiên liệu dưới các EMS khác nhau. EMS, chiến lược quản lý năng lượng."
+ ],
+ "15:13": [
+  "<b>HÌNH 13</b> Công suất ắc quy dưới các EMS khác nhau. EMS, chiến lược quản lý năng lượng."
+ ],
+ "15:15": [
+  "<b>HÌNH 14</b> SoC ắc quy dưới các EMS khác nhau. EMS, chiến lược quản lý năng lượng."
+ ],
+ "16:0": [
+  "cao nhất, còn PMP cải tiến thấp nhất. Lý do là dưới quy hoạch động, công suất pin nhiên liệu dao động mạnh, làm giảm hiệu suất năng lượng. Công suất pin nhiên liệu ổn định nhất dưới PMP cải tiến, nên tiêu thụ năng lượng trong trường hợp này cũng thấp nhất. PMP cải tiến tăng thời gian bay 8% so với quy hoạch động và 4.64% so với logic mờ. Mặc dù ECMS nhắm đến tiêu thụ năng lượng thấp nhất, do công suất pin nhiên liệu dao động lớn, nó chỉ tiết kiệm hơn logic mờ 0.8% lượng hydro. Kết quả cho thấy các chiến lược PMP, đặc biệt là PMP cải tiến, đạt thời gian bay dài hơn các chiến lược khác. Dòng trung bình của pin nhiên liệu dưới năm chiến lược lần lượt là 1.61, 1.73, 1.69, 1.35 và 1.35 A, và độ lệch chuẩn tương ứng là 0.23, 0.48, 0.45, 0.40 và 0.23. Các giá trị này tương ứng với biến thiên công suất pin nhiên liệu đã thảo luận ở trên: công suất pin nhiên liệu biến đổi càng mạnh thì dòng trung bình và độ lệch chuẩn càng lớn. EMS dựa trên PMP cải tiến nâng cao tuổi thọ pin nhiên liệu nhờ giảm dòng trung bình và độ lệch chuẩn dòng lần lượt 22% và 52.1% so với quy hoạch động, và giảm dòng trung bình 16.1% so với logic mờ. Các kết quả này chứng tỏ EMS dựa trên PMP cải tiến đạt hiệu quả các mục tiêu tối ưu. Về lý thuyết, tuổi thọ và độ bền pin nhiên liệu được cải thiện đáng kể.",
+  "Nhìn chung, quy hoạch động, là chiến lược đánh giá ngoại tuyến, có thể đạt tối ưu toàn cục nhưng hiệu quả điều khiển không hẳn như mong muốn. Logic mờ có tính bền vững cao và hiệu quả điều khiển thực tế chấp nhận được, là chiến lược điều khiển trực tuyến cơ bản. Ngược lại, hiệu quả điều khiển của ECMS chưa như kỳ vọng. Khi xét nhiều mục tiêu, PMP vẫn đạt kết quả tốt hơn và là thuật toán điều khiển trực tuyến được khuyến nghị."
+ ],
+ "16:1": [
+  "5.2 | Phân tích tối ưu hóa kích thước"
+ ],
+ "16:2": [
+  "Như kết quả mục trước cho thấy, ba mục tiêu tối ưu là thời gian bay lớn nhất và giá trị trung bình, độ lệch chuẩn dòng pin nhiên liệu nhỏ nhất. Đây là bài toán tối ưu đa mục tiêu điển hình, được giải trong nghiên cứu này bằng thuật toán NSGA-III. Kích thước quần thể được đặt là 200, tỷ lệ đột biến 0.02, và tỷ lệ lai ghép cũng như đột biến đều là 0.5. Hiệu năng của thuật toán NSGA-III trong quá trình tối ưu được phân tích, đặc biệt là"
+ ],
+ "16:4": [
+  "<b>HÌNH 15</b> Kết quả tối ưu NSGA-III cho (A) máy bay bốn cánh quạt, (B) sáu cánh quạt và (C) tám cánh quạt. NSGA-III, thuật toán di truyền sắp xếp không trội III."
+ ],
+ "17:0": [
+  "trong giai đoạn tăng tốc (thể hiện qua biên tối ưu; Hình 15).",
+  "Hình 15 thể hiện đường cong chuẩn hóa của biên tối ưu, biểu thị lời giải tối ưu do NSGA-III tính được theo hướng tối đa hóa thời gian bay và tối thiểu hóa giá trị trung bình và độ lệch chuẩn dòng pin nhiên liệu. Cả ba lần chạy NSGA-III đều thu được các nghiệm biên hiệu quả, và tối ưu hóa kích thước đóng góp chủ yếu vào cải thiện hiệu năng đạt được. Phương pháp ra quyết định đa thuộc tính có thể được dùng để đánh giá tập nghiệm biên Pareto và tìm nghiệm tối ưu. Các mục tiêu tối ưu được phân loại theo đặc tính thuộc tính: thời gian bay thuộc chỉ tiêu lợi ích, dòng trung bình thuộc thuộc tính định tính, và độ lệch chuẩn dòng thuộc thuộc tính chi phí. Ra quyết định đa thuộc tính thường so sánh thứ hạng các giá trị thuộc tính tổng hợp của tập nghiệm, với thông tin quyết định được tổng hợp bằng toán tử trung bình số học có trọng số. Với ba phương án bố trí, sự cộng hưởng giữa tối ưu hóa kích thước và EMS cho phép xác định cấu hình tối ưu, dù ba mục tiêu có mâu thuẫn nhất định. Cấu hình cuối cùng phụ thuộc vào tầm quan trọng tương đối của ba mục tiêu, và tùy mức ưu tiên, người thiết kế có thể cần điều chỉnh linh hoạt trọng số."
+ ],
+ "17:1": [
+  "6 | KẾT LUẬN"
+ ],
+ "17:2": [
+  "Bài báo này đề xuất phương pháp tối ưu hóa kích thước và năm EMS cho HUAV dùng pin nhiên liệu/ắc quy. Mô hình toán học của HUAV đã được xây dựng. Với mục tiêu nâng cao thời gian bay và tuổi thọ pin nhiên liệu, năm EMS dựa trên logic mờ, quy hoạch động, ECMS, PMP và PMP cải tiến. Các EMS được kiểm chứng bằng mô phỏng MATLAB, cho thấy dòng công suất giữa các nguồn là hiệu quả. EMS dựa trên PMP cải tiến kéo dài thời gian bay lần lượt 4.64% và 8% so với EMS logic mờ và quy hoạch động. Nó cũng nâng cao tuổi thọ pin nhiên liệu nhờ giảm 22% dòng trung bình và 52.1% độ lệch chuẩn dòng so với quy hoạch động, và giảm 16.1% dòng trung bình so với logic mờ. Phương án tối ưu hóa kích thước cho HUAV được chia làm hai phần: thiết kế tĩnh và tối ưu hóa kích thước đồng bộ. Bằng cách xét sự cộng hưởng giữa thiết kế máy bay và EMS, một phương pháp tối ưu đa mục tiêu đã được đề xuất. Nâng cao thời gian bay và tuổi thọ"
+ ],
+ "17:3": [
+  "pin nhiên liệu là các mục tiêu của quá trình tối ưu, được tính bằng NSGA-III. Kết quả số cho thấy NSGA-III xấp xỉ tốt các nghiệm biên. Hiệu năng có thể cải thiện lớn khi xét sự cộng hưởng giữa thiết kế máy bay và chiến lược điều khiển, trong đó sự cộng hưởng cho tập nghiệm tối ưu về hiệu năng tổng thể. Độ nhạy của các biến thiết kế cũng được phân tích nhằm thiết kế HUAV tốt hơn. Quan trọng là nghiên cứu cho thấy thiết kế HUAV có thể hưởng lợi từ việc xét đến EMS, và hiệu năng HUAV có thể được nâng cao hơn nữa nhờ tối ưu hóa EMS. Trong các nhiệm vụ của UAV có nhiều chuyến bay theo lịch trình và bay bám quỹ đạo. Làm thế nào tận dụng hiệu quả thông tin điều khiển chuyển động và kết hợp EMS với điều khiển chuyển động là vấn đề đáng nghiên cứu sâu. Chúng tôi sẽ nghiên cứu việc tích hợp EMS và điều khiển chuyển động cho HUAV trong thời gian tới."
+ ],
+ "17:4": [
+  "<b>LỜI CẢM ƠN</b><br/>Nghiên cứu được hỗ trợ bởi Quỹ Khoa học Tự nhiên Quốc gia Trung Quốc [mã số 51805200]; Dự án Nghiên cứu Khoa học của Sở Giáo dục tỉnh Cát Lâm [mã số JJKH20220978KJ]; và Quỹ Nghiên cứu Cơ bản cho các Trường Đại học Trung ương."
+ ],
+ "17:5": [
+  "<b>XUNG ĐỘT LỢI ÍCH</b><br/>Các tác giả tuyên bố không có xung đột lợi ích."
+ ]
+}

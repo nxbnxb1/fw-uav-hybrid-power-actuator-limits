@@ -1,0 +1,43 @@
+{
+ "skip": [
+  "0:0",
+  "0:2",
+  "0:4",
+  "0:6",
+  "0:18",
+  "0:21",
+  "1:5",
+  "1:7",
+  "1:8",
+  "4:73"
+ ],
+ "body_sizes": [
+  8.0,
+  7.2
+ ],
+ "force": {
+  "0:8": "title",
+  "1:4": "subheading",
+  "1:6": "subheading",
+  "2:57": "subheading",
+  "2:80": "subheading",
+  "2:81": "subheading",
+  "3:7": "subheading",
+  "3:17": "subheading",
+  "3:22": "subheading",
+  "4:88": "subheading",
+  "5:23": "subheading",
+  "5:34": "subheading",
+  "7:8": "subheading",
+  "2:60": "subheading"
+ },
+ "lines": {
+  "4:12": [
+   0
+  ],
+  "4:37": [
+   0,
+   1
+  ]
+ }
+}

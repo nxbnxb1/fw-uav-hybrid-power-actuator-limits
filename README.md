@@ -48,3 +48,10 @@ Dùng mô hình trong code của bộ điều khiển: `from sim.model import Hy
 - `git pull --rebase` trước khi push; không force-push, không sửa lại các commit đã đẩy lên.
 - Thêm tài liệu mới: đánh số tiếp theo số cuối trong [docs/LITERATURE.md](docs/LITERATURE.md), ghi DOI, chỉ trích dẫn sau khi đã đọc toàn văn.
 - Thêm hay đổi một giá trị trong `config/`: ghi nguồn (số bài, số phương trình/bảng) và lý do, theo quy tắc ở trên.
+
+## Làm việc nhóm
+
+Toàn bộ công việc nằm trên repo này, không giữ bản riêng ở máy:
+- `tools/dich_bai/`: công cụ dịch bài báo sang tiếng Việt giữ bố cục (hướng dẫn trong [HUONG_DAN.md](tools/dich_bai/HUONG_DAN.md)).
+- `refs/oa/`: các bài truy cập mở được phép phân phối lại. Bài có bản quyền: chỉ ghi DOI trong [docs/LITERATURE.md](docs/LITERATURE.md).
+- Trước khi đẩy: `git pull --rebase`; không force-push.

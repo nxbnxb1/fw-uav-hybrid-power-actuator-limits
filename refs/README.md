@@ -1,6 +1,6 @@
 # Tài liệu tham khảo
 
-Repo không kèm file PDF (bản quyền nhà xuất bản). Các bài đã đọc và nội dung đã lấy từ mỗi bài: [docs/LITERATURE.md](../docs/LITERATURE.md).
+Repo không kèm file PDF của các bài có bản quyền nhà xuất bản. Các bài có giấy phép mở (24, 25, 36, và bản dịch bài 36) nằm ở [oa/](oa/). Các bài đã đọc và nội dung đã lấy từ mỗi bài: [docs/LITERATURE.md](../docs/LITERATURE.md).
 
 ## Nguồn truy cập mở đã đọc toàn văn
 
