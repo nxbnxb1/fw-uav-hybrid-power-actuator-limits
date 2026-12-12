@@ -132,3 +132,4 @@ Nếu chưa chốt vận tốc hành trình → **siêu tham số** số stack �
 | H. Biểu diễn góc | H1: góc Euler | với F1 (θ ≤ 20°) không gần điểm suy biến; ràng buộc viết trực tiếp | 2026-12-12 | trưởng nhóm |
 | I. Khối lượng | I2: 11 kg + hệ nguồn 9,72 kg = 20,72 kg; quán tính × k_J (siêu tham số [1; 1,88]) | sát thực tế; khối lượng từng linh kiện có nguồn (MODEL.md 2.4) | 2026-12-12 | trưởng nhóm |
 | K. Dòng xả tối đa ắc quy | 70 A mỗi cell (30,4C) | datasheet A123 ANR26650M1A; cell của Tremblay–Dessaint khớp datasheet (3,3 V, 2,3 Ah, 10 mΩ) | 2026-12-12 | theo nguồn |
+| Dư lượng ở 20,72 kg | giữ nguyên (a): không đổi trọng tâm, không thêm stack, không thu nhỏ bình H2; dải bay bằng dùng được ≈ 22,3–23,3 m/s | quyết định của nhóm; hạn chế ghi ở MODEL.md 2.4 | 2026-12-12 | trưởng nhóm |

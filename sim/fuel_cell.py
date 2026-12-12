@@ -75,8 +75,11 @@ class FuelCell:
         return self.power(self.i_max)
 
     def current_for_power(self, p):
-        ii = np.linspace(self.i_min, self.i_max, 600)
-        pp = np.array([self.power(x) for x in ii])
+        """Dòng cần để cấp công suất thực p (bảng tra tính một lần; P(I) tăng đơn điệu trên I_min..I_max)."""
+        if not hasattr(self, "_tab"):
+            ii = np.linspace(self.i_min, self.i_max, 600)
+            self._tab = (ii, np.array([self.power(x) for x in ii]))
+        ii, pp = self._tab
         return float(np.interp(np.clip(p, pp[0], pp[-1]), pp, ii))
 
     def step(self, i_req, dt):

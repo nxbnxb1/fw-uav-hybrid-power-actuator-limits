@@ -6,7 +6,7 @@
 
 Cân bằng bus (bộ biến đổi lấy trung bình, hiệu suất eta không đổi; cùng dạng với bài 13, 22, 38):
     eta P_fc + eta^{+-1} P_b + eta^{+-1} P_sc = P_load,   số mũ +1 khi nguồn xả, -1 khi nguồn sạc.
-Cấu trúc tích cực hoàn toàn: bài 11 và 13 (lựa chọn THIẾT KẾ của nghiên cứu này, xem docs/MODEL.md 3.1).
+Cấu trúc tích cực hoàn toàn: bài 11 và 13 (lựa chọn E1 đã chốt, xem docs/LUA_CHON.md).
 
 Bộ biến đổi SC giữ bus: SC nhận phần mà FC và ắc quy không cấp, trong giới hạn của nó.
 Nếu cả ba nguồn cộng lại không cấp đủ tải, động cơ nhận ít công suất hơn: ga thực tế được áp dụng
@@ -26,7 +26,7 @@ class PowertrainParams:
     V_bus: float = 44.4          # V, bus ổn áp = BM V_max để mô hình động cơ BM không thay đổi
     eta_conv: float = 0.95       # hiệu suất DC/DC, bài 13 (> 95 %) và 38 (95.76 %)
     p_avionics: float = 20.0     # W, THIẾT KẾ
-    i_bat_dis_max_C: float = 10.0   # tốc độ C, THIẾT KẾ
+    i_bat_dis_max_C: float = 30.4   # tốc độ C, datasheet A123 ANR26650M1A (70 A / 2,3 Ah)
     i_bat_chg_max_C: float = 2.0    # tốc độ C, bài 19, 21, 22 (sạc 2C)
     soc_min: float = 0.3         # THIẾT KẾ (bài 13 giữ dự trữ 30 %)
     soc_max: float = 0.9         # THIẾT KẾ (bài 37: 0.4-0.9)

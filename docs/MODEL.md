@@ -67,6 +67,7 @@ Trim ở 20,72 kg (`results/check.txt`; công suất ở bus gồm 20 W thiết 
 
 Hệ quả:
 - Một stack H-500 cấp tối đa khoảng 484 W thực (35 A, trừ 4 % phụ trợ), tức khoảng 460 W ở bus: **chỉ đủ bay bằng quanh 22–23 m/s**; nhanh hơn hoặc leo thì ắc quy phải bù.
+- **Dải bay bằng dùng được rất hẹp: khoảng 22,3–23,3 m/s** (với giá trị danh định: góc lệch 27,5°, phụ trợ 4 %). Dưới 22,3 m/s cánh lái độ cao cần quá 27,5° để trim; trên 23,3 m/s pin nhiên liệu không cấp đủ, ắc quy phải bù. Nhóm quyết định giữ nguyên cấu hình này (2026-12-12). `HybridUAV.reset` cảnh báo khi trim vượt giới hạn.
 - Ở khối lượng này cánh lái độ cao gần hết hành trình ngay khi bay bằng (−20° ở 25 m/s, −28° ở 22 m/s, giới hạn ±27,5°): khung Aerosonde với trọng tâm của BM không còn đủ dư lượng điều khiển dọc.
 
 ### 2.5 Giới hạn cơ cấu chấp hành
@@ -100,13 +101,21 @@ Hai module Yunasko 7 F / 25 V nối tiếp, qua bộ biến đổi hai chiều. 
 ### 3.5 Giới hạn nguồn truyền tới bộ điều khiển bay thế nào
 Khi các nguồn cộng lại không cấp đủ công suất động cơ, ga thực tế bị giảm xuống giá trị lớn nhất còn đáp ứng được (ga giới hạn theo công suất). Như vậy giới hạn nguồn trở thành giới hạn lực đẩy, bên cạnh giới hạn cánh lái.
 
-## 4. Kiểm tra (`python scripts/run_check.py`)
+## 4. Code của mô hình
+Toàn bộ mô hình đã chốt nằm trong một lớp: [sim/model.py](../sim/model.py), `HybridUAV`.
+- `HybridUAV(dt=0.01, overrides={...})`: đọc `config/`, cộng khối lượng hệ nguồn; `overrides` đặt siêu tham số theo khóa `"<mục>.<tên>"`; `SIEU_THAM_SO` liệt kê khoảng và giá trị danh định.
+- `reset(Va, h)`: trạng thái trim bay bằng; FC cấp công suất trim; cảnh báo nếu trim vượt giới hạn cánh lái hoặc ga.
+- `step(u_cmd, i_fc_req, p_b_cmd, wind_ned, gust_body)`: một bước. Đầu vào là lệnh cánh lái và ga, dòng FC yêu cầu, công suất ắc quy yêu cầu; SC giữ bus. Thứ tự trong bước: servo (giới hạn góc → trễ → giới hạn tốc độ) và ga (giới hạn tốc độ) → ga giới hạn theo công suất nguồn → lực và mô men → cân bằng bus và cập nhật ba nguồn → tích phân RK4 trạng thái máy bay.
+- `constraints()`: mọi giới hạn (cánh lái, tốc độ lệch, trễ, ga, tốc độ ga, bao bay, dòng và tốc độ tăng dòng FC, SOC, công suất ắc quy, điện áp và dòng SC) để bộ điều khiển dùng làm ràng buộc.
+- Kiểm tra tự động: `python tests/test_model.py` (khối lượng, trim giữ nguyên, cảnh báo trim ngoài giới hạn, trễ và tốc độ servo, tốc độ ga, điểm 14,4 V/35 A của H-500, siêu tham số, ràng buộc).
+
+## 5. Kiểm tra (`python scripts/run_check.py`)
 Nhiệm vụ: 25 m/s ở 100 m → leo lên 200 m (t = 20 s) → 30 m/s (t = 100 s) → rẽ 90° (t = 140 s). Mốc so sánh: các vòng điều khiển BM Ch. 6 có chống bão hòa tích phân (BM Phụ lục C) + giảm chấn hướng; quản lý năng lượng chia theo tần số (tạm thời). Kết quả ở [results/check.txt](../results/check.txt) và [results/check.png](../results/check.png), ở khối lượng 20,72 kg với các lựa chọn đã chốt:
 - Leo (t = 20–70 s): cánh lái độ cao nằm ở giới hạn −27,5° suốt pha leo; ga bị cắt vì nguồn (SC xuống ngưỡng dưới, bộ quản lý năng lượng tạm thời chỉ cấp phần ắc quy theo bộ lọc); máy bay tụt xuống khoảng 22 m/s.
 - Từ t ≈ 108 s (30 m/s): **dao động tự duy trì** ở kênh dọc. Cánh lái độ cao chạy giữa hai giới hạn ±27,5° ở giới hạn tốc độ 178 độ/s, độ cao dao động ±2 m, tốc độ ±1 m/s, công suất động cơ 500–1000 W. Đây là dao động do giới hạn tốc độ và trễ của servo (vòng góc chúc ngóc của BM được chỉnh với ω_n = 15 rad/s cho cơ cấu chấp hành lý tưởng): đúng loại hiện tượng mà bộ điều khiển của nghiên cứu phải tránh.
 - Tổng: cánh lái độ cao ở giới hạn góc 86 s, ở giới hạn tốc độ 58 s; ga ở giới hạn tốc độ 38 s; góc tấn ngoài bao bay 2 s; FC 431–484 W (luôn gần tối đa); SOC 0,80 → 0,71 trong 200 s.
 
-## 5. Chưa làm
+## 6. Chưa làm
 - Đưa suy giảm tuổi thọ FC (bài 46) thành chi phí trong bộ điều khiển của nghiên cứu, với định nghĩa chu kỳ thay đổi tải.
 - Nhiễu giật Dryden trong nhiệm vụ (gió là kịch bản, chưa chốt mức).
 - Kiểm tra lại dư lượng cánh lái độ cao ở 20,72 kg (vị trí trọng tâm khi lắp hệ nguồn) và cỡ pin nhiên liệu so với vận tốc hành trình.

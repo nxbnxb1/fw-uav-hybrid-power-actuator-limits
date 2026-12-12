@@ -20,8 +20,10 @@ Bước 1 (hiện tại): chọn và cài đặt mô hình chính thống.
 ## Chạy
 ```
 pip install numpy scipy matplotlib tomli
-python scripts/run_check.py
+python scripts/run_check.py      # nhiệm vụ mẫu, ghi results/
+python tests/test_model.py       # kiểm tra tự động mô hình
 ```
+Dùng mô hình trong code của bộ điều khiển: `from sim.model import HybridUAV` (xem [docs/MODEL.md](docs/MODEL.md) mục 4).
 
 ## Nguyên tắc
 - Tài liệu chỉ được trích dẫn sau khi đã đọc toàn văn, và chỉ cho đúng nội dung có trong đó.
