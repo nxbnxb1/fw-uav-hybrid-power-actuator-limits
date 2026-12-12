@@ -51,6 +51,8 @@ Ghi chú: giới hạn tốc độ lệch là đại lượng chính của nghi�
 
 Bài 43 (stack FLY-150 thật) không đo giới hạn A/s. Nếu không chọn được → **siêu tham số** ∈ [1, 2] A/s mỗi stack.
 
+**Hiện dùng** (sau khi chốt một stack H-500, định mức 35 A): siêu tham số `didt_max` ∈ [3,5; 7] A/s (= D1…D2 quy cho H-500), danh định 5,25 A/s; xem [config/hybrid.toml](../config/hybrid.toml) và `SIEU_THAM_SO` trong [sim/model.py](../sim/model.py). Khoảng [1, 2] A/s ở trên là cho stack FLY-150, không còn dùng.
+
 ## E. Cấu hình hệ nguồn
 
 | Mã | Cấu hình | Nguồn | Lý do nên chọn | Điểm yếu |
@@ -90,6 +92,8 @@ Ghi chú: mô hình C_L của BM chuyển sang tấm phẳng quanh α₀ = 0,47 
 | I1 | giữ 11 kg và quán tính BM | BM Bảng E.1 | giữ nguyên bộ tham số đã công bố; coi hệ nguồn lai thay cho động cơ + ắc quy có sẵn | không phản ánh khối lượng hệ nguồn |
 | I2 | 11 kg + khối lượng hệ nguồn | khối lượng linh kiện: stack FLY-150 320 g, module SC 279 g (bài 43); ắc quy theo cấu hình chọn | sát thực tế hơn | phần quán tính tăng thêm phải tự tính (vị trí đặt linh kiện), không có nguồn |
 
+Đã chốt I2 với stack H-500 thay cho FLY-150 (20,72 kg; khối lượng từng linh kiện ở mục `[mass]` của [config/hybrid.toml](../config/hybrid.toml) và [MODEL.md](MODEL.md) 2.4).
+
 ## J. Số stack pin nhiên liệu
 
 Trim của mô hình (do code tạo ra, `results/check.txt`): bay bằng 25 m/s cần 382 W ở động cơ; 30 m/s cần 611 W; leo 8° ở 25 m/s cần 848 W.
@@ -101,13 +105,15 @@ Trim của mô hình (do code tạo ra, `results/check.txt`): bay bằng 25 m/s 
 
 Nếu chưa chốt vận tốc hành trình → **siêu tham số** số stack ∈ {3, 4, 5}.
 
+**Không còn dùng:** bảng J tính theo stack FLY-150 (150 W). Mục này đã được thay bằng lựa chọn đã chốt "Mô hình pin nhiên liệu": một stack Horizon H-500 (`n_par = 1` trong [config/hybrid.toml](../config/hybrid.toml)); câu "code hiện dùng 4" ở J1 không còn đúng. Giữ bảng lại để tham khảo.
+
 ## K. Các giá trị THIẾT KẾ còn lại trong config (cần lý do hoặc chuyển thành siêu tham số)
 
 | Tham số | Giá trị hiện tại | Lý do hiện có | Đề xuất xử lý |
 |---|---|---|---|
 | Điện áp bus V_bus | 44,4 V | bằng V_max của BM để giữ nguyên mô hình động cơ và trim đã công bố | giữ, lý do đủ |
 | Ắc quy n_s × n_p | 13s2p cell Tremblay 3,3 V / 2,3 Ah | 13 × 3,3 V ≈ điện áp bus; n_p chưa có lý do | n_p chọn theo công suất đỉnh mà ắc quy phải cấp (từ J) hoặc là siêu tham số {1, 2, 3} |
-| Dòng xả tối đa ắc quy | 10C | chưa có nguồn | cần nguồn (datasheet cell) hoặc siêu tham số |
+| Dòng xả tối đa ắc quy | 30,4C (70 A mỗi cell) | datasheet A123 ANR26650M1A | **đã chốt** (xem mục "Đã chốt", dòng K) |
 | Cửa sổ SOC | 0,3–0,9 | bài 13 giữ dự trữ 30 %; bài 37 dùng 0,4–0,9; bài 21 dùng 0,6–0,95; TD hợp lệ 0,2–1 | chọn một trong các bài, hoặc siêu tham số SOC_min ∈ [0,3; 0,6] |
 | SOC ban đầu | 0,8 | chưa có lý do | đặt bằng SOC_max của cửa sổ chọn (bắt đầu đầy) |
 | Số module siêu tụ | 2 nối tiếp | chưa có lý do rõ | bài 43: 1 module (7 F) đủ cho trường hợp gió, 2 module thêm ít; chọn theo năng lượng quá độ cần bù, hoặc siêu tham số {1, 2} |
