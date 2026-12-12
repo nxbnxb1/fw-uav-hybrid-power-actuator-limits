@@ -67,3 +67,17 @@ Vì vậy cần các nguồn gốc ở mục 2 và 3.
 |---|---|---|---|
 | BM | R. W. Beard, T. W. McLain, *Small Unmanned Aircraft: Theory and Practice*, Princeton University Press 2012; bản thảo cập nhật của tác giả `uavbook.pdf` (link từ github.com/byu-magicc/mavsim_public) | bản thảo miễn phí từ tác giả | Đã đọc toàn văn Ch. 1–6, 9, Phụ lục A, C, E, F, I |
 | TD | O. Tremblay, L.-A. Dessaint, "Experimental validation of a battery dynamic model for EV applications", World Electric Vehicle Journal 3 (2009) 289–298, doi:10.3390/wevj3020289 | có (MDPI) | Đã đọc toàn văn |
+
+## 4. Nguồn về mô hình servo cánh lái (truy cập mở, đã đọc toàn văn)
+
+| Mã | Tài liệu | Phần dùng được | Ghi chú khi đọc |
+|---|---|---|---|
+| Simmons 2023 | B. M. Simmons, J. L. Gresham, C. A. Woolsey, "Flight-test system identification techniques and applications for small, low-cost, fixed-wing aircraft", J. Aircraft 60(5) (2023) 1503–1521, doi:10.2514/1.C037260 (bản post-print) | mô hình giới hạn tốc độ + trễ; cánh liệng eSPAARO (≈20 kg): 178 độ/s, 0,046 s khi bay; 235 độ/s, 0,068 s trên mặt đất | chỉ đo một mặt cánh; không nêu loại servo; độ trễ gồm cả trễ ghi dữ liệu |
+| Dorobantu 2013 | A. Dorobantu, A. Murch, B. Mettler, G. Balas, "System identification for small, low-cost, fixed-wing unmanned aircraft", J. Aircraft 50(4) (2013) 1117–1130, doi:10.2514/1.C032065 (bản thảo tác giả) | ±25° mọi cánh lái; bậc hai ω 50,27 rad/s, ζ 0,80, trễ 0,05 s | Ultra Stick 25e 2 kg; cột "time constant" Bảng 4 thực ra là 2π/ω |
+| Steffensen 2024 | R. Steffensen, K. Ginnell, F. Holzapfel, "Practical system identification and incremental control design for a subscale fixed-wing aircraft", Actuators 13(4) (2024) 130, doi:10.3390/act13040130 | bậc hai + trễ theo từng servo (Bảng 3); giới hạn cánh liệng ≈25°, cánh lái hướng ≈30° (đồ thị) | Mini Talon 1–2 kg; không đo giới hạn tốc độ; hai hàng ζ = 1,00 không tính lại được băng thông |
+| Tang 2021 | Tang et al., "Identification and assessment of a nonlinear dynamic actuator model for controlling an experimental flexible wing", CEAS Aeronaut. J. (2021), doi:10.1007/s13272-021-00504-y | cấu trúc phi tuyến đầy đủ và giá trị Bảng 1 | cánh thử ống khí động, tải không đáng kể; Eq. 7 đảo dấu (u0 = −b/a) |
+| Carlson 2013 | R. Carlson, A. Dorobantu, B. Taylor, P. Seiler, "Analysis of modeling techniques for low-cost actuators", Univ. of Minnesota (bản tác giả, không ghi hội nghị) | chỉ để tham khảo: servo không tải trên bàn thử, +240/−350 độ/s | servo thử khác servo lắp trên máy bay |
+| Murch 2011 | A. Murch, "UMN UAV Simulation: Trim Tutorial", Univ. of Minnesota | ±0,436 rad cho cánh lái Ultra Stick | chỉ có giới hạn góc |
+| Widodo 2024 | Widodo et al., "Enhancing UAV elevator actuator model using multibody dynamics simulation", INCAS Bulletin 16(1) (2024) 117–124, doi:10.13111/2066-8201.2024.16.1.12 | không dùng số; chỉ định tính: mô men bản lề làm servo chậm hơn | mô phỏng cho UAV 1300 kg; mô men bản lề vẽ ra không khớp công thức (2) |
+
+Các lựa chọn rút ra từ những nguồn này: [LUA_CHON.md](LUA_CHON.md).

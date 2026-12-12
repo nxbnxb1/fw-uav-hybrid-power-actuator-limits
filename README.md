@@ -9,6 +9,7 @@ Bước 1 (hiện tại): chọn và cài đặt mô hình chính thống.
 | Đường dẫn | Nội dung |
 |---|---|
 | [docs/MODEL.md](docs/MODEL.md) | Lý do chọn mô hình, phương trình theo nguồn, trạng thái từng khối (chuẩn / thiết kế) |
+| [docs/LUA_CHON.md](docs/LUA_CHON.md) | Các phương án có nguồn để nhóm chốt mô hình động học |
 | [docs/LITERATURE.md](docs/LITERATURE.md) | Các bài đã đọc toàn văn, dùng gì từ mỗi bài, bài nào không dùng và vì sao |
 | [refs/README.md](refs/README.md) | Danh mục nguồn (không kèm PDF) |
 | [config/](config) | Tham số Aerosonde (BM Phụ lục E) và tham số hệ nguồn lai, mỗi giá trị ghi nguồn |
