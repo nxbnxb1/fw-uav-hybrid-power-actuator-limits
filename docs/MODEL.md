@@ -16,7 +16,7 @@ Nhãn trạng thái: **chuẩn** = lấy từ nguồn gốc đã đọc toàn v�
 | Gió | gió đều + nhiễu giật Dryden | chuẩn (chưa bật trong kiểm tra) | BM mục 4.4 |
 | Khối lượng, quán tính | 11 kg của BM + hệ nguồn 9,72 kg = 20,72 kg; quán tính BM × k_J | khối lượng từng linh kiện có nguồn; k_J là siêu tham số | sổ tay H-500, slide NRL 2019, datasheet A123, bài 1, 13 |
 | Cơ cấu chấp hành cánh lái | giới hạn góc lệch + trễ thuần + giới hạn tốc độ lệch (B1) | giá trị đo khi bay; góc, tốc độ, trễ là siêu tham số | Simmons 2023 |
-| Ga | 0–1 + giới hạn tốc độ thay đổi 0,3 /s (C2) | tham số bay thử | BM tr.55, bài 43 Phụ lục K |
+| Ga | 0–1 + giới hạn tốc độ thay đổi 0,3 /s (C2) | tham số bộ lái (HWIL) | BM tr.55, bài 43 Phụ lục K |
 | Bao bay | góc tấn −5…16°, góc nghiêng ±45°, góc chúc ngóc ±20° (F1) | ràng buộc trạng thái | bài 37 |
 | Ắc quy | Tremblay–Dessaint Li-ion | chuẩn | [TD] |
 | Pin nhiên liệu | Horizon H-500: đường U-I số hóa từ sổ tay của hãng + giới hạn dòng + giới hạn tốc độ tăng dòng + trễ bậc nhất + công suất phụ trợ | đường tĩnh của hãng (nhóm số hóa và khớp); giới hạn tốc độ và phụ trợ là siêu tham số | sổ tay H-500 (đường đặc tính), bài 44 và 37 (khoảng giới hạn tốc độ), bài 12 (trễ), Donateo 2026 (phụ trợ) |
@@ -72,7 +72,7 @@ Hệ quả:
 
 ### 2.5 Giới hạn cơ cấu chấp hành
 - **Cánh lái (B1):** lệnh → giới hạn góc → trễ thuần → giới hạn tốc độ (`sim/actuators.py`). Simmons et al. 2023 (eSPAARO 20 kg, gần cỡ nhất) đo khi bay: 178 độ/s, trễ 0,046 s; tác giả chọn dạng này vì servo điện cho đáp ứng hình thang. Giá trị của cánh liệng dùng cho cả ba cánh lái (giả thiết). Siêu tham số: góc [25; 30]°, tốc độ [75; 235] độ/s, trễ [0,03; 0,07] s (lý do từng đầu khoảng trong `config/aerosonde.toml`).
-- **Ga (C2):** 0 ≤ δ_t ≤ 1 (BM tr.55) và |δ̇_t| ≤ 0,3 /s (tham số PX4 khi bay thử hệ lai, bài 43 Phụ lục K). Ga thực tế = min(ga sau giới hạn tốc độ, ga lớn nhất mà nguồn cấp được).
+- **Ga (C2):** 0 ≤ δ_t ≤ 1 (BM tr.55) và |δ̇_t| ≤ 0,3 /s (tham số PX4 trong cấu hình bộ lái các chuyến bay HWIL của bài 43, Phụ lục K). Ga thực tế = min(ga sau giới hạn tốc độ, ga lớn nhất mà nguồn cấp được).
 - **Bao bay (F1):** góc tấn −5…16°, góc nghiêng ±45°, góc chúc ngóc ±20° (bài 37 Bảng 3). Bộ lái tự động mốc dùng góc nghiêng, góc chúc ngóc làm giới hạn lệnh; góc tấn được theo dõi.
 
 ## 3. Hệ nguồn
@@ -95,8 +95,8 @@ Tremblay–Dessaint với cell Li-ion trong bài (Bảng 1), cấu hình 13s2p. 
 ### 3.4 Siêu tụ
 Hai module Yunasko 7 F / 25 V nối tiếp, qua bộ biến đổi hai chiều. Code: [sim/supercap.py](../sim/supercap.py).
 - **Cấu trúc:** bài 42 (Zubieta–Bonert) cho thấy nhánh tức thời (R_i với C_i0 + C_i1 v) chi phối trong thang giây; nhánh trễ có τ ≈ 80–100 s và nhánh dài hạn ≈ 18 phút. Quá độ khi cơ động kéo dài vài giây nên chỉ giữ nhánh tức thời.
-- **Tham số:** bài 43 khớp R–C nối tiếp trên đúng module này: C = 8,71 F, R_i = 0,071 Ω (R² = 0,996), không cần C phụ thuộc điện áp (C_i1 = 0). Bảng I của bài 42 là cho cell 2,3 V đời năm 2000 nên không dùng.
-- **Giới hạn:** v ≥ v_max/2 (bài 44 Eq. 4; cũng là vùng hợp lệ của bài 42); dòng giảm tuyến tính khi gần giới hạn điện áp (bài 44 Eq. 4); 50 A xung.
+- **Tham số:** bài 43 khớp R–C nối tiếp trên đúng module này: C = 8,71 F (giá trị khớp từ thử nghiệm; định mức module là 7 F, 0,6 Wh, bài 43 Bảng 4.5), R_i = 0,071 Ω (R² = 0,996), không cần C phụ thuộc điện áp (C_i1 = 0). Bảng I của bài 42 là cho cell 2,3 V đời năm 2000 nên không dùng.
+- **Giới hạn:** v ≥ v_max/2 (bài 44 mục 2.2.1; cũng là vùng hợp lệ của bài 42); dòng giảm tuyến tính khi gần giới hạn điện áp (bài 44 Eq. 4); 50 A xung.
 
 ### 3.5 Giới hạn nguồn truyền tới bộ điều khiển bay thế nào
 Khi các nguồn cộng lại không cấp đủ công suất động cơ, ga thực tế bị giảm xuống giá trị lớn nhất còn đáp ứng được (ga giới hạn theo công suất). Như vậy giới hạn nguồn trở thành giới hạn lực đẩy, bên cạnh giới hạn cánh lái.

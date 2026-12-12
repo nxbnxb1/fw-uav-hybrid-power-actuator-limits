@@ -40,14 +40,14 @@ Ghi chú: giới hạn tốc độ lệch là đại lượng chính của nghi�
 | Mã | Giá trị | Nguồn | Lý do nên chọn | Điểm yếu |
 |---|---|---|---|---|
 | C1 | chỉ 0 ≤ δ_t ≤ 1 | BM tr.55 | đúng mô hình gốc | bỏ qua giới hạn tốc độ thay đổi ga có trên máy bay thật |
-| C2 | 0 ≤ δ_t ≤ 1 và tốc độ thay đổi ga ≤ 0,3 /s | BM tr.55 + tham số PX4 `FW_THR_SLEW_MAX = 0.3` khi bay thử hệ lai (bài 43, Phụ lục K, tr.257) | giá trị thật dùng trên UAV FC/ắc quy/SC đã bay | là tham số cấu hình phần mềm của một chuyến bay, không phải giới hạn vật lý |
+| C2 | 0 ≤ δ_t ≤ 1 và tốc độ thay đổi ga ≤ 0,3 /s | BM tr.55 + tham số PX4 `FW_THR_SLEW_MAX = 0.3` trong cấu hình PIXHAWK của các chuyến bay HWIL với Grob G109 (bài 43, Phụ lục K, tr. in 226 = tr. PDF 257; bài 43 mục 3.10.2) | giá trị thật trên bộ lái dùng cho UAV FC/ắc quy/SC; bài không nói rõ cấu hình này có giữ nguyên khi bay thật (phụ lục ghi BAT_N_CELLS = 3, khác ắc quy 4S thật) | là tham số cấu hình phần mềm của một chuyến bay, không phải giới hạn vật lý |
 
 ## D. Giới hạn tốc độ tăng dòng pin nhiên liệu
 
 | Mã | Giá trị (mỗi stack FLY-150, 10 A định mức) | Nguồn | Lý do nên chọn | Điểm yếu |
 |---|---|---|---|---|
 | D1 | 0,1 × định mức /s (FLY-150: 1 A/s; H-500: 3,5 A/s) | quy đổi từ 4 A/s cho stack ≈0,5 kW, 12,5 V mà bài 44 trích | stack cỡ công suất gần nhất (0,5 kW) | quy đổi theo dòng định mức là giả thiết |
-| D2 | 0,2 × định mức /s (FLY-150: 2 A/s; H-500: 7 A/s) | quy đổi từ ±40 A/s cho hệ 8 kW, 0–200 A của bài 37 | bài duy nhất cho UAV cánh bằng | hệ lớn hơn 13 lần |
+| D2 | 0,2 × định mức /s (FLY-150: 2 A/s; H-500: 7 A/s) | quy đổi từ ±40 A/s cho hệ 8 kW, 0–200 A của bài 37 (số chỉ có ở Bảng 3; bài không nói ràng buộc này được áp trong bộ tối ưu) | bài duy nhất cho UAV cánh bằng | hệ lớn hơn 13 lần |
 
 Bài 43 (stack FLY-150 thật) không đo giới hạn A/s. Nếu không chọn được → **siêu tham số** ∈ [1, 2] A/s mỗi stack.
 
@@ -126,7 +126,7 @@ Nếu chưa chốt vận tốc hành trình → **siêu tham số** số stack �
 | Cỡ hệ nguồn | loại bay lâu: pin nhiên liệu ≈500–600 W lo toàn bộ bay hành trình, ắc quy + siêu tụ lo phần đỉnh; mô hình pin nhiên liệu cỡ 500 W lấy từ nguồn đo thật (đang tìm) | theo cỡ Ion Tiger; bay bằng 25 m/s cần 382 W ở động cơ | 2026-12-12 | trưởng nhóm |
 | Mô hình pin nhiên liệu | một stack Horizon H-500 (P1): đường U-I của sổ tay hãng, nhóm số hóa và khớp | đúng cỡ 500 W; số liệu trong sổ tay tự nhất quán (lưu lượng H2 khớp Faraday); các phương án khác: tham số Processes 2021 chỉ tới 430 W và là stack khác, 4 × FLY-150 là ghép giả định | 2026-12-12 | trưởng nhóm |
 | B. Servo cánh lái | B1: giới hạn tốc độ 178 độ/s + trễ 0,046 s (Simmons 2023); góc, tốc độ, trễ là siêu tham số | có bão hòa tốc độ (đối tượng nghiên cứu); đo khi bay trên máy bay gần cỡ nhất; đưa thẳng vào ràng buộc MPC | 2026-12-12 | trưởng nhóm |
-| C. Ga | C2: 0–1 và 0,3 /s | thêm giới hạn tốc độ ga như khi bay thật (bài 43) | 2026-12-12 | trưởng nhóm |
+| C. Ga | C2: 0–1 và 0,3 /s | thêm giới hạn tốc độ ga theo cấu hình bộ lái của bài 43 (chuyến bay HWIL) | 2026-12-12 | trưởng nhóm |
 | E. Cấu hình nguồn | E1: chủ động hoàn toàn | chia công suất thành biến điều khiển; dễ so sánh với bài 13, 19–22, 37, 38, 44 | 2026-12-12 | trưởng nhóm |
 | F. Bao bay | F1: α −5…16°, φ ±45°, θ ±20° (bài 37) | chặn bộ điều khiển đẩy máy bay vào vùng gần thất tốc khi cơ cấu chấp hành bão hòa | 2026-12-12 | trưởng nhóm |
 | H. Biểu diễn góc | H1: góc Euler | với F1 (θ ≤ 20°) không gần điểm suy biến; ràng buộc viết trực tiếp | 2026-12-12 | trưởng nhóm |
