@@ -13,7 +13,7 @@ max |de| 21.7 deg, max |da| 18.5 deg
 time at elevator limit 0.23 s, aileron limit 0.24 s, elevator rate limit 0.31 s
 time throttle cut by power limit 0.00 s
 time throttle command at 1 0.02 s
-FC power 343..645 W, max |dI_fc/dt| 1.50 A/s
-battery power -249..771 W, SOC 0.8000 -> 0.7692
-SC power -225..950 W, V_sc 33.3..45.0 V
-unmet load (SC at limit) 0.00 s, H2 used 1.57 g
+FC power 343..665 W, max |dI_fc/dt| 2.36 A/s
+battery power -260..741 W, SOC 0.8000 -> 0.7702
+SC power -224..949 W, V_sc 34.8..45.0 V
+unmet load (SC at limit) 0.00 s, H2 used 1.55 g

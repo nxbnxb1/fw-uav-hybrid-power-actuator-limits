@@ -20,20 +20,30 @@ soc_max = 0.9           # paper 37 window 0.4-0.9 (upper bound)
 i_dis_max_C = 10.0      # DESIGN
 i_chg_max_C = 2.0       # papers 19, 21, 22 (2C charge)
 
-[fuel_cell]             # PROVISIONAL, see sim/fuel_cell.py and docs/MODEL.md 3.2
-i_pts = [0.0, 10.0]     # A per stack, paper 13 Fig. 10 / paper 2 Fig. 3 (Aeropak, 35 cells)
-v_pts = [32.5, 21.5]    # V per stack
-n_cell = 35
-n_par = 3               # DESIGN: 3 stacks -> ~645 W, above BM Aerosonde cruise demand (~380 W at 25 m/s)
-p_min_stack = 50.0      # W, paper 13
-i_max_stack = 10.0      # A, end of measured curve
-didt_max = 0.5          # A/s per stack, DESIGN (order of the FC current ramp seen in paper 1 Fig. 12)
-tau = 2.0               # s, paper 11
+[fuel_cell]             # Spectronik FLY-150, paper 43 Eq. 4.1 / Table 4.2; see sim/fuel_cell.py
+V0 = 21.15              # V, paper 43
+B = 0.4704              # V, paper 43
+R = 0.3499              # ohm, paper 43
+m = -0.0475             # V, paper 43
+n = 0.0008469           # 1/A, paper 43
+n_cell = 25             # paper 43
+n_par = 4               # DESIGN: 4 x 150 W rated = 600 W, above BM Aerosonde cruise demand at 25 m/s (382 W)
+i_min_stack = 1.0       # A, lower end of the paper 43 fit
+i_max_stack = 10.0      # A, rated, paper 43 Table 4.1
+didt_max = 1.0          # A/s per stack: 0.1 x rated per s, scaled from 4 A/s for a ~40 A PEMFC cited in paper 44 (DESIGN scaling)
+tau = 1.0               # s, gas-transport time scale 0.1-1 s, paper 12
 
-[supercap]              # PROVISIONAL, see sim/supercap.py
-C_mod = 7.0             # F, paper 1
-V_mod = 25.0            # V, paper 1
-R_mod = 0.02            # ohm, DESIGN
-I_burst = 50.0          # A, paper 1
+[supercap]              # Yunasko YEDLM-0007E25R; series R-C fit of paper 43 (immediate branch of paper 42)
+C_mod = 8.71            # F, paper 43 p.84 (nominal 7 F)
+R_mod = 0.071           # ohm, paper 43 p.84
+V_mod = 25.0            # V, papers 1, 43, 45
+I_burst = 50.0          # A, papers 1, 43, 45
 n_s = 2                 # DESIGN
-v_min_frac = 0.5        # DESIGN
+v_min_frac = 0.5        # paper 44 Eq. 4 (V_max/2), paper 42 validity above 40-45 % of rated voltage
+
+[fc_degradation]        # paper 46 Table 1, per cell, 10 kW bus stack; NOT yet used (load-change cycle not defined by the paper)
+start_stop_uV_per_cycle = 13.79
+idling_uV_per_h = 8.662
+load_change_uV_per_cycle = 0.4185
+high_power_uV_per_h = 10.00
+k_road = 1.72

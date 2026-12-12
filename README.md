@@ -8,7 +8,7 @@ Optimal control of a fixed-wing UAV powered by a fuel cell, a battery and a supe
 ## Repository contents
 | Path | Content |
 |---|---|
-| [docs/MODEL.md](docs/MODEL.md) | Model choice, equations by source, status of each block (standard / provisional / design) |
+| [docs/MODEL.md](docs/MODEL.md) | Model choice, equations by source, status of each block (standard / design) |
 | [docs/LITERATURE.md](docs/LITERATURE.md) | Papers read in full, what is used from each, and which were not used and why |
 | [refs/README.md](refs/README.md) | Sources (no PDFs) and the primary sources still to be read |
 | [config/](config) | Aerosonde parameters (BM App. E) and hybrid power-system parameters, each value with its source |
@@ -30,3 +30,6 @@ python scripts/run_check.py
 ## Main sources
 - R. W. Beard, T. W. McLain, *Small Unmanned Aircraft: Theory and Practice*, Princeton University Press 2012; authors' updated draft (2 Oct 2025).
 - O. Tremblay, L.-A. Dessaint, World Electric Vehicle Journal 3 (2009) 289–298, doi:10.3390/wevj3020289.
+- A. T. Y. Gong, PhD thesis, University of Sydney 2018, hdl:2123/18912 (fuel-cell curve, supercapacitor values).
+- L. Zubieta, R. Bonert, IEEE Trans. Ind. Appl. 36 (2000) 199–205 (supercapacitor model).
+- P. Thounthong, S. Raël, B. Davat, J. Power Sources 193 (2009) 376–385 (limits of the hybrid sources).

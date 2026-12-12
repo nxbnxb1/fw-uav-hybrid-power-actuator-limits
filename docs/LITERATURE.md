@@ -48,10 +48,22 @@ Read 2026-12-12 (all pages; equations checked against the page images).
 
 Hence the primary sources in section 2.
 
-## 2. Primary sources
+## 2. Primary sources downloaded by the user (files 39–46)
+
+| # | Reference | Used for | Notes from the full reading |
+|---|---|---|---|
+| 39 | J. C. Amphlett, R. M. Baumert, R. F. Mann, B. A. Peppley, P. R. Roberge, T. J. Harris, "Performance modeling of the Ballard Mark IV solid polymer electrolyte fuel cell: I. Mechanistic model development", J. Electrochem. Soc. 142 (1995) 1–8, doi:10.1149/1.2043866 | reason for **not** using the Amphlett model | Nernst + activation (ξ1–ξ4) + ohmic; 50.56 cm² cell, 3.06 atm, 328–358 K; no concentration term; OCV over-predicted by 0.1–0.15 V. Eq. 32 sign inconsistent with Eqs. 36–37. |
+| 40 | same authors, "… II. Empirical model development", J. Electrochem. Soc. 142 (1995) 9–15, doi:10.1149/1.2043959 | as 39 | ξ1 −0.9514, ξ2 0.00312, ξ3 7.4e-5, ξ4 −1.87e-4; R_int = 0.01605 − 3.5e-5 T + 8e-5 i; fitted 50–300 ASF. Table VI rows ξ3/ξ4 swapped. |
+| 41 | J. C. Amphlett, R. F. Mann, B. A. Peppley, P. R. Roberge, A. Rodrigues, "A model predicting transient responses of proton exchange membrane fuel cells", J. Power Sources 61 (1996) 183–188, doi:10.1016/S0378-7753(96)02360-9 | reason the FC thermal transient is left out | Ballard Mark V, 35 cells; the only dynamic state is stack temperature (MC ≈ 35 kJ/K, hA ≈ 17 W/K, tens of minutes); voltage algebraic; Table 1 ξ3 = 7.80e-3 is a typo for 7.80e-5. |
+| 42 | L. Zubieta, R. Bonert, "Characterization of double-layer capacitors for power electronics applications", IEEE Trans. Ind. Appl. 36 (2000) 199–205, doi:10.1109/28.821816 | SC model structure (immediate branch); validity above 40–45 % rated voltage | three RC branches + leakage; τ_d ≈ 80–100 s, τ_l ≈ 18 min; Table I cell values (2.3 V cells) not used; Eq. 14 typo ("= C_d" for "− C_d"). |
+| 43 | A. T. Y. Gong, "Impact of supercapacitors on a fuel-cell-based triple hybrid for small unmanned aircraft", PhD thesis, University of Sydney, 2018, hdl:2123/18912 | FC static curve (FLY-150, Eq. 4.1, Table 4.2); SC module values (8.71 F, 0.071 Ω); validation envelopes | passive 14–23 V hybrid on a 6.5 kg Grob G109; no FC dynamic model and no A/s ramp limit; wind case drives throttle to 100 % (600 W) and at 19 m/s the FC sits at its maximum: saturation in measured data. Several internal inconsistencies (time constants 2.5 vs 5 s, battery mass, tail area). |
+| 44 | P. Thounthong, S. Raël, B. Davat, "Energy management of fuel cell/battery/supercapacitor hybrid power source for vehicle applications", J. Power Sources 193 (2009) 376–385, doi:10.1016/j.jpowsour.2008.12.120 | SC voltage window and current derating (Eq. 4); need for FC slope limitation and the 4 A/s value it cites; active topology | 42 V bus, SC regulates the bus, battery the SC, FC the battery; no gains or filter values published; FC slope "limitation" is a 2nd-order filter. |
+| 45 | A. Gong, R. MacNeill, D. Verstraete, J. L. Palmer, "Analysis of a fuel-cell/battery/supercapacitor hybrid propulsion system for a UAV using a hardware-in-the-loop flight simulator", 2018 AIAA/IEEE EATS, doi:10.2514/6.2018-5017 | validation data only | same hardware as 43; no source equations; numbers repeat thesis Ch. 6. |
+| 46 | H. Chen, P. Pei, M. Song, "Lifetime prediction and the economic lifetime of proton exchange membrane fuel cells", Applied Energy 142 (2015) 154–163, doi:10.1016/j.apenergy.2014.12.062 | FC degradation rates (config, not yet used) | per-cell rates for a 10 kW bus stack; Eq. 3 checks; Table 2 does not reproduce from Table 1; "load change" not defined by amplitude or rate. |
+
+## 3. Primary sources (open access)
 
 | Code | Reference | Open access | Status |
 |---|---|---|---|
 | BM | R. W. Beard, T. W. McLain, *Small Unmanned Aircraft: Theory and Practice*, Princeton University Press 2012; authors' updated draft `uavbook.pdf` (linked from github.com/byu-magicc/mavsim_public) | draft free from the authors | Chapters 1–6, 9, App. A, E, F, I read in full |
 | TD | O. Tremblay, L.-A. Dessaint, "Experimental validation of a battery dynamic model for EV applications", World Electric Vehicle Journal 3 (2009) 289–298, doi:10.3390/wevj3020289 | yes (MDPI) | Read in full |
-| Others | FC polarization, supercapacitor and converter originals | no | Requested from the user, see [refs/README.md](../refs/README.md) |

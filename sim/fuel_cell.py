@@ -1,19 +1,26 @@
-"""PEM fuel-cell stack. PROVISIONAL until the original polarization model (Amphlett et al.) is read
-(see refs/README.md and docs/MODEL.md section 3).
+"""PEM fuel-cell stacks: Spectronik FLY-150 (the stack flown in papers 1, 43, 45), n_par stacks, each on
+its own unidirectional DC/DC converter.
 
-Static curve:  measured polarization points of a small UAV stack (Horizon Aeropak, 35 cells),
-               linear interpolation; n_par identical stacks in parallel.
-               Sources: paper 13 Fig. 10 (about 32.5 V at 0 A, 21.5 V at 10 A) and paper 2 Fig. 3
-               (31-32 V near 0 A, about 21 V at 13-14 A).
-Dynamics:      the stack current follows the EMS request through
-                 (1) a bound I_min..I_max (I_min from the 50 W sustainment load of paper 13),
-                 (2) a slope limit |dI/dt| <= didt_max   (current-rate limits: paper 37 Table 3, paper 12),
-                 (3) a first-order lag tau             (about 2 s, paper 11 citing Nishizawa 2013).
-               The double-layer RC of paper 13 (time constant ms) is far faster than the flight loop and is left out.
-Hydrogen:      m_dot = N_cell * M_H2 * I / (2 F), I = total current of the n_par parallel stacks
-               (Faraday; same form as papers 22 and 38).
+Static polarization, paper 43 Eq. 4.1 and Table 4.2 (fit to 1-15 A constant-current steps, R^2 = 0.9942):
+    V = V0 - B ln(I) - R I - m exp(n I),  V0 21.15 V, B 0.4704 V, R 0.3499 ohm, m -0.0475 V, n 0.0008469 1/A
+    valid 1-15 A per stack (rated 150 W at 10 A / 15 V; about 220 W measured at 15 A).
+Why not Amphlett et al. (papers 39-41)? Their fits are for pressurised Ballard stacks (3 atm, 35 psig,
+p_O2 0.6-3.1 atm); the UAV stacks are air-breathing near 1 atm, outside the fitted range, and no Amphlett
+coefficients exist for them. The measured FLY-150 curve is used instead (decision recorded in docs/MODEL.md).
+
+Dynamics of the stack current (the EMS request is shaped by):
+  (1) bound I_min..I_max per stack: I_min = 1 A (lower end of the fit, paper 43), I_max = 10 A rated (DESIGN:
+      paper 43 shows up to 15 A is possible; rated current kept as the normal limit);
+  (2) slope limit |dI/dt| <= didt_max per stack: needed to avoid reactant starvation (papers 12, 44);
+      value scaled from 4 A/s for a 0.5 kW, 12.5 V (~40 A) PEMFC cited in paper 44, i.e. 0.1 x rated current
+      per second -> 1 A/s for a 10 A stack (DESIGN scaling);
+  (3) first-order lag tau = 1 s: gas-transport time scale 0.1-1 s (paper 12). Paper 43 measured FC/battery
+      voltage response < 0.2 s, so this is conservative.
+Not modelled: thermal transient (paper 41: lumped thermal ODE, time constant tens of minutes; it shifts the
+curve slowly) and double-layer charging (ms).
+Hydrogen: m_dot = N_cell M_H2 I_total / (2F) (Faraday).
 """
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 import numpy as np
 
 F = 96485.0          # C/mol
@@ -22,27 +29,30 @@ M_H2 = 2.016e-3      # kg/mol
 
 @dataclass
 class FuelCellParams:
-    i_pts: list = field(default_factory=lambda: [0.0, 10.0])      # A per stack
-    v_pts: list = field(default_factory=lambda: [32.5, 21.5])     # V per stack
-    n_cell: int = 35
-    n_par: int = 1
-    p_min_stack: float = 50.0     # W per stack, paper 13
-    i_max_stack: float = 10.0     # A per stack, end of the measured curve
-    didt_max: float = 0.5         # A/s per stack, DESIGN (see docs/MODEL.md 3.2)
-    tau: float = 2.0              # s, paper 11
+    V0: float = 21.15            # V, paper 43 Table 4.2
+    B: float = 0.4704            # V, paper 43 Table 4.2
+    R: float = 0.3499            # ohm, paper 43 Table 4.2
+    m: float = -0.0475           # V, paper 43 Table 4.2
+    n: float = 0.0008469         # 1/A, paper 43 Table 4.2
+    n_cell: int = 25             # paper 43 p.74
+    n_par: int = 4               # DESIGN
+    i_min_stack: float = 1.0     # A, paper 43 fit range
+    i_max_stack: float = 10.0    # A, rated (paper 43 Table 4.1)
+    didt_max: float = 1.0        # A/s per stack, scaled from paper 44 (see above)
+    tau: float = 1.0             # s, paper 12
 
 
 class FuelCell:
     def __init__(self, prm: FuelCellParams, i0: float = None):
         self.prm = prm
-        self.i_cmd = 0.0                  # slope-limited command (total stack current)
         self.i = self.i_min if i0 is None else i0
         self.i_cmd = self.i
         self.m_h2 = 0.0
 
     def v_stack(self, i_total):
         p = self.prm
-        return float(np.interp(i_total / p.n_par, p.i_pts, p.v_pts))
+        I = max(i_total / p.n_par, 1e-3)
+        return p.V0 - p.B * np.log(I) - p.R * I - p.m * np.exp(p.n * I)
 
     def power(self, i_total=None):
         i = self.i if i_total is None else i_total
@@ -54,10 +64,7 @@ class FuelCell:
 
     @property
     def i_min(self):
-        # smallest current with power >= p_min_stack per stack
-        ii = np.linspace(0.0, self.prm.i_max_stack, 400)
-        pp = np.interp(ii, self.prm.i_pts, self.prm.v_pts) * ii
-        return float(ii[np.argmax(pp >= self.prm.p_min_stack)]) * self.prm.n_par
+        return self.prm.i_min_stack * self.prm.n_par
 
     @property
     def p_max(self):

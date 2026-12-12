@@ -41,11 +41,9 @@ for Va in [18, 20, 22, 25, 28, 30]:
 b = H["battery"]
 bat = Battery(BatteryParams(b["E0"], b["R"], b["K"], b["A"], b["B"], b["Q"], b["n_s"], b["n_p"]), soc0=b["soc0"])
 fcp = H["fuel_cell"]
-fc = FuelCell(FuelCellParams(fcp["i_pts"], fcp["v_pts"], fcp["n_cell"], fcp["n_par"], fcp["p_min_stack"],
-                             fcp["i_max_stack"], fcp["didt_max"], fcp["tau"]))
+fc = FuelCell(FuelCellParams(**fcp))
 s = H["supercap"]
-sc = Supercap(SupercapParams(C_mod=s["C_mod"], V_mod=s["V_mod"], R_mod=s["R_mod"], I_burst=s["I_burst"],
-                             n_s=s["n_s"], v_min_frac=s["v_min_frac"]))
+sc = Supercap(SupercapParams(**s))
 bus = H["bus"]
 pt = Powertrain(PowertrainParams(V_bus=bus["V_bus"], eta_conv=bus["eta_conv"], p_avionics=bus["p_avionics"],
                                  i_bat_dis_max_C=b["i_dis_max_C"], i_bat_chg_max_C=b["i_chg_max_C"],

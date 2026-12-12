@@ -1,6 +1,6 @@
 # Model of the fixed-wing UAV with fuel cell + battery + supercapacitor
 
-Status labels: **standard** = taken from a primary source read in full; **provisional** = a working form until the primary source listed in [refs/README.md](../refs/README.md) is read; **design** = a choice of this study.
+Status labels: **standard** = taken from a primary source read in full; **design** = a choice of this study.
 
 ## 1. Why these models
 
@@ -16,8 +16,8 @@ The 22 papers in the local folder (verdicts: [LITERATURE.md](LITERATURE.md)) mod
 | Wind | steady + Dryden gusts | standard (not yet switched on in the check) | BM Sec. 4.4 |
 | Surface actuators | deflection limit, rate limit, first-order lag | **design** values | BM has no actuator model |
 | Battery | Tremblay–Dessaint Li-ion | standard | [TD] |
-| Fuel cell | measured polarization curve + current bound + slope limit + first-order lag | **provisional** | papers 2, 11, 12, 13, 37 |
-| Supercapacitor | ideal C + series R, voltage window | **provisional** | paper 1 (module data) |
+| Fuel cell | Spectronik FLY-150 measured polarization fit + current bound + slope limit + first-order lag | standard static curve; slope value scaled (design) | papers 43 (curve), 44 (slope), 12 (lag) |
+| Supercapacitor | immediate branch of Zubieta–Bonert (series R–C), module values measured on the Yunasko 7 F module; current derating near voltage limits | standard | papers 42 (structure), 43 (values), 44 (limits) |
 | Converters / bus | fully active, averaged, constant efficiency | design (form used in papers 13, 22, 38) | papers 11, 13 |
 
 ## 2. Aircraft
@@ -44,22 +44,29 @@ BM gives no deflection limits, no rate limits and no servo dynamics; only 0 ≤ 
 ### 3.1 Topology (design)
 Fully active: FC through a unidirectional DC/DC, battery and SC through bidirectional DC/DCs, regulated bus. Chosen because (paper 11) it decouples each source and lets the energy management set each power, and paper 13 shows it in flight. The SC converter holds the bus balance. Code: [sim/powertrain.py](../sim/powertrain.py).
 
-### 3.2 Fuel cell (provisional)
-Measured polarization curve of a 200 W UAV stack (papers 2, 13), three stacks in parallel. Dynamic limits: power window (paper 13), current slope limit (needed according to papers 12 and 37; value design), lag ≈ 2 s (paper 11). H₂ consumption by Faraday's law. To be replaced by the Amphlett-type model once the original is read.
+### 3.2 Fuel cell
+Four Spectronik FLY-150 stacks (25 cells, 150 W rated at 10 A; the stack flown in papers 1, 43, 45), each on its own converter. Code: [sim/fuel_cell.py](../sim/fuel_cell.py).
+- **Static curve:** V = V0 − B ln I − R I − m e^{nI}, fitted by paper 43 (Eq. 4.1, Table 4.2) to 1–15 A tests of this stack.
+- **Why not the Amphlett model (papers 39–41):** its coefficients are fitted to pressurised Ballard stacks (3 atm; p_O2 0.6–3.1 atm). Air-breathing UAV stacks run near 1 atm, outside that range, and no Amphlett coefficients exist for them. Paper 41's only dynamic state is stack temperature (time constant tens of minutes): no electrochemical time constant, no ramp limit.
+- **Current shaping:** bound 1–10 A per stack; slope limit 1 A/s per stack, i.e. 0.1 × rated current per second, scaled from the 4 A/s for a ~0.5 kW, 12.5 V stack cited in paper 44 (the scaling is a design step); lag 1 s, the gas-transport time scale of paper 12 (paper 43 measured < 0.2 s voltage response, so this is conservative). The slope limit protects against reactant starvation (papers 12, 44).
+- **Degradation:** paper 46 rates (per cell: start–stop 13.79 µV/cycle, load change 0.4185 µV/cycle, idling 8.662 µV/h, high power 10.00 µV/h, k = 1.72) are in the config but not yet used: they come from a 10 kW bus stack, and the paper does not define a load-change cycle by amplitude or rate.
 
 ### 3.3 Battery (standard)
 Tremblay–Dessaint with the paper's Li-ion cell (Table 1), 13s2p. Valid for SOC 100–20 % (TD). Code: [sim/battery.py](../sim/battery.py).
 
-### 3.4 Supercapacitor (provisional)
-Ideal capacitor + series resistance; module data of the SC flown in paper 1. To be replaced by the Zubieta–Bonert model once read.
+### 3.4 Supercapacitor
+Two Yunasko 7 F / 25 V modules in series on a bidirectional converter. Code: [sim/supercap.py](../sim/supercap.py).
+- **Structure:** paper 42 (Zubieta–Bonert) shows the immediate branch (R_i with C_i0 + C_i1 v) dominates over seconds; the delayed branch has τ ≈ 80–100 s and the long-term branch ≈ 18 min. Manoeuvre transients last seconds, so only the immediate branch is kept.
+- **Values:** paper 43 fitted a series R–C to this exact module: C = 8.71 F, R_i = 0.071 Ω (R² = 0.996), no voltage dependence needed (C_i1 = 0). Paper 42's own Table I is for 2000-era 2.3 V cells and is not used.
+- **Limits:** v ≥ v_max/2 (paper 44 Eq. 4; also the validity range of paper 42); current derated linearly near the voltage limits (paper 44 Eq. 4); 50 A burst.
 
 ### 3.5 How power limits reach the flight controller
 When the sources together cannot deliver the motor power, the applied throttle is reduced to the largest value that fits (power-limited throttle). A power-source limit thus becomes a thrust limit, next to the surface limits.
 
 ## 4. Check (`python scripts/run_check.py`)
-Mission: 25 m/s at 100 m → climb to 200 m (t = 20 s) → 30 m/s (t = 100 s) → 90° turn (t = 140 s). Baseline: BM Ch. 6 loop closure with anti-windup (BM App. C) + yaw damper; frequency-split energy management (placeholder). Result in [results/check.txt](../results/check.txt) and [results/check.png](../results/check.png): all commands reached; the elevator and aileron touch their limits briefly at the climb and turn steps; the FC current is slope-limited and the battery and SC cover the transients.
+Mission: 25 m/s at 100 m → climb to 200 m (t = 20 s) → 30 m/s (t = 100 s) → 90° turn (t = 140 s). Baseline: BM Ch. 6 loop closure with anti-windup (BM App. C) + yaw damper; frequency-split energy management (placeholder). Result in [results/check.txt](../results/check.txt) and [results/check.png](../results/check.png): all commands reached; the elevator and aileron touch their limits briefly at the climb and turn steps; the FC current is slope-limited (1 A/s per stack) and the battery and SC cover the transients.
 
 ## 5. Not yet done
-- FC and SC models from their primary sources (refs/README.md).
+- FC degradation (paper 46) as a cost in the study's controller, with a defined load-change cycle.
 - Dryden gusts in the mission; actuator limits from a source; FC degradation model.
 - The study's own controller (the baseline above is only for comparison).
