@@ -96,3 +96,11 @@ Các lựa chọn rút ra từ những nguồn này: [LUA_CHON.md](LUA_CHON.md).
 | NRL 2019 | K. Swider-Lyons, R. Stroman, B. Gould, HTAC 13/3/2019 (slide) | cỡ stack ~550 W; chuyến bay 23 h: hành trình 200–450 W, chạy hết công suất > 20 % thời gian, ắc quy không bù đủ | chỉ là slide; 550 W và 580 W ghi ở hai trang khác nhau |
 
 Chưa đọc được (trả phí): Stroman et al., Int. J. Hydrogen Energy 39(21) (2014) 11279, doi:10.1016/j.ijhydene.2014.05.065; Swider-Lyons et al., AIAA 2011-6975, doi:10.2514/6.2011-6975.
+
+## 6. Nguồn về khối lượng linh kiện (đã đọc toàn văn)
+
+| Mã | Tài liệu | Phần dùng |
+|---|---|---|
+| A123 2009 | A123 Systems, *High Power Lithium Ion ANR26650M1A*, datasheet MD100001-02 (4/2009) | 70 g mỗi cell; 70 A liên tục, 120 A xung 10 s; 3,3 V, 2,3 Ah, 10 mΩ (khớp tham số Tremblay–Dessaint) |
+| bài 13 | (đã có trong danh mục) | bộ quản lý công suất gồm các DC/DC nặng 620 g, UAV lai chủ động EAV-2 18,5 kg |
+| bài 1 | (đã có trong danh mục) | module siêu tụ 279 g (Hình 5) |

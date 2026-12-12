@@ -69,10 +69,19 @@ C_ell_delta_r = 0.0024
 C_n_delta_r = -0.069
 
 [actuators]
-# BM KHÔNG đưa ra giới hạn góc lệch, giới hạn tốc độ lệch hay động học servo (chỉ có 0 <= delta_t <= 1).
-# Các giá trị dưới đây là giá trị THIẾT KẾ của nghiên cứu này cho đến khi đọc được nguồn (xem docs/MODEL.md 2.4).
-delta_max_deg = 25.0         # giới hạn góc lệch cánh lái độ cao, cánh liệng, cánh lái hướng, THIẾT KẾ
-rate_max_deg_s = 60.0        # giới hạn tốc độ lệch cánh lái, THIẾT KẾ
-tau_servo = 0.05             # s, trễ servo bậc nhất, THIẾT KẾ
+# BM không có mô hình cơ cấu chấp hành. Lựa chọn của nhóm: B1 (servo) và C2 (ga), xem docs/LUA_CHON.md, sim/actuators.py.
+# Giá trị dùng khi chạy thử = giá trị danh định; khi khảo sát phải quét cả khoảng SIÊU THAM SỐ.
+delta_max_deg = 27.5         # SIÊU THAM SỐ [25, 30]: 25 = Dorobantu 2013 (UAV 2 kg, ghi bằng chữ); 30 = cánh lái hướng của Steffensen 2024; 27,5 giữa khoảng (gần ±27° của Simmons 2023)
+rate_max_deg_s = 178.0       # Simmons 2023 Bảng 4, cánh liệng đo khi bay; SIÊU THAM SỐ [75, 235]: 75 = quy tắc 10 % tốc độ không tải (Steffensen 2024, servo MS320), 235 = cùng servo đo trên mặt đất (Simmons 2023)
+delay_servo = 0.046          # s, Simmons 2023 Bảng 4 (khi bay); SIÊU THAM SỐ [0.03, 0.07]: 0,03 = Steffensen 2024 (MS320), 0,07 = Simmons 2023 trên mặt đất
 throttle_min = 0.0           # BM tr.55
 throttle_max = 1.0           # BM tr.55
+throttle_slew = 0.3          # 1/s, PX4 FW_THR_SLEW_MAX khi bay thử hệ lai, bài 43 Phụ lục K tr.257
+
+[envelope]
+# Lựa chọn F1: bài 37 Bảng 3 (UAV cánh bằng). Bộ lái tự động mốc dùng phi_max, theta_max làm giới hạn lệnh;
+# góc tấn chỉ được theo dõi (bộ điều khiển tối ưu sẽ dùng cả bốn làm ràng buộc trạng thái).
+alpha_min_deg = -5.0
+alpha_max_deg = 16.0
+phi_max_deg = 45.0
+theta_max_deg = 20.0

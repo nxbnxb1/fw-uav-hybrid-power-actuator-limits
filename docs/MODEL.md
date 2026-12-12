@@ -14,11 +14,14 @@ Nhãn trạng thái: **chuẩn** = lấy từ nguồn gốc đã đọc toàn v�
 | Động cơ – cánh quạt | động cơ DC + cánh quạt C_T(J), C_Q(J); V_in = V_bus·δ_t | chuẩn | BM Eq. 4.17–4.22 |
 | Dòng điện động cơ | i_m = (V_in − K_V Ω)/R | suy ra từ BM Eq. 4.19 | — |
 | Gió | gió đều + nhiễu giật Dryden | chuẩn (chưa bật trong kiểm tra) | BM mục 4.4 |
-| Cơ cấu chấp hành cánh lái | giới hạn góc lệch, giới hạn tốc độ lệch, trễ bậc nhất | giá trị **thiết kế** | BM không có mô hình cơ cấu chấp hành |
+| Khối lượng, quán tính | 11 kg của BM + hệ nguồn 9,72 kg = 20,72 kg; quán tính BM × k_J | khối lượng từng linh kiện có nguồn; k_J là siêu tham số | sổ tay H-500, slide NRL 2019, datasheet A123, bài 1, 13 |
+| Cơ cấu chấp hành cánh lái | giới hạn góc lệch + trễ thuần + giới hạn tốc độ lệch (B1) | giá trị đo khi bay; góc, tốc độ, trễ là siêu tham số | Simmons 2023 |
+| Ga | 0–1 + giới hạn tốc độ thay đổi 0,3 /s (C2) | tham số bay thử | BM tr.55, bài 43 Phụ lục K |
+| Bao bay | góc tấn −5…16°, góc nghiêng ±45°, góc chúc ngóc ±20° (F1) | ràng buộc trạng thái | bài 37 |
 | Ắc quy | Tremblay–Dessaint Li-ion | chuẩn | [TD] |
 | Pin nhiên liệu | Horizon H-500: đường U-I số hóa từ sổ tay của hãng + giới hạn dòng + giới hạn tốc độ tăng dòng + trễ bậc nhất + công suất phụ trợ | đường tĩnh của hãng (nhóm số hóa và khớp); giới hạn tốc độ và phụ trợ là siêu tham số | sổ tay H-500 (đường đặc tính), bài 44 và 37 (khoảng giới hạn tốc độ), bài 12 (trễ), Donateo 2026 (phụ trợ) |
 | Siêu tụ | nhánh tức thời của Zubieta–Bonert (R–C nối tiếp), tham số đo trên module Yunasko 7 F; giảm dòng gần giới hạn điện áp | chuẩn | bài 42 (cấu trúc), 43 (tham số), 44 (giới hạn) |
-| Bộ biến đổi / bus | chủ động hoàn toàn, mô hình trung bình, hiệu suất không đổi | thiết kế (dạng dùng trong bài 13, 22, 38) | bài 11, 13 |
+| Bộ biến đổi / bus | chủ động hoàn toàn (E1), mô hình trung bình, hiệu suất không đổi | đã chốt (dạng dùng trong bài 13, 22, 38) | bài 11, 13 |
 
 ## 2. Máy bay
 
@@ -26,7 +29,7 @@ Nhãn trạng thái: **chuẩn** = lấy từ nguồn gốc đã đọc toàn v�
 Trạng thái x = (p_n, p_e, p_d, u, v, w, φ, θ, ψ, p, q, r), đầu vào (δ_e, δ_a, δ_r, δ_t). Code: [sim/mav.py](../sim/mav.py). Mỗi dòng code ghi số phương trình BM mà nó cài đặt.
 
 ### 2.2 Các lựa chọn ở chỗ bản thảo BM chưa nhất quán
-- **Dùng góc Euler, không dùng quaternion.** BM khuyên dùng quaternion khi mô phỏng. Các nhiệm vụ ở đây giữ |θ| rất xa 90°; code dừng nếu |θ| > 80°.
+- **Dùng góc Euler, không dùng quaternion (đã chốt H1).** BM khuyên dùng quaternion khi mô phỏng. Bao bay F1 giữ |θ| ≤ 20°, rất xa 90°; code dừng nếu |θ| > 80°.
 - **Lực cản do cánh lái độ cao.** BM Eq. 4.7 viết C_Dδe·|δ_e|, còn Eq. 4.25 và Eq. 5.4–5.6 viết C_Dδe·δ_e. Cài theo Eq. 4.25 (dạng dùng trong mô hình đầy đủ).
 - **Hệ số.** BM Bảng E.2 và code của tác giả khác nhau ở C_Yβ (−0,83 / −0,98) và C_np (−0,069 / +0,069). Dùng giá trị trong sách. Cả hai bộ đều cho dao động chu kỳ ngắn và Dutch roll ổn định, mode xoắn ốc hơi không ổn định ở 25 m/s (kiểm tra bằng tuyến tính hóa).
 - **Lỗi in trong bản thảo** có ảnh hưởng tới code (phát hiện khi đọc): Eq. 5.39 phải là −Γ₄Q_p (như Eq. 5.12); thứ tự đầu vào trong code Python ở BM Phụ lục F (δ_t, δ_e, δ_a, δ_r) khác Eq. 5.18.
@@ -34,14 +37,46 @@ Trạng thái x = (p_n, p_e, p_d, u, v, w, φ, θ, ψ, p, q, r), đầu vào (δ
 ### 2.3 Động cơ – cánh quạt và tải điện
 BM Algorithm 1: V_in = V_bus δ_t → Ω_p từ cân bằng mô men (Eq. 4.21) → T_p, Q_p. Công suất đầu vào động cơ V_in·i_m là tải trên bus DC (coi ESC không tổn hao; thiết kế). BM dùng V_max = 44,4 V (12 cell Li-ion); ở đây bus ổn áp được giữ ở 44,4 V để mô hình động cơ đã công bố và điểm trim không đổi.
 
-Trim (từ `scripts/run_check.py`): ở 25 m/s, δ_t = 0,774, công suất động cơ 382 W; ở 30 m/s, δ_t = 0,925, 611 W; bay bằng ở 35 m/s không trim được (δ_t sẽ vượt 1).
+Trim ở 11 kg (không tính hệ nguồn): 25 m/s cần 382 W ở động cơ, 30 m/s cần 611 W. Trim ở khối lượng đã chốt: mục 2.4.
 
-### 2.4 Giới hạn cơ cấu chấp hành (thiết kế)
-BM không cho giới hạn góc lệch, giới hạn tốc độ lệch hay động học servo; chỉ có 0 ≤ δ_t ≤ 1. Khi chưa có nguồn, nghiên cứu dùng |δ| ≤ 25°, |δ̇| ≤ 60°/s, trễ servo 0,05 s (config `[actuators]`). Đây chính là các đại lượng nghiên cứu nên sẽ được thay đổi, không cố định.
+### 2.4 Khối lượng và quán tính (lựa chọn I2)
+Khối lượng = 11 kg của BM + khối lượng hệ nguồn (config `[mass]` trong `hybrid.toml`):
+
+| Linh kiện | kg | Nguồn |
+|---|---|---|
+| Stack H-500 kèm quạt, vỏ | 2,52 | sổ tay H-500 tr.15 |
+| Bộ điều khiển H-500 | 0,40 | sổ tay H-500 tr.15 |
+| Bình H2 Type III, 500 g H2 ở 5000 psi (đã gồm H2) | 3,80 | Ion Tiger, slide NRL 2019 tr.7 |
+| Ắc quy 13s2p, 26 cell × 70 g (chưa tính dây, mạch bảo vệ) | 1,82 | datasheet A123 ANR26650M1A |
+| Siêu tụ 2 module × 279 g | 0,56 | bài 1 Hình 5 |
+| Các bộ DC/DC (bộ quản lý công suất) | 0,62 | bài 13 (UAV lai chủ động 18,5 kg) |
+| **Tổng thêm** | **9,72** | → máy bay 20,72 kg |
+
+Mô men quán tính = BM × k_J, **siêu tham số** k_J ∈ [1; 1,88]: 1 = mọi khối lượng thêm đặt đúng trọng tâm; 1,88 = khối lượng thêm phân bố giống khung (quán tính tỉ lệ khối lượng). Chạy thử dùng 1,44. Trọng tâm giữ như BM (giả thiết).
+Giả thiết: 11 kg của BM chưa gồm hệ nguồn nào (BM không ghi phân bổ khối lượng). Ion Tiger (16 kg) có 38 % khối lượng là hệ nguồn; ở đây là 47 %.
+
+Trim ở 20,72 kg (`results/check.txt`; công suất ở bus gồm 20 W thiết bị điện tử và hiệu suất bộ biến đổi 0,95):
+
+| V_a [m/s] | góc tấn [độ] | cánh lái độ cao [độ] | ga | động cơ [W] | cần ở bus [W] |
+|---|---|---|---|---|---|
+| 20 | — | — | — | — | không trim được: cánh lái độ cao cần −34°, vượt giới hạn |
+| 22 | 10,5 | −28,2 | 0,73 | 387 | 429 |
+| 25 | 7,6 | −20,2 | 0,80 | 465 | 511 |
+| 28 | 5,5 | −14,5 | 0,88 | 577 | 628 |
+| 30 | 4,5 | −11,7 | 0,94 | 671 | 727 |
+
+Hệ quả:
+- Một stack H-500 cấp tối đa khoảng 484 W thực (35 A, trừ 4 % phụ trợ), tức khoảng 460 W ở bus: **chỉ đủ bay bằng quanh 22–23 m/s**; nhanh hơn hoặc leo thì ắc quy phải bù.
+- Ở khối lượng này cánh lái độ cao gần hết hành trình ngay khi bay bằng (−20° ở 25 m/s, −28° ở 22 m/s, giới hạn ±27,5°): khung Aerosonde với trọng tâm của BM không còn đủ dư lượng điều khiển dọc.
+
+### 2.5 Giới hạn cơ cấu chấp hành
+- **Cánh lái (B1):** lệnh → giới hạn góc → trễ thuần → giới hạn tốc độ (`sim/actuators.py`). Simmons et al. 2023 (eSPAARO 20 kg, gần cỡ nhất) đo khi bay: 178 độ/s, trễ 0,046 s; tác giả chọn dạng này vì servo điện cho đáp ứng hình thang. Giá trị của cánh liệng dùng cho cả ba cánh lái (giả thiết). Siêu tham số: góc [25; 30]°, tốc độ [75; 235] độ/s, trễ [0,03; 0,07] s (lý do từng đầu khoảng trong `config/aerosonde.toml`).
+- **Ga (C2):** 0 ≤ δ_t ≤ 1 (BM tr.55) và |δ̇_t| ≤ 0,3 /s (tham số PX4 khi bay thử hệ lai, bài 43 Phụ lục K). Ga thực tế = min(ga sau giới hạn tốc độ, ga lớn nhất mà nguồn cấp được).
+- **Bao bay (F1):** góc tấn −5…16°, góc nghiêng ±45°, góc chúc ngóc ±20° (bài 37 Bảng 3). Bộ lái tự động mốc dùng góc nghiêng, góc chúc ngóc làm giới hạn lệnh; góc tấn được theo dõi.
 
 ## 3. Hệ nguồn
 
-### 3.1 Cấu hình (thiết kế)
+### 3.1 Cấu hình (đã chốt E1)
 Chủ động hoàn toàn: FC qua DC/DC một chiều, ắc quy và SC qua DC/DC hai chiều, bus ổn áp. Chọn vì (bài 11) cấu hình này tách rời từng nguồn và cho phép bộ quản lý năng lượng đặt công suất từng nguồn; bài 13 dùng nó khi bay thật. Bộ biến đổi của SC giữ cân bằng bus. Code: [sim/powertrain.py](../sim/powertrain.py).
 
 ### 3.2 Pin nhiên liệu
@@ -66,9 +101,13 @@ Hai module Yunasko 7 F / 25 V nối tiếp, qua bộ biến đổi hai chiều. 
 Khi các nguồn cộng lại không cấp đủ công suất động cơ, ga thực tế bị giảm xuống giá trị lớn nhất còn đáp ứng được (ga giới hạn theo công suất). Như vậy giới hạn nguồn trở thành giới hạn lực đẩy, bên cạnh giới hạn cánh lái.
 
 ## 4. Kiểm tra (`python scripts/run_check.py`)
-Nhiệm vụ: 25 m/s ở 100 m → leo lên 200 m (t = 20 s) → 30 m/s (t = 100 s) → rẽ 90° (t = 140 s). Mốc so sánh: các vòng điều khiển BM Ch. 6 có chống bão hòa tích phân (BM Phụ lục C) + giảm chấn hướng; quản lý năng lượng chia theo tần số (tạm thời). Kết quả ở [results/check.txt](../results/check.txt) và [results/check.png](../results/check.png): đạt đủ mọi lệnh; cánh lái độ cao và cánh liệng chạm giới hạn trong thời gian ngắn ở bước leo và bước rẽ; với một stack H-500, FC chạm công suất tối đa (≈484 W thực, 35 A) khi bay 30 m/s (động cơ cần 611 W) nên ắc quy phải bù liên tục (SOC 0,80 → 0,75 trong 200 s); dòng FC tăng tối đa 4,4 A/s (giới hạn 5,25 A/s); ắc quy và SC bù phần quá độ.
+Nhiệm vụ: 25 m/s ở 100 m → leo lên 200 m (t = 20 s) → 30 m/s (t = 100 s) → rẽ 90° (t = 140 s). Mốc so sánh: các vòng điều khiển BM Ch. 6 có chống bão hòa tích phân (BM Phụ lục C) + giảm chấn hướng; quản lý năng lượng chia theo tần số (tạm thời). Kết quả ở [results/check.txt](../results/check.txt) và [results/check.png](../results/check.png), ở khối lượng 20,72 kg với các lựa chọn đã chốt:
+- Leo (t = 20–70 s): cánh lái độ cao nằm ở giới hạn −27,5° suốt pha leo; ga bị cắt vì nguồn (SC xuống ngưỡng dưới, bộ quản lý năng lượng tạm thời chỉ cấp phần ắc quy theo bộ lọc); máy bay tụt xuống khoảng 22 m/s.
+- Từ t ≈ 108 s (30 m/s): **dao động tự duy trì** ở kênh dọc. Cánh lái độ cao chạy giữa hai giới hạn ±27,5° ở giới hạn tốc độ 178 độ/s, độ cao dao động ±2 m, tốc độ ±1 m/s, công suất động cơ 500–1000 W. Đây là dao động do giới hạn tốc độ và trễ của servo (vòng góc chúc ngóc của BM được chỉnh với ω_n = 15 rad/s cho cơ cấu chấp hành lý tưởng): đúng loại hiện tượng mà bộ điều khiển của nghiên cứu phải tránh.
+- Tổng: cánh lái độ cao ở giới hạn góc 86 s, ở giới hạn tốc độ 58 s; ga ở giới hạn tốc độ 38 s; góc tấn ngoài bao bay 2 s; FC 431–484 W (luôn gần tối đa); SOC 0,80 → 0,71 trong 200 s.
 
 ## 5. Chưa làm
 - Đưa suy giảm tuổi thọ FC (bài 46) thành chi phí trong bộ điều khiển của nghiên cứu, với định nghĩa chu kỳ thay đổi tải.
-- Nhiễu giật Dryden trong nhiệm vụ; giới hạn cơ cấu chấp hành có nguồn.
+- Nhiễu giật Dryden trong nhiệm vụ (gió là kịch bản, chưa chốt mức).
+- Kiểm tra lại dư lượng cánh lái độ cao ở 20,72 kg (vị trí trọng tâm khi lắp hệ nguồn) và cỡ pin nhiên liệu so với vận tốc hành trình.
 - Bộ điều khiển riêng của nghiên cứu (bộ điều khiển ở trên chỉ để so sánh).

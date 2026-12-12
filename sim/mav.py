@@ -25,6 +25,20 @@ def load_params(path):
     P = {}
     for sec in d.values():
         P.update(sec)
+    P["AR"] = P["b"] ** 2 / P["S"]
+    return inertia_terms(P)
+
+
+def with_mass(P, m_add, k_J):
+    """Lựa chọn I2: cộng khối lượng hệ nguồn m_add và nhân mô men quán tính với k_J (docs/LUA_CHON.md mục I)."""
+    Q = dict(P)
+    Q["mass"] = P["mass"] + m_add
+    for k in ("Jx", "Jy", "Jz", "Jxz"):
+        Q[k] = P[k] * k_J
+    return inertia_terms(Q)
+
+
+def inertia_terms(P):
     Jx, Jy, Jz, Jxz = P["Jx"], P["Jy"], P["Jz"], P["Jxz"]
     G = Jx * Jz - Jxz ** 2                                   # BM tr.38
     P["G1"] = Jxz * (Jx - Jy + Jz) / G
@@ -35,7 +49,6 @@ def load_params(path):
     P["G6"] = Jxz / Jy
     P["G7"] = ((Jx - Jy) * Jx + Jxz ** 2) / G
     P["G8"] = Jx / G
-    P["AR"] = P["b"] ** 2 / P["S"]
     return P
 
 

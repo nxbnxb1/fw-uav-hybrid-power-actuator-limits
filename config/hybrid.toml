@@ -17,7 +17,7 @@ n_p = 2                 # THIẾT KẾ
 soc0 = 0.8              # THIẾT KẾ
 soc_min = 0.3           # THIẾT KẾ (bài 13 giữ dự trữ 30 %)
 soc_max = 0.9           # bài 37, cửa sổ 0.4-0.9 (cận trên)
-i_dis_max_C = 10.0      # THIẾT KẾ
+i_dis_max_C = 30.4      # 70 A liên tục / 2,3 Ah, datasheet A123 ANR26650M1A (2009); cell của Tremblay-Dessaint khớp datasheet này (3,3 V, 2,3 Ah, 10 mΩ)
 i_chg_max_C = 2.0       # bài 19, 21, 22 (sạc 2C)
 
 [fuel_cell]             # Horizon H-500 (sổ tay FCS-C500 V1.1); xem sim/fuel_cell.py, docs/MODEL.md 3.2
@@ -49,3 +49,13 @@ idling_uV_per_h = 8.662
 load_change_uV_per_cycle = 0.4185
 high_power_uV_per_h = 10.00
 k_road = 1.72
+
+[mass]
+# Lựa chọn I2: khối lượng máy bay = 11 kg của BM + khối lượng hệ nguồn. Mỗi linh kiện ghi nguồn.
+m_fc_stack = 2.52       # kg, H-500 kèm quạt và vỏ, sổ tay H-500 tr.15
+m_fc_ctrl = 0.40        # kg, bộ điều khiển H-500, sổ tay tr.15
+m_h2_tank = 3.8         # kg, bình Type III chứa 500 g H2 ở 5000 psi (đã gồm H2) của Ion Tiger, slide NRL 2019 tr.7
+m_cell = 0.070          # kg mỗi cell (nhân với n_s x n_p của [battery]), datasheet A123 ANR26650M1A; chưa tính dây và mạch bảo vệ
+m_sc_module = 0.279     # kg mỗi module Yunasko (nhân với n_s của [supercap]), bài 1 Hình 5
+m_dcdc = 0.62           # kg, bộ quản lý công suất (các DC/DC) của UAV lai chủ động EAV-2 (18,5 kg, đỉnh 1 kW), bài 13 tr.3168
+k_J = 1.44              # hệ số nhân mô men quán tính BM; SIÊU THAM SỐ [1, m/11 = 1.88]: 1 = mọi khối lượng thêm đặt tại trọng tâm; 1,88 = khối lượng thêm phân bố giống khung (quán tính tỉ lệ khối lượng); 1,44 giữa khoảng

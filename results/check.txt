@@ -1,19 +1,20 @@
-Trim (cân bằng) của BM Aerosonde (bay bằng, V_bus = 44.4 V)
+Trim (cân bằng) của BM Aerosonde + hệ nguồn: 20.72 kg (thêm 9.72 kg), quán tính x 1.44; bay bằng, V_bus = 44.4 V
 Va[m/s] alpha[độ] de[độ] dt[-] T[N] P_motor[W] i_motor[A] phần_dư
-  18.0      7.80  -20.81  0.576   7.0       194       7.6 1.3e-14
-  20.0      5.85  -15.42  0.630   7.6       233       8.3 1.3e-15
-  22.0      4.41  -11.41  0.686   8.5       284       9.3 4.9e-15
-  25.0      2.85   -7.10  0.774  10.3       382      11.1 8.3e-15
-  28.0      1.76   -4.10  0.864  12.5       509      13.3 7.1e-15
-  30.0      1.21   -2.57  0.925  14.2       611      14.9 2.1e-14
+  20.0     12.88  -34.38  0.692  13.3       373      12.1 1.6e-01
+  22.0     10.47  -28.19  0.727  12.5       387      12.0 8.2e-15
+  25.0      7.56  -20.15  0.801  13.2       465      13.1 5.5e-15
+  28.0      5.53  -14.52  0.882  14.6       577      14.7 1.8e-15
+  30.0      4.49  -11.66  0.939  15.9       671      16.1 8.0e-15
 
 Nhiệm vụ vòng kín (200 s)
-cuối: h 200.0 m, Va 30.00 m/s, hướng bay 90.0 độ
-|de| lớn nhất 21.7 độ, |da| lớn nhất 18.5 độ
-thời gian ở giới hạn cánh lái độ cao 0.23 s, giới hạn cánh liệng 0.24 s, giới hạn tốc độ lệch cánh lái độ cao 0.31 s
-thời gian ga bị cắt do giới hạn công suất 0.00 s
-thời gian lệnh ga bằng 1 0.02 s
-công suất FC 343..484 W, |dI_fc/dt| lớn nhất 4.38 A/s
-công suất ắc quy -113..741 W, SOC 0.8000 -> 0.7535
-công suất SC -182..947 W, V_sc 30.1..45.0 V
-tải không đáp ứng được (SC ở giới hạn) 0.00 s, H2 đã dùng 1.57 g
+cuối: h 198.4 m, Va 30.26 m/s, hướng bay 90.0 độ
+|de| lớn nhất 27.5 độ, |da| lớn nhất 27.5 độ
+thời gian ở giới hạn cánh lái độ cao 86.15 s, giới hạn cánh liệng 0.30 s, giới hạn tốc độ lệch cánh lái độ cao 57.85 s
+giới hạn tốc độ lệch cánh liệng 0.29 s, giới hạn tốc độ thay đổi ga 38.38 s
+góc tấn -6.3..11.8 độ, ngoài bao bay F1 2.03 s; |góc nghiêng| lớn nhất 44.5 độ
+thời gian ga bị cắt do giới hạn công suất 38.45 s
+thời gian lệnh ga bằng 1 50.95 s
+công suất FC 431..484 W, |dI_fc/dt| lớn nhất 4.18 A/s
+công suất ắc quy -43..983 W, SOC 0.8000 -> 0.7121
+công suất SC -261..650 W, V_sc 25.0..45.0 V
+tải không đáp ứng được (SC ở giới hạn) 0.00 s, H2 đã dùng 1.71 g

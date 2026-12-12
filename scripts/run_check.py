@@ -9,9 +9,9 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from sim.mav import load_params, rk4, forces_moments
+from sim.mav import load_params, with_mass, rk4, forces_moments
 from sim.trim import trim
-from sim.actuators import Surfaces
+from sim.actuators import Surfaces, Throttle
 from sim.autopilot import Autopilot
 from sim.battery import Battery, BatteryParams
 from sim.fuel_cell import FuelCell, FuelCellParams
@@ -27,11 +27,15 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 P = load_params(os.path.join(ROOT, "config/aerosonde.toml"))
 with open(os.path.join(ROOT, "config/hybrid.toml"), "rb") as f:
     H = tomllib.load(f)
+Mm = H["mass"]
+m_add = (Mm["m_fc_stack"] + Mm["m_fc_ctrl"] + Mm["m_h2_tank"] + Mm["m_cell"] * H["battery"]["n_s"] * H["battery"]["n_p"]
+         + Mm["m_sc_module"] * H["supercap"]["n_s"] + Mm["m_dcdc"])
+P = with_mass(P, m_add, Mm["k_J"])                         # lựa chọn I2
 
 # ---- bảng trim ------------------------------------------------------------------
-lines = ["Trim (cân bằng) của BM Aerosonde (bay bằng, V_bus = 44.4 V)",
+lines = [f"Trim (cân bằng) của BM Aerosonde + hệ nguồn: {P['mass']:.2f} kg (thêm {m_add:.2f} kg), quán tính x {Mm['k_J']:.2f}; bay bằng, V_bus = 44.4 V",
          "Va[m/s] alpha[độ] de[độ] dt[-] T[N] P_motor[W] i_motor[A] phần_dư"]
-for Va in [18, 20, 22, 25, 28, 30]:
+for Va in [20, 22, 25, 28, 30]:
     t = trim(P, Va)
     a = t["aux"]
     lines.append(f"{Va:6.1f} {np.degrees(a['alpha']):9.2f} {np.degrees(t['u'][0]):7.2f} {t['u'][3]:6.3f} "
@@ -54,26 +58,26 @@ t0 = trim(P, 25.0)
 x = t0["x"].copy()
 fc.i = fc.i_cmd = fc.current_for_power(t0["aux"]["V_in"] * t0["aux"]["i_m"] / bus["eta_conv"])
 A = P
-act = Surfaces(np.radians(A["delta_max_deg"]), np.radians(A["rate_max_deg_s"]), A["tau_servo"], t0["u"][:3])
-ap = Autopilot(P, t0, dict(phi_max=np.radians(30), theta_max=np.radians(15)))   # giới hạn lệnh THIẾT KẾ
-
 dt, Tend = 0.01, 200.0
+act = Surfaces(np.radians(A["delta_max_deg"]), np.radians(A["rate_max_deg_s"]), A["delay_servo"], dt, t0["u"][:3])
+thr = Throttle(A["throttle_slew"], A["throttle_min"], A["throttle_max"], dt, t0["u"][3])
+ap = Autopilot(P, t0, dict(phi_max=np.radians(A["phi_max_deg"]), theta_max=np.radians(A["theta_max_deg"])))   # bao bay F1
 N = int(Tend / dt)
 log = {k: np.zeros(N) for k in ["t", "h", "Va", "chi", "phi", "de", "da", "dt_cmd", "dt_app", "P_mot",
-                                 "P_fc", "P_b", "P_sc", "i_fc", "soc", "v_sc", "sat_e", "sat_a", "rate_e", "short"]}
+                                 "P_fc", "P_b", "P_sc", "i_fc", "soc", "v_sc", "sat_e", "sat_a", "rate_e", "rate_a", "rate_t", "alpha", "short"]}
 aux = t0["aux"]
 for k in range(N):
     t = k * dt
     cmd = dict(h=100.0 if t < 20 else 200.0, Va=25.0 if t < 100 else 30.0,
                chi=0.0 if t < 140 else np.pi / 2)
     u_cmd, _ = ap(x, aux, cmd, dt)
-    d_surf = act.step(u_cmd[:3], dt)
+    d_surf = act.step(u_cmd[:3])
+    dth = thr.step(u_cmd[3])
     # ga bị giới hạn công suất: mức ga lớn nhất mà công suất động cơ vừa với khả năng cấp của các nguồn
     i_fc_req, p_b_cmd = ems.update(aux["V_in"] * max(aux["i_m"], 0.0) + bus["p_avionics"], dt)
     p_avail, _ = pt.bus_power_available(dt, p_b_cmd)
     p_avail = min(p_avail, sum(pt.bat_power_limits()[1:]) * bus["eta_conv"] + bus["eta_conv"] * fc.power()
                   + bus["eta_conv"] * sc.power_limits(dt)[1])
-    dth = u_cmd[3]
 
     def p_motor(d):
         _, a_ = forces_moments(P, x, (d_surf[0], d_surf[1], d_surf[2], d), bus["V_bus"])
@@ -84,6 +88,7 @@ for k in range(N):
             mid = 0.5 * (lo + hi)
             lo, hi = (mid, hi) if p_motor(mid) + bus["p_avionics"] <= p_avail else (lo, mid)
         dth = lo
+    thr.d = dth                                       # ga thực tế là trạng thái của khâu giới hạn tốc độ ga
     delta = (d_surf[0], d_surf[1], d_surf[2], dth)
     _, aux = forces_moments(P, x, delta, bus["V_bus"])
     p_load = aux["V_in"] * aux["i_m"] + bus["p_avionics"]
@@ -93,7 +98,7 @@ for k in range(N):
                      ("de", d_surf[0]), ("da", d_surf[1]), ("dt_cmd", u_cmd[3]), ("dt_app", dth),
                      ("P_mot", aux["V_in"] * aux["i_m"]), ("P_fc", r["p_fc"]), ("P_b", r["p_b"]),
                      ("P_sc", r["p_sc"]), ("i_fc", r["i_fc"]), ("soc", r["soc"]), ("v_sc", r["v_sc"]),
-                     ("sat_e", act.sat_pos[0]), ("sat_a", act.sat_pos[1]), ("rate_e", act.sat_rate[0]),
+                     ("sat_e", act.sat_pos[0]), ("sat_a", act.sat_pos[1]), ("rate_e", act.sat_rate[0]), ("rate_a", act.sat_rate[1]), ("rate_t", thr.sat_rate), ("alpha", aux["alpha"]),
                      ("short", r["short"])]:
         log[key][k] = val
 
@@ -103,6 +108,10 @@ lines += ["", "Nhiệm vụ vòng kín (200 s)",
           f"|de| lớn nhất {np.degrees(np.max(np.abs(L['de']))):.1f} độ, |da| lớn nhất {np.degrees(np.max(np.abs(L['da']))):.1f} độ",
           f"thời gian ở giới hạn cánh lái độ cao {np.sum(L['sat_e']) * dt:.2f} s, giới hạn cánh liệng {np.sum(L['sat_a']) * dt:.2f} s, "
           f"giới hạn tốc độ lệch cánh lái độ cao {np.sum(L['rate_e']) * dt:.2f} s",
+          f"giới hạn tốc độ lệch cánh liệng {np.sum(L['rate_a']) * dt:.2f} s, giới hạn tốc độ thay đổi ga {np.sum(L['rate_t']) * dt:.2f} s",
+          f"góc tấn {np.degrees(L['alpha'].min()):.1f}..{np.degrees(L['alpha'].max()):.1f} độ, ngoài bao bay F1 "
+          f"{np.sum((L['alpha'] < np.radians(A['alpha_min_deg'])) | (L['alpha'] > np.radians(A['alpha_max_deg']))) * dt:.2f} s; "
+          f"|góc nghiêng| lớn nhất {np.degrees(np.max(np.abs(L['phi']))):.1f} độ",
           f"thời gian ga bị cắt do giới hạn công suất {np.sum(L['dt_app'] < L['dt_cmd'] - 1e-6) * dt:.2f} s",
           f"thời gian lệnh ga bằng 1 {np.sum(L['dt_cmd'] >= 1 - 1e-9) * dt:.2f} s",
           f"công suất FC {L['P_fc'].min():.0f}..{L['P_fc'].max():.0f} W, |dI_fc/dt| lớn nhất {np.max(np.abs(np.diff(L['i_fc']))) / dt:.2f} A/s",
@@ -123,7 +132,7 @@ ax[1].plot(t, L["Va"]); ax[1].set_ylabel("Va [m/s]")
 ax[2].plot(t, np.degrees(L["de"]), label="de"); ax[2].plot(t, np.degrees(L["da"]), label="da")
 ax[2].axhline(A["delta_max_deg"], ls="--", c="k", lw=.7); ax[2].axhline(-A["delta_max_deg"], ls="--", c="k", lw=.7)
 ax[2].set_ylabel("cánh lái [độ]"); ax[2].legend()
-ax[3].plot(t, L["dt_cmd"], label="lệnh"); ax[3].plot(t, L["dt_app"], label="thực tế"); ax[3].set_ylabel("ga"); ax[3].legend()
+ax[3].plot(t, L["dt_cmd"], label="lệnh của bộ lái"); ax[3].plot(t, L["dt_app"], label="thực tế (giới hạn tốc độ + công suất)"); ax[3].set_ylabel("ga"); ax[3].legend()
 ax[4].plot(t, L["P_mot"], label="động cơ"); ax[4].plot(t, L["P_fc"], label="FC"); ax[4].plot(t, L["P_b"], label="ắc quy")
 ax[4].plot(t, L["P_sc"], label="SC"); ax[4].set_ylabel("công suất [W]"); ax[4].legend(); ax[4].set_xlabel("t [s]")
 fig.tight_layout()
