@@ -25,7 +25,7 @@ python scripts/run_check.py
 
 ## Nguyên tắc
 - Tài liệu chỉ được trích dẫn sau khi đã đọc toàn văn, và chỉ cho đúng nội dung có trong đó.
-- Mọi giá trị cấu hình đều ghi nguồn, hoặc ghi rõ là THIẾT KẾ (lựa chọn của nghiên cứu này).
+- Mọi giá trị cấu hình đều ghi nguồn và lý do; giá trị chưa chọn được là siêu tham số có khoảng và lý do (xem dưới).
 - Mọi kết quả trong repo đều do code trong repo tạo ra.
 
 ## Nguồn chính
@@ -35,8 +35,14 @@ python scripts/run_check.py
 - L. Zubieta, R. Bonert, IEEE Trans. Ind. Appl. 36 (2000) 199–205 (mô hình siêu tụ).
 - P. Thounthong, S. Raël, B. Davat, J. Power Sources 193 (2009) 376–385 (giới hạn của các nguồn trong hệ lai).
 
+## Quy tắc chọn mô hình và tham số
+- Mọi lựa chọn (dạng mô hình, cấu hình, giá trị tham số) phải có **nguồn đã đọc toàn văn** và **lý do** vì sao hợp với bài toán này. Không chọn bừa, không lấy giá trị "cho chạy được".
+- Khi các nguồn không đủ để chọn một giá trị, giá trị đó là **siêu tham số**: ghi khoảng giá trị, lý do của từng đầu khoảng (lấy từ nguồn), và kết quả phải khảo sát trên cả khoảng.
+- Giá trị quy đổi từ hệ khác (khác cỡ, khác loại) phải ghi cách quy đổi và coi là giả thiết của nhóm.
+- Các lựa chọn đang chờ chốt và đã chốt: [docs/LUA_CHON.md](docs/LUA_CHON.md). Trong `config/`, mỗi giá trị ghi nguồn + lý do, hoặc ghi `SIÊU THAM SỐ [min, max]` kèm lý do của khoảng.
+
 ## Quy ước làm việc chung
 - Viết commit, tài liệu và chú thích bằng tiếng Việt có dấu.
 - `git pull --rebase` trước khi push; không force-push, không sửa lại các commit đã đẩy lên.
 - Thêm tài liệu mới: đánh số tiếp theo số cuối trong [docs/LITERATURE.md](docs/LITERATURE.md), ghi DOI, chỉ trích dẫn sau khi đã đọc toàn văn.
-- Thêm hay đổi một giá trị trong `config/`: ghi nguồn (số bài, số phương trình/bảng) hoặc ghi THIẾT KẾ.
+- Thêm hay đổi một giá trị trong `config/`: ghi nguồn (số bài, số phương trình/bảng) và lý do, theo quy tắc ở trên.

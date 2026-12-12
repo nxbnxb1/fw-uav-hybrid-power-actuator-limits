@@ -1,71 +1,125 @@
 # Các lựa chọn cần nhóm chốt cho mô hình động học
 
-Mỗi phương án đều có nguồn đã đọc toàn văn (danh mục ở [LITERATURE.md](LITERATURE.md) mục 4). Code hiện tại dùng giá trị THIẾT KẾ tạm thời (±25°, 60°/s, trễ bậc nhất 0,05 s) cho đến khi nhóm chốt.
+Quy tắc chọn (xem thêm README, mục "Quy tắc chọn mô hình và tham số"):
+1. Mỗi lựa chọn phải có **nguồn** đã đọc toàn văn và **lý do** vì sao hợp với bài toán này (máy bay Aerosonde 11 kg, hệ FC + ắc quy + siêu tụ). Không chọn bừa.
+2. Nếu các nguồn không đủ để chọn một giá trị, giá trị đó thành **siêu tham số**: ghi khoảng giá trị, lý do của hai đầu khoảng (lấy từ nguồn), và kết quả phải được khảo sát trên cả khoảng chứ không chỉ một điểm.
+3. Lựa chọn đã chốt được ghi vào cột "Đã chốt" kèm ngày và người chốt; code và config đổi theo.
 
-**Lưu ý chung:** không nguồn nào đo servo trên máy bay cỡ 11 kg như Aerosonde. Máy bay gần cỡ nhất là eSPAARO (≈20 kg, sải cánh 3,66 m) trong bài của Simmons và cộng sự (2023). Các nguồn còn lại đo trên UAV 1–5 kg hoặc trên cánh thử trong ống khí động.
+Danh mục nguồn: [LITERATURE.md](LITERATURE.md). "BM" = sách Beard & McLain; số bài = số tài liệu của nhóm.
+
+**Lưu ý chung:** không nguồn nào đo servo hay hệ nguồn trên đúng máy bay cỡ 11 kg như Aerosonde. Máy bay gần cỡ nhất có số đo servo là eSPAARO (≈20 kg, sải cánh 3,66 m; Simmons 2023). Hệ nguồn lai đã bay thật gần nhất là Grob G109 6,5 kg (bài 1, 43, 45).
+
+---
 
 ## A. Giới hạn góc lệch cánh lái
 
-| Mã | Giá trị | Nguồn | Ghi chú |
-|---|---|---|---|
-| A1 | ±25° cho cả cánh lái độ cao, cánh liệng, cánh lái hướng | Dorobantu et al. 2013, tr.7 (Ultra Stick 25e, 2 kg); cùng giá trị ±0,436 rad trong mô phỏng UMN (Murch 2011) | ghi rõ bằng chữ trong bài |
-| A2 | cánh liệng ±27° | Simmons et al. 2023, Hình 17 (eSPAARO, 20 kg) | đọc từ đồ thị; không có số cho cánh lái độ cao và hướng |
-| A3 | cánh liệng ±25°, cánh lái hướng ±30° | Steffensen et al. 2024, Hình 18–19 (Mini Talon, 1–2 kg) | đọc từ đồ thị (đường "50 % giới hạn") |
+| Mã | Giá trị | Nguồn | Lý do nên chọn | Điểm yếu |
+|---|---|---|---|---|
+| A1 | ±25° cho cả 3 cánh lái | Dorobantu 2013 tr.7 (ghi bằng chữ); Murch 2011 (±0,436 rad) | giá trị duy nhất được ghi rõ bằng chữ; hai nguồn độc lập trùng nhau | đo trên UAV 2 kg |
+| A2 | cánh liệng ±27° | Simmons 2023 Hình 17 | máy bay gần cỡ nhất (20 kg) | đọc từ đồ thị; không có cánh lái độ cao, hướng |
+| A3 | cánh liệng ±25°, cánh lái hướng ±30° | Steffensen 2024 Hình 18–19 | có tách theo từng mặt cánh | đọc từ đồ thị; UAV 1–2 kg |
+
+Nếu không chọn được → **siêu tham số** δ_max ∈ [25°, 30°] (hai đầu là giá trị nhỏ nhất và lớn nhất trong các nguồn trên).
 
 ## B. Động học servo và giới hạn tốc độ lệch
 
-| Mã | Mô hình | Giá trị | Nguồn | Ghi chú |
+| Mã | Mô hình | Giá trị | Nguồn | Lý do nên chọn | Điểm yếu |
+|---|---|---|---|---|---|
+| B1 | giới hạn tốc độ + trễ thuần | 178 ± 21 độ/s, trễ 0,046 s (khi bay) | Simmons 2023 Bảng 4 | máy bay gần cỡ nhất; đo **khi bay** (có tải khí động); tác giả khuyên dạng này vì servo điện đáp ứng hình thang | chỉ đo cánh liệng; không nêu loại servo |
+| B2 | bậc hai + trễ | ω 50,27 rad/s, ζ 0,80, trễ 0,05 s | Dorobantu 2013 tr.18, Bảng 4 | tuyến tính, tiện thiết kế bộ điều khiển; đo khi bay | UAV 2 kg; trễ đã "hấp thụ" giới hạn tốc độ nên **không** có giới hạn tốc độ riêng — không thể hiện được bão hòa tốc độ |
+| B3 | bậc hai + trễ theo loại servo | MS320: ω0 46,4 rad/s, ζ 0,77, trễ 0,032 s; M5252H: ω0 88,1, ζ 0,75, 0,028 s | Steffensen 2024 Bảng 3 | đo trực tiếp góc mặt cánh khi bay, có nhiều loại servo | UAV 1–2 kg; không có giới hạn tốc độ (chỉ số không tải của nhà sản xuất) |
+| B4 | phi tuyến đầy đủ (trễ chết, bậc nhất, giới hạn gia tốc, tốc độ, khe hở, góc) | 4,3 ms; 25 Hz; 79 540 độ/s²; 1129 độ/s; khe hở 1° | Tang 2021 Bảng 1 | cấu trúc đầy đủ nhất | cánh thử ống khí động, tải gần như bằng 0; giới hạn gia tốc phụ thuộc quán tính của cánh nhỏ đó |
+| B1+B3 | phần tuyến tính của B3 + giới hạn tốc độ và trễ của B1 | như trên | Simmons 2023 + Steffensen 2024 | vừa có động học tuyến tính vừa có bão hòa tốc độ đo khi bay | ghép hai nguồn, phải nêu rõ trong bài |
+
+Nếu không chọn được giá trị tốc độ → **siêu tham số** giới hạn tốc độ lệch ∈ [75, 235] độ/s: đầu dưới = quy tắc "giữ dưới 10 % tốc độ không tải" của Steffensen 2024 áp cho servo MS320 (750 độ/s); đầu trên = giá trị trên mặt đất (không tải khí động) của Simmons 2023. Trễ ∈ [0,03; 0,07] s (Steffensen 2024 đến Simmons 2023 trên mặt đất).
+
+Ghi chú: giới hạn tốc độ lệch là đại lượng chính của nghiên cứu, nên dù chọn một giá trị danh định vẫn nên khảo sát độ nhạy theo khoảng trên.
+
+## C. Ga
+
+| Mã | Giá trị | Nguồn | Lý do nên chọn | Điểm yếu |
 |---|---|---|---|---|
-| B1 | giới hạn tốc độ + trễ thuần | 178 ± 21 độ/s, trễ 0,046 s (đo khi bay); trên mặt đất 235 độ/s, 0,068 s | Simmons et al. 2023, Bảng 4 | máy bay gần cỡ nhất (20 kg); tác giả coi đây là mô hình nên dùng; chỉ đo cánh liệng; khi bay chậm hơn trên mặt đất do tải khí động |
-| B2 | bậc hai + trễ | ω = 50,27 rad/s, ζ = 0,80, trễ 0,05 s | Dorobantu et al. 2013, tr.18, Bảng 4 | UAV 2 kg; khớp trên dữ liệu bay; tác giả nói độ trễ đã "hấp thụ" ảnh hưởng của giới hạn tốc độ, nên không cộng thêm giới hạn tốc độ riêng |
-| B3 | bậc hai + trễ, theo từng loại servo | MS320: ω0 46,4 rad/s, ζ 0,77, trễ 0,032 s; M5252H: ω0 88,1 rad/s, ζ 0,75, trễ 0,028 s (đo khi bay) | Steffensen et al. 2024, Bảng 3 | UAV 1–2 kg; không đo giới hạn tốc độ, chỉ có số không tải của nhà sản xuất (750 / 1200 độ/s) |
-| B4 | phi tuyến đầy đủ: trễ chết → bậc nhất → giới hạn gia tốc → giới hạn tốc độ → khe hở → giới hạn góc | trễ 4,3 ms, cắt 25 Hz, gia tốc 79 540 độ/s², tốc độ 1129 độ/s (339 độ/s với bước nhỏ 7°), khe hở 1° | Tang et al. 2021, Hình 7, Bảng 1 | cánh thử trong ống khí động, tải gần như không đáng kể; giới hạn gia tốc phụ thuộc quán tính của cánh nhỏ đó |
-| B1 + B3 | tổ hợp: phần tuyến tính của B3 + giới hạn tốc độ và trễ của B1 | — | Simmons 2023 + Steffensen 2024 | ghép hai nguồn, phải ghi rõ trong bài là lựa chọn của nhóm |
-
-Thêm (chỉ định tính): Widodo et al. 2024 (mô phỏng) cho thấy mô men bản lề tăng theo V² làm servo chậm hơn; không có số dùng được cho 11 kg.
-
-## C. Ga (throttle)
-
-| Mã | Giá trị | Nguồn |
-|---|---|---|
-| C1 | chỉ giới hạn 0 ≤ δ_t ≤ 1 | BM tr.55 |
-| C2 | 0 ≤ δ_t ≤ 1 và giới hạn tốc độ thay đổi ga 0,3 /s | BM tr.55 + tham số PX4 `FW_THR_SLEW_MAX = 0.3` dùng khi bay thử hệ lai trong luận án Gong (bài 43, Phụ lục K, tr.257) |
+| C1 | chỉ 0 ≤ δ_t ≤ 1 | BM tr.55 | đúng mô hình gốc | bỏ qua giới hạn tốc độ thay đổi ga có trên máy bay thật |
+| C2 | 0 ≤ δ_t ≤ 1 và tốc độ thay đổi ga ≤ 0,3 /s | BM tr.55 + tham số PX4 `FW_THR_SLEW_MAX = 0.3` khi bay thử hệ lai (bài 43, Phụ lục K, tr.257) | giá trị thật dùng trên UAV FC/ắc quy/SC đã bay | là tham số cấu hình phần mềm của một chuyến bay, không phải giới hạn vật lý |
 
 ## D. Giới hạn tốc độ tăng dòng pin nhiên liệu
 
-| Mã | Giá trị (mỗi stack FLY-150, 10 A định mức) | Nguồn |
-|---|---|---|
-| D1 | 0,1 × dòng định mức mỗi giây = 1 A/s | quy đổi từ 4 A/s cho stack ≈0,5 kW, 12,5 V mà bài 44 trích dẫn |
-| D2 | 0,2 × dòng định mức mỗi giây = 2 A/s | quy đổi từ ±40 A/s cho hệ 8 kW, 0–200 A của bài 37 (UAV cánh bằng) |
+| Mã | Giá trị (mỗi stack FLY-150, 10 A định mức) | Nguồn | Lý do nên chọn | Điểm yếu |
+|---|---|---|---|---|
+| D1 | 0,1 × định mức /s = 1 A/s | quy đổi từ 4 A/s cho stack ≈0,5 kW, 12,5 V mà bài 44 trích | stack cỡ công suất gần nhất (0,5 kW) | quy đổi theo dòng định mức là giả thiết |
+| D2 | 0,2 × định mức /s = 2 A/s | quy đổi từ ±40 A/s cho hệ 8 kW, 0–200 A của bài 37 | bài duy nhất cho UAV cánh bằng | hệ lớn hơn 13 lần |
 
-Bài 43 (stack FLY-150 thật) không đo giới hạn A/s; cả hai phương án đều là quy đổi.
+Bài 43 (stack FLY-150 thật) không đo giới hạn A/s. Nếu không chọn được → **siêu tham số** ∈ [1, 2] A/s mỗi stack.
 
 ## E. Cấu hình hệ nguồn
 
-| Mã | Cấu hình | Nguồn | Hệ quả |
-|---|---|---|---|
-| E1 | chủ động hoàn toàn (mỗi nguồn một DC/DC) | bài 11, 13, 44 | điều khiển được việc chia công suất giữa các nguồn |
-| E2 | thụ động (nối thẳng bus, diode cho FC) | bài 1, 43, 45 (phần cứng đã bay thật) | công suất tự chia theo điện áp, không có biến điều khiển chia công suất |
-| E3 | bán chủ động (chỉ một nguồn có DC/DC) | bài 11 | trung gian |
+| Mã | Cấu hình | Nguồn | Lý do nên chọn | Điểm yếu |
+|---|---|---|---|---|
+| E1 | chủ động hoàn toàn (mỗi nguồn một DC/DC) | bài 11, 13, 44 | có biến điều khiển chia công suất → bài toán tối ưu có nghĩa; giới hạn từng nguồn đặt được độc lập | thêm khối lượng và tổn hao bộ biến đổi (η ≈ 0,95, bài 13, 38); bài 11 nêu hỏng DC/DC là nguyên nhân hỏng chính |
+| E2 | thụ động (nối thẳng bus) | bài 1, 43, 45 | đúng phần cứng đã bay thật, có số liệu đối chiếu | không điều khiển được chia công suất → chỉ còn điều khiển bay |
+| E3 | bán chủ động (một nguồn có DC/DC) | bài 11 | trung gian về khối lượng và khả năng điều khiển | chưa có bài nào trong danh mục cho số liệu UAV cánh bằng |
 
-## F. Giới hạn bao bay (ràng buộc trạng thái)
+## F. Giới hạn bao bay
 
-| Mã | Giá trị | Nguồn |
-|---|---|---|
-| F1 | góc tấn α −5…16°, góc nghiêng ±45°, góc chúc ngóc ±20° | bài 37 (UAV cánh bằng, Bảng 3) |
-| F2 | không ràng buộc riêng, chỉ dừng khi \|θ\| > 80° (giới hạn của mô hình góc Euler) | BM |
+| Mã | Giá trị | Nguồn | Lý do nên chọn | Điểm yếu |
+|---|---|---|---|---|
+| F1 | α −5…16°, góc nghiêng ±45°, góc chúc ngóc ±20° | bài 37 Bảng 3 | bài UAV cánh bằng duy nhất có số | không phải Aerosonde |
+| F2 | không ràng buộc riêng (chỉ dừng khi \|θ\| > 80°) | BM | không thêm giả thiết | bộ điều khiển có thể đưa máy bay ra ngoài vùng mô hình khí động tin cậy |
+
+Ghi chú: mô hình C_L của BM chuyển sang tấm phẳng quanh α₀ = 0,47 rad (27°), nên F1 (α ≤ 16°) nằm trong vùng tuyến tính.
 
 ## G. Gió
 
-| Mã | Giá trị | Nguồn |
-|---|---|---|
-| G1 | Dryden, độ cao thấp, nhẹ: σ_u = σ_v = 1,06 m/s, σ_w = 0,7 m/s, L_u = L_v = 200 m, L_w = 50 m | BM Bảng 4.1 |
-| G2 | Dryden, độ cao thấp, vừa: σ_u = σ_v = 2,12 m/s, σ_w = 1,4 m/s | BM Bảng 4.1 |
-| G1 + G2 | dùng cả hai làm hai kịch bản | BM Bảng 4.1 |
+| Mã | Giá trị | Nguồn | Lý do |
+|---|---|---|---|
+| G1 | Dryden độ cao thấp, nhẹ: σ_u = σ_v = 1,06, σ_w = 0,7 m/s; L_u = L_v = 200 m, L_w = 50 m | BM Bảng 4.1 (theo MIL-F-8785C) | trường hợp thường |
+| G2 | Dryden độ cao thấp, vừa: σ_u = σ_v = 2,12, σ_w = 1,4 m/s | BM Bảng 4.1 | bài 43 cho thấy gió giật đẩy ga lên 100 % → kịch bản gây bão hòa |
+| G1+G2 | cả hai làm hai kịch bản | BM Bảng 4.1 | so sánh được mức nhiễu |
 
 ## H. Biểu diễn góc
 
-| Mã | Cách | Nguồn |
-|---|---|---|
-| H1 | góc Euler (như hiện tại), dừng nếu \|θ\| > 80° | BM Eq. 3.13–3.16 |
-| H2 | quaternion | BM khuyên dùng khi mô phỏng (tr.32, 39); phương trình ở BM Phụ lục B (chưa đọc, sẽ đọc nếu chọn) |
+| Mã | Cách | Nguồn | Lý do nên chọn | Điểm yếu |
+|---|---|---|---|---|
+| H1 | góc Euler, dừng khi \|θ\| > 80° | BM Eq. 3.13–3.16 | đơn giản, đã chạy | suy biến ở θ = ±90° |
+| H2 | quaternion | BM tr.32, 39 (khuyên dùng khi mô phỏng); phương trình ở BM Phụ lục B | không suy biến | cần đọc thêm Phụ lục B |
+
+## I. Khối lượng và quán tính máy bay
+
+| Mã | Giá trị | Nguồn | Lý do nên chọn | Điểm yếu |
+|---|---|---|---|---|
+| I1 | giữ 11 kg và quán tính BM | BM Bảng E.1 | giữ nguyên bộ tham số đã công bố; coi hệ nguồn lai thay cho động cơ + ắc quy có sẵn | không phản ánh khối lượng hệ nguồn |
+| I2 | 11 kg + khối lượng hệ nguồn | khối lượng linh kiện: stack FLY-150 320 g, module SC 279 g (bài 43); ắc quy theo cấu hình chọn | sát thực tế hơn | phần quán tính tăng thêm phải tự tính (vị trí đặt linh kiện), không có nguồn |
+
+## J. Số stack pin nhiên liệu
+
+Trim của mô hình (do code tạo ra, `results/check.txt`): bay bằng 25 m/s cần 382 W ở động cơ; 30 m/s cần 611 W; leo 8° ở 25 m/s cần 848 W.
+
+| Mã | Tiêu chí | Kết quả | Lý do nên chọn | Điểm yếu |
+|---|---|---|---|---|
+| J1 | FC đủ cho bay bằng ở vận tốc hành trình, ắc quy + SC cấp phần đỉnh | ở 25 m/s cần (382 + 20) / 0,95 ≈ 423 W → tối thiểu 3 stack (450 W định mức); code hiện dùng 4 (dư ≈40 %, mức dư này chưa có lý do) | cách chọn cỡ của bài 43 (FC cho hành trình, ắc quy cho leo, SC cho quá độ; luận án Hình 4.1) | phụ thuộc vận tốc hành trình chọn |
+| J2 | FC đủ cho cả leo 8° ở 25 m/s | (848 + 20) / 0,95 ≈ 914 W → 7 stack (1050 W) | ít phụ thuộc ắc quy | nặng hơn; trái với cách chọn cỡ của bài 43 |
+
+Nếu chưa chốt vận tốc hành trình → **siêu tham số** số stack ∈ {3, 4, 5}.
+
+## K. Các giá trị THIẾT KẾ còn lại trong config (cần lý do hoặc chuyển thành siêu tham số)
+
+| Tham số | Giá trị hiện tại | Lý do hiện có | Đề xuất xử lý |
+|---|---|---|---|
+| Điện áp bus V_bus | 44,4 V | bằng V_max của BM để giữ nguyên mô hình động cơ và trim đã công bố | giữ, lý do đủ |
+| Ắc quy n_s × n_p | 13s2p cell Tremblay 3,3 V / 2,3 Ah | 13 × 3,3 V ≈ điện áp bus; n_p chưa có lý do | n_p chọn theo công suất đỉnh mà ắc quy phải cấp (từ J) hoặc là siêu tham số {1, 2, 3} |
+| Dòng xả tối đa ắc quy | 10C | chưa có nguồn | cần nguồn (datasheet cell) hoặc siêu tham số |
+| Cửa sổ SOC | 0,3–0,9 | bài 13 giữ dự trữ 30 %; bài 37 dùng 0,4–0,9; bài 21 dùng 0,6–0,95; TD hợp lệ 0,2–1 | chọn một trong các bài, hoặc siêu tham số SOC_min ∈ [0,3; 0,6] |
+| SOC ban đầu | 0,8 | chưa có lý do | đặt bằng SOC_max của cửa sổ chọn (bắt đầu đầy) |
+| Số module siêu tụ | 2 nối tiếp | chưa có lý do rõ | bài 43: 1 module (7 F) đủ cho trường hợp gió, 2 module thêm ít; chọn theo năng lượng quá độ cần bù, hoặc siêu tham số {1, 2} |
+| Dải giảm dòng siêu tụ dv | 1 V | bài 44 dùng 0,5 V cho dãy 30 V | quy đổi theo tỉ lệ điện áp (≈0,8 V cho 50 V) hoặc giữ 0,5 V như bài 44 |
+| Công suất thiết bị điện tử | 20 W | chưa có nguồn | cần nguồn hoặc siêu tham số |
+| Hệ số bộ lái tự động mốc | ω_φ 12, ω_θ 15 rad/s, … | đặt cực theo BM Ch. 6 | chỉ dùng cho bộ điều khiển so sánh; ghi rõ cách chọn |
+| Quản lý năng lượng mốc | lọc tần số τ_FC 20 s, τ_b 2 s | chưa có nguồn | chỉ là bộ so sánh; thay bằng luật của bài 44 (SC giữ bus, ắc quy giữ SC, FC giữ ắc quy) nếu muốn có nguồn |
+
+---
+
+## Đã chốt
+
+| Mục | Lựa chọn | Lý do | Ngày | Người chốt |
+|---|---|---|---|---|
+| | | | | |
