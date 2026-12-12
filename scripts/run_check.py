@@ -1,6 +1,6 @@
-"""Model check: trim of the BM Aerosonde, then a closed-loop mission with the hybrid power system.
-Mission: cruise 25 m/s at 100 m, climb to 200 m, speed step to 30 m/s, 90 deg turn.
-Writes results/check.png and results/check.txt.
+"""Kiểm tra mô hình: trim (cân bằng) của BM Aerosonde, sau đó là một nhiệm vụ vòng kín với hệ thống nguồn lai.
+Nhiệm vụ: bay hành trình 25 m/s ở 100 m, lên cao 200 m, bước tốc độ lên 30 m/s, rẽ 90 độ.
+Ghi ra results/check.png và results/check.txt.
 
     python scripts/run_check.py
 """
@@ -28,16 +28,16 @@ P = load_params(os.path.join(ROOT, "config/aerosonde.toml"))
 with open(os.path.join(ROOT, "config/hybrid.toml"), "rb") as f:
     H = tomllib.load(f)
 
-# ---- trim table ---------------------------------------------------------------
-lines = ["Trim of BM Aerosonde (level flight, V_bus = 44.4 V)",
-         "Va[m/s] alpha[deg] de[deg] dt[-] T[N] P_motor[W] i_motor[A] residual"]
+# ---- bảng trim ------------------------------------------------------------------
+lines = ["Trim (cân bằng) của BM Aerosonde (bay bằng, V_bus = 44.4 V)",
+         "Va[m/s] alpha[độ] de[độ] dt[-] T[N] P_motor[W] i_motor[A] phần_dư"]
 for Va in [18, 20, 22, 25, 28, 30]:
     t = trim(P, Va)
     a = t["aux"]
     lines.append(f"{Va:6.1f} {np.degrees(a['alpha']):9.2f} {np.degrees(t['u'][0]):7.2f} {t['u'][3]:6.3f} "
                  f"{a['T']:5.1f} {a['V_in'] * a['i_m']:9.0f} {a['i_m']:9.1f} {t['residual']:.1e}")
 
-# ---- objects --------------------------------------------------------------------
+# ---- đối tượng -------------------------------------------------------------------
 b = H["battery"]
 bat = Battery(BatteryParams(b["E0"], b["R"], b["K"], b["A"], b["B"], b["Q"], b["n_s"], b["n_p"]), soc0=b["soc0"])
 fcp = H["fuel_cell"]
@@ -55,7 +55,7 @@ x = t0["x"].copy()
 fc.i = fc.i_cmd = fc.current_for_power(t0["aux"]["V_in"] * t0["aux"]["i_m"] / bus["eta_conv"])
 A = P
 act = Surfaces(np.radians(A["delta_max_deg"]), np.radians(A["rate_max_deg_s"]), A["tau_servo"], t0["u"][:3])
-ap = Autopilot(P, t0, dict(phi_max=np.radians(30), theta_max=np.radians(15)))   # DESIGN command limits
+ap = Autopilot(P, t0, dict(phi_max=np.radians(30), theta_max=np.radians(15)))   # giới hạn lệnh THIẾT KẾ
 
 dt, Tend = 0.01, 200.0
 N = int(Tend / dt)
@@ -68,7 +68,7 @@ for k in range(N):
                chi=0.0 if t < 140 else np.pi / 2)
     u_cmd, _ = ap(x, aux, cmd, dt)
     d_surf = act.step(u_cmd[:3], dt)
-    # power-limited throttle: largest throttle whose motor power fits what the sources can deliver
+    # ga bị giới hạn công suất: mức ga lớn nhất mà công suất động cơ vừa với khả năng cấp của các nguồn
     i_fc_req, p_b_cmd = ems.update(aux["V_in"] * max(aux["i_m"], 0.0) + bus["p_avionics"], dt)
     p_avail, _ = pt.bus_power_available(dt, p_b_cmd)
     p_avail = min(p_avail, sum(pt.bat_power_limits()[1:]) * bus["eta_conv"] + bus["eta_conv"] * fc.power()
@@ -98,19 +98,19 @@ for k in range(N):
         log[key][k] = val
 
 L = log
-lines += ["", "Closed-loop mission (200 s)",
-          f"final h {L['h'][-1]:.1f} m, Va {L['Va'][-1]:.2f} m/s, heading {np.degrees(L['chi'][-1]):.1f} deg",
-          f"max |de| {np.degrees(np.max(np.abs(L['de']))):.1f} deg, max |da| {np.degrees(np.max(np.abs(L['da']))):.1f} deg",
-          f"time at elevator limit {np.sum(L['sat_e']) * dt:.2f} s, aileron limit {np.sum(L['sat_a']) * dt:.2f} s, "
-          f"elevator rate limit {np.sum(L['rate_e']) * dt:.2f} s",
-          f"time throttle cut by power limit {np.sum(L['dt_app'] < L['dt_cmd'] - 1e-6) * dt:.2f} s",
-          f"time throttle command at 1 {np.sum(L['dt_cmd'] >= 1 - 1e-9) * dt:.2f} s",
-          f"FC power {L['P_fc'].min():.0f}..{L['P_fc'].max():.0f} W, max |dI_fc/dt| {np.max(np.abs(np.diff(L['i_fc']))) / dt:.2f} A/s",
-          f"battery power {L['P_b'].min():.0f}..{L['P_b'].max():.0f} W, SOC {L['soc'][0]:.4f} -> {L['soc'][-1]:.4f}",
-          f"SC power {L['P_sc'].min():.0f}..{L['P_sc'].max():.0f} W, V_sc {L['v_sc'].min():.1f}..{L['v_sc'].max():.1f} V",
-          f"unmet load (SC at limit) {np.sum(L['short'] > 1e-6) * dt:.2f} s, H2 used {fc.m_h2 * 1e3:.2f} g"]
+lines += ["", "Nhiệm vụ vòng kín (200 s)",
+          f"cuối: h {L['h'][-1]:.1f} m, Va {L['Va'][-1]:.2f} m/s, hướng bay {np.degrees(L['chi'][-1]):.1f} độ",
+          f"|de| lớn nhất {np.degrees(np.max(np.abs(L['de']))):.1f} độ, |da| lớn nhất {np.degrees(np.max(np.abs(L['da']))):.1f} độ",
+          f"thời gian ở giới hạn cánh lái độ cao {np.sum(L['sat_e']) * dt:.2f} s, giới hạn cánh liệng {np.sum(L['sat_a']) * dt:.2f} s, "
+          f"giới hạn tốc độ lệch cánh lái độ cao {np.sum(L['rate_e']) * dt:.2f} s",
+          f"thời gian ga bị cắt do giới hạn công suất {np.sum(L['dt_app'] < L['dt_cmd'] - 1e-6) * dt:.2f} s",
+          f"thời gian lệnh ga bằng 1 {np.sum(L['dt_cmd'] >= 1 - 1e-9) * dt:.2f} s",
+          f"công suất FC {L['P_fc'].min():.0f}..{L['P_fc'].max():.0f} W, |dI_fc/dt| lớn nhất {np.max(np.abs(np.diff(L['i_fc']))) / dt:.2f} A/s",
+          f"công suất ắc quy {L['P_b'].min():.0f}..{L['P_b'].max():.0f} W, SOC {L['soc'][0]:.4f} -> {L['soc'][-1]:.4f}",
+          f"công suất SC {L['P_sc'].min():.0f}..{L['P_sc'].max():.0f} W, V_sc {L['v_sc'].min():.1f}..{L['v_sc'].max():.1f} V",
+          f"tải không đáp ứng được (SC ở giới hạn) {np.sum(L['short'] > 1e-6) * dt:.2f} s, H2 đã dùng {fc.m_h2 * 1e3:.2f} g"]
 os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
-open(os.path.join(ROOT, "results/check.txt"), "w").write("\n".join(lines) + "\n")
+open(os.path.join(ROOT, "results/check.txt"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
 print("\n".join(lines))
 
 import matplotlib
@@ -122,9 +122,9 @@ ax[0].plot(t, L["h"]); ax[0].set_ylabel("h [m]")
 ax[1].plot(t, L["Va"]); ax[1].set_ylabel("Va [m/s]")
 ax[2].plot(t, np.degrees(L["de"]), label="de"); ax[2].plot(t, np.degrees(L["da"]), label="da")
 ax[2].axhline(A["delta_max_deg"], ls="--", c="k", lw=.7); ax[2].axhline(-A["delta_max_deg"], ls="--", c="k", lw=.7)
-ax[2].set_ylabel("surface [deg]"); ax[2].legend()
-ax[3].plot(t, L["dt_cmd"], label="commanded"); ax[3].plot(t, L["dt_app"], label="applied"); ax[3].set_ylabel("throttle"); ax[3].legend()
-ax[4].plot(t, L["P_mot"], label="motor"); ax[4].plot(t, L["P_fc"], label="FC"); ax[4].plot(t, L["P_b"], label="battery")
-ax[4].plot(t, L["P_sc"], label="SC"); ax[4].set_ylabel("power [W]"); ax[4].legend(); ax[4].set_xlabel("t [s]")
+ax[2].set_ylabel("cánh lái [độ]"); ax[2].legend()
+ax[3].plot(t, L["dt_cmd"], label="lệnh"); ax[3].plot(t, L["dt_app"], label="thực tế"); ax[3].set_ylabel("ga"); ax[3].legend()
+ax[4].plot(t, L["P_mot"], label="động cơ"); ax[4].plot(t, L["P_fc"], label="FC"); ax[4].plot(t, L["P_b"], label="ắc quy")
+ax[4].plot(t, L["P_sc"], label="SC"); ax[4].set_ylabel("công suất [W]"); ax[4].legend(); ax[4].set_xlabel("t [s]")
 fig.tight_layout()
 fig.savefig(os.path.join(ROOT, "results/check.png"), dpi=110)

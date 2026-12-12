@@ -1,35 +1,41 @@
-# Fixed-wing UAV with fuel cell + battery + supercapacitor under actuator limits
+# UAV cánh bằng dùng pin nhiên liệu + ắc quy + siêu tụ, có xét giới hạn cơ cấu chấp hành
 
-*Nghiên cứu tối ưu điều khiển UAV cánh bằng dùng pin nhiên liệu + ắc quy + siêu tụ, có xét giới hạn cơ cấu chấp hành (góc lệch và tốc độ lệch của cánh lái, lực đẩy, giới hạn công suất/dòng/tốc độ biến thiên của các nguồn) để hoàn thành chuyến bay mà không rơi vào bão hòa làm việc điều khiển khó khăn, không mượt.*
+## Ý tưởng
+Điều khiển tối ưu UAV cánh bằng dùng nguồn lai pin nhiên liệu (FC) + ắc quy + siêu tụ (SC), sao cho trong suốt chuyến bay mọi cơ cấu chấp hành (góc lệch và tốc độ lệch của cánh lái, ga/lực đẩy, công suất – dòng – tốc độ biến thiên dòng của từng nguồn) đều không rơi vào bão hòa, để việc điều khiển luôn mượt và chuyến bay hoàn thành.
 
-## Idea
-Optimal control of a fixed-wing UAV powered by a fuel cell, a battery and a supercapacitor that keeps every actuator — control surfaces, throttle, and each power source — away from saturation for the whole flight. Step 1 (this commit): choose and implement a standard model.
+Bước 1 (hiện tại): chọn và cài đặt mô hình chính thống.
 
-## Repository contents
-| Path | Content |
+## Nội dung repo
+| Đường dẫn | Nội dung |
 |---|---|
-| [docs/MODEL.md](docs/MODEL.md) | Model choice, equations by source, status of each block (standard / design) |
-| [docs/LITERATURE.md](docs/LITERATURE.md) | Papers read in full, what is used from each, and which were not used and why |
-| [refs/README.md](refs/README.md) | Sources (no PDFs) and the primary sources still to be read |
-| [config/](config) | Aerosonde parameters (BM App. E) and hybrid power-system parameters, each value with its source |
-| [sim/](sim) | 6-DOF aircraft, propulsion, actuators, battery, fuel cell, supercapacitor, power train, trim, baseline autopilot |
-| [scripts/run_check.py](scripts/run_check.py) | Trim table and closed-loop check mission |
-| [results/](results) | Output of `run_check.py` |
+| [docs/MODEL.md](docs/MODEL.md) | Lý do chọn mô hình, phương trình theo nguồn, trạng thái từng khối (chuẩn / thiết kế) |
+| [docs/LITERATURE.md](docs/LITERATURE.md) | Các bài đã đọc toàn văn, dùng gì từ mỗi bài, bài nào không dùng và vì sao |
+| [refs/README.md](refs/README.md) | Danh mục nguồn (không kèm PDF) |
+| [config/](config) | Tham số Aerosonde (BM Phụ lục E) và tham số hệ nguồn lai, mỗi giá trị ghi nguồn |
+| [sim/](sim) | Máy bay 6 bậc tự do, động cơ – cánh quạt, cơ cấu chấp hành, ắc quy, pin nhiên liệu, siêu tụ, hệ nguồn, cân bằng (trim), lái tự động mốc |
+| [scripts/run_check.py](scripts/run_check.py) | Bảng trim và nhiệm vụ bay kiểm tra vòng kín |
+| [results/](results) | Kết quả của `run_check.py` |
 
-## Run
+## Chạy
 ```
 pip install numpy scipy matplotlib tomli
 python scripts/run_check.py
 ```
 
-## Principles
-- A reference is cited only after its full text was read, and only for what it contains.
-- Every configuration value carries its source, or is marked DESIGN.
-- Every result in the repository is produced by code in the repository.
+## Nguyên tắc
+- Tài liệu chỉ được trích dẫn sau khi đã đọc toàn văn, và chỉ cho đúng nội dung có trong đó.
+- Mọi giá trị cấu hình đều ghi nguồn, hoặc ghi rõ là THIẾT KẾ (lựa chọn của nghiên cứu này).
+- Mọi kết quả trong repo đều do code trong repo tạo ra.
 
-## Main sources
-- R. W. Beard, T. W. McLain, *Small Unmanned Aircraft: Theory and Practice*, Princeton University Press 2012; authors' updated draft (2 Oct 2025).
+## Nguồn chính
+- R. W. Beard, T. W. McLain, *Small Unmanned Aircraft: Theory and Practice*, Princeton University Press 2012; bản thảo cập nhật của tác giả (2/10/2025).
 - O. Tremblay, L.-A. Dessaint, World Electric Vehicle Journal 3 (2009) 289–298, doi:10.3390/wevj3020289.
-- A. T. Y. Gong, PhD thesis, University of Sydney 2018, hdl:2123/18912 (fuel-cell curve, supercapacitor values).
-- L. Zubieta, R. Bonert, IEEE Trans. Ind. Appl. 36 (2000) 199–205 (supercapacitor model).
-- P. Thounthong, S. Raël, B. Davat, J. Power Sources 193 (2009) 376–385 (limits of the hybrid sources).
+- A. T. Y. Gong, luận án tiến sĩ, University of Sydney 2018, hdl:2123/18912 (đặc tính pin nhiên liệu, tham số siêu tụ).
+- L. Zubieta, R. Bonert, IEEE Trans. Ind. Appl. 36 (2000) 199–205 (mô hình siêu tụ).
+- P. Thounthong, S. Raël, B. Davat, J. Power Sources 193 (2009) 376–385 (giới hạn của các nguồn trong hệ lai).
+
+## Quy ước làm việc chung
+- Viết commit, tài liệu và chú thích bằng tiếng Việt có dấu.
+- `git pull --rebase` trước khi push; không force-push, không sửa lại các commit đã đẩy lên.
+- Thêm tài liệu mới: đánh số tiếp theo số cuối trong [docs/LITERATURE.md](docs/LITERATURE.md), ghi DOI, chỉ trích dẫn sau khi đã đọc toàn văn.
+- Thêm hay đổi một giá trị trong `config/`: ghi nguồn (số bài, số phương trình/bảng) hoặc ghi THIẾT KẾ.

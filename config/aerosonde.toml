@@ -1,8 +1,8 @@
-# Airframe: Aerosonde (electric version) as defined in BM Appendix E, Tables E.1 and E.2 (book pp. 357-358).
-# BM = Beard & McLain, Small Unmanned Aircraft: Theory and Practice, authors' draft dated 2 Oct 2025.
-# Every value is from BM Table E.1/E.2 unless marked otherwise.
-# The authors' code (mavsim_public, parameters/aerosonde_parameters.py) differs in two coefficients:
-#   C_Y_beta -0.98 (book -0.83) and C_n_p +0.069 (book -0.069). The BOOK values are used here.
+# Khung máy bay: Aerosonde (phiên bản điện) theo định nghĩa trong BM Phụ lục E, Bảng E.1 và E.2 (sách tr. 357-358).
+# BM = Beard & McLain, Small Unmanned Aircraft: Theory and Practice, bản thảo của tác giả ngày 2 Oct 2025.
+# Mọi giá trị lấy từ BM Bảng E.1/E.2 trừ khi được ghi chú khác.
+# Mã nguồn của tác giả (mavsim_public, parameters/aerosonde_parameters.py) khác ở hai hệ số:
+#   C_Y_beta -0.98 (sách -0.83) và C_n_p +0.069 (sách -0.069). Ở đây dùng giá trị trong SÁCH.
 
 [physical]
 mass = 11.0          # kg
@@ -17,11 +17,11 @@ rho = 1.268          # kg/m^3
 e_os = 0.9
 g = 9.81
 
-[motor]              # AXI 5345/20 motor, APC 20x10E propeller (BM App. E text)
-V_max = 44.4         # V, 12 cells x 3.7 V (BM Eq. 4.22 uses V_in = V_max * delta_t)
+[motor]              # Động cơ AXI 5345/20, cánh quạt APC 20x10E (văn bản BM Phụ lục E)
+V_max = 44.4         # V, 12 cell x 3.7 V (BM Eq. 4.22 dùng V_in = V_max * delta_t)
 D_prop = 0.508       # m
 K_V = 0.0659         # V s/rad
-K_Q = 0.0659         # N m/A (printed "N-m" in Table E.1)
+K_Q = 0.0659         # N m/A (in là "N-m" trong Bảng E.1)
 R_motor = 0.042      # ohm
 i0 = 1.5             # A
 C_Q2 = -0.01664
@@ -69,10 +69,10 @@ C_ell_delta_r = 0.0024
 C_n_delta_r = -0.069
 
 [actuators]
-# BM gives NO deflection limits, rate limits or servo dynamics (only 0 <= delta_t <= 1).
-# The values below are DESIGN values of this study until a source is read (see docs/MODEL.md 2.4).
-delta_max_deg = 25.0         # elevator, aileron, rudder deflection limit, DESIGN
-rate_max_deg_s = 60.0        # surface rate limit, DESIGN
-tau_servo = 0.05             # s, first-order servo lag, DESIGN
-throttle_min = 0.0           # BM p.55
-throttle_max = 1.0           # BM p.55
+# BM KHÔNG đưa ra giới hạn góc lệch, giới hạn tốc độ lệch hay động học servo (chỉ có 0 <= delta_t <= 1).
+# Các giá trị dưới đây là giá trị THIẾT KẾ của nghiên cứu này cho đến khi đọc được nguồn (xem docs/MODEL.md 2.4).
+delta_max_deg = 25.0         # giới hạn góc lệch cánh lái độ cao, cánh liệng, cánh lái hướng, THIẾT KẾ
+rate_max_deg_s = 60.0        # giới hạn tốc độ lệch cánh lái, THIẾT KẾ
+tau_servo = 0.05             # s, trễ servo bậc nhất, THIẾT KẾ
+throttle_min = 0.0           # BM tr.55
+throttle_max = 1.0           # BM tr.55

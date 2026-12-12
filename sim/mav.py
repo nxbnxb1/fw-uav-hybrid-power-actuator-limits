@@ -1,21 +1,21 @@
-"""Fixed-wing 6-DOF model of BM (Beard & McLain, authors' draft dated 2 Oct 2025).
+"""Mô hình 6 bậc tự do của máy bay cánh cố định theo BM (Beard & McLain, bản thảo của tác giả ngày 2 Oct 2025).
 
-State x = (pn, pe, pd, u, v, w, phi, theta, psi, p, q, r)            BM Eq. 5.17
-Input  = (delta_e, delta_a, delta_r, delta_t)  [rad, rad, rad, 0..1] BM Eq. 5.18
+Trạng thái x = (pn, pe, pd, u, v, w, phi, theta, psi, p, q, r)       BM Eq. 5.17
+Đầu vào  = (delta_e, delta_a, delta_r, delta_t)  [rad, rad, rad, 0..1] BM Eq. 5.18
 
-Kinematics/dynamics: BM Eqs. 3.13-3.16 (Euler angles). BM recommends unit quaternions for simulation;
-Euler angles are used here because the study never approaches theta = +-90 deg (checked at run time).
-Forces/moments: BM Eqs. 4.24-4.26 with C_L(alpha) from Eqs. 4.9-4.10 and C_D(alpha) from Eq. 4.11.
-Drag due to elevator uses C_D_delta_e * delta_e as in BM Eq. 4.25 (Eq. 4.7 writes |delta_e|; the two
-differ in the draft; this choice is noted in docs/MODEL.md).
-Propulsion: BM Eqs. 4.17-4.22 (motor + propeller), V_in = V_bus * delta_t.
-Motor current i_m = (V_in - K_V Omega_p)/R, derived from BM Eq. 4.19 with Q_m = K_Q (i - i0).
+Động học/động lực học: BM Eqs. 3.13-3.16 (góc Euler). BM khuyến nghị dùng quaternion đơn vị khi mô phỏng;
+ở đây dùng góc Euler vì nghiên cứu không bao giờ tiến gần theta = +-90 độ (được kiểm tra khi chạy).
+Lực/mô-men: BM Eqs. 4.24-4.26 với C_L(alpha) từ Eqs. 4.9-4.10 và C_D(alpha) từ Eq. 4.11.
+Lực cản do cánh lái độ cao dùng C_D_delta_e * delta_e như trong BM Eq. 4.25 (Eq. 4.7 viết |delta_e|; hai
+công thức này khác nhau trong bản thảo; lựa chọn này được ghi lại trong docs/MODEL.md).
+Lực đẩy: BM Eqs. 4.17-4.22 (động cơ + cánh quạt), V_in = V_bus * delta_t.
+Dòng động cơ i_m = (V_in - K_V Omega_p)/R, suy ra từ BM Eq. 4.19 với Q_m = K_Q (i - i0).
 """
 import numpy as np
 
 try:
     import tomllib
-except ModuleNotFoundError:          # Python < 3.11
+except ModuleNotFoundError:          # Python < 3.11 
     import tomli as tomllib
 
 
@@ -26,7 +26,7 @@ def load_params(path):
     for sec in d.values():
         P.update(sec)
     Jx, Jy, Jz, Jxz = P["Jx"], P["Jy"], P["Jz"], P["Jxz"]
-    G = Jx * Jz - Jxz ** 2                                   # BM p.38
+    G = Jx * Jz - Jxz ** 2                                   # BM tr.38
     P["G1"] = Jxz * (Jx - Jy + Jz) / G
     P["G2"] = (Jz * (Jz - Jy) + Jxz ** 2) / G
     P["G3"] = Jz / G
@@ -40,7 +40,7 @@ def load_params(path):
 
 
 def rot_v_to_b(phi, th, psi):
-    """R^b_v, BM Eq. 2.4."""
+    """Ma trận quay R^b_v, BM Eq. 2.4."""
     cph, sph, cth, sth, cps, sps = np.cos(phi), np.sin(phi), np.cos(th), np.sin(th), np.cos(psi), np.sin(psi)
     return np.array([[cth * cps, cth * sps, -sth],
                      [sph * sth * cps - cph * sps, sph * sth * sps + cph * cps, sph * cth],
@@ -48,7 +48,7 @@ def rot_v_to_b(phi, th, psi):
 
 
 def air_data(x, wind_ned=np.zeros(3), gust_body=np.zeros(3)):
-    """V_a, alpha, beta from BM Eq. 2.7 with wind as on BM p.63."""
+    """V_a, alpha, beta từ BM Eq. 2.7, có gió như ở BM tr.63."""
     R = rot_v_to_b(x[6], x[7], x[8])
     wb = R @ wind_ned + gust_body
     ur, vr, wr = x[3] - wb[0], x[4] - wb[1], x[5] - wb[2]
@@ -59,8 +59,8 @@ def air_data(x, wind_ned=np.zeros(3), gust_body=np.zeros(3)):
 
 
 def propulsion(P, Va, delta_t, V_bus):
-    """BM Eqs. 4.17-4.22. Returns thrust T_p, torque Q_p, prop speed Omega_p, motor current i_m, motor
-    input voltage V_in. Electrical power drawn by the motor = V_in * i_m (ESC losses are handled in powertrain)."""
+    """BM Eqs. 4.17-4.22. Trả về lực đẩy T_p, mô-men xoắn Q_p, tốc độ cánh quạt Omega_p, dòng động cơ i_m, điện áp
+    vào động cơ V_in. Công suất điện động cơ tiêu thụ = V_in * i_m (tổn hao ESC được xử lý trong powertrain)."""
     rho, D = P["rho"], P["D_prop"]
     V_in = V_bus * delta_t
     a = rho * D ** 5 / (2 * np.pi) ** 2 * P["C_Q0"]
@@ -144,5 +144,5 @@ def rk4(P, x, delta, V_bus, dt, wind_ned=np.zeros(3), gust_body=np.zeros(3)):
     k4 = f(x + dt * k3)
     xn = x + dt / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
     if abs(xn[7]) > np.radians(80):
-        raise RuntimeError("pitch beyond 80 deg: Euler-angle model not valid")
+        raise RuntimeError("góc chúc ngóc vượt quá 80 độ: mô hình góc Euler không còn hợp lệ")
     return xn

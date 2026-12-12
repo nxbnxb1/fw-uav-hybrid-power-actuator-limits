@@ -1,21 +1,21 @@
-"""Supercapacitor module: immediate branch of the Zubieta & Bonert model [paper 42, Fig. 2] with the
-module values measured on the Yunasko 7 F / 25 V module in paper 43.
+"""Mô-đun siêu tụ (SC): nhánh tức thời của mô hình Zubieta & Bonert [bài 42, Hình 2] với các
+giá trị mô-đun đo trên mô-đun Yunasko 7 F / 25 V trong bài 43.
 
-    dv_c/dt = -i / C          (i > 0 = discharge)
+    dv_c/dt = -i / C          (i > 0 = xả)
     v_term  = v_c - R_i i
 
-Why this form:
-- Paper 42 shows the immediate branch (R_i, C_i0 + C_i1 v) dominates "in the time range of seconds";
-  the delayed branch has tau ~ 80-100 s and the long-term branch ~ 18 min (Table I). The manoeuvre
-  transients studied here are seconds long, so only the immediate branch is kept.
-- Paper 43 (p.84) fitted a series R-C to discharge tests of exactly the module flown in papers 1 and 45:
-  C = 8.71 F, R_i = 0.071 ohm, R^2 = 0.996. It found no need for a voltage-dependent C, so C_i1 = 0.
-  Two modules: in series here (bus side of an active converter), C/2 and 2 R_i (DESIGN).
-- Lower voltage limit v_max/2: paper 44 Eq. 4 ("traditionally" V_max/2) and the validity range of
-  paper 42 (above 40-45 % of rated voltage).
-- Current limits: paper 44 Eq. 4, linear derating within dv of the voltage limits; rating 50 A burst,
-  10 A continuous (papers 1, 43, 45).
-Not modelled: delayed/long-term branches and leakage (paper 42, > 1 min), temperature.
+Tại sao chọn dạng này:
+- Bài 42 cho thấy nhánh tức thời (R_i, C_i0 + C_i1 v) chiếm ưu thế "trong khoảng thời gian vài giây";
+  nhánh trễ có tau ~ 80-100 s và nhánh dài hạn ~ 18 phút (Bảng I). Các quá độ khi cơ động
+  được nghiên cứu ở đây kéo dài vài giây, nên chỉ giữ lại nhánh tức thời.
+- Bài 43 (tr.84) khớp một mạch R-C nối tiếp với các thử nghiệm xả của chính mô-đun được bay trong bài 1 và 45:
+  C = 8.71 F, R_i = 0.071 ohm, R^2 = 0.996. Bài này không cần đến C phụ thuộc điện áp, nên C_i1 = 0.
+  Hai mô-đun: ở đây nối tiếp (phía bus của bộ biến đổi tích cực), C/2 và 2 R_i (THIẾT KẾ).
+- Giới hạn điện áp dưới v_max/2: bài 44 Eq. 4 ("theo truyền thống" V_max/2) và dải hợp lệ của
+  bài 42 (trên 40-45 % điện áp định mức).
+- Giới hạn dòng: bài 44 Eq. 4, giảm định mức tuyến tính trong khoảng dv tính từ các giới hạn điện áp; định mức 50 A xung,
+  10 A liên tục (bài 1, 43, 45).
+Không mô hình hóa: nhánh trễ/dài hạn và rò rỉ (bài 42, > 1 phút), nhiệt độ.
 """
 from dataclasses import dataclass
 import numpy as np
@@ -23,14 +23,14 @@ import numpy as np
 
 @dataclass
 class SupercapParams:
-    C_mod: float = 8.71         # F per module, paper 43 p.84 (fit; nominal 7 F)
-    R_mod: float = 0.071        # ohm per module, paper 43 p.84
-    V_mod: float = 25.0         # V per module, papers 1, 43, 45
-    I_cont: float = 10.0        # A, papers 1, 43, 45
-    I_burst: float = 50.0       # A, papers 1, 43, 45
-    n_s: int = 2                # DESIGN
-    v_min_frac: float = 0.5     # paper 44 Eq. 4
-    dv_derate: float = 1.0      # V, DESIGN (paper 44 uses 0.5 V on a 30 V bank)
+    C_mod: float = 8.71         # F mỗi mô-đun, bài 43 tr.84 (khớp; danh định 7 F)
+    R_mod: float = 0.071        # ohm mỗi mô-đun, bài 43 tr.84
+    V_mod: float = 25.0         # V mỗi mô-đun, bài 1, 43, 45
+    I_cont: float = 10.0        # A, bài 1, 43, 45
+    I_burst: float = 50.0       # A, bài 1, 43, 45
+    n_s: int = 2                # THIẾT KẾ
+    v_min_frac: float = 0.5     # bài 44 Eq. 4
+    dv_derate: float = 1.0      # V, THIẾT KẾ (bài 44 dùng 0.5 V cho dãy 30 V)
 
 
 class Supercap:
@@ -40,7 +40,7 @@ class Supercap:
         self.R = prm.R_mod * prm.n_s
         self.v_max = prm.V_mod * prm.n_s
         self.v_min = prm.v_min_frac * self.v_max
-        self.v = soc_v0 * self.v_max      # capacitor (open-circuit) voltage
+        self.v = soc_v0 * self.v_max      # điện áp tụ (hở mạch)
 
     @property
     def energy_usable(self):
@@ -53,7 +53,7 @@ class Supercap:
         return (self.v - np.sqrt(disc)) / (2.0 * self.R)
 
     def current_limits(self, i_max=None):
-        """paper 44 Eq. 4: (i_chg <= 0, i_dis >= 0)."""
+        """bài 44 Eq. 4: (i_chg <= 0, i_dis >= 0)."""
         i_max = self.prm.I_burst if i_max is None else i_max
         dv = self.prm.dv_derate
         i_dis = i_max * min(1.0, max(0.0, (self.v - self.v_min) / dv))
@@ -61,7 +61,7 @@ class Supercap:
         return i_chg, i_dis
 
     def power_limits(self, dt=None, i_max=None):
-        """Terminal power range (p_chg <= 0, p_dis >= 0)."""
+        """Dải công suất đầu cực (p_chg <= 0, p_dis >= 0)."""
         i_chg, i_dis = self.current_limits(i_max)
         return (self.v - self.R * i_chg) * i_chg, (self.v - self.R * i_dis) * i_dis
 

@@ -1,7 +1,7 @@
-"""Trim (BM Sec. 5.3): wings-level, constant airspeed V_a and flight-path angle gamma, no wind.
-Unknowns (alpha, theta, phi, delta_e, delta_a, delta_r, delta_t) with beta = 0 and p = q = r = 0.
-Conditions: u_dot = v_dot = w_dot = p_dot = q_dot = r_dot = 0 and h_dot = V_a sin(gamma) (BM Eq. 5.19).
-Solved with scipy least_squares (BM App. F only gives generic optimisers)."""
+"""Trim (cân bằng) (BM Sec. 5.3): cánh thăng bằng, tốc độ không khí V_a và góc đường bay gamma không đổi, không có gió.
+Ẩn số (alpha, theta, phi, delta_e, delta_a, delta_r, delta_t) với beta = 0 và p = q = r = 0.
+Điều kiện: u_dot = v_dot = w_dot = p_dot = q_dot = r_dot = 0 và h_dot = V_a sin(gamma) (BM Eq. 5.19).
+Giải bằng scipy least_squares (BM Phụ lục F chỉ đưa ra các bộ tối ưu tổng quát)."""
 import numpy as np
 from scipy.optimize import least_squares
 from .mav import forces_moments, derivatives

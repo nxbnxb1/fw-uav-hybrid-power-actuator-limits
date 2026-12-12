@@ -1,14 +1,14 @@
-# References
+# Tài liệu tham khảo
 
-PDF files are not included in this repository (publisher copyright). Papers read and what was taken from them: [docs/LITERATURE.md](../docs/LITERATURE.md).
+Repo không kèm file PDF (bản quyền nhà xuất bản). Các bài đã đọc và nội dung đã lấy từ mỗi bài: [docs/LITERATURE.md](../docs/LITERATURE.md).
 
-## Open-access sources read in full
+## Nguồn truy cập mở đã đọc toàn văn
 
-| Code | Document | Where |
+| Mã | Tài liệu | Nơi lấy |
 |---|---|---|
-| BM | Beard & McLain, *Small Unmanned Aircraft: Theory and Practice* (PUP 2012), authors' updated draft `uavbook.pdf` | link in the README of github.com/byu-magicc/mavsim_public |
+| BM | Beard & McLain, *Small Unmanned Aircraft: Theory and Practice* (PUP 2012), bản thảo cập nhật của tác giả `uavbook.pdf` | link trong README của github.com/byu-magicc/mavsim_public |
 | TD | Tremblay & Dessaint, World Electric Vehicle Journal 3 (2009) 289–298, doi:10.3390/wevj3020289 | mdpi.com/2032-6653/3/2/289 |
 
-## Downloaded by the user and read in full (files 39–46, PDFs not included)
+## Bài do nhóm tải về và đã đọc toàn văn (file 39–46, không kèm PDF)
 
-See [docs/LITERATURE.md](../docs/LITERATURE.md) section 2 for full references, DOIs and what is used from each.
+Xem [docs/LITERATURE.md](../docs/LITERATURE.md) mục 2: trích dẫn đầy đủ, DOI và phần được dùng từ mỗi bài.

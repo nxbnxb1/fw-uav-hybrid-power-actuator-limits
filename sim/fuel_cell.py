@@ -1,24 +1,24 @@
-"""PEM fuel-cell stacks: Spectronik FLY-150 (the stack flown in papers 1, 43, 45), n_par stacks, each on
-its own unidirectional DC/DC converter.
+"""Các stack pin nhiên liệu PEM: Spectronik FLY-150 (stack được bay trong bài 1, 43, 45), n_par stack, mỗi stack
+có bộ biến đổi DC/DC một chiều riêng.
 
-Static polarization, paper 43 Eq. 4.1 and Table 4.2 (fit to 1-15 A constant-current steps, R^2 = 0.9942):
+Đặc tính phân cực tĩnh, bài 43 Eq. 4.1 và Bảng 4.2 (khớp với các bước dòng không đổi 1-15 A, R^2 = 0.9942):
     V = V0 - B ln(I) - R I - m exp(n I),  V0 21.15 V, B 0.4704 V, R 0.3499 ohm, m -0.0475 V, n 0.0008469 1/A
-    valid 1-15 A per stack (rated 150 W at 10 A / 15 V; about 220 W measured at 15 A).
-Why not Amphlett et al. (papers 39-41)? Their fits are for pressurised Ballard stacks (3 atm, 35 psig,
-p_O2 0.6-3.1 atm); the UAV stacks are air-breathing near 1 atm, outside the fitted range, and no Amphlett
-coefficients exist for them. The measured FLY-150 curve is used instead (decision recorded in docs/MODEL.md).
+    hợp lệ trong 1-15 A mỗi stack (định mức 150 W tại 10 A / 15 V; đo được khoảng 220 W tại 15 A).
+Tại sao không dùng Amphlett et al. (bài 39-41)? Các phép khớp của họ dành cho stack Ballard có nén áp (3 atm, 35 psig,
+p_O2 0.6-3.1 atm); stack của UAV hút khí trời ở gần 1 atm, nằm ngoài dải đã khớp, và không có hệ số Amphlett
+nào cho chúng. Vì vậy dùng đường cong đo được của FLY-150 (quyết định được ghi lại trong docs/MODEL.md).
 
-Dynamics of the stack current (the EMS request is shaped by):
-  (1) bound I_min..I_max per stack: I_min = 1 A (lower end of the fit, paper 43), I_max = 10 A rated (DESIGN:
-      paper 43 shows up to 15 A is possible; rated current kept as the normal limit);
-  (2) slope limit |dI/dt| <= didt_max per stack: needed to avoid reactant starvation (papers 12, 44);
-      value scaled from 4 A/s for a 0.5 kW, 12.5 V (~40 A) PEMFC cited in paper 44, i.e. 0.1 x rated current
-      per second -> 1 A/s for a 10 A stack (DESIGN scaling);
-  (3) first-order lag tau = 1 s: gas-transport time scale 0.1-1 s (paper 12). Paper 43 measured FC/battery
-      voltage response < 0.2 s, so this is conservative.
-Not modelled: thermal transient (paper 41: lumped thermal ODE, time constant tens of minutes; it shifts the
-curve slowly) and double-layer charging (ms).
-Hydrogen: m_dot = N_cell M_H2 I_total / (2F) (Faraday).
+Động học của dòng stack (yêu cầu từ bộ quản lý năng lượng (EMS) được định dạng bởi):
+  (1) giới hạn I_min..I_max mỗi stack: I_min = 1 A (đầu dưới của dải khớp, bài 43), I_max = 10 A định mức (THIẾT KẾ:
+      bài 43 cho thấy có thể đạt tới 15 A; dòng định mức được giữ làm giới hạn thông thường);
+  (2) giới hạn tốc độ tăng dòng |dI/dt| <= didt_max mỗi stack: cần thiết để tránh thiếu chất phản ứng (bài 12, 44);
+      giá trị quy đổi từ 4 A/s cho một PEMFC 0.5 kW, 12.5 V (~40 A) được trích trong bài 44, tức 0.1 x dòng định mức
+      mỗi giây -> 1 A/s cho stack 10 A (quy đổi THIẾT KẾ);
+  (3) trễ bậc nhất tau = 1 s: thang thời gian vận chuyển khí 0.1-1 s (bài 12). Bài 43 đo được đáp ứng điện áp
+      FC/ắc quy < 0.2 s, nên giá trị này là thận trọng.
+Không mô hình hóa: quá độ nhiệt (bài 41: ODE nhiệt tập trung, hằng số thời gian hàng chục phút; nó làm dịch
+đường cong một cách chậm) và nạp lớp điện kép (ms).
+Hydro: m_dot = N_cell M_H2 I_total / (2F) (Faraday).
 """
 from dataclasses import dataclass
 import numpy as np
@@ -29,17 +29,17 @@ M_H2 = 2.016e-3      # kg/mol
 
 @dataclass
 class FuelCellParams:
-    V0: float = 21.15            # V, paper 43 Table 4.2
-    B: float = 0.4704            # V, paper 43 Table 4.2
-    R: float = 0.3499            # ohm, paper 43 Table 4.2
-    m: float = -0.0475           # V, paper 43 Table 4.2
-    n: float = 0.0008469         # 1/A, paper 43 Table 4.2
-    n_cell: int = 25             # paper 43 p.74
-    n_par: int = 4               # DESIGN
-    i_min_stack: float = 1.0     # A, paper 43 fit range
-    i_max_stack: float = 10.0    # A, rated (paper 43 Table 4.1)
-    didt_max: float = 1.0        # A/s per stack, scaled from paper 44 (see above)
-    tau: float = 1.0             # s, paper 12
+    V0: float = 21.15            # V, bài 43 Bảng 4.2
+    B: float = 0.4704            # V, bài 43 Bảng 4.2
+    R: float = 0.3499            # ohm, bài 43 Bảng 4.2
+    m: float = -0.0475           # V, bài 43 Bảng 4.2
+    n: float = 0.0008469         # 1/A, bài 43 Bảng 4.2
+    n_cell: int = 25             # bài 43 tr.74
+    n_par: int = 4               # THIẾT KẾ
+    i_min_stack: float = 1.0     # A, dải khớp bài 43
+    i_max_stack: float = 10.0    # A, định mức (bài 43 Bảng 4.1)
+    didt_max: float = 1.0        # A/s mỗi stack, quy đổi từ bài 44 (xem ở trên)
+    tau: float = 1.0             # s, bài 12
 
 
 class FuelCell:

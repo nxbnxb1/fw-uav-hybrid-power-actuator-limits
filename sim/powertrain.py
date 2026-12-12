@@ -1,18 +1,18 @@
-"""Hybrid power system: fuel cell + battery + supercapacitor on a regulated DC bus (fully active topology).
+"""Hệ thống nguồn lai: pin nhiên liệu + ắc quy + siêu tụ trên bus DC được ổn áp (cấu trúc tích cực hoàn toàn).
 
-    FC   --unidirectional DC/DC--+
-    Batt --bidirectional DC/DC---+--- DC bus (V_bus) --- ESC --- motor (BM propulsion model)
-    SC   --bidirectional DC/DC---+                    +-- avionics
+    FC     --DC/DC một chiều--+
+    Ắc quy --DC/DC hai chiều--+--- bus DC (V_bus) --- ESC --- động cơ (mô hình lực đẩy BM)
+    SC     --DC/DC hai chiều--+                    +-- thiết bị điện tử hàng không
 
-Bus balance (averaged converters, constant efficiency eta; same form as papers 13, 22, 38):
-    eta P_fc + eta^{+-1} P_b + eta^{+-1} P_sc = P_load,   exponent +1 when the source discharges, -1 when it charges.
-Fully active topology: papers 11 and 13 (DESIGN choice of this study, see docs/MODEL.md 3.1).
+Cân bằng bus (bộ biến đổi lấy trung bình, hiệu suất eta không đổi; cùng dạng với bài 13, 22, 38):
+    eta P_fc + eta^{+-1} P_b + eta^{+-1} P_sc = P_load,   số mũ +1 khi nguồn xả, -1 khi nguồn sạc.
+Cấu trúc tích cực hoàn toàn: bài 11 và 13 (lựa chọn THIẾT KẾ của nghiên cứu này, xem docs/MODEL.md 3.1).
 
-The SC converter holds the bus: the SC takes whatever the FC and battery do not supply, within its limits.
-If the three sources together cannot supply the load, the motor gets less power: the throttle actually applied is
-reduced until the load fits (power-limited throttle). This is how a power-source limit becomes a thrust limit.
+Bộ biến đổi SC giữ bus: SC nhận phần mà FC và ắc quy không cấp, trong giới hạn của nó.
+Nếu cả ba nguồn cộng lại không cấp đủ tải, động cơ nhận ít công suất hơn: ga thực tế được áp dụng
+bị giảm cho đến khi tải vừa đủ (ga bị giới hạn công suất). Đây là cách giới hạn của nguồn trở thành giới hạn lực đẩy.
 
-The baseline energy management below (frequency split) is a placeholder for comparison only.
+Bộ quản lý năng lượng cơ sở bên dưới (chia theo tần số) chỉ là phương án tạm thời để so sánh.
 """
 from dataclasses import dataclass
 import numpy as np
@@ -23,13 +23,13 @@ from .supercap import Supercap
 
 @dataclass
 class PowertrainParams:
-    V_bus: float = 44.4          # V, regulated bus = BM V_max so that the BM motor model is unchanged
-    eta_conv: float = 0.95       # DC/DC efficiency, papers 13 (> 95 %) and 38 (95.76 %)
-    p_avionics: float = 20.0     # W, DESIGN
-    i_bat_dis_max_C: float = 10.0   # C-rate, DESIGN
-    i_bat_chg_max_C: float = 2.0    # C-rate, papers 19, 21, 22 (2C charge)
-    soc_min: float = 0.3         # DESIGN (paper 13 keeps a 30 % reserve)
-    soc_max: float = 0.9         # DESIGN (paper 37: 0.4-0.9)
+    V_bus: float = 44.4          # V, bus ổn áp = BM V_max để mô hình động cơ BM không thay đổi
+    eta_conv: float = 0.95       # hiệu suất DC/DC, bài 13 (> 95 %) và 38 (95.76 %)
+    p_avionics: float = 20.0     # W, THIẾT KẾ
+    i_bat_dis_max_C: float = 10.0   # tốc độ C, THIẾT KẾ
+    i_bat_chg_max_C: float = 2.0    # tốc độ C, bài 19, 21, 22 (sạc 2C)
+    soc_min: float = 0.3         # THIẾT KẾ (bài 13 giữ dự trữ 30 %)
+    soc_max: float = 0.9         # THIẾT KẾ (bài 37: 0.4-0.9)
 
 
 class Powertrain:
@@ -45,7 +45,7 @@ class Powertrain:
         return -(v0 + R * i_chg) * i_chg, (v0 - R * i_dis) * i_dis
 
     def bus_power_available(self, dt, p_bat_cmd):
-        """Largest bus-side power the sources can deliver during the next step."""
+        """Công suất lớn nhất phía bus mà các nguồn có thể cấp trong bước tiếp theo."""
         e = self.prm.eta_conv
         p_fc = self.fc.power()
         pb_lo, pb_hi = self.bat_power_limits()
@@ -55,20 +55,20 @@ class Powertrain:
         return e * p_fc + p_b_bus + e * p_sc_hi, p_b
 
     def step(self, p_load, i_fc_req, p_bat_cmd, dt):
-        """Advance one step. p_load = bus-side load (W). Returns dict of source powers and the SC shortfall
-        (> 0 means the load could not be met; the caller must have limited the throttle beforehand)."""
+        """Tiến một bước. p_load = tải phía bus (W). Trả về dict công suất các nguồn và phần thiếu hụt của SC
+        (> 0 nghĩa là không đáp ứng được tải; bên gọi phải giới hạn ga từ trước)."""
         e = self.prm.eta_conv
         pb_lo, pb_hi = self.bat_power_limits()
         p_b = float(np.clip(p_bat_cmd, pb_lo, pb_hi))
         p_fc = self.fc.power()
         p_b_bus = e * p_b if p_b >= 0 else p_b / e
-        p_sc_bus = p_load - e * p_fc - p_b_bus                    # SC holds the bus
-        p_sc = p_sc_bus / e if p_sc_bus >= 0 else p_sc_bus * e    # terminal power of the SC
+        p_sc_bus = p_load - e * p_fc - p_b_bus                    # SC giữ bus
+        p_sc = p_sc_bus / e if p_sc_bus >= 0 else p_sc_bus * e    # công suất đầu cực của SC
         p_chg, p_dis = self.sc.power_limits(dt)
         short = 0.0
         if p_sc > p_dis:
             short, p_sc = p_sc - p_dis, p_dis
-        if p_sc < p_chg:                                         # SC full: dump surplus by reducing battery power
+        if p_sc < p_chg:                                         # SC đầy: xả phần dư bằng cách giảm công suất ắc quy
             p_b += (p_sc - p_chg) * (e if p_b >= 0 else 1 / e) / e
             p_b = max(p_b, pb_lo)
             p_sc = p_chg
@@ -82,8 +82,8 @@ class Powertrain:
 
 
 class FrequencySplitEMS:
-    """Baseline EMS (placeholder): FC follows a slow low-pass of the load, battery a faster one, SC the rest.
-    A SOC term and an SC-voltage term restore the storage levels. DESIGN, not taken from a read source."""
+    """Bộ quản lý năng lượng (EMS) cơ sở (tạm thời): FC bám theo bộ lọc thông thấp chậm của tải, ắc quy theo bộ lọc nhanh hơn, SC phần còn lại.
+    Một số hạng SOC và một số hạng điện áp SC khôi phục mức tích trữ. THIẾT KẾ, không lấy từ nguồn đã đọc."""
 
     def __init__(self, pt: Powertrain, tau_fc=20.0, tau_b=2.0, k_soc=400.0, soc_ref=0.6, k_vsc=20.0):
         self.pt, self.tau_fc, self.tau_b = pt, tau_fc, tau_b

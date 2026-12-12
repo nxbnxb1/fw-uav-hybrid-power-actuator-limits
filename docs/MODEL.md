@@ -1,72 +1,72 @@
-# Model of the fixed-wing UAV with fuel cell + battery + supercapacitor
+# Mô hình UAV cánh bằng với pin nhiên liệu + ắc quy + siêu tụ
 
-Status labels: **standard** = taken from a primary source read in full; **design** = a choice of this study.
+Nhãn trạng thái: **chuẩn** = lấy từ nguồn gốc đã đọc toàn văn; **thiết kế** = lựa chọn của nghiên cứu này.
 
-## 1. Why these models
+## 1. Vì sao chọn các mô hình này
 
-The 22 papers in the local folder (verdicts: [LITERATURE.md](LITERATURE.md)) model the aircraft as a point mass (3-DOF) and the power sources with static or Rint models. A point-mass model has no control surfaces, so it cannot show surface deflection or rate saturation, which is the subject of this study. The aircraft model is therefore the 6-DOF model of Beard & McLain [BM], the standard textbook model for small fixed-wing UAVs, with its published Aerosonde parameter set and its electric motor + propeller model (the motor current links flight and power system).
+22 bài trong thư mục ban đầu (đánh giá: [LITERATURE.md](LITERATURE.md)) đều mô hình máy bay dạng chất điểm (3 bậc tự do) và nguồn điện dạng tĩnh hoặc Rint. Mô hình chất điểm không có cánh lái nên không thể hiện được bão hòa góc lệch hay tốc độ lệch cánh lái — chính là đối tượng nghiên cứu. Vì vậy mô hình máy bay là mô hình 6 bậc tự do của Beard & McLain [BM], mô hình giáo khoa chuẩn cho UAV cánh bằng cỡ nhỏ, cùng bộ tham số Aerosonde đã công bố và mô hình động cơ điện + cánh quạt (dòng điện động cơ là chỗ nối mô hình bay với hệ nguồn).
 
-| Block | Model | Status | Source |
+| Khối | Mô hình | Trạng thái | Nguồn |
 |---|---|---|---|
-| Rigid body, 12 states | Euler-angle 6-DOF, BM Eqs. 3.13–3.16 | standard | BM Ch. 3 |
-| Aerodynamics | nonlinear C_L (sigmoid blend to flat plate), quadratic C_D, linear moments | standard | BM Eqs. 4.9–4.11, 4.24–4.26 |
-| Airframe parameters | Aerosonde, BM Tables E.1, E.2 | standard | BM App. E |
-| Propulsion | DC motor + propeller C_T(J), C_Q(J); V_in = V_bus·δ_t | standard | BM Eqs. 4.17–4.22 |
-| Motor current | i_m = (V_in − K_V Ω)/R | derived from BM Eq. 4.19 | — |
-| Wind | steady + Dryden gusts | standard (not yet switched on in the check) | BM Sec. 4.4 |
-| Surface actuators | deflection limit, rate limit, first-order lag | **design** values | BM has no actuator model |
-| Battery | Tremblay–Dessaint Li-ion | standard | [TD] |
-| Fuel cell | Spectronik FLY-150 measured polarization fit + current bound + slope limit + first-order lag | standard static curve; slope value scaled (design) | papers 43 (curve), 44 (slope), 12 (lag) |
-| Supercapacitor | immediate branch of Zubieta–Bonert (series R–C), module values measured on the Yunasko 7 F module; current derating near voltage limits | standard | papers 42 (structure), 43 (values), 44 (limits) |
-| Converters / bus | fully active, averaged, constant efficiency | design (form used in papers 13, 22, 38) | papers 11, 13 |
+| Vật rắn, 12 trạng thái | 6 bậc tự do dùng góc Euler, BM Eq. 3.13–3.16 | chuẩn | BM Ch. 3 |
+| Khí động học | C_L phi tuyến (pha trộn sigmoid sang tấm phẳng), C_D bậc hai, mô men tuyến tính | chuẩn | BM Eq. 4.9–4.11, 4.24–4.26 |
+| Tham số khung máy bay | Aerosonde, BM Bảng E.1, E.2 | chuẩn | BM Phụ lục E |
+| Động cơ – cánh quạt | động cơ DC + cánh quạt C_T(J), C_Q(J); V_in = V_bus·δ_t | chuẩn | BM Eq. 4.17–4.22 |
+| Dòng điện động cơ | i_m = (V_in − K_V Ω)/R | suy ra từ BM Eq. 4.19 | — |
+| Gió | gió đều + nhiễu giật Dryden | chuẩn (chưa bật trong kiểm tra) | BM mục 4.4 |
+| Cơ cấu chấp hành cánh lái | giới hạn góc lệch, giới hạn tốc độ lệch, trễ bậc nhất | giá trị **thiết kế** | BM không có mô hình cơ cấu chấp hành |
+| Ắc quy | Tremblay–Dessaint Li-ion | chuẩn | [TD] |
+| Pin nhiên liệu | đường phân cực đo của Spectronik FLY-150 + giới hạn dòng + giới hạn tốc độ tăng dòng + trễ bậc nhất | đường tĩnh chuẩn; giá trị giới hạn tốc độ quy đổi (thiết kế) | bài 43 (đường đặc tính), 44 (giới hạn tốc độ), 12 (trễ) |
+| Siêu tụ | nhánh tức thời của Zubieta–Bonert (R–C nối tiếp), tham số đo trên module Yunasko 7 F; giảm dòng gần giới hạn điện áp | chuẩn | bài 42 (cấu trúc), 43 (tham số), 44 (giới hạn) |
+| Bộ biến đổi / bus | chủ động hoàn toàn, mô hình trung bình, hiệu suất không đổi | thiết kế (dạng dùng trong bài 13, 22, 38) | bài 11, 13 |
 
-## 2. Aircraft
+## 2. Máy bay
 
-### 2.1 Equations
-State x = (p_n, p_e, p_d, u, v, w, φ, θ, ψ, p, q, r), input (δ_e, δ_a, δ_r, δ_t). Code: [sim/mav.py](../sim/mav.py). Each line of code cites the BM equation it implements.
+### 2.1 Phương trình
+Trạng thái x = (p_n, p_e, p_d, u, v, w, φ, θ, ψ, p, q, r), đầu vào (δ_e, δ_a, δ_r, δ_t). Code: [sim/mav.py](../sim/mav.py). Mỗi dòng code ghi số phương trình BM mà nó cài đặt.
 
-### 2.2 Choices made where the BM draft is ambiguous
-- **Euler angles, not quaternions.** BM recommends quaternions for simulation. The missions here keep |θ| far below 90°; the code stops if |θ| > 80°.
-- **Elevator drag term.** BM Eq. 4.7 writes C_Dδe·|δ_e|, while Eq. 4.25 and Eqs. 5.4–5.6 write C_Dδe·δ_e. Eq. 4.25 (the one used in the full model) is implemented.
-- **Coefficients.** BM Table E.2 and the authors' code differ in C_Yβ (−0.83 / −0.98) and C_np (−0.069 / +0.069). The book values are used. Both sets give a stable short period and Dutch roll and a slightly unstable spiral at 25 m/s (checked by linearisation).
-- **Errata in the draft** that matter for code (found when reading): Eq. 5.39 should have −Γ₄Q_p (as Eq. 5.12); BM App. F Python input order (δ_t, δ_e, δ_a, δ_r) differs from Eq. 5.18.
+### 2.2 Các lựa chọn ở chỗ bản thảo BM chưa nhất quán
+- **Dùng góc Euler, không dùng quaternion.** BM khuyên dùng quaternion khi mô phỏng. Các nhiệm vụ ở đây giữ |θ| rất xa 90°; code dừng nếu |θ| > 80°.
+- **Lực cản do cánh lái độ cao.** BM Eq. 4.7 viết C_Dδe·|δ_e|, còn Eq. 4.25 và Eq. 5.4–5.6 viết C_Dδe·δ_e. Cài theo Eq. 4.25 (dạng dùng trong mô hình đầy đủ).
+- **Hệ số.** BM Bảng E.2 và code của tác giả khác nhau ở C_Yβ (−0,83 / −0,98) và C_np (−0,069 / +0,069). Dùng giá trị trong sách. Cả hai bộ đều cho dao động chu kỳ ngắn và Dutch roll ổn định, mode xoắn ốc hơi không ổn định ở 25 m/s (kiểm tra bằng tuyến tính hóa).
+- **Lỗi in trong bản thảo** có ảnh hưởng tới code (phát hiện khi đọc): Eq. 5.39 phải là −Γ₄Q_p (như Eq. 5.12); thứ tự đầu vào trong code Python ở BM Phụ lục F (δ_t, δ_e, δ_a, δ_r) khác Eq. 5.18.
 
-### 2.3 Propulsion and electrical load
-BM Algorithm 1: V_in = V_bus δ_t → Ω_p from the torque balance (Eq. 4.21) → T_p, Q_p. The motor input power V_in·i_m is the load on the DC bus (ESC assumed lossless; design). BM uses V_max = 44.4 V (12 Li-ion cells); here the regulated bus is held at 44.4 V so that the published motor model and its trim are unchanged.
+### 2.3 Động cơ – cánh quạt và tải điện
+BM Algorithm 1: V_in = V_bus δ_t → Ω_p từ cân bằng mô men (Eq. 4.21) → T_p, Q_p. Công suất đầu vào động cơ V_in·i_m là tải trên bus DC (coi ESC không tổn hao; thiết kế). BM dùng V_max = 44,4 V (12 cell Li-ion); ở đây bus ổn áp được giữ ở 44,4 V để mô hình động cơ đã công bố và điểm trim không đổi.
 
-Trim (from `scripts/run_check.py`): at 25 m/s, δ_t = 0.774, motor power 382 W; at 30 m/s, δ_t = 0.925, 611 W; level flight at 35 m/s cannot be trimmed (δ_t would exceed 1).
+Trim (từ `scripts/run_check.py`): ở 25 m/s, δ_t = 0,774, công suất động cơ 382 W; ở 30 m/s, δ_t = 0,925, 611 W; bay bằng ở 35 m/s không trim được (δ_t sẽ vượt 1).
 
-### 2.4 Actuator limits (design)
-BM gives no deflection limits, no rate limits and no servo dynamics; only 0 ≤ δ_t ≤ 1. Until a source is read, the study uses |δ| ≤ 25°, |δ̇| ≤ 60°/s, servo lag 0.05 s (config `[actuators]`). These are the quantities the study is about, so they will be varied, not fixed.
+### 2.4 Giới hạn cơ cấu chấp hành (thiết kế)
+BM không cho giới hạn góc lệch, giới hạn tốc độ lệch hay động học servo; chỉ có 0 ≤ δ_t ≤ 1. Khi chưa có nguồn, nghiên cứu dùng |δ| ≤ 25°, |δ̇| ≤ 60°/s, trễ servo 0,05 s (config `[actuators]`). Đây chính là các đại lượng nghiên cứu nên sẽ được thay đổi, không cố định.
 
-## 3. Power system
+## 3. Hệ nguồn
 
-### 3.1 Topology (design)
-Fully active: FC through a unidirectional DC/DC, battery and SC through bidirectional DC/DCs, regulated bus. Chosen because (paper 11) it decouples each source and lets the energy management set each power, and paper 13 shows it in flight. The SC converter holds the bus balance. Code: [sim/powertrain.py](../sim/powertrain.py).
+### 3.1 Cấu hình (thiết kế)
+Chủ động hoàn toàn: FC qua DC/DC một chiều, ắc quy và SC qua DC/DC hai chiều, bus ổn áp. Chọn vì (bài 11) cấu hình này tách rời từng nguồn và cho phép bộ quản lý năng lượng đặt công suất từng nguồn; bài 13 dùng nó khi bay thật. Bộ biến đổi của SC giữ cân bằng bus. Code: [sim/powertrain.py](../sim/powertrain.py).
 
-### 3.2 Fuel cell
-Four Spectronik FLY-150 stacks (25 cells, 150 W rated at 10 A; the stack flown in papers 1, 43, 45), each on its own converter. Code: [sim/fuel_cell.py](../sim/fuel_cell.py).
-- **Static curve:** V = V0 − B ln I − R I − m e^{nI}, fitted by paper 43 (Eq. 4.1, Table 4.2) to 1–15 A tests of this stack.
-- **Why not the Amphlett model (papers 39–41):** its coefficients are fitted to pressurised Ballard stacks (3 atm; p_O2 0.6–3.1 atm). Air-breathing UAV stacks run near 1 atm, outside that range, and no Amphlett coefficients exist for them. Paper 41's only dynamic state is stack temperature (time constant tens of minutes): no electrochemical time constant, no ramp limit.
-- **Current shaping:** bound 1–10 A per stack; slope limit 1 A/s per stack, i.e. 0.1 × rated current per second, scaled from the 4 A/s for a ~0.5 kW, 12.5 V stack cited in paper 44 (the scaling is a design step); lag 1 s, the gas-transport time scale of paper 12 (paper 43 measured < 0.2 s voltage response, so this is conservative). The slope limit protects against reactant starvation (papers 12, 44).
-- **Degradation:** paper 46 rates (per cell: start–stop 13.79 µV/cycle, load change 0.4185 µV/cycle, idling 8.662 µV/h, high power 10.00 µV/h, k = 1.72) are in the config but not yet used: they come from a 10 kW bus stack, and the paper does not define a load-change cycle by amplitude or rate.
+### 3.2 Pin nhiên liệu
+Bốn stack Spectronik FLY-150 (25 cell, định mức 150 W ở 10 A; đúng stack đã bay trong bài 1, 43, 45), mỗi stack một bộ biến đổi. Code: [sim/fuel_cell.py](../sim/fuel_cell.py).
+- **Đường tĩnh:** V = V0 − B ln I − R I − m e^{nI}, bài 43 khớp (Eq. 4.1, Bảng 4.2) trên các phép thử 1–15 A của stack này.
+- **Vì sao không dùng mô hình Amphlett (bài 39–41):** hệ số của nó khớp trên stack Ballard nén khí (3 atm; p_O2 0,6–3,1 atm). Stack UAV hút khí trời ở khoảng 1 atm, ngoài vùng đó, và chưa có hệ số Amphlett cho loại stack này. Trạng thái động duy nhất của bài 41 là nhiệt độ stack (hằng số thời gian vài chục phút): không có hằng số thời gian điện hóa, không có giới hạn tốc độ tải.
+- **Định hình dòng:** giới hạn 1–10 A mỗi stack; giới hạn tốc độ tăng dòng 1 A/s mỗi stack, tức 0,1 × dòng định mức mỗi giây, quy đổi từ 4 A/s cho stack ~0,5 kW, 12,5 V mà bài 44 trích dẫn (phép quy đổi là bước thiết kế); trễ 1 s, thang thời gian vận chuyển khí của bài 12 (bài 43 đo đáp ứng điện áp < 0,2 s, nên giá trị này thiên về an toàn). Giới hạn tốc độ tăng dòng tránh thiếu khí phản ứng (bài 12, 44).
+- **Suy giảm tuổi thọ:** các hệ số của bài 46 (mỗi cell: khởi động – dừng 13,79 µV/chu kỳ, thay đổi tải 0,4185 µV/chu kỳ, chạy không tải 8,662 µV/h, công suất cao 10,00 µV/h, k = 1,72) đã có trong config nhưng chưa dùng: chúng đo trên stack xe buýt 10 kW, và bài không định nghĩa chu kỳ thay đổi tải theo biên độ hay tốc độ.
 
-### 3.3 Battery (standard)
-Tremblay–Dessaint with the paper's Li-ion cell (Table 1), 13s2p. Valid for SOC 100–20 % (TD). Code: [sim/battery.py](../sim/battery.py).
+### 3.3 Ắc quy (chuẩn)
+Tremblay–Dessaint với cell Li-ion trong bài (Bảng 1), cấu hình 13s2p. Hợp lệ với SOC 100–20 % (TD). Code: [sim/battery.py](../sim/battery.py).
 
-### 3.4 Supercapacitor
-Two Yunasko 7 F / 25 V modules in series on a bidirectional converter. Code: [sim/supercap.py](../sim/supercap.py).
-- **Structure:** paper 42 (Zubieta–Bonert) shows the immediate branch (R_i with C_i0 + C_i1 v) dominates over seconds; the delayed branch has τ ≈ 80–100 s and the long-term branch ≈ 18 min. Manoeuvre transients last seconds, so only the immediate branch is kept.
-- **Values:** paper 43 fitted a series R–C to this exact module: C = 8.71 F, R_i = 0.071 Ω (R² = 0.996), no voltage dependence needed (C_i1 = 0). Paper 42's own Table I is for 2000-era 2.3 V cells and is not used.
-- **Limits:** v ≥ v_max/2 (paper 44 Eq. 4; also the validity range of paper 42); current derated linearly near the voltage limits (paper 44 Eq. 4); 50 A burst.
+### 3.4 Siêu tụ
+Hai module Yunasko 7 F / 25 V nối tiếp, qua bộ biến đổi hai chiều. Code: [sim/supercap.py](../sim/supercap.py).
+- **Cấu trúc:** bài 42 (Zubieta–Bonert) cho thấy nhánh tức thời (R_i với C_i0 + C_i1 v) chi phối trong thang giây; nhánh trễ có τ ≈ 80–100 s và nhánh dài hạn ≈ 18 phút. Quá độ khi cơ động kéo dài vài giây nên chỉ giữ nhánh tức thời.
+- **Tham số:** bài 43 khớp R–C nối tiếp trên đúng module này: C = 8,71 F, R_i = 0,071 Ω (R² = 0,996), không cần C phụ thuộc điện áp (C_i1 = 0). Bảng I của bài 42 là cho cell 2,3 V đời năm 2000 nên không dùng.
+- **Giới hạn:** v ≥ v_max/2 (bài 44 Eq. 4; cũng là vùng hợp lệ của bài 42); dòng giảm tuyến tính khi gần giới hạn điện áp (bài 44 Eq. 4); 50 A xung.
 
-### 3.5 How power limits reach the flight controller
-When the sources together cannot deliver the motor power, the applied throttle is reduced to the largest value that fits (power-limited throttle). A power-source limit thus becomes a thrust limit, next to the surface limits.
+### 3.5 Giới hạn nguồn truyền tới bộ điều khiển bay thế nào
+Khi các nguồn cộng lại không cấp đủ công suất động cơ, ga thực tế bị giảm xuống giá trị lớn nhất còn đáp ứng được (ga giới hạn theo công suất). Như vậy giới hạn nguồn trở thành giới hạn lực đẩy, bên cạnh giới hạn cánh lái.
 
-## 4. Check (`python scripts/run_check.py`)
-Mission: 25 m/s at 100 m → climb to 200 m (t = 20 s) → 30 m/s (t = 100 s) → 90° turn (t = 140 s). Baseline: BM Ch. 6 loop closure with anti-windup (BM App. C) + yaw damper; frequency-split energy management (placeholder). Result in [results/check.txt](../results/check.txt) and [results/check.png](../results/check.png): all commands reached; the elevator and aileron touch their limits briefly at the climb and turn steps; the FC current is slope-limited (1 A/s per stack) and the battery and SC cover the transients.
+## 4. Kiểm tra (`python scripts/run_check.py`)
+Nhiệm vụ: 25 m/s ở 100 m → leo lên 200 m (t = 20 s) → 30 m/s (t = 100 s) → rẽ 90° (t = 140 s). Mốc so sánh: các vòng điều khiển BM Ch. 6 có chống bão hòa tích phân (BM Phụ lục C) + giảm chấn hướng; quản lý năng lượng chia theo tần số (tạm thời). Kết quả ở [results/check.txt](../results/check.txt) và [results/check.png](../results/check.png): đạt đủ mọi lệnh; cánh lái độ cao và cánh liệng chạm giới hạn trong thời gian ngắn ở bước leo và bước rẽ; dòng FC bị giới hạn tốc độ tăng (1 A/s mỗi stack), ắc quy và SC bù phần quá độ.
 
-## 5. Not yet done
-- FC degradation (paper 46) as a cost in the study's controller, with a defined load-change cycle.
-- Dryden gusts in the mission; actuator limits from a source; FC degradation model.
-- The study's own controller (the baseline above is only for comparison).
+## 5. Chưa làm
+- Đưa suy giảm tuổi thọ FC (bài 46) thành chi phí trong bộ điều khiển của nghiên cứu, với định nghĩa chu kỳ thay đổi tải.
+- Nhiễu giật Dryden trong nhiệm vụ; giới hạn cơ cấu chấp hành có nguồn.
+- Bộ điều khiển riêng của nghiên cứu (bộ điều khiển ở trên chỉ để so sánh).
