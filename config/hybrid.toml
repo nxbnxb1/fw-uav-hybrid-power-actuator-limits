@@ -33,7 +33,7 @@ i_max_stack = 35.0      # A, định mức 14,4 V @ 35 A, sổ tay tr.15 (ngắt
 didt_max = 5.25         # A/s, SIÊU THAM SỐ [3.5, 7] = [0,1; 0,2] x định mức /s, quy đổi từ bài 44 và bài 37; giá trị giữa khoảng
 tau = 1.0               # s, thang thời gian vận chuyển khí 0,1-1 s, bài 12
 p_bop_frac = 0.04       # SIÊU THAM SỐ [0.02, 0.06] x công suất stack: quạt của stack hút khí trời 1 kW (Donateo 2026, doi:10.3390/app16125949)
-# Khối lượng (chưa cộng vào máy bay, chờ chốt mục I): stack 2,52 kg kèm quạt và vỏ, bộ điều khiển 0,40 kg (sổ tay tr.15)
+# Khối lượng: stack 2,52 kg kèm quạt và vỏ, bộ điều khiển 0,40 kg (sổ tay tr.15); đã cộng vào máy bay theo lựa chọn I2, xem [mass] bên dưới
 
 [supercap]              # Yunasko YEDLM-0007E25R; khớp R-C nối tiếp của bài 43 (nhánh tức thời của bài 42)
 C_mod = 8.71            # F, bài 43 tr.84 (danh định 7 F)
