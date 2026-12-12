@@ -1,0 +1,39 @@
+# Hybrid power system. "src" = where the value comes from; DESIGN = choice of this study, to be revisited.
+
+[bus]
+V_bus = 44.4            # V, = BM V_max so that BM's motor model holds (DESIGN: regulated bus)
+eta_conv = 0.95         # papers 13 (> 95 %) and 38 (95.76 %)
+p_avionics = 20.0       # W, DESIGN
+
+[battery]               # Tremblay & Dessaint (2009) Table 1, Li-ion 3.3 V 2.3 Ah cell
+E0 = 3.366
+R = 0.01
+K = 0.0076
+A = 0.26422
+B = 26.5487
+Q = 2.3
+n_s = 13                # DESIGN: 13 x 3.3 V ~ bus voltage
+n_p = 2                 # DESIGN
+soc0 = 0.8              # DESIGN
+soc_min = 0.3           # DESIGN (paper 13 keeps a 30 % reserve)
+soc_max = 0.9           # paper 37 window 0.4-0.9 (upper bound)
+i_dis_max_C = 10.0      # DESIGN
+i_chg_max_C = 2.0       # papers 19, 21, 22 (2C charge)
+
+[fuel_cell]             # PROVISIONAL, see sim/fuel_cell.py and docs/MODEL.md 3.2
+i_pts = [0.0, 10.0]     # A per stack, paper 13 Fig. 10 / paper 2 Fig. 3 (Aeropak, 35 cells)
+v_pts = [32.5, 21.5]    # V per stack
+n_cell = 35
+n_par = 3               # DESIGN: 3 stacks -> ~645 W, above BM Aerosonde cruise demand (~380 W at 25 m/s)
+p_min_stack = 50.0      # W, paper 13
+i_max_stack = 10.0      # A, end of measured curve
+didt_max = 0.5          # A/s per stack, DESIGN (order of the FC current ramp seen in paper 1 Fig. 12)
+tau = 2.0               # s, paper 11
+
+[supercap]              # PROVISIONAL, see sim/supercap.py
+C_mod = 7.0             # F, paper 1
+V_mod = 25.0            # V, paper 1
+R_mod = 0.02            # ohm, DESIGN
+I_burst = 50.0          # A, paper 1
+n_s = 2                 # DESIGN
+v_min_frac = 0.5        # DESIGN

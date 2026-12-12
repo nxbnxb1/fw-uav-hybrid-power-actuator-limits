@@ -1,0 +1,78 @@
+# Airframe: Aerosonde (electric version) as defined in BM Appendix E, Tables E.1 and E.2 (book pp. 357-358).
+# BM = Beard & McLain, Small Unmanned Aircraft: Theory and Practice, authors' draft dated 2 Oct 2025.
+# Every value is from BM Table E.1/E.2 unless marked otherwise.
+# The authors' code (mavsim_public, parameters/aerosonde_parameters.py) differs in two coefficients:
+#   C_Y_beta -0.98 (book -0.83) and C_n_p +0.069 (book -0.069). The BOOK values are used here.
+
+[physical]
+mass = 11.0          # kg
+Jx = 0.824           # kg m^2
+Jy = 1.135
+Jz = 1.759
+Jxz = 0.120
+S = 0.55             # m^2
+b = 2.9              # m
+c = 0.19             # m
+rho = 1.268          # kg/m^3
+e_os = 0.9
+g = 9.81
+
+[motor]              # AXI 5345/20 motor, APC 20x10E propeller (BM App. E text)
+V_max = 44.4         # V, 12 cells x 3.7 V (BM Eq. 4.22 uses V_in = V_max * delta_t)
+D_prop = 0.508       # m
+K_V = 0.0659         # V s/rad
+K_Q = 0.0659         # N m/A (printed "N-m" in Table E.1)
+R_motor = 0.042      # ohm
+i0 = 1.5             # A
+C_Q2 = -0.01664
+C_Q1 = 0.004970
+C_Q0 = 0.005230
+C_T2 = -0.1079
+C_T1 = -0.06044
+C_T0 = 0.09357
+
+[longitudinal]
+C_L_0 = 0.23
+C_D_0 = 0.0424
+C_m_0 = 0.0135
+C_L_alpha = 5.61
+C_D_alpha = 0.132
+C_m_alpha = -2.74
+C_L_q = 7.95
+C_D_q = 0.0
+C_m_q = -38.21
+C_L_delta_e = 0.13
+C_D_delta_e = 0.0135
+C_m_delta_e = -0.99
+M = 50.0
+alpha0 = 0.47
+C_D_p = 0.043
+
+[lateral]
+C_Y_0 = 0.0
+C_ell_0 = 0.0
+C_n_0 = 0.0
+C_Y_beta = -0.83
+C_ell_beta = -0.13
+C_n_beta = 0.073
+C_Y_p = 0.0
+C_ell_p = -0.51
+C_n_p = -0.069
+C_Y_r = 0.0
+C_ell_r = 0.25
+C_n_r = -0.095
+C_Y_delta_a = 0.075
+C_ell_delta_a = 0.17
+C_n_delta_a = -0.011
+C_Y_delta_r = 0.19
+C_ell_delta_r = 0.0024
+C_n_delta_r = -0.069
+
+[actuators]
+# BM gives NO deflection limits, rate limits or servo dynamics (only 0 <= delta_t <= 1).
+# The values below are DESIGN values of this study until a source is read (see docs/MODEL.md 2.4).
+delta_max_deg = 25.0         # elevator, aileron, rudder deflection limit, DESIGN
+rate_max_deg_s = 60.0        # surface rate limit, DESIGN
+tau_servo = 0.05             # s, first-order servo lag, DESIGN
+throttle_min = 0.0           # BM p.55
+throttle_max = 1.0           # BM p.55

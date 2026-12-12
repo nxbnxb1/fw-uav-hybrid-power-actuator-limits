@@ -1,0 +1,19 @@
+Trim of BM Aerosonde (level flight, V_bus = 44.4 V)
+Va[m/s] alpha[deg] de[deg] dt[-] T[N] P_motor[W] i_motor[A] residual
+  18.0      7.80  -20.81  0.576   7.0       194       7.6 1.3e-14
+  20.0      5.85  -15.42  0.630   7.6       233       8.3 1.3e-15
+  22.0      4.41  -11.41  0.686   8.5       284       9.3 4.9e-15
+  25.0      2.85   -7.10  0.774  10.3       382      11.1 8.3e-15
+  28.0      1.76   -4.10  0.864  12.5       509      13.3 7.1e-15
+  30.0      1.21   -2.57  0.925  14.2       611      14.9 2.1e-14
+
+Closed-loop mission (200 s)
+final h 200.0 m, Va 30.00 m/s, heading 90.0 deg
+max |de| 21.7 deg, max |da| 18.5 deg
+time at elevator limit 0.23 s, aileron limit 0.24 s, elevator rate limit 0.31 s
+time throttle cut by power limit 0.00 s
+time throttle command at 1 0.02 s
+FC power 343..645 W, max |dI_fc/dt| 1.50 A/s
+battery power -249..771 W, SOC 0.8000 -> 0.7692
+SC power -225..950 W, V_sc 33.3..45.0 V
+unmet load (SC at limit) 0.00 s, H2 used 1.57 g
