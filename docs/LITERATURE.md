@@ -104,3 +104,24 @@ Chưa đọc được (trả phí): Stroman et al., Int. J. Hydrogen Energy 39(2
 | A123 2009 | A123 Systems, *High Power Lithium Ion ANR26650M1A*, datasheet MD100001-02 (4/2009) | 70 g mỗi cell; 70 A liên tục, 120 A xung 10 s; 3,3 V, 2,3 Ah, 10 mΩ (khớp tham số Tremblay–Dessaint) |
 | bài 13 | (đã có trong danh mục) | bộ quản lý công suất gồm các DC/DC nặng 620 g, UAV lai chủ động EAV-2 18,5 kg |
 | bài 1 | (đã có trong danh mục) | module siêu tụ 279 g (Hình 5) |
+
+## 7. Định vị đề tài: các nghiên cứu gần nhất
+
+Đối chiếu ngày 12/12/2026 trên các bài đã đọc toàn văn. Chưa thấy công trình nào gộp đủ: mô hình bay 6 bậc tự do + giới hạn cánh lái (góc, tốc độ, trễ) + ba nguồn FC/ắc quy/SC + điều khiển tối ưu chung cho bay và chia công suất.
+
+| Bài | Máy bay | Mô hình bay | Nguồn | Động học FC | Giới hạn cơ cấu chấp hành | Điều khiển |
+|---|---|---|---|---|---|---|
+| 19 Tian 2022 | cánh bằng (khung Aerosonde) | chất điểm | PV + FC + ắc quy | không | C-rate ắc quy, cận hộp; không có cánh lái | NMPC hai tầng ghép quỹ đạo + năng lượng |
+| 21 Tian 2024 | cánh bằng | chất điểm | FC + ắc quy | bỏ qua | cận hộp | SCP ghép quỹ đạo + năng lượng |
+| 20, 22 Tian 2024 | cánh bằng | chất điểm | FC + ắc quy Rint | không | cận hộp | quản lý năng lượng phân tầng |
+| 37 Gao 2023 | cánh bằng | chất điểm | FC + ắc quy | giới hạn ±40 A/s, suy giảm | bao bay; không có cánh lái | học tăng cường an toàn (năng lượng) |
+| 24, 25 Rostami 2026 | cánh bằng | chất điểm | FC + ắc quy | không | không | fuzzy + học tăng cường |
+| 13 Lee 2014 | EAV-2 18,5 kg, bay thật | không | PV + FC + ắc quy, chủ động | phân cực + RC | cửa sổ công suất FC, SOC | luật quản lý công suất |
+| 1, 43, 45 Gong 2018 | Grob 6,5 kg, bay thật | 6 bậc tự do (JSBSim) | FC + ắc quy + SC, thụ động | đường tĩnh | không có mô hình servo | PX4, không tối ưu |
+| 35 Yao 2023 | bốn cánh quạt | có | FC + ắc quy | — | — | MPC phân tầng ghép quỹ đạo + năng lượng |
+| 38 Guo 2025 | nhiều cánh quạt | — | FC + ắc quy | Amphlett tĩnh | giới hạn ΔP_fc | ECMS |
+| **Nhóm** | Aerosonde 20,7 kg | 6 bậc tự do (BM) | H-500 + ắc quy + SC, chủ động | giới hạn dòng, tốc độ tăng dòng, trễ | góc, tốc độ, trễ servo; tốc độ ga; bao bay | tối ưu chung bay + năng lượng |
+
+Tổng quan mới nhất đã đọc: S. Wu, M. Lv, Z. Ning, S. Guo, Y. Chen, "Advancements in energy management strategies for hydrogen fuel cell hybrid UAVs", *Aerospace* 12(12) (2025) 1097, doi:10.3390/aerospace12121097 (truy cập mở; đọc toàn văn trừ phần cuối danh mục tài liệu 110–123). Bài không nêu công trình nào có giới hạn cánh lái hay mô hình 6 bậc tự do với hệ lai pin nhiên liệu, và nói cấu hình ba nguồn FC/ắc quy/SC "hiếm khi dùng trong thực tế" vì khối lượng. Khoảng trống bài tự nêu: quản lý năng lượng coi công suất do bộ lái bay yêu cầu là đầu vào cố định, không thương lượng được; mô hình quá đơn giản; đề xuất lập kế hoạch nhiệm vụ và năng lượng chung (mới ở mức đường bay, độ cao, tốc độ). Công trình gần nhất bài này nêu cũng là bài 19.
+
+Chưa đọc được (trang chặn truy cập tự động): bài "Physics-guided adaptive frequency-decoupling EMS for multi-source UAVs" (ScienceDirect, pii S2773153726000770, UAV nhiều cánh quạt); bản thảo SSRN 7361993 (MPC + học tăng cường, chỉ quản lý năng lượng). Bài PMC12859147 có cùng tiêu đề với bài 25 (doi:10.1038/s41598-025-34306-7) nên đã được đọc.
