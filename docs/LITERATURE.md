@@ -81,3 +81,18 @@ Vì vậy cần các nguồn gốc ở mục 2 và 3.
 | Widodo 2024 | Widodo et al., "Enhancing UAV elevator actuator model using multibody dynamics simulation", INCAS Bulletin 16(1) (2024) 117–124, doi:10.13111/2066-8201.2024.16.1.12 | không dùng số; chỉ định tính: mô men bản lề làm servo chậm hơn | mô phỏng cho UAV 1300 kg; mô men bản lề vẽ ra không khớp công thức (2) |
 
 Các lựa chọn rút ra từ những nguồn này: [LUA_CHON.md](LUA_CHON.md).
+
+## 5. Nguồn về pin nhiên liệu cỡ 500 W và UAV bay lâu (truy cập mở, đã đọc toàn văn)
+
+| Mã | Tài liệu | Phần dùng | Ghi chú khi đọc |
+|---|---|---|---|
+| H-500 | Horizon Fuel Cell Technologies, *H-500 Fuel Cell Stack User Manual*, FCS-C500 V1.1 (14/8/2013), fuelcellstore.com | thông số (tr.15), đường U-I và P-I (tr.29, nhóm số hóa) | trang xử lý sự cố ghi "rated power at 21.6 V", không khớp 14,4 V của bảng thông số; giới hạn quá dòng 42 A ở tr.15 nhưng 30 A ở trang khác |
+| Donateo 2026a | T. Donateo, F. Bonatesta, A. Ficarella, *Sustainability* 18(1) (2026) 163, doi:10.3390/su18010163 | hằng số thời gian nhiệt, luật xả khí và SCU (tham khảo) | stack hút khí trời 1 kW, 50 cell; không công bố tham số điện hóa |
+| Donateo 2026b | T. Donateo et al., *Appl. Sci.* 16(12) (2026) 5949, doi:10.3390/app16125949 | khoảng công suất quạt 2–6 % (siêu tham số phụ trợ); quá độ nhiệt 91–191 s | cùng stack 1 kW; không có giá trị A/s |
+| Processes 2021 | Al-Shamma'a et al., *Processes* 9(8) (2021) 1416, doi:10.3390/pr9081416 | không dùng | stack 36 cell khác sổ tay H-500; Eq. 9 thiếu T ở số hạng ξ4 (kiểm tra lại số mới khớp SSE) |
+| Saleh 2016 | Saleh, Ali, Zhang, *J. Mod. Power Syst. Clean Energy* 4 (2016) 668, doi:10.1007/s40565-016-0196-5 | không dùng | H-1000; tham số Mann chung, dữ liệu chỉ trên đồ thị |
+| H-500XP | Horizon, *H-500XP User Manual* (2013) | không dùng | đồ thị phân cực không khớp số cell của chính sổ tay |
+| NRL 2018 | R. Stroman, B. Edwards, *The Hybrid Tiger*, DOE AMR 2018 (slide) | bối cảnh: Ion Tiger 16 kg, 26 h (H2 nén), 48 h (H2 lỏng) | chỉ là slide |
+| NRL 2019 | K. Swider-Lyons, R. Stroman, B. Gould, HTAC 13/3/2019 (slide) | cỡ stack ~550 W; chuyến bay 23 h: hành trình 200–450 W, chạy hết công suất > 20 % thời gian, ắc quy không bù đủ | chỉ là slide; 550 W và 580 W ghi ở hai trang khác nhau |
+
+Chưa đọc được (trả phí): Stroman et al., Int. J. Hydrogen Energy 39(21) (2014) 11279, doi:10.1016/j.ijhydene.2014.05.065; Swider-Lyons et al., AIAA 2011-6975, doi:10.2514/6.2011-6975.

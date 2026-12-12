@@ -20,18 +20,20 @@ soc_max = 0.9           # bài 37, cửa sổ 0.4-0.9 (cận trên)
 i_dis_max_C = 10.0      # THIẾT KẾ
 i_chg_max_C = 2.0       # bài 19, 21, 22 (sạc 2C)
 
-[fuel_cell]             # Spectronik FLY-150, bài 43 Eq. 4.1 / Bảng 4.2; xem sim/fuel_cell.py
-V0 = 21.15              # V, bài 43
-B = 0.4704              # V, bài 43
-R = 0.3499              # ohm, bài 43
-m = -0.0475             # V, bài 43
-n = 0.0008469           # 1/A, bài 43
-n_cell = 25             # bài 43
-n_par = 4               # THIẾT KẾ: 4 x 150 W định mức = 600 W, cao hơn nhu cầu bay hành trình của BM Aerosonde ở 25 m/s (382 W)
-i_min_stack = 1.0       # A, đầu dưới của dải khớp bài 43
-i_max_stack = 10.0      # A, định mức, bài 43 Bảng 4.1
-didt_max = 1.0          # A/s mỗi stack: 0.1 x định mức mỗi s, quy đổi từ 4 A/s của một PEMFC ~40 A được trích trong bài 44 (quy đổi THIẾT KẾ)
-tau = 1.0               # s, thang thời gian vận chuyển khí 0.1-1 s, bài 12
+[fuel_cell]             # Horizon H-500 (sổ tay FCS-C500 V1.1); xem sim/fuel_cell.py, docs/MODEL.md 3.2
+V0 = 21.508             # V, nhóm khớp trên đường U-I số hóa từ sổ tay tr.29 (scripts/so_hoa_h500.py), RMS 0,10 V
+B = 0.90716             # V, như trên
+R = 0.0                 # ohm, như trên (phép khớp chạm cận 0)
+m = 0.13112             # V, như trên
+n = 0.096665            # 1/A, như trên
+n_cell = 24             # sổ tay tr.15
+n_par = 1               # một stack 500 W: cỡ Ion Tiger (một stack ~550 W, slide NRL 2019); bay bằng 25 m/s cần ≈423 W ở bus
+i_min_stack = 1.0       # A, đầu dưới của dải khớp
+i_max_stack = 35.0      # A, định mức 14,4 V @ 35 A, sổ tay tr.15 (ngắt quá dòng 42 A)
+didt_max = 5.25         # A/s, SIÊU THAM SỐ [3.5, 7] = [0,1; 0,2] x định mức /s, quy đổi từ bài 44 và bài 37; giá trị giữa khoảng
+tau = 1.0               # s, thang thời gian vận chuyển khí 0,1-1 s, bài 12
+p_bop_frac = 0.04       # SIÊU THAM SỐ [0.02, 0.06] x công suất stack: quạt của stack hút khí trời 1 kW (Donateo 2026, doi:10.3390/app16125949)
+# Khối lượng (chưa cộng vào máy bay, chờ chốt mục I): stack 2,52 kg kèm quạt và vỏ, bộ điều khiển 0,40 kg (sổ tay tr.15)
 
 [supercap]              # Yunasko YEDLM-0007E25R; khớp R-C nối tiếp của bài 43 (nhánh tức thời của bài 42)
 C_mod = 8.71            # F, bài 43 tr.84 (danh định 7 F)

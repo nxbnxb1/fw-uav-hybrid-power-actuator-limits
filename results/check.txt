@@ -13,7 +13,7 @@ cuối: h 200.0 m, Va 30.00 m/s, hướng bay 90.0 độ
 thời gian ở giới hạn cánh lái độ cao 0.23 s, giới hạn cánh liệng 0.24 s, giới hạn tốc độ lệch cánh lái độ cao 0.31 s
 thời gian ga bị cắt do giới hạn công suất 0.00 s
 thời gian lệnh ga bằng 1 0.02 s
-công suất FC 343..665 W, |dI_fc/dt| lớn nhất 2.36 A/s
-công suất ắc quy -260..741 W, SOC 0.8000 -> 0.7702
-công suất SC -224..949 W, V_sc 34.8..45.0 V
-tải không đáp ứng được (SC ở giới hạn) 0.00 s, H2 đã dùng 1.55 g
+công suất FC 343..484 W, |dI_fc/dt| lớn nhất 4.38 A/s
+công suất ắc quy -113..741 W, SOC 0.8000 -> 0.7535
+công suất SC -182..947 W, V_sc 30.1..45.0 V
+tải không đáp ứng được (SC ở giới hạn) 0.00 s, H2 đã dùng 1.57 g

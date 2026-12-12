@@ -1,24 +1,26 @@
-"""Các stack pin nhiên liệu PEM: Spectronik FLY-150 (stack được bay trong bài 1, 43, 45), n_par stack, mỗi stack
-có bộ biến đổi DC/DC một chiều riêng.
+"""Pin nhiên liệu PEM: một stack Horizon H-500 (24 cell, hút khí trời, làm mát bằng quạt; 500 W định mức ở 14,4 V / 35 A),
+qua một bộ biến đổi DC/DC một chiều. Chọn cỡ 500 W theo UAV pin nhiên liệu bay lâu Ion Tiger của NRL (16 kg, một stack
+khoảng 550 W, bay 26 h; slide NRL 2018, 2019), xem docs/LUA_CHON.md.
 
-Đặc tính phân cực tĩnh, bài 43 Eq. 4.1 và Bảng 4.2 (khớp với các bước dòng không đổi 1-15 A, R^2 = 0.9942):
-    V = V0 - B ln(I) - R I - m exp(n I),  V0 21.15 V, B 0.4704 V, R 0.3499 ohm, m -0.0475 V, n 0.0008469 1/A
-    hợp lệ trong 1-15 A mỗi stack (định mức 150 W tại 10 A / 15 V; đo được khoảng 220 W tại 15 A).
-Tại sao không dùng Amphlett et al. (bài 39-41)? Các phép khớp của họ dành cho stack Ballard có nén áp (3 atm, 35 psig,
-p_O2 0.6-3.1 atm); stack của UAV hút khí trời ở gần 1 atm, nằm ngoài dải đã khớp, và không có hệ số Amphlett
-nào cho chúng. Vì vậy dùng đường cong đo được của FLY-150 (quyết định được ghi lại trong docs/MODEL.md).
+Đặc tính phân cực tĩnh: V = V0 - B ln(I) - R I - m exp(n I) (cùng dạng bài 43 Eq. 4.1), nhóm khớp trên đường U-I số hóa từ
+sổ tay H-500 (V1.1, tr.29, mặt biển, nhiệt độ phòng): scripts/so_hoa_h500.py, data/h500_iv.csv.
+Sai số RMS 0,10 V, lớn nhất 0,19 V trên 1-40 A. Phép khớp cho R = 0: phần dốc ohm được số hạng mũ hấp thụ, nên
+không diễn giải R, m, n theo nghĩa vật lý; chỉ dùng như đường cong thực nghiệm.
+Tại sao không dùng Amphlett (bài 39-41, Processes 2021 doi:10.3390/pr9081416): xem docs/MODEL.md 3.2.
 
-Động học của dòng stack (yêu cầu từ bộ quản lý năng lượng (EMS) được định dạng bởi):
-  (1) giới hạn I_min..I_max mỗi stack: I_min = 1 A (đầu dưới của dải khớp, bài 43), I_max = 10 A định mức (THIẾT KẾ:
-      bài 43 cho thấy có thể đạt tới 15 A; dòng định mức được giữ làm giới hạn thông thường);
-  (2) giới hạn tốc độ tăng dòng |dI/dt| <= didt_max mỗi stack: cần thiết để tránh thiếu chất phản ứng (bài 12, 44);
-      giá trị quy đổi từ 4 A/s cho một PEMFC 0.5 kW, 12.5 V (~40 A) được trích trong bài 44, tức 0.1 x dòng định mức
-      mỗi giây -> 1 A/s cho stack 10 A (quy đổi THIẾT KẾ);
-  (3) trễ bậc nhất tau = 1 s: thang thời gian vận chuyển khí 0.1-1 s (bài 12). Bài 43 đo được đáp ứng điện áp
-      FC/ắc quy < 0.2 s, nên giá trị này là thận trọng.
-Không mô hình hóa: quá độ nhiệt (bài 41: ODE nhiệt tập trung, hằng số thời gian hàng chục phút; nó làm dịch
-đường cong một cách chậm) và nạp lớp điện kép (ms).
-Hydro: m_dot = N_cell M_H2 I_total / (2F) (Faraday).
+Động học dòng stack (yêu cầu từ bộ quản lý năng lượng được định dạng bởi):
+  (1) giới hạn I_min..I_max: I_min = 1 A (đầu dưới của dải khớp), I_max = 35 A (định mức, sổ tay tr.15; ngắt quá dòng
+      ở 42 A, ngắt thấp áp ở 12 V ≈ 40 A);
+  (2) giới hạn tốc độ tăng dòng |dI/dt| <= didt_max: SIÊU THAM SỐ, không nguồn nào đo cho stack này; khoảng
+      [3,5; 7] A/s = [0,1; 0,2] x dòng định mức mỗi giây, quy đổi từ bài 44 (4 A/s cho stack ~0,5 kW) và bài 37
+      (±40 A/s cho hệ 0-200 A);
+  (3) trễ bậc nhất tau = 1 s: thang thời gian vận chuyển khí 0,1-1 s (bài 12).
+Công suất phụ trợ (quạt, van, bộ điều khiển): SIÊU THAM SỐ p_bop_frac ∈ [0,02; 0,06] x công suất stack, theo phép đo
+quạt của stack hút khí trời 1 kW cùng loại (Donateo et al., Appl. Sci. 16 (2026) 5949). Sổ tay chỉ cho cận trên
+nguồn ngoài của bộ điều khiển: 13 V, 5 A.
+Không mô hình hóa: quá độ nhiệt (hằng số thời gian 90-190 s, Donateo 2026; đường tĩnh lấy ở nhiệt độ vận hành của
+sổ tay), xung ngắn mạch SCU 100 ms mỗi 10 s và xả khí định kỳ (hiệu ứng trung bình đã nằm trong đường cong của hãng).
+Hydro: m_dot = N_cell M_H2 I / (2F) (Faraday); kiểm tra: 24 cell x 35 A cho 6,39 L/min ở 25 °C, sổ tay ghi 6,5 L/min.
 """
 from dataclasses import dataclass
 import numpy as np
@@ -29,17 +31,18 @@ M_H2 = 2.016e-3      # kg/mol
 
 @dataclass
 class FuelCellParams:
-    V0: float = 21.15            # V, bài 43 Bảng 4.2
-    B: float = 0.4704            # V, bài 43 Bảng 4.2
-    R: float = 0.3499            # ohm, bài 43 Bảng 4.2
-    m: float = -0.0475           # V, bài 43 Bảng 4.2
-    n: float = 0.0008469         # 1/A, bài 43 Bảng 4.2
-    n_cell: int = 25             # bài 43 tr.74
-    n_par: int = 4               # THIẾT KẾ
-    i_min_stack: float = 1.0     # A, dải khớp bài 43
-    i_max_stack: float = 10.0    # A, định mức (bài 43 Bảng 4.1)
-    didt_max: float = 1.0        # A/s mỗi stack, quy đổi từ bài 44 (xem ở trên)
+    V0: float = 21.508           # V, khớp sổ tay H-500 (scripts/so_hoa_h500.py)
+    B: float = 0.90716           # V
+    R: float = 0.0               # ohm
+    m: float = 0.13112           # V
+    n: float = 0.096665          # 1/A
+    n_cell: int = 24             # sổ tay H-500 tr.15
+    n_par: int = 1               # một stack, theo cỡ Ion Tiger
+    i_min_stack: float = 1.0     # A, đầu dưới của dải khớp
+    i_max_stack: float = 35.0    # A, định mức, sổ tay tr.15
+    didt_max: float = 5.25       # A/s, SIÊU THAM SỐ [3.5, 7], giá trị giữa khoảng
     tau: float = 1.0             # s, bài 12
+    p_bop_frac: float = 0.04     # SIÊU THAM SỐ [0.02, 0.06], giá trị giữa khoảng
 
 
 class FuelCell:
@@ -55,8 +58,9 @@ class FuelCell:
         return p.V0 - p.B * np.log(I) - p.R * I - p.m * np.exp(p.n * I)
 
     def power(self, i_total=None):
+        """Công suất thực đưa vào bộ biến đổi = công suất stack trừ phụ trợ."""
         i = self.i if i_total is None else i_total
-        return self.v_stack(i) * i
+        return self.v_stack(i) * i * (1.0 - self.prm.p_bop_frac)
 
     @property
     def i_max(self):
