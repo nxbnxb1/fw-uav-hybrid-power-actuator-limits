@@ -78,7 +78,7 @@ Xây dựng bộ điều khiển **lập kế hoạch và dự đoán** cho UAV 
   - H₂ tiêu thụ;
   - thời gian tính.
 
-**Đang nghiên cứu** (nhóm đang đọc tài liệu, sẽ đưa phương án kèm nguồn để chốt):
+**Đang chờ nhóm chọn** (đã đọc tài liệu; phương án kèm nguồn ở [PHUONG_AN_DIEU_KHIEN.md](PHUONG_AN_DIEU_KHIEN.md)):
 - kiến trúc bộ điều khiển: một tầng NMPC, hai tầng (lập quỹ đạo + bám), hoặc governor;
 - cách chỉnh bộ mốc: hệ số cố định hay lập lịch theo tốc độ;
 - danh sách thành phần ablation, chỉ tiêu và mức gió chuẩn.

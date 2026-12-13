@@ -5,12 +5,13 @@
 
 **Mục đích, câu hỏi nghiên cứu, giả thuyết, phạm vi và cách chứng minh: [docs/MUC_DICH.md](docs/MUC_DICH.md).** Tóm gọn: lập kế hoạch và dự đoán để không chạm giới hạn cơ cấu chấp hành mà vẫn đạt hiệu suất bay; chứng minh bằng (A) thí nghiệm cho thấy chạm giới hạn gây hại và (B) so sánh, ablation bộ điều khiển của nhóm.
 
-Tiến độ: đã chốt và cài mô hình; đã chạy T1; đang đọc tài liệu để chọn kiến trúc bộ điều khiển, bộ mốc và thiết kế ablation.
+Tiến độ: đã chốt và cài mô hình; đã chạy T1; đã đọc tài liệu và đưa phương án kiến trúc bộ điều khiển, bộ mốc, ablation; chờ nhóm chọn.
 
 ## Nội dung repo
 | Đường dẫn | Nội dung |
 |---|---|
 | [docs/MUC_DICH.md](docs/MUC_DICH.md) | Mục đích, câu hỏi nghiên cứu, giả thuyết, phạm vi, cách chứng minh |
+| [docs/PHUONG_AN_DIEU_KHIEN.md](docs/PHUONG_AN_DIEU_KHIEN.md) | Phương án kiến trúc bộ điều khiển, bộ mốc, thí nghiệm và ablation (chờ chọn) |
 | [docs/MODEL.md](docs/MODEL.md) | Lý do chọn mô hình, phương trình theo nguồn, trạng thái từng khối (chuẩn / thiết kế) |
 | [docs/LUA_CHON.md](docs/LUA_CHON.md) | Các phương án có nguồn để nhóm chốt mô hình động học |
 | [docs/LITERATURE.md](docs/LITERATURE.md) | Các bài đã đọc toàn văn, dùng gì từ mỗi bài, bài nào không dùng và vì sao |

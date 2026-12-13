@@ -18,3 +18,5 @@ Với ω_n = 9 rad/s (dự trữ ≥ 51°, ≥ 6,8 dB trong 22,3–30 m/s ở tr
 Thử nhanh quét lệnh (ω_n = 9, 80 s, chưa có gió): giảm lệnh tốc độ từ 25 xuống 22 m/s làm cánh lái độ cao nằm ở giới hạn khoảng 41–44 s và máy bay mất khoảng 66 m độ cao (trim ở 22 m/s cần −28,2°, vượt 27,5°); lệnh leo 100–200 m ở 25 m/s làm ga bị nguồn cắt 37–51 s.
 
 **Chưa chốt:** cách chỉnh bộ mốc (ω_n cố định theo dự trữ ổn định, hay lập lịch hệ số theo tốc độ; với trễ 0,07 s ở đầu khoảng siêu tham số, không có ω_n cố định nào đạt cả 45° và 6 dB ở 30 m/s), và mức gió giật. T1 sẽ chạy lại sau khi chốt.
+
+Bổ sung 13/12/2026: so sánh hệ số cố định với lập lịch kiểu PX4 trên lưới tốc độ × trễ ở [results/du_tru_on_dinh.md](../results/du_tru_on_dinh.md) (tạo bởi [scripts/du_tru_on_dinh.py](../scripts/du_tru_on_dinh.py)); phương án bộ mốc ở [PHUONG_AN_DIEU_KHIEN.md](PHUONG_AN_DIEU_KHIEN.md).
