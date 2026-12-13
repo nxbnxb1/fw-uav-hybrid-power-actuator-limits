@@ -3,11 +3,14 @@
 ## Ý tưởng
 Điều khiển tối ưu UAV cánh bằng dùng nguồn lai pin nhiên liệu (FC) + ắc quy + siêu tụ (SC), sao cho trong suốt chuyến bay mọi cơ cấu chấp hành (góc lệch và tốc độ lệch của cánh lái, ga/lực đẩy, công suất – dòng – tốc độ biến thiên dòng của từng nguồn) đều không rơi vào bão hòa, để việc điều khiển luôn mượt và chuyến bay hoàn thành.
 
-Bước 1 (hiện tại): chọn và cài đặt mô hình chính thống.
+**Mục đích, câu hỏi nghiên cứu, giả thuyết, phạm vi và cách chứng minh: [docs/MUC_DICH.md](docs/MUC_DICH.md).** Tóm gọn: lập kế hoạch và dự đoán để không chạm giới hạn cơ cấu chấp hành mà vẫn đạt hiệu suất bay; chứng minh bằng (A) thí nghiệm cho thấy chạm giới hạn gây hại và (B) so sánh, ablation bộ điều khiển của nhóm.
+
+Tiến độ: đã chốt và cài mô hình; đã chạy T1; đang đọc tài liệu để chọn kiến trúc bộ điều khiển, bộ mốc và thiết kế ablation.
 
 ## Nội dung repo
 | Đường dẫn | Nội dung |
 |---|---|
+| [docs/MUC_DICH.md](docs/MUC_DICH.md) | Mục đích, câu hỏi nghiên cứu, giả thuyết, phạm vi, cách chứng minh |
 | [docs/MODEL.md](docs/MODEL.md) | Lý do chọn mô hình, phương trình theo nguồn, trạng thái từng khối (chuẩn / thiết kế) |
 | [docs/LUA_CHON.md](docs/LUA_CHON.md) | Các phương án có nguồn để nhóm chốt mô hình động học |
 | [docs/LITERATURE.md](docs/LITERATURE.md) | Các bài đã đọc toàn văn, dùng gì từ mỗi bài, bài nào không dùng và vì sao |
