@@ -12,6 +12,7 @@ Tiến độ: đã chốt và cài mô hình; đã chạy T1; đã đọc tài l
 |---|---|
 | [docs/MUC_DICH.md](docs/MUC_DICH.md) | Mục đích, câu hỏi nghiên cứu, giả thuyết, phạm vi, cách chứng minh |
 | [docs/PHUONG_AN_DIEU_KHIEN.md](docs/PHUONG_AN_DIEU_KHIEN.md) | Phương án kiến trúc bộ điều khiển, bộ mốc, thí nghiệm và ablation (chờ chọn) |
+| [docs/GIO.md](docs/GIO.md) | Các nghiên cứu khác mô hình gió thế nào, gió đo thật, phương án gió cho nhóm |
 | [docs/MODEL.md](docs/MODEL.md) | Lý do chọn mô hình, phương trình theo nguồn, trạng thái từng khối (chuẩn / thiết kế) |
 | [docs/LUA_CHON.md](docs/LUA_CHON.md) | Các phương án có nguồn để nhóm chốt mô hình động học |
 | [docs/LITERATURE.md](docs/LITERATURE.md) | Các bài đã đọc toàn văn, dùng gì từ mỗi bài, bài nào không dùng và vì sao |

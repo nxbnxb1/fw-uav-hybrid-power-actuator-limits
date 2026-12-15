@@ -208,6 +208,20 @@ Bổ sung ngày 13/12/2026 (từ đợt đọc về kiến trúc điều khiển
 | 129 | MIL-HDBK-1797 (1997) hoặc 1797B (2012), mục nhiễu khí quyển; MIL-DTL-9490E (2008) / SAE AS94900 | không (tiêu chuẩn; có thể có trên everyspec, mở bằng trình duyệt) | bản thay thế của [113], [106] |
 | 130 | F. Bonsignorio, A. P. del Pobil, "Toward replicable and measurable robotics research", IEEE Robot. Autom. Mag. 22(3) (2015) 32–35 | cần kiểm (10.1109/MRA.2015.2452073) | hướng dẫn tái lập cho robot học |
 
+
+Bổ sung ngày 15/12/2026 (từ đợt đọc về gió; xem [GIO.md](GIO.md)):
+
+| Số | Tài liệu | DOI | Vì sao cần |
+|---|---|---|---|
+| 143 | M. Thompson và cộng sự, "Span-wise wind fluctuations in open terrain as applicable to small flying craft", Aeronautical Journal | cần kiểm | dao động gió theo sải cánh, địa hình trống |
+| 144 | S. Watkins và cộng sự, "An overview of experiments on the dynamic sensitivity of MAVs to turbulence", Aeronautical Journal (2010) | cần kiểm | tái tạo nhiễu loạn đo được trong hầm gió |
+| 145 | Patel và cộng sự, đo giật bằng UAV nhỏ so với Dryden (được [135] trích) | chưa rõ | bằng chứng phổ khớp Dryden mới chỉ có qua trích lại |
+| 146 | J. C. Reeves và cộng sự, NASA CR-2451 (1974) | NTRS (truy cập công khai, chưa mở được) | mô hình nhiễu loạn phi Gauss, cho phương án gió đứng phi Gauss |
+| 147 | J. C. Reeves và cộng sự, NASA CR-2639 (1976) | NTRS (truy cập công khai, chưa mở được) | như trên |
+| 148 | Tài liệu mô tả tháp đo NREL NWTC M5/M2 | nrel.gov (máy nhóm không phân giải được tên miền) | ứng viên bộ dữ liệu gió cao tần |
+| 149 | A. T. Y. Gong, luận án ĐH Sydney 2018 (bài 43), Mục 6.2 | hdl:2123/18912 (kho trả 403 cho truy cập tự động; nhóm có bản gốc bài 43) | bộ sinh gió giật trong HWIL |
+| 150 | Bài 45, AIAA 2018 | 10.2514/6.2018-5017 | mô hình gió giật trong HWIL |
+
 Truy cập mở nhưng máy chủ chặn truy cập tự động (thành viên mở bằng trình duyệt rồi đặt vào thư mục chung là được): I. Queinnec và cộng sự, "Anti-windup algorithms for pilot-induced-oscillation alleviation", Aerospace Lab 13 (2017), doi:10.12762/2017.AL13-07; D. H. Klyde, luận án TU Delft 2022 về PIO và giới hạn tốc độ mặt lái, doi:10.4233/uuid:5c7e535b-0110-488a-b9d5-073ee3c39059; E. Ljudén, luận văn KTH 2020, urn:nbn:se:kth:diva-276461; RCC 326-16 *UAV Mishap Taxonomy*, DTIC AD1002959; bài Sci. Rep. 2022 về suy giảm PEMFC theo bậc tải, doi:10.1038/s41598-022-25037-0.
 
 ## 10. Nguồn cho phương án bộ điều khiển, bộ mốc và thí nghiệm (96–118, đã đọc toàn văn)
@@ -239,3 +253,22 @@ Truy cập mở nhưng máy chủ chặn truy cập tự động (thành viên m
 | 116 | S. Kucherenko, D. Albrecht, A. Saltelli, "Exploring multi-dimensional spaces: a comparison of Latin hypercube and quasi Monte Carlo sampling techniques", arXiv:1505.02350 (2015), JRC98050 | doi:10.48550/arXiv.1505.02350 | tiền in / báo cáo, không xác nhận bình duyệt | thí nghiệm, gió, thống kê |
 | 117 | P. Henderson, R. Islam, P. Bachman, J. Pineau, D. Precup, D. Meger, "Deep reinforcement learning that matters", AAAI-18 | doi:10.48550/arXiv.1709.06560 | bình duyệt (hội nghị), phương pháp đánh giá | thí nghiệm, gió, thống kê |
 | 118 | R. Agarwal, M. Schwarzer, P. S. Castro, A. Courville, M. G. Bellemare, "Deep reinforcement learning at the edge of the statistical precipice", NeurIPS 2021 | doi:10.48550/arXiv.2108.13264; bản NeurIPS trên proceedings.neurips.cc | bình duyệt (hội nghị), phương pháp thống kê | thí nghiệm, gió, thống kê |
+
+## 11. Nguồn về gió đo thật và gió độ trung thực cao (131–142, đã đọc toàn văn; 140, 141 chỉ là trang mô tả bộ dữ liệu)
+
+Đọc ngày 15/12/2026. Tổng hợp và phương án: [GIO.md](GIO.md).
+
+| Số | Tài liệu | DOI / URL | Loại |
+|---|---|---|---|
+| 131 | Krawczyk, Vuppala, Paul, Kara. Urban Wind Field Effects on the Flight Dynamics of Fixed-Wing Drones. *Drones* 9(5) 362, 2025 | 10.3390/drones9050362 (CC BY 4.0) | Mô phỏng: LES đô thị + ArduPlane vòng kín, so với von Kármán |
+| 132 | Davoudi, Taheri, Duraisamy, Jayaraman, Kolmanovsky. Quad-rotor Flight Simulation in Realistic Atmospheric Conditions. arXiv:1902.01465, 2019 | https://arxiv.org/abs/1902.01465; mã https://github.com/behdad2018/FlightSim_QR_AIAA | Mô phỏng: LES lớp biên + POD so với Dryden (quadrotor) |
+| 133 | Huang. Statistical Turbulence and High-Fidelity Disturbance Fields for Quadrotor Flight Control. arXiv:2610.06874v1, 2026 | https://arxiv.org/abs/2610.06874 (CC BY 4.0) | Mô phỏng: 5 mức gió (không gió → LES), thử chéo PPO/PID/SE(3) |
+| 134 | Harms, Lim, Rohr, Rockenbauer, Lawrance, Siegwart. Towards Robust Optimization-Based Autonomous Dynamic Soaring with a Fixed-Wing UAV. arXiv:2512.06610v2, 2026 (đã nhận đăng, chưa rõ tạp chí) | https://arxiv.org/abs/2512.06610 | Mô phỏng + bay: Dryden khớp từ dữ liệu bay, cánh bằng 1,35 kg |
+| 135 | Cole, Wickenheiser. Spatio-Temporal Wind Modeling for UAV Simulations. arXiv:1905.09954, 2019 | https://arxiv.org/abs/1905.09954 (CC BY 4.0) | Phương pháp: von Kármán + giật tham số hóa từ dữ liệu trang trại gió |
+| 136 | Achermann et al. WindSeer: Real-time volumetric wind prediction over complex terrain aboard a small UAV. *Nat. Commun.* 15, 3507, 2024 (đọc bản arXiv:2401.09944v1) | 10.1038/s41467-024-47778-4 | CFD RANS + kiểm chứng cột đo và bay UAV cánh bằng |
+| 137 | Duan, Achermann, Lim, Siegwart. Energy-Optimized Planning in Non-Uniform Wind Fields with Fixed-Wing Aerial Vehicles. arXiv:2404.02077v2, 2024 | https://arxiv.org/abs/2404.02077; https://github.com/ethz-asl/wrf-sim | Mô phỏng lập kế hoạch: gió WRF chạy bằng ERA5 |
+| 138 | Ganzer, Joppa, van der Wees. Analysis of Low Altitude Atmospheric Turbulence Data Measured in Flight. NASA CR-2886, 1977 | https://ntrs.nasa.gov/citations/19770025195 | Đo bay thật 30–61 m, so với Dryden/von Kármán, phi Gauss |
+| 139 | Yeung. Wind Gust Measuring at Low Altitude Using An Unmanned Aerial System. Luận văn MASc, Ryerson University, 2021 | 10.32920/ryerson.14653290 (In Copyright) | Đo bằng UAV cánh bằng 50–100 m, khớp von Kármán |
+| 140 | Jung, Boventer, Platis, Bange. Fixed-wing UAS wind and turbulence measurements at GM Falkenberg during FESSTVAL 2020 and 2021. UHH-RDR, 2023 | 10.25592/uhhfdm.11229 (CC BY 4.0) | Bộ dữ liệu (chỉ đọc mô tả) |
+| 141 | de Boer et al. Data generated during the 2018 LAPSE-RATE campaign: an introduction and overview. *ESSD* 12, 3357–3366, 2020 | 10.5194/essd-12-3357-2020 (CC BY 4.0) | Tổng quan bộ dữ liệu UAS |
+| 142 | Watkins, Vino. The Turbulent Wind Environment of Birds, Insects and MAVs. 15th AFMC, 2004 | https://people.eng.unimelb.edu.au/imarusic/proceedings/15/AFMC00134.pdf | Đo thực địa ở 4 m, đầu dò đa lỗ |
