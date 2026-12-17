@@ -228,3 +228,7 @@ Gợi ý của người đọc (để nhóm chọn, không phải quyết địn
 - Kết luận tổng: "gió thật khác Dryden" có bằng chứng định tính nhất quán (gió đứng, phi Gauss, không dừng, cục bộ), nhưng bằng chứng định lượng ở 100–200 m cho UAV cánh bằng còn mỏng ([139]: một chuyến; [138]: máy bay lớn, 30–61 m). "Kết luận điều khiển có đổi không" chỉ có một nghiên cứu định lượng ([133], quadrotor), kết quả là không đổi khi máy bay dư quyền điều khiển. Điều này chưa chuyển sang được trường hợp có giới hạn cơ cấu chấp hành của nhóm.
 
 Cần tải: xem [LITERATURE.md](LITERATURE.md) mục 9 (số 143–150).
+
+## D. Gió đo thật: đã phát lại một chuỗi đo (17/12/2026)
+
+Phương án P5 và P3 đã thử trên chuỗi đo duy nhất lấy được tự động (gió ngang 80 m, 50 Hz, 10 phút, kênh dọc). Kết quả: với σ, L khớp từ chuỗi đo, Dryden tái hiện phần lớn tác động lên bộ mốc, trừ thời gian ga ở giới hạn tốc độ, chỉ tiêu này phụ thuộc mạnh vào năng lượng gió ở 1–3 Hz. Kênh đứng chưa có dữ liệu. Chi tiết: [GIO_DO.md](GIO_DO.md).

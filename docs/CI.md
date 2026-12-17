@@ -16,6 +16,7 @@ Các bước: cài đúng phiên bản thư viện ghim ở [`requirements.txt`]
 | `du_tru_on_dinh` | `scripts/du_tru_on_dinh.py` | `results/du_tru_on_dinh.md` |
 | `T1` | `scripts/thi_nghiem_T1.py` | `results/T1.*` |
 | `thu_gio` | `scripts/thu_gio.py` | `results/gio.*` |
+| `gio_do` | `scripts/thu_gio_do.py` | `results/gio_do*` (gió đo thật so với Dryden, Issue #1 mục 3) |
 | `y_tuong` | `scripts/so_sanh_y_tuong.py` | `results/y_tuong/` (mọi ý tưởng so với bộ mốc, xem dưới) |
 
 Một lần chạy mất khoảng 5 phút (máy 2 nhân); mỗi ý tưởng thêm khoảng 2–3 phút CPU. Repo công khai nên Actions không tính phí.
