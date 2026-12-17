@@ -47,11 +47,14 @@ def phi_hang_so():
     d = np.load(DATA)
     X, y = d["X"], d["so_do"][:, 0]
     itr = tach(len(y))[0]
+    ti_le = []
     for phi in LUOI_PHI:
         s = np.abs(X[itr, 2] - phi) <= 2.5
-        if s.sum() >= 10 and y[itr][s].mean() < P_SAO:
-            return float(phi), float(y[itr][s].mean())
-    return float(LUOI_PHI[-1]), float("nan")
+        ti_le.append(y[itr][s].mean() if s.sum() >= 10 else np.inf)
+        if ti_le[-1] < P_SAO:
+            return float(phi), float(ti_le[-1])
+    i = int(np.argmin(ti_le))                     # không φ nào đạt: lấy φ có tỉ lệ khó nhỏ nhất
+    return float(LUOI_PHI[i]), float(ti_le[i])
 
 
 def _mot(viec):
@@ -90,7 +93,8 @@ def main():
           f"× seed {SEEDS} (chưa dùng khi huấn luyện), rẽ trái/phải xen kẽ. Mỗi kịch bản ba cách gặp cùng một chuỗi gió.", "",
           f"- **gap**: không AI, không bo (đổi đoạn khi qua điểm góc).",
           f"- **hang_so**: không AI, cung bo φ_eq = {phi_c:g}° cho mọi góc (luật cố định tốt nhất chỉnh trên tập huấn luyện: "
-          f"tỉ lệ khó {ti_le_c * 100:.0f} % < {P_SAO:g}).",
+          + (f"tỉ lệ khó {ti_le_c * 100:.0f} % < {P_SAO:g})." if ti_le_c < P_SAO else
+             f"không φ_eq nào có tỉ lệ khó dưới {P_SAO:g} vì gió vừa làm khó gần hết, nên lấy φ_eq có tỉ lệ khó nhỏ nhất, {ti_le_c * 100:.0f} %)."),
           f"- **ai**: mô hình AI chọn φ_eq cho từng góc (lớn nhất có xác suất khó < {P_SAO:g}). φ_eq được chọn: "
           f"trung vị {np.median([c[0] for c in chon.values()]):g}°, từ {min(c[0] for c in chon.values()):g} tới {max(c[0] for c in chon.values()):g}°.", "",
           "## Tổng quan (trung bình trên các kịch bản)", "",
