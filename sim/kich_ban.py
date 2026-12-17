@@ -2,6 +2,10 @@
 
 Nhiệm vụ chuẩn (giống scripts/run_check.py): bay 25 m/s ở 100 m, lệnh lên 200 m lúc 20 s, tốc độ 30 m/s lúc 100 s,
 rẽ 90 độ lúc 140 s, kết thúc 200 s.
+
+Lệnh dốc (lenh_doc): cùng nhiệm vụ nhưng độ cao lệnh đổi với tốc độ leo/hạ giới hạn, để chỉ tiêu sai số độ cao
+không bị chi phối bởi bước 100 m mà máy bay không thể bám (lệnh bậc cho RMS sai số độ cao ≈ 27 m ngay cả khi
+không gió và không chạm giới hạn cánh lái; docs/THI_NGHIEM.md).
 """
 import numpy as np
 
@@ -11,6 +15,43 @@ from .powertrain import FrequencySplitEMS
 
 def lenh_chuan(t):
     return dict(h=100.0 if t < 20 else 200.0, Va=25.0 if t < 100 else 30.0, chi=0.0 if t < 140 else np.pi / 2)
+
+
+# SIÊU THAM SỐ của lệnh dốc. Khả năng leo của mô hình (results/kha_nang_leo.md, scripts/kha_nang_leo.py, trim với
+# ga = 1, V_bus 44,4 V): ở 25 m/s góc leo lớn nhất 6,9 độ, tốc độ leo lớn nhất 3,0 m/s. Lấy một nửa để bộ điều
+# khiển còn dư ga điều chỉnh (ga trim ≈ 0,9 ở 1,5 m/s). Khoảng hợp lý 1,0–2,0 m/s (1/3–2/3 khả năng leo).
+TOC_DO_LEO = 1.5   # m/s
+TOC_DO_HA = 1.5    # m/s, lấy bằng tốc độ leo (nhiệm vụ chuẩn không có đoạn hạ)
+
+
+def doc(t, moc, len_, xuong):
+    """Giá trị tại t của lệnh bậc moc = [(0, v0), (t1, v1), ...] sau khi giới hạn tốc độ thay đổi:
+    tăng không quá len_, giảm không quá xuong (đơn vị/s, > 0)."""
+    v = moc[0][1]
+    t_sau = [m[0] for m in moc[2:]] + [np.inf]
+    for (ti, vi), tk in zip(moc[1:], t_sau):
+        if t <= ti:
+            break
+        tt = min(t, tk) - ti
+        r = len_ if vi > v else xuong
+        v = vi if abs(vi - v) <= r * tt else v + np.sign(vi - v) * r * tt
+    return v
+
+
+def lenh_doc(t, toc_do_leo=TOC_DO_LEO, toc_do_ha=TOC_DO_HA, gia_toc=None):
+    """Như lenh_chuan nhưng độ cao lệnh là dốc (tốc độ leo/hạ giới hạn). gia_toc (m/s², mặc định None = giữ bậc
+    tốc độ như lenh_chuan, để đoạn 110–140 s đo dao động vẫn có lệnh không đổi)."""
+    va = 25.0 if t < 100 else 30.0
+    if gia_toc is not None:
+        va = doc(t, [(0.0, 25.0), (100.0, 30.0)], gia_toc, gia_toc)
+    return dict(h=doc(t, [(0.0, 100.0), (20.0, 200.0)], toc_do_leo, toc_do_ha), Va=va,
+                chi=0.0 if t < 140 else np.pi / 2)
+
+
+def rms_so_voi(L, lenh, khoa="h"):
+    """RMS sai số của log L so với một lệnh khác (ví dụ chạy với lenh_chuan nhưng chấm so với lenh_doc)."""
+    ref = np.array([lenh(t)[khoa] for t in L["t"]])
+    return float(np.sqrt(np.mean((ref - L[khoa]) ** 2)))
 
 
 KEYS = ["t", "h", "h_c", "Va", "Va_c", "chi", "phi", "theta", "q", "de", "da", "de_cmd", "dt_cmd", "dt_app", "P_mot",
