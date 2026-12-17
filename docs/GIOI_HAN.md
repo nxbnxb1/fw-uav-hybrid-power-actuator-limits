@@ -150,4 +150,18 @@ A123 2009, H-500 V1.1, NRL 2019, bài 1, 13, 38, 43, 44 đã có trong LITERATUR
 
 ## 6. Kết quả kiểm tra nhiệm vụ chuẩn
 
-(điền bởi `python3 scripts/kiem_nhiem_vu_chuan.py`, xem bên dưới)
+Tạo bởi `python3 scripts/kiem_nhiem_vu_chuan.py` (đầy đủ ở [results/gioi_han.md](../results/gioi_han.md)): nhiệm vụ chuẩn của `sim/kich_ban.py` (20,72 kg, EMS chia tần số tạm thời, không gió), 5 lần chạy.
+
+| lần chạy | mất kiểm soát (s) | HỎNG | cảnh báo | i_m max (A) | Omega max (rad/s) | P_mot max (W) | i_fc max (A) | v_fc min (V) | i_b cell max/min (A) | v_b cell min/max (V) | |i_sc| max (A) | H2 (g) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| danh định | - | 0 | 2 | 32.4 | 659 | 1438 | 35.0 | 14.42 | 11.7 / -0.5 | 3.212 / 3.362 | 20.2 | 1.71 |
+| servo chậm 75 độ/s, trễ 0,07 s | - | 0 | 2 | 32.4 | 659 | 1438 | 35.0 | 14.42 | 11.7 / -0.6 | 3.212 / 3.362 | 22.0 | 1.71 |
+| servo nhanh 235 độ/s, trễ 0,03 s | - | 0 | 2 | 32.4 | 658 | 1438 | 35.0 | 14.42 | 11.7 / -0.5 | 3.212 / 3.362 | 20.2 | 1.71 |
+| tốc độ ga 0,5 /s (ESC) | - | 0 | 2 | 32.4 | 659 | 1438 | 35.0 | 14.42 | 11.7 / -0.5 | 3.212 / 3.362 | 21.9 | 1.71 |
+| danh định + giới hạn dòng động cơ 85 A bật | - | 0 | 2 | 32.4 | 659 | 1438 | 35.0 | 14.42 | 11.7 / -0.5 | 3.212 / 3.362 | 20.2 | 1.71 |
+
+**Kết luận:**
+- **Không lần chạy nào vượt giới hạn mức "hỏng"**: dòng động cơ lớn nhất 32,4 A (< 85 A), vòng quay 659 rad/s ≈ 6290 vòng/phút (< 7500 của APC), công suất động cơ 1438 W (< 3870 W), dòng/điện áp cell A123, dòng SC (< 50 A), lượng H2 (1,7 g / 500 g) đều trong giới hạn. Giới hạn dòng động cơ tùy chọn (85 A) không bao giờ tác động ở nhiệm vụ này (kết quả trùng lần danh định).
+- **Cảnh báo 1 (cần trưởng nhóm quyết):** pin nhiên liệu chạy ở 35 A gần như suốt nhiệm vụ (≈ 176 s liên tục). Bảng thông số sổ tay H-500 cho định mức 35 A và ngắt ở 42 A, nhưng trang xử lý sự cố (V1.3 tr. PDF 32) ghi bộ điều khiển ngắt khi > 30 A. Nếu ngưỡng 30 A là đúng, H-500 sẽ ngắt tải trong nhiệm vụ chuẩn. Cùng với nhận xét "FC luôn gần tối đa" ở MODEL.md mục 5, đây là thêm một lý do xem lại cỡ pin nhiên liệu.
+- **Cảnh báo 2:** dòng SC vượt 10 A (dòng liên tục, bài 1) tổng ≈ 3 s, đoạn dài nhất ≈ 1,6 s, đỉnh 20–22 A: trong mức xung 50 A, nhưng độ dài xung cho phép không có nguồn.
+- Không kiểm được: nhiệt (động cơ, ESC, stack, cell), mô men servo (mục 4).
