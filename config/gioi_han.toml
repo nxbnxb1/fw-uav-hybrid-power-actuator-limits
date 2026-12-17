@@ -1,0 +1,176 @@
+# Giới hạn của linh kiện theo datasheet/sổ tay, dùng để KIỂM TRA kết quả mô phỏng (sim/kiem_gioi_han.py) và cho các
+# giới hạn TÙY CHỌN của mô hình (mục [mo_hinh]). Bảng đầy đủ kèm trang nguồn: docs/GIOI_HAN.md.
+#
+# Mỗi mục [[kiem]]:
+#   khoa      = khóa trong log L của sim/kich_ban.chay
+#   tren/duoi = giới hạn trên/dưới (bỏ trống nếu không có)
+#   tri_tuyet_doi = so |giá trị| thay vì giá trị
+#   cho_phep_s = thời gian được vượt LIÊN TỤC (s); 0 = giới hạn cứng
+#   muc       = "hong": vượt thì lần chạy HỎNG, không được báo cáo như kết quả hợp lệ;
+#               "canh_bao": giới hạn của linh kiện CHƯA CHỌN MẪU, hoặc số nguồn mâu thuẫn, hoặc SIÊU THAM SỐ -> chỉ cảnh báo
+#   nguon     = tài liệu + trang; lý do nếu là SIÊU THAM SỐ
+
+# ---------------- Động cơ AXI 5345/20 (BM Phụ lục E) ----------------
+[[kiem]]
+ten = "Dòng động cơ AXI 5345/20 (tức thời)"
+khoa = "i_m"
+tren = 85.0
+don_vi = "A"
+cho_phep_s = 0.0
+muc = "hong"
+nguon = "modelmotors.cz, trang sản phẩm AXI 5345/20 HD GOLD LINE V3: Current capacity 85 A/60 s; trên 85 A hãng không cho số"
+
+[[kiem]]
+ten = "Dòng động cơ AXI 5345/20 kéo dài"
+khoa = "i_m"
+tren = 63.0
+don_vi = "A"
+cho_phep_s = 60.0
+muc = "canh_bao"
+nguon = "SIÊU THAM SỐ [63, 85] A cho dòng liên tục: hãng chỉ cho 85 A trong 60 s, không công bố dòng liên tục; 63 A = đầu trên dải dòng hiệu suất tối đa (25-63 A) cùng trang"
+
+[[kiem]]
+ten = "Công suất động cơ AXI 5345/20"
+khoa = "P_mot"
+tren = 3870.0
+don_vi = "W"
+cho_phep_s = 0.0
+muc = "hong"
+nguon = "modelmotors.cz, AXI 5345/20 HD GOLD LINE V3: Max power 3870 W"
+
+# ---------------- Cánh quạt APC 20x10E ----------------
+[[kiem]]
+ten = "Tốc độ quay cánh quạt APC 20x10E"
+khoa = "Omega"
+tren = 785.398           # rad/s = 7500 vòng/phút = 150000/20
+don_vi = "rad/s"
+cho_phep_s = 0.0
+muc = "hong"
+nguon = "APC Propeller Speed Specification Rev 5 (23/3/2022), tr.1: Thin Electric (E) Maximum RPM = 150,000/đường kính (in)"
+
+# ---------------- ESC: CHƯA CHỌN MẪU, đề xuất JETI SPIN 99/125 pro opto ----------------
+[[kiem]]
+ten = "Dòng qua ESC (đề xuất JETI SPIN 99 pro opto)"
+khoa = "i_m"
+tren = 90.0
+don_vi = "A"
+cho_phep_s = 0.0
+muc = "canh_bao"
+nguon = "SIÊU THAM SỐ [90, 125] A: sổ tay SPIN pro (CZ/EN/DE) tr. PDF 19, bảng thông số: SPIN 99 opto pro 90 A liên tục, SPIN 125 pro opto 125 A; trang web hãng ghi SPIN 99 là 99 A"
+
+# ---------------- Pin nhiên liệu Horizon H-500 ----------------
+[[kiem]]
+ten = "Dòng stack H-500 (định mức)"
+khoa = "i_fc"
+tren = 35.0
+don_vi = "A"
+cho_phep_s = 0.0
+muc = "hong"
+nguon = "Sổ tay H-500 FCS-C500 V1.3, tr. PDF 15 (in 12): 14,4 V @ 35 A; ngắt quá dòng 42 A"
+
+[[kiem]]
+ten = "Dòng stack H-500 so với ngưỡng 30 A của bộ điều khiển"
+khoa = "i_fc"
+tren = 30.0
+don_vi = "A"
+cho_phep_s = 0.0
+muc = "canh_bao"
+nguon = "Sổ tay H-500 V1.3, tr. PDF 32 (in 29): bảo vệ quá dòng H-500 đến H-1000 > 30 A; mâu thuẫn với 42 A ở tr. PDF 15"
+
+[[kiem]]
+ten = "Điện áp stack H-500"
+khoa = "v_fc"
+duoi = 12.0
+don_vi = "V"
+cho_phep_s = 0.0
+muc = "hong"
+nguon = "Sổ tay H-500 V1.3, tr. PDF 15: Low voltage shut down 12 V; tr. PDF 32: điện áp trung bình mỗi cell < 0,5 V (24 cell = 12 V)"
+
+# ---------------- Ắc quy A123 ANR26650M1A (mỗi cell) ----------------
+[[kiem]]
+ten = "Dòng xả mỗi cell A123 (xung)"
+khoa = "i_b_cell"
+tren = 120.0
+don_vi = "A"
+cho_phep_s = 0.0
+muc = "hong"
+nguon = "A123 ANR26650M1A, datasheet MD100001-02 (4/2009), tr.1: Pulse discharge at 10 sec 120 A"
+
+[[kiem]]
+ten = "Dòng xả mỗi cell A123 (liên tục)"
+khoa = "i_b_cell"
+tren = 70.0
+don_vi = "A"
+cho_phep_s = 10.0
+muc = "hong"
+nguon = "A123 MD100001-02, tr.1: Maximum continuous discharge 70 A; trên 70 A chỉ có số cho xung 10 s"
+
+[[kiem]]
+ten = "Dòng sạc mỗi cell A123"
+khoa = "i_b_cell"
+duoi = -10.0
+don_vi = "A"
+cho_phep_s = 0.0
+muc = "hong"
+nguon = "A123 MD100001-02, tr.1: Recommended fast charge current 10 A to 3,6 V CCCV (sạc chuẩn 3 A)"
+
+[[kiem]]
+ten = "Điện áp mỗi cell A123"
+khoa = "v_b_cell"
+duoi = 1.6
+tren = 3.8
+don_vi = "V"
+cho_phep_s = 0.0
+muc = "hong"
+nguon = "A123 MD100001-02, tr.1: Recommended pulse charge/discharge cutoff 3,8 V to 1,6 V"
+
+# ---------------- Siêu tụ Yunasko 7 F / 25 V (datasheet hãng không tìm thấy công khai) ----------------
+[[kiem]]
+ten = "Dòng siêu tụ (xung)"
+khoa = "i_sc"
+tren = 50.0
+tri_tuyet_doi = true
+don_vi = "A"
+cho_phep_s = 0.0
+muc = "hong"
+nguon = "bài 1 (Gong 2018, ICAS): module Yunasko 7 F / 25 V, 50 A xung; cùng số ở bài 43, 45"
+
+[[kiem]]
+ten = "Dòng siêu tụ so với dòng liên tục 10 A"
+khoa = "i_sc"
+tren = 10.0
+tri_tuyet_doi = true
+don_vi = "A"
+cho_phep_s = 0.0
+muc = "canh_bao"
+nguon = "bài 1: 10 A liên tục; độ dài xung 50 A không được nêu -> chỉ cảnh báo, ghi tổng thời gian vượt"
+
+[[kiem]]
+ten = "Điện áp siêu tụ (2 module nối tiếp)"
+khoa = "v_sc"
+tren = 50.0
+don_vi = "V"
+cho_phep_s = 0.0
+muc = "hong"
+nguon = "bài 1, 43, 45: 25 V mỗi module; 2 module nối tiếp (hybrid.toml [supercap] n_s)"
+
+# ---------------- Bình H2 ----------------
+[[kiem]]
+ten = "H2 đã dùng so với dung tích bình"
+khoa = "m_h2"
+tren = 0.5
+don_vi = "kg"
+cho_phep_s = 0.0
+muc = "hong"
+nguon = "slide NRL 2019 tr.7 (Ion Tiger): bình Type III 500 g H2 ở 5000 psi"
+
+# ---------------- Giới hạn TÙY CHỌN đưa vào mô hình (mặc định TẮT: kết quả cũ không đổi) ----------------
+[mo_hinh]
+gioi_han_dong_dong_co = false   # bật: ga bị cắt để dòng động cơ i_m <= i_m_max (giống cách cắt ga theo công suất nguồn)
+i_m_max = 85.0                  # A, AXI 5345/20: 85 A/60 s (xem trên); SIÊU THAM SỐ [63, 90]: 63 = đầu trên dải hiệu suất tối đa, 90 = ESC SPIN 99 theo sổ tay
+
+[ga]
+# Giới hạn tốc độ ga: tham số phần mềm PX4 0,3 /s (aerosonde.toml [actuators] throttle_slew, bài 43). Giới hạn do phần cứng:
+# SIÊU THAM SỐ [0.3, 0.5] /s. 0,5 = sổ tay JETI SPIN pro tr. PDF 26 (in 25): động cơ outrunner lớn đặt thời gian tăng tốc
+# (Acceleration) từ 2 s trở lên (0 -> 100 %). Chưa có mô men quán tính cánh quạt nên chưa tính được hằng số thời gian cơ.
+throttle_slew_khoang = [0.3, 0.5]
