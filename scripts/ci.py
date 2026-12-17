@@ -38,6 +38,7 @@ BO_QUA = {"results/CI.md", "results/ci.json"}       # chính file của bộ ch�
 THI_NGHIEM = [
     ("y_tuong", ["scripts/so_sanh_y_tuong.py"]),
     ("thu_gio", ["scripts/thu_gio.py"]),
+    ("gio_do", ["scripts/thu_gio_do.py"]),
     ("T1", ["scripts/thi_nghiem_T1.py"]),
     ("du_tru_on_dinh", ["scripts/du_tru_on_dinh.py"]),
     ("run_check", ["scripts/run_check.py"]),
