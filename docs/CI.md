@@ -63,8 +63,12 @@ python scripts/ci.py thu_gio       # chỉ một mục
 **17/12/2026, kiểm tái lập trước khi đưa lên** (môi trường ghim, máy Linux 2 nhân):
 - Cùng máy chạy hai lần: số liệu và hình giống hệt từng bit.
 - So với `results/` đang có trên `main` (tạo ở máy khác, phiên bản thư viện khác): `gio.md` (ωn = 9) và `du_tru_on_dinh.md` khớp từng chữ số. `T1.md` (cột V3–V5) và `check.txt` lệch ở chữ số thứ 2–3, ví dụ |lệnh de| lớn nhất cột V4 130,84 → 140,79 độ, dao động công suất cột V4 426,81 → 406,17 W.
-- Nguyên nhân: các lần chạy này dùng bộ mốc cũ ωn = 15 đang tự dao động ([THI_NGHIEM.md](THI_NGHIEM.md)), nên sai số làm tròn khác nhau giữa máy và phiên bản thư viện bị khuếch đại. Bản ωn = 9 ổn định nên không bị.
+- Nguyên nhân: các lần chạy này dùng bộ mốc cũ ωn = 15 đang tự dao động ([THI_NGHIEM.md](THI_NGHIEM.md)), nên sai số làm tròn khác nhau giữa hai môi trường (phiên bản thư viện, hệ điều hành) bị khuếch đại. Bản ωn = 9 ổn định nên không bị.
 - Hệ quả: số liệu ở chế độ tự dao động chỉ nên báo cáo kèm khoảng qua nhiều seed, không so chữ số lẻ. Lần chạy Actions đầu tiên trên `main` sẽ commit lại `T1.md`, `check.txt` bằng môi trường ghim (PR #7 cũng chạy lại hai file này với ωn = 9).
 - Workflow đặt `OPENBLAS_CORETYPE=Haswell` để mọi máy chạy của GitHub (Intel hay AMD) dùng cùng nhân tính toán OpenBLAS.
+
+**17/12/2026, lần chạy Actions đầu tiên** ([PR #10](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/pull/10), 5,5 phút, 6/6 mục đạt):
+- Máy chạy của GitHub cho `T1.md`, `check.txt` và `results/y_tuong/*.md` **giống hệt từng byte** bản chạy ở máy làm việc, kể cả 20 chuỗi gió có ωn = 15. Vậy với môi trường ghim, kết quả tái lập được giữa các máy; chênh lệch so với bản đang có trên `main` là do môi trường khác, không phải ngẫu nhiên giữa các lần chạy.
+- Hình (`.png`) khác nhau từng byte giữa hai máy dù số liệu giống hệt (khác ở khâu vẽ), nên quy ước "hình chỉ được commit cùng số liệu" là cần thiết.
 
 **Đối chứng dương** ([results/y_tuong/doi_chung_wn15.md](../results/y_tuong/doi_chung_wn15.md)): khung so sánh phát hiện bộ mốc cũ ωn = 15 xấu hơn rõ ở 12 chỉ tiêu trên 20/20 cặp chuỗi gió (dao động q đỉnh-đỉnh 30 → 181 độ/s, thời gian ở giới hạn góc cánh lái 4,6 → 113 s). Riêng RMS sai số độ cao lại "tốt hơn" (31,2 → 26,7 m) vì chỉ tiêu này bị bước lệnh 100 m chi phối: bộ điều khiển gắt hơn leo nhanh hơn dù dao động. Đây thêm một lý do đổi sang lệnh dốc khả thi (PR #7).
