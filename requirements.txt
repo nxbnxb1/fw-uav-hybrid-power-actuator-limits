@@ -8,8 +8,9 @@ scipy==1.18.1
 matplotlib==3.11.2
 tomli==2.5.0 ; python_version < "3.11"
 pytest==9.1.1
+scikit-learn==1.10.0
 
-# phụ thuộc gián tiếp của matplotlib và pytest
+# phụ thuộc gián tiếp của matplotlib, pytest, scikit-learn
 contourpy==1.4.0
 cycler==0.12.1
 fonttools==4.69.1
@@ -19,6 +20,8 @@ pillow==13.0.0
 pyparsing==3.3.4
 python-dateutil==4.0.0
 iniconfig==2.3.1
+joblib==1.6.0
+threadpoolctl==3.8.0
 pluggy==1.7.0
 Pygments==2.21.0
 tzdata==2026.6

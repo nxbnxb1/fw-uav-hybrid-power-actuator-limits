@@ -37,6 +37,7 @@ BO_QUA = {"results/CI.md", "results/ci.json"}       # chính file của bộ ch�
 # Thứ tự: mục chạy lâu trước để tận dụng song song.
 THI_NGHIEM = [
     ("y_tuong", ["scripts/so_sanh_y_tuong.py"]),
+    ("ai", ["scripts/ai_chay.py"]),
     ("thu_gio", ["scripts/thu_gio.py"]),
     ("T1", ["scripts/thi_nghiem_T1.py"]),
     ("du_tru_on_dinh", ["scripts/du_tru_on_dinh.py"]),
