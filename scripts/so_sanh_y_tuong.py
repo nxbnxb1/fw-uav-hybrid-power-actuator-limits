@@ -28,7 +28,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
 from sim.gio import Gio
 from sim.kich_ban import chi_tieu
-from sim.so_sanh import ghep_cap, ket_luan_chung, ALPHA
+from sim.so_sanh import ghep_cap, ket_luan_chung, chi_tieu_them, ALPHA
 from sim.tai_lap import dong_md
 import y_tuong
 
@@ -57,7 +57,7 @@ def _mot_lan(viec):
             L, info = y_tuong.nap(ten).chay(g, y_tuong.LENH, TEND, DT)
     except Exception:
         return dict(viec=viec, loi=traceback.format_exc())
-    ct = chi_tieu(L, info)
+    ct = chi_tieu(L, info) | chi_tieu_them(L, y_tuong.LENH)
     hong = []
     if _kiem_gioi_han is not None:
         hong = [f"{v['ten']} ({v['gia_tri_xau_nhat']:.4g} {v['don_vi']})" for v in _kiem_gioi_han(L).hong]

@@ -26,4 +26,11 @@ Yêu cầu (Issue #1 mục 4): mỗi ý tưởng mới đều phải có thí ng
 | File | Là gì |
 |---|---|
 | [`doi_chung_wn15.py`](doi_chung_wn15.py) | **Đối chứng dương**, không phải ý tưởng: bộ mốc cũ ωn = 15 (đã biết tự dao động ở 30 m/s). Khung phải báo nó xấu hơn; không báo được thì khung có lỗi. |
+| [`ems_ac_quy_bu_fc.py`](ems_ac_quy_bu_fc.py) | EMS: ắc quy bù phần pin nhiên liệu không cấp được |
+| [`re_cong_dan.py`](re_cong_dan.py) | Lập quỹ đạo: rẽ đều với tốc độ quay hướng giới hạn |
+| [`lap_lich_px4.py`](lap_lich_px4.py) | Lập lịch hệ số chúc ngóc (25/V)² kiểu PX4 |
+| [`lenh_toc_do_doc.py`](lenh_toc_do_doc.py) | Lập quỹ đạo: lệnh tốc độ dốc |
 | [`_mau.py`](_mau.py) | Mẫu (không chạy trong Actions vì bắt đầu bằng `_`). |
+| [`_chung.py`](_chung.py) | Công cụ dùng chung: thay bộ lái tự động / EMS trong vòng lặp chuẩn, nắn lệnh, chấm theo lệnh gốc |
+
+Tổng kết các vòng thử: [docs/Y_TUONG.md](../docs/Y_TUONG.md).
