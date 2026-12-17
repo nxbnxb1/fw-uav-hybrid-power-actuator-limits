@@ -53,7 +53,7 @@ Xây dựng bộ điều khiển **lập kế hoạch và dự đoán** cho UAV 
 | Nguồn | 1 stack Horizon H-500 + ắc quy A123 + siêu tụ, nối chủ động | config/hybrid.toml |
 | Cơ cấu chấp hành | Góc ±27,5°; tốc độ 178 °/s, siêu tham số [75, 235]; trễ 0,046 s, siêu tham số [0,03; 0,07]; ga 0,3/s | B1, C2 |
 | Phương pháp | Chỉ mô phỏng | Không bay thật trong phạm vi này |
-| Nhiễu | Gió giật Dryden; mức gió là siêu tham số | Chưa cài |
+| Nhiễu | Gió rối Dryden + giật rời rạc 1 − cos; mức gió là siêu tham số | Đã có [sim/gio.py](../sim/gio.py) (Dryden theo MIL-F-8785C, giật 1 − cos; kết quả [results/gio.md](../results/gio.md)); chưa chốt mức |
 
 ## 6. Cách chứng minh
 
@@ -61,7 +61,7 @@ Xây dựng bộ điều khiển **lập kế hoạch và dự đoán** cho UAV 
 
 | Thí nghiệm | Nội dung | Trạng thái |
 |---|---|---|
-| T1 | Cùng bộ điều khiển, thêm dần từng giới hạn | Đã chạy một lần; chạy lại sau khi chốt bộ mốc |
+| T1 | Cùng bộ điều khiển, thêm dần từng giới hạn | Đã chạy lại với ω_n = 9 rad/s, lệnh bậc và lệnh dốc ([results/T1.md](../results/T1.md)); chạy lại lần nữa khi chốt bộ mốc, EMS mốc và mức gió |
 | T2 | Quét mức hung hăng của lệnh, vẽ đường liều–đáp ứng | Chưa làm |
 | T3 | Phân tích hàm mô tả của vòng chúc ngóc có giới hạn tốc độ và trễ, so với mô phỏng | Mới có phần dự trữ ổn định tuyến tính |
 | T4 | Monte Carlo trên các siêu tham số và gió | Chưa làm |

@@ -13,7 +13,7 @@ Nhãn trạng thái: **chuẩn** = lấy từ nguồn gốc đã đọc toàn v�
 | Tham số khung máy bay | Aerosonde, BM Bảng E.1, E.2 | chuẩn | BM Phụ lục E |
 | Động cơ – cánh quạt | động cơ DC + cánh quạt C_T(J), C_Q(J); V_in = V_bus·δ_t | chuẩn | BM Eq. 4.17–4.22 |
 | Dòng điện động cơ | i_m = (V_in − K_V Ω)/R | suy ra từ BM Eq. 4.19 | — |
-| Gió | gió đều + nhiễu giật Dryden | chuẩn (chưa bật trong kiểm tra) | BM mục 4.4 |
+| Gió | gió đều + gió rối Dryden + giật rời rạc 1 − cos | chuẩn; đã có [sim/gio.py](../sim/gio.py) (phổ MIL-F-8785C, bài 113), thử ở [results/gio.md](../results/gio.md); chưa chốt mức, chưa bật trong run_check.py | BM mục 4.4, MIL-F-8785C |
 | Khối lượng, quán tính | 11 kg của BM + hệ nguồn 9,72 kg = 20,72 kg; quán tính BM × k_J | khối lượng từng linh kiện có nguồn; k_J là siêu tham số | sổ tay H-500, slide NRL 2019, datasheet A123, bài 1, 13 |
 | Cơ cấu chấp hành cánh lái | giới hạn góc lệch + trễ thuần + giới hạn tốc độ lệch (B1) | giá trị đo khi bay; góc, tốc độ, trễ là siêu tham số | Simmons 2023 |
 | Ga | 0–1 + giới hạn tốc độ thay đổi 0,3 /s (C2) | tham số bộ lái (HWIL) | BM tr.55, bài 43 Phụ lục K |
@@ -110,13 +110,14 @@ Toàn bộ mô hình đã chốt nằm trong một lớp: [sim/model.py](../sim/
 - Kiểm tra tự động: `python tests/test_model.py` (khối lượng, trim giữ nguyên, cảnh báo trim ngoài giới hạn, trễ và tốc độ servo, tốc độ ga, điểm 14,4 V/35 A của H-500, siêu tham số, ràng buộc).
 
 ## 5. Kiểm tra (`python scripts/run_check.py`)
-Nhiệm vụ: 25 m/s ở 100 m → leo lên 200 m (t = 20 s) → 30 m/s (t = 100 s) → rẽ 90° (t = 140 s). Mốc so sánh: các vòng điều khiển BM Ch. 6 có chống bão hòa tích phân (BM Phụ lục C) + giảm chấn hướng; quản lý năng lượng chia theo tần số (tạm thời). Kết quả ở [results/check.txt](../results/check.txt) và [results/check.png](../results/check.png), ở khối lượng 20,72 kg với các lựa chọn đã chốt:
-- Leo (t = 20–70 s): cánh lái độ cao nằm ở giới hạn −27,5° suốt pha leo; ga bị cắt vì nguồn (SC xuống ngưỡng dưới, bộ quản lý năng lượng tạm thời chỉ cấp phần ắc quy theo bộ lọc); máy bay tụt xuống khoảng 22 m/s.
-- Từ t ≈ 108 s (30 m/s): **dao động tự duy trì** ở kênh dọc. Cánh lái độ cao chạy giữa hai giới hạn ±27,5° ở giới hạn tốc độ 178 độ/s, độ cao dao động ±2 m, tốc độ ±1 m/s, công suất động cơ 500–1000 W. **Sửa lại (thí nghiệm T1, 12/12/2026):** nguyên nhân gốc là trễ servo 0,046 s làm vòng góc chúc ngóc (BM, ω_n = 15 rad/s, chỉnh cho cơ cấu chấp hành lý tưởng) mất ổn định tuyến tính ở 30 m/s: dự trữ pha −1°, dự trữ biên độ −0,1 dB (vòng hở cắt ở đầu vào servo; ở 25 m/s: 19° và 3,1 dB). Chỉ có trễ, không giới hạn góc và tốc độ, thì dao động lớn dần không chặn; giới hạn góc và tốc độ chặn nó thành dao động tự duy trì. Vì vậy dao động này là lỗi của bộ điều khiển mốc chỉnh quá gắt, **không** dùng được làm bằng chứng rằng chạm giới hạn gây hại. Với ω_n = 9 rad/s (dự trữ 51°/6,8 dB ở 30 m/s), nhiệm vụ này gần như không chạm giới hạn cánh lái. Chọn lại bộ mốc: xem docs/THI_NGHIEM.md.
-- Tổng: cánh lái độ cao ở giới hạn góc 86 s, ở giới hạn tốc độ 58 s; ga ở giới hạn tốc độ 38 s; góc tấn ngoài bao bay 2 s; FC 431–484 W (luôn gần tối đa); SOC 0,80 → 0,71 trong 200 s.
+Nhiệm vụ: 25 m/s ở 100 m → leo lên 200 m (t = 20 s) → 30 m/s (t = 100 s) → rẽ 90° (t = 140 s). Mốc so sánh: các vòng điều khiển BM Ch. 6 có chống bão hòa tích phân (BM Phụ lục C) + giảm chấn hướng, vòng góc chúc ngóc ω_n = 9 rad/s (lý do: docs/THI_NGHIEM.md); quản lý năng lượng chia theo tần số (tạm thời; phương án thay ở [PHUONG_AN_EMS.md](PHUONG_AN_EMS.md)). Kết quả ở [results/check.txt](../results/check.txt) và [results/check.png](../results/check.png), ở khối lượng 20,72 kg với các lựa chọn đã chốt, không gió:
+- Cánh lái độ cao không chạm giới hạn góc (|δe| lớn nhất 25,9°), 0,03 s ở giới hạn tốc độ; góc tấn 3,0–9,1°, không ra ngoài bao bay F1; cánh liệng ở giới hạn 0,30 s khi rẽ.
+- Leo: ga bị nguồn cắt 38,26 s, ga ở giới hạn tốc độ 38,07 s; SC xuống 25,0 V. Nguyên nhân chủ yếu là bộ quản lý năng lượng tạm (ắc quy chỉ cấp theo lệnh đã lọc), xem PHUONG_AN_EMS.md mục 1.
+- FC 431–484 W (luôn gần tối đa); SOC 0,80 → 0,72; H2 1,71 g trong 200 s.
+- Bản cũ với ω_n = 15 rad/s ([results/check_wn15.txt](../results/check_wn15.txt), **không còn dùng**): từ t ≈ 108 s có dao động tự duy trì ở kênh dọc, cánh lái độ cao ở giới hạn góc 86 s, giới hạn tốc độ 58 s, góc tấn ngoài bao bay 2 s. Nguyên nhân gốc (thí nghiệm T1, 12/12/2026): trễ servo 0,046 s làm vòng góc chúc ngóc chỉnh cho cơ cấu chấp hành lý tưởng mất ổn định tuyến tính ở 30 m/s (dự trữ pha −1°, dự trữ biên độ −0,1 dB; ở 25 m/s: 19° và 3,1 dB); giới hạn góc và tốc độ chỉ chặn biên độ. Dao động này là lỗi của bộ mốc chỉnh quá gắt, **không** dùng làm bằng chứng rằng chạm giới hạn gây hại.
 
 ## 6. Chưa làm
 - Đưa suy giảm tuổi thọ FC (bài 46) thành chi phí trong bộ điều khiển của nghiên cứu, với định nghĩa chu kỳ thay đổi tải.
-- Nhiễu giật Dryden trong nhiệm vụ (gió là kịch bản, chưa chốt mức).
+- Chốt mức gió (đã có sim/gio.py và results/gio.md; phương án ở docs/GIO.md).
 - Kiểm tra lại dư lượng cánh lái độ cao ở 20,72 kg (vị trí trọng tâm khi lắp hệ nguồn) và cỡ pin nhiên liệu so với vận tốc hành trình.
 - Bộ điều khiển riêng của nghiên cứu (bộ điều khiển ở trên chỉ để so sánh).
