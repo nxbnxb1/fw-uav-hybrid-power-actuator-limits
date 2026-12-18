@@ -145,7 +145,7 @@ Cùng 54 kịch bản, cùng chuỗi gió ở cả ba kênh như mục 3, thêm 
 | Lệch ra ngoài góc, trung bình (m) | 81,7 | 0 | 0 | 0 | **0** | 3,2 |
 
 - **AI v2 ngưỡng so với luật cố định cùng nhãn (ablation chính):** số kịch bản khó do rẽ bằng nhau (14/14; không bỏ được, không gây mới). Cắt góc ít hơn ở 30/54 kịch bản, không kịch bản nào nhiều hơn (trung vị −9 m, p = 2·10⁻⁵). Đổi lại, lệch đường bo và chênh độ cao do rẽ tăng nhẹ (trung vị +0,1 m và +0,15 m, lớn nhất 4,9 m), vì cung gắt hơn.
-- **So với AI vòng 1:** số kịch bản khó do rẽ bằng nhau (14/14). Khi gió vừa, cắt góc giảm từ 89 xuống 61 m, tức hết lỗi "lấy cung rộng nhất". Tính chung cắt góc ít hơn ở 36/54 kịch bản, nhiều hơn ở 2 (p = 2·10⁻⁶). Chênh độ cao do rẽ tăng nhẹ (trung vị +0,7 m).
+- **So với AI vòng 1:** số kịch bản khó do rẽ bằng nhau (14/14). Khi gió vừa, cắt góc giảm từ 89 xuống 61 m, tức hết lỗi "lấy cung rộng nhất". Tính chung cắt góc ít hơn ở 36/54 kịch bản, nhiều hơn ở 2 (p = 1,5·10⁻⁶). Chênh độ cao do rẽ tăng nhẹ (trung vị +0,7 m).
 - **So với luật cố định 15° của vòng 1:** chưa khác rõ (khó do rẽ 14 so với 15; cắt góc tính chung p = 1; lệch đường bo lớn nhất tăng trung vị 0,75 m, p = 0,002). Không gió, AI vẫn cắt góc ít hơn khoảng 42 % (57 → 33 m). **Gió vừa, AI cắt góc nhiều hơn một chút (57 → 61 m)**, vì lúc đó AI thường chọn 12,5°. Như vậy khi gió vừa, AI vòng 2 **vẫn chưa hơn** luật cố định tốt nhất; nó chỉ hết thua như vòng 1.
 - **AI v2 chi phí (C = 100 m):** cắt góc ít nhất (gió vừa 45 m), nhưng thêm 3 kịch bản khó do rẽ (17 so với 14, p = 0,25). Có kịch bản chạm giới hạn thêm tới 8,8 s và vượt ra ngoài góc tới 40 m. Đánh đổi đúng như C quy định.
 - **Độ nhạy với C** (số kịch bản khó do rẽ / cắt góc trung bình; không gió | gió vừa):
