@@ -174,6 +174,7 @@ def main():
 
     md += so("gap", "ai", " — vòng 1") + so("hang_so", "ai", " — vòng 1, ablation chính")
     md += so("hang_so_v2", "ai_v2", " — vòng 2, ablation chính") + so("hang_so_v2", "ai_v2_cp", " — vòng 2")
+    md += so("hang_so", "ai_v2", " — vòng 2 so với luật cố định của vòng 1 (φ_eq lớn hơn, cắt góc ít hơn)")
     md += so("ai", "ai_v2", " — vòng 2 so với vòng 1") + so("ai", "ai_v2_cp", " — vòng 2 so với vòng 1")
 
     md += ["", f"## Độ nhạy của ai_v2_cp với C (SIÊU THAM SỐ; phương án chính C = {C_CHINH:g} m chọn trước khi chạy)", "",

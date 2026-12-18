@@ -17,7 +17,7 @@ Các bước: cài đúng phiên bản thư viện ghim ở [`requirements.txt`]
 | `T1` | `scripts/thi_nghiem_T1.py` | `results/T1.*` |
 | `thu_gio` | `scripts/thu_gio.py` | `results/gio.*` |
 | `y_tuong` | `scripts/so_sanh_y_tuong.py` | `results/y_tuong/` (mọi ý tưởng so với bộ mốc, xem dưới) |
-| `ai` | `scripts/ai_chay.py` | `results/ai/` (huấn luyện mô hình AI dự đoán khó khi rẽ, so sánh có/không AI; Issue #1 mục 6) |
+| `ai` | `scripts/ai_chay.py` | `results/ai/`, `results/ai/v2/` (huấn luyện mô hình AI dự đoán khó khi rẽ, vòng 1 và vòng 2, so sánh có/không AI; Issue #1 mục 6) |
 
 Một lần chạy mất khoảng 5 phút (máy 2 nhân); mỗi ý tưởng thêm khoảng 2–3 phút CPU. Repo công khai nên Actions không tính phí.
 

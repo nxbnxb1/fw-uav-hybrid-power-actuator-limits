@@ -11,7 +11,7 @@ Nếu repo có sim/kiem_gioi_han.py (Issue #1 mục 1), mẫu vượt giới h�
 tính là khó.
 
     python scripts/ai_sinh_du_lieu.py [số mẫu]           # vòng 1; mặc định N_MAU; khoảng 25 phút trên 2 nhân
-    python scripts/ai_sinh_du_lieu.py --vong2 [số mẫu]   # vòng 2; khoảng 50 phút trên 2 nhân
+    python scripts/ai_sinh_du_lieu.py --vong2 [số mẫu]   # vòng 2; khoảng 25 phút trên 2 nhân
 Vòng 1 ghi data/ai/re_goc.npz (đặc trưng, nhãn, các số đo) và data/ai/re_goc.md (tóm tắt).
 Vòng 2 (docs/AI_DU_DOAN.md mục 6): cùng các điều kiện và cùng seed chuỗi gió như vòng 1, mỗi mẫu chạy thêm một lần bay
 thẳng cùng chuỗi gió, cùng Tend (sim/re_goc.chay_thang) để tính nhãn TƯƠNG ĐỐI kho_rel: chỉ phần khó do rẽ gây ra

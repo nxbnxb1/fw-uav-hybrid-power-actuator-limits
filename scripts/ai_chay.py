@@ -1,7 +1,7 @@
 """Chạy nối tiếp huấn luyện vòng 1 và vòng 2 (scripts/ai_huan_luyen.py) rồi so sánh có/không AI (scripts/ai_so_sanh.py),
 để so sánh luôn dùng đúng các mô hình vừa huấn luyện. Dùng trong GitHub Actions (scripts/ci.py). Dữ liệu huấn luyện
-data/ai/re_goc.npz (vòng 1) và data/ai/re_goc_v2.npz (vòng 2) sinh riêng bằng scripts/ai_sinh_du_lieu.py (khoảng 25 và
-50 phút trên 2 nhân, không chạy ở mỗi lần đẩy).
+data/ai/re_goc.npz (vòng 1) và data/ai/re_goc_v2.npz (vòng 2) sinh riêng bằng scripts/ai_sinh_du_lieu.py (khoảng 25 phút
+mỗi vòng trên 2 nhân, không chạy ở mỗi lần đẩy).
 
     python scripts/ai_chay.py
 """

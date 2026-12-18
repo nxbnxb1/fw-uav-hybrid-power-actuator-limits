@@ -144,7 +144,7 @@ def main(vong2=False):
         ax.set_title(f"V = 26,5 m/s, gió {muc}"); ax.set_xlabel("φ_eq của cung bo [độ]")
     axs[0].set_ylabel("góc đổi hướng Δχ [độ]")
     fig.colorbar(cs, ax=axs, label=("xác suất khó DO RẼ" if vong2 else "xác suất khó") + " (đường đen: 0,2)")
-    fig.savefig(os.path.join(OUT_, "ban_do.png"), dpi=100); plt.close(fig)
+    fig.savefig(os.path.join(OUT_, "ban_do.png"), dpi=100, bbox_inches="tight"); plt.close(fig)
 
 
 if __name__ == "__main__":
