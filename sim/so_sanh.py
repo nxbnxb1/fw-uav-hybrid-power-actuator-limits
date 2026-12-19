@@ -35,8 +35,32 @@ HUONG = {
     "thời gian nguồn không cấp đủ tải (s)": -1,
     "H2 đã dùng (g)": -1,
     "SOC cuối": +1,
+    # chi_tieu_them (khi rẽ, cánh liệng)
+    "thời gian ở giới hạn góc cánh liệng (s)": -1,
+    "thời gian ở giới hạn tốc độ cánh liệng (s)": -1,
+    "|phi| lớn nhất (độ)": 0,                 # giới hạn lệnh 45°; lớn hơn chưa chắc xấu
+    "độ cao thấp hơn lệnh lớn nhất khi rẽ (m)": -1,
+    "thời gian rẽ tới hướng mới ±5° (s)": -1,
 }
+T_RE = 140.0          # lúc bắt đầu rẽ của nhiệm vụ chuẩn (sim/kich_ban.py)
 KHONG_SO_SANH = {"mất kiểm soát (s)"}       # dùng để xét cặp hợp lệ, không thống kê
+
+
+def chi_tieu_them(L, lenh, t_re=T_RE):
+    """Chỉ tiêu bổ sung cho cánh liệng và đoạn rẽ (sim.kich_ban.chi_tieu chưa có). lenh: lệnh gốc của nhiệm vụ."""
+    t = L["t"]
+    dt = t[1] - t[0]
+    s = t >= t_re
+    chi_moi = lenh(t[-1])["chi"]
+    lech = np.degrees(np.abs(np.arctan2(np.sin(L["chi"] - chi_moi), np.cos(L["chi"] - chi_moi))))
+    toi = np.nonzero(s & (lech < 5.0))[0]
+    return {
+        "thời gian ở giới hạn góc cánh liệng (s)": float(np.sum(L["sat_a"]) * dt),
+        "thời gian ở giới hạn tốc độ cánh liệng (s)": float(np.sum(L["rate_a"]) * dt),
+        "|phi| lớn nhất (độ)": float(np.degrees(np.max(np.abs(L["phi"])))),
+        "độ cao thấp hơn lệnh lớn nhất khi rẽ (m)": float(max(0.0, np.max(L["h_c"][s] - L["h"][s]))) if s.any() else np.nan,
+        "thời gian rẽ tới hướng mới ±5° (s)": float(t[toi[0]] - t_re) if len(toi) else np.nan,
+    }
 
 
 def holm(p):

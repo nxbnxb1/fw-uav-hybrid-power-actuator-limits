@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import y_tuong
 from sim import kich_ban
 from sim.gio import Gio
-from sim.so_sanh import holm, ghep_cap, ket_luan_chung
+from sim.so_sanh import holm, ghep_cap, ket_luan_chung, chi_tieu_them
 from sim.tai_lap import dong_md, bo_dong_tai_lap, DAU_TL
 
 
@@ -57,6 +57,29 @@ def test_moi_y_tuong_chay_duoc():
         kich_ban.chi_tieu(L, info)
     L, _ = y_tuong.bo_moc(Gio("khong", Tend=3.0), Tend=3.0)
     assert len(L["t"]) == 300
+
+
+def test_chi_tieu_them_tren_log_gia():
+    """Log giả: rẽ tới 90° lúc 150 s, thấp hơn lệnh 3 m lúc 160 s, cánh liệng bão hòa 0,5 s."""
+    t = np.arange(0, 200, 0.01)
+    chi = np.where(t < 150, 0.0, np.pi / 2)
+    h_c = np.full_like(t, 200.0)
+    h = h_c - np.where(np.abs(t - 160) < 0.005, 3.0, 0.0)
+    L = dict(t=t, chi=chi, h=h, h_c=h_c, phi=np.zeros_like(t), sat_a=(t >= 100) & (t < 100.5), rate_a=np.zeros_like(t))
+    lenh = lambda tt: dict(h=200.0, Va=25.0, chi=0.0 if tt < 140 else np.pi / 2)
+    c = chi_tieu_them(L, lenh)
+    assert abs(c["thời gian rẽ tới hướng mới ±5° (s)"] - 10.0) < 0.02
+    assert abs(c["độ cao thấp hơn lệnh lớn nhất khi rẽ (m)"] - 3.0) < 1e-9
+    assert abs(c["thời gian ở giới hạn góc cánh liệng (s)"] - 0.5) < 0.02
+
+
+def test_nan_lenh_gioi_han_toc_do():
+    """Bước Va 25 -> 30 lúc 1 s qua giới hạn 0,5 m/s²: sau 1 s tăng đúng 0,5; khởi động lại khi t = 0."""
+    from y_tuong._chung import gioi_han_toc_do
+    lenh = lambda t: dict(h=100.0, Va=25.0 if t < 1.0 else 30.0, chi=0.0)
+    f = gioi_han_toc_do(lenh, 0.01, Va=0.5)
+    v = [f(k * 0.01)["Va"] for k in range(301)]
+    assert v[100] == 25.0 + 0.5 * 0.01 and abs(v[199] - 25.5) < 1e-9 and f(0.0)["Va"] == 25.0
 
 
 def test_dong_tai_lap():
