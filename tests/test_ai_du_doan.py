@@ -7,8 +7,8 @@ import warnings
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from sim.ai_du_doan import MoHinh, chon_phi, LUOI_PHI
-from sim.re_goc import DuongBo, R_tu_phi, phi_tu_R, chay_goc, CUA_SO
+from sim.ai_du_doan import MoHinh, chon_phi, chon_phi_chi_phi, cat_goc, LUOI_PHI
+from sim.re_goc import DuongBo, R_tu_phi, phi_tu_R, chay_goc, chay_thang, tuong_doi, CUA_SO
 
 
 def test_hinh_hoc_cung_bo_90_do():
@@ -49,6 +49,44 @@ def test_chay_goc_nhe_nhang_khong_kho():
     assert not k["kho"] and k["e_duong"] < 10 and k["t_gh_a"] == 0
     D = DuongBo(45.0, R_tu_phi(27.0, 12.0))
     assert abs((k["vet"][0] - D.z1) @ D.q0 + CUA_SO) < 0.5
+
+
+def _mh_gia():
+    """Mô hình giả: xác suất khó tăng theo φ (logistic quanh 30°)."""
+    return MoHinh({"mu": [0] * 5, "sd": [1] * 5, "W": [[[0.0], [0.0], [0.5], [0.0], [0.0]]], "b": [[-15.0]],
+                   "cot": list("abcde")})
+
+
+def test_cat_goc_khop_hinh_hoc():
+    """Cắt góc của cung bo bằng khoảng cách từ điểm giữa cung tới đường gấp khúc (đo bằng lech_gap_khuc)."""
+    V, dchi, phi = 26.0, 90.0, 20.0
+    D = DuongBo(dchi, R_tu_phi(V, phi), trai=True)
+    giua = D.c + D.R * (D.w1 - D.c) / np.linalg.norm(D.w1 - D.c)
+    assert np.isclose(D.lech_gap_khuc(giua[None, :])[1], cat_goc(V, dchi, phi))
+
+
+def test_chon_phi_du_phong_va_chi_phi():
+    """Vòng 2: không φ nào đạt ngưỡng thì giữ φ dự phòng; chi phí kỳ vọng: C = 0 lấy cung gắt nhất (cắt góc ít nhất),
+    C rất lớn lấy φ có xác suất khó nhỏ nhất."""
+    mh = _mh_gia()
+    assert chon_phi(mh, 26.0, 90.0, 1.0, 0.5, p_sao=1e-12, du_phong=15.0)[0] == 15.0
+    assert chon_phi_chi_phi(mh, 26.0, 90.0, 1.0, 0.5, C=0.0)[0] == max(LUOI_PHI)
+    assert chon_phi_chi_phi(mh, 26.0, 90.0, 1.0, 0.5, C=1e9)[0] == min(LUOI_PHI)
+
+
+def test_nhan_tuong_doi():
+    """Không gió: nhãn tương đối trùng nhãn tuyệt đối (lần bay thẳng chỉ còn quá độ ban đầu cỡ mm). Có gió: lần bay thẳng giống hệt lần rẽ tới lúc vào cung, và
+    phần khó do rẽ không vượt phần tuyệt đối."""
+    warnings.simplefilter("ignore")
+    for muc in ("khong", "bm_vua"):
+        V, dchi, R = 26.0, 75.0, R_tu_phi(26.0, 30.0)
+        k = chay_goc(V, dchi, R, muc, 7)
+        t = chay_thang(V, muc, 7, True, k["L1"], k["Tend"])
+        r = tuong_doi(k, t)
+        assert np.isclose(t["log"]["h"][k["k0"]], k["log"]["h"][0]) and np.allclose(t["vet"][k["k0"]], k["vet"][0])
+        assert r["t_gh_rel"] <= k["t_gh_a"] + k["t_toc_a"] + k["t_gh_e"] + 1e-9
+        if muc == "khong":
+            assert r["kho_rel"] == k["kho"] and not r["kho_thang"] and abs(r["e_rel"] - k["e_duong"]) < 0.05
 
 
 if __name__ == "__main__":

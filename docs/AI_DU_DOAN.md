@@ -1,6 +1,6 @@
 # Mô hình AI dự đoán tình huống khó và rẽ từ trước (Issue #1 mục 6)
 
-Bản nháp ngày 17/12/2026. Ý tưởng của anh nxb: học các tình huống khó để biết trước đoạn quỹ đạo sắp tới máy bay có bay nổi không (chạm giới hạn cơ cấu chấp hành, bám được quỹ đạo không); nếu không thì bẻ lái từ trước, chấp nhận sai số ban đầu để dễ điều khiển rồi quay lại quỹ đạo.
+Bản nháp: vòng 1 ngày 17/12/2026 (mục 1–5), vòng 2 ngày 18/12/2026 (mục 6). Ý tưởng của anh nxb: học các tình huống khó để biết trước đoạn quỹ đạo sắp tới máy bay có bay nổi không (chạm giới hạn cơ cấu chấp hành, bám được quỹ đạo không); nếu không thì bẻ lái từ trước, chấp nhận sai số ban đầu để dễ điều khiển rồi quay lại quỹ đạo.
 
 ## 1. Bài toán cụ thể đã làm
 
@@ -34,37 +34,39 @@ Bản nháp ngày 17/12/2026. Ý tưởng của anh nxb: học các tình huốn
   Nghĩa là tốc độ, góc rẽ và gió đều mang thông tin. Nhưng **bài này chưa cần mạng sâu**: một mô hình bậc hai đủ.
 - **Bản đồ xác suất** ([results/ai/ban_do.png](../results/ai/ban_do.png)): không gió, biên khả thi ở φ_eq khoảng 23–25°, gần như không đổi theo Δχ. Gió vừa: không φ_eq nào xuống dưới 0,2 (ở φ_eq 10° vẫn khoảng 0,4–0,8).
 
-## 3. So sánh có / không có AI (ablation)
+## 3. So sánh có / không có AI (ablation vòng 1)
 
 [scripts/ai_so_sanh.py](../scripts/ai_so_sanh.py), [results/ai/so_sanh.md](../results/ai/so_sanh.md), [vết bay](../results/ai/vet_bay.png).
 
-**Thiết kế:** 54 kịch bản (V 24,5 / 26,5 / 28,5 m/s × Δχ 45 / 75 / 105° × gió không / BM vừa / MIL vừa × 2 seed chưa dùng khi huấn luyện). Mỗi kịch bản chạy ba cách trên cùng chuỗi gió, với điểm góc đặt cùng chỗ để máy bay tới góc cùng lúc:
+**Thiết kế:** 54 kịch bản (V 24,5 / 26,5 / 28,5 m/s × Δχ 45 / 75 / 105° × gió không / BM vừa / MIL vừa × 2 seed chưa dùng khi huấn luyện). Mỗi kịch bản chạy ba cách trên cùng chuỗi gió. Điểm góc đặt cùng chỗ và thời gian mô phỏng chung, để máy bay tới góc cùng lúc và gặp cùng gió ở cả ba kênh u, v, w:
 - **gấp:** không AI, không bo;
 - **hằng số:** không AI, φ_eq = 15° cho mọi góc. Đây là luật cố định tốt nhất, chỉnh trên chính tập huấn luyện: φ_eq có tỉ lệ khó thấp nhất. Không φ_eq nào xuống dưới 0,2;
 - **AI:** chọn φ_eq cho từng góc.
 
+> **Sửa ngày 18/12.** Bản 17/12 để thời gian mô phỏng theo độ dài cung của từng cách. `sim/gio.py` sinh kênh v, w sau kênh u từ cùng một bộ sinh số ngẫu nhiên, nên khác thời gian mô phỏng thì kênh v, w khác nhau dù cùng seed. Như vậy ba cách chỉ gặp cùng kênh u. Nay mọi cách trong một kịch bản dùng chung thời gian mô phỏng (`sim/re_goc.chay_goc(..., Tend=...)`). Số dưới đây là bản đã sửa. Không gió thì không đổi; gió vừa đổi nhẹ (số kịch bản khó: luật cố định 26 → 23, AI vẫn 25). Phần so ý tưởng (mục 5, `scripts/so_sanh_y_tuong.py`) dùng chung `TEND` nên không bị lỗi này.
+
 | Chỉ tiêu (trung bình 54 kịch bản) | gấp | hằng số | AI |
 |---|---|---|---|
-| Số kịch bản khó | 54 | 26 | 25 |
-| Lệch ra ngoài góc lớn nhất (m) | 83,8 | 0 | 0 |
-| Lệch độ cao lớn nhất (m) | 26,5 | 5,4 | 6,2 |
-| Chạm giới hạn cơ cấu chấp hành (s) | 1,62 | 0,95 | 0,98 |
-| Cắt vào trong góc lớn nhất (m) | 82,7 | 57,2 | 70,3 |
+| Số kịch bản khó | 54 | 23 | 25 |
+| Lệch ra ngoài góc lớn nhất (m) | 81,7 | 0 | 0 |
+| Lệch độ cao lớn nhất (m) | 25,8 | 5,7 | 6,2 |
+| Chạm giới hạn cơ cấu chấp hành (s) | 1,98 | 0,97 | 0,98 |
+| Cắt vào trong góc lớn nhất (m) | 80,5 | 56,7 | 70,3 |
 
-- **AI so với không bo:** bỏ được khó ở 29/54 kịch bản, không gây khó mới (p = 4·10⁻⁹). Không còn lệch ra ngoài góc (84 → 0 m). Lệch độ cao, chạm giới hạn cơ cấu chấp hành đều giảm rõ (Wilcoxon, Holm, p < 10⁻⁶). Đây là lợi ích của "bẻ lái từ trước" nói chung, AI hay luật cố định đều có.
+- **AI so với không bo:** bỏ được khó ở 29/54 kịch bản, không gây khó mới (p = 4·10⁻⁹). Không còn lệch ra ngoài góc (82 → 0 m). Lệch độ cao và chạm giới hạn cơ cấu chấp hành giảm ở cả 54/54 kịch bản (Wilcoxon, Holm, p < 10⁻⁸). Đây là lợi ích của "bẻ lái từ trước" nói chung, AI hay luật cố định đều có.
 - **AI so với luật cố định tốt nhất (ablation chính):**
 
   | Gió | Cắt góc: cố định → AI | Kịch bản khó: cố định / AI |
   |---|---|---|
   | Không gió | **57 → 32 m (−43 %)** | 0 / 0 |
-  | Gió vừa | 57 → 89 m | 26 / 25 |
+  | Gió vừa | 57 → 89 m | 23 / 25 |
 
-  Không gió: AI chọn φ_eq 20–25°, cắt góc ít hơn mà vẫn không khó. Gió vừa: AI không tìm được φ_eq nào dưới ngưỡng nên lấy cung rộng nhất, cắt góc nhiều hơn mà số kịch bản khó không giảm. Tính chung: số kịch bản khó không khác rõ (5 bỏ được, 4 mới, p = 1); cắt góc xấu hơn (p = 0,03).
-- **Nguyên nhân kết quả xấu ở gió vừa:** nhãn "khó" ở gió vừa chủ yếu do chính nhiễu loạn (lệch > 10 m, độ cao > 10 m ngay cả khi bay thẳng), không do chọn cung. Lựa chọn φ_eq không cứu được, nên mô hình đúng khi báo khó. Nhưng quy tắc "lấy cung rộng nhất khi không đạt ngưỡng" chỉ làm cắt góc thêm.
-- **Đề xuất vòng 2 (chưa làm):**
-  1. Nhãn tương đối: so với cùng chuỗi gió khi bay thẳng, chỉ tính phần lệch và chạm giới hạn do rẽ gây ra.
-  2. Thay ngưỡng cứng bằng chi phí kỳ vọng P(khó)·C + cắt góc, hoặc khi không đạt ngưỡng thì giữ luật cố định.
-  3. Thêm tình huống leo, hạ, đổi tốc độ và chuỗi nhiều góc, nơi giới hạn nguồn tham gia nhiều hơn (ở đây ga gần như không bị nguồn cắt).
+  Không gió: AI chọn φ_eq 20–25°, cắt góc ít hơn mà vẫn không khó. Gió vừa: AI không tìm được φ_eq nào dưới ngưỡng nên lấy cung rộng nhất, cắt góc nhiều hơn mà số kịch bản khó không giảm. Tính chung: số kịch bản khó không khác rõ (0 bỏ được, 2 mới, p = 0,5); cắt góc xấu hơn (p = 0,035).
+- **Nguyên nhân kết quả xấu ở gió vừa:** nhãn "khó" ở gió vừa chủ yếu do chính nhiễu loạn (lệch > 10 m, độ cao > 10 m ngay cả khi bay thẳng), không do chọn cung. Lựa chọn φ_eq không cứu được, nên mô hình đúng khi báo khó. Nhưng quy tắc "lấy cung rộng nhất khi không đạt ngưỡng" chỉ làm cắt góc thêm. Vòng 2 đã đo trực tiếp: khi gió vừa, riêng lần bay thẳng cùng chuỗi gió đã khó ở 65–66 % số mẫu (mục 6.2).
+- **Đề xuất vòng 2:**
+  1. Nhãn tương đối: so với cùng chuỗi gió khi bay thẳng, chỉ tính phần lệch và chạm giới hạn do rẽ gây ra. **Đã làm (mục 6).**
+  2. Thay ngưỡng cứng bằng chi phí kỳ vọng P(khó)·C + cắt góc, hoặc khi không đạt ngưỡng thì giữ luật cố định. **Đã làm cả hai (mục 6).**
+  3. Thêm tình huống leo, hạ, đổi tốc độ và chuỗi nhiều góc, nơi giới hạn nguồn tham gia nhiều hơn (ở đây ga gần như không bị nguồn cắt). Chưa làm (mục 7).
 
 ## 4. Phát hiện phụ: bộ mốc ωn = 9 suy biến quanh 27 m/s
 
@@ -86,10 +88,101 @@ Vì vậy, kịch bản rẽ góc tính hệ số ở 25 m/s cho mọi tốc đ�
 
 **Điểm mới khả dĩ (nhỏ), để nhóm xem:** dự đoán bằng học máy khả năng bay qua góc của UAV cánh bằng khi có nhiễu loạn, với nhãn gồm đồng thời giới hạn cơ cấu chấp hành, giới hạn nguồn lai và bám quỹ đạo. Dùng dự đoán đó chọn bán kính cung bo cho từng góc. So với luật cố định tốt nhất chỉnh trên cùng dữ liệu (ablation trung thực), không chỉ so với "không làm gì". Trong các nguồn trên, chưa nguồn nào làm đúng tổ hợp này cho UAV cánh bằng; Osborne & Rysdyk gần nhất nhưng dùng bảng tra và không xét giới hạn.
 
-## 6. Giới hạn và việc tiếp
+## 6. Vòng 2: nhãn "khó do rẽ" và chọn cung theo chi phí (18/12/2026)
 
-- Mới chỉ một loại tình huống (một góc, bay bằng, tốc độ không đổi). Chưa có leo/hạ, đổi tốc độ, chuỗi nhiều góc.
+### 6.1 Nhãn tương đối
+
+- Mỗi mẫu chạy thêm một lần **bay thẳng** cùng chuỗi gió, cùng thời gian mô phỏng, cùng chỗ xuất phát ([sim/re_goc.py](../sim/re_goc.py), `chay_thang`). Hai lần bay giống hệt nhau tới lúc vào cung, nên hiệu số giữa chúng là phần do rẽ gây ra (`tuong_doi`). So từng thời điểm trong cửa sổ chấm:
+  - thời gian cơ cấu chấp hành chạm giới hạn lúc rẽ mà lần bay thẳng cùng lúc không chạm;
+  - lệch khỏi đường đã định vượt quá lệch của lần bay thẳng cùng lúc;
+  - chênh độ cao giữa hai lần bay cùng lúc.
+- Ngưỡng giữ nguyên như nhãn tuyệt đối (0,1 s, 10 m, 10 m, các SIÊU THAM SỐ ở mục 1). Không gió thì hai nhãn trùng nhau.
+- Giới hạn của cách đo: chạm giới hạn trùng lúc với lần bay thẳng thì không tính cho rẽ (đếm thiếu); hiệu của hai độ lệch không dấu chỉ là xấp xỉ phần lệch do rẽ.
+
+### 6.2 Dữ liệu
+
+[data/ai/re_goc_v2.md](../data/ai/re_goc_v2.md) (`python scripts/ai_sinh_du_lieu.py --vong2`): cùng 1600 điều kiện và cùng seed chuỗi gió như vòng 1, tổng 3200 lần mô phỏng, khoảng 25 phút trên 2 nhân.
+
+- **Tái lập:** nhãn tuyệt đối trùng vòng 1 ở 1600/1600 mẫu.
+- **Không gió:** hai nhãn trùng ở 322/324 mẫu. 2 mẫu lệch vì làm tròn số thực đúng ở ngưỡng 0,1 s (10 bước 0,01 s).
+
+| Mức gió | Khó tuyệt đối | Bay thẳng đã khó | Khó do rẽ |
+|---|---|---|---|
+| không | 50 % | 0 % | 51 % |
+| BM nhẹ | 69 % | 9 % | 67 % |
+| BM vừa | 93 % | 66 % | 83 % |
+| MIL nhẹ | 69 % | 14 % | 67 % |
+| MIL vừa | 94 % | 65 % | 79 % |
+
+Khi gió vừa, tỉ lệ khó do rẽ tăng rõ theo φ_eq: 41 % ở 10–15°, 49 % ở 15–20°, 74 % ở 20–25°, 98 % ở 25–30°, 100 % từ 30°. Nghĩa là chọn cung vẫn có tác dụng thật khi gió vừa; nhãn tuyệt đối đã che mất tác dụng đó.
+
+### 6.3 Huấn luyện
+
+Cùng MLP, cùng cách tách 70/15/15, cùng tiêu chí dừng ([results/ai/v2/huan_luyen.md](../results/ai/v2/huan_luyen.md), `python scripts/ai_huan_luyen.py --vong2`).
+
+- **Dừng ở vòng 67, tốt nhất ở vòng 17** ([đường học](../results/ai/v2/duong_hoc.png)): log-loss kiểm định phẳng ở 0,156 từ khoảng vòng 12 rồi tăng nhẹ, còn log-loss huấn luyện vẫn giảm.
+- **Tập thử:** MLP log-loss 0,213, AUC 0,973. Hồi quy logistic bậc hai tốt ngang (0,206; 0,975), tuyến tính kém hơn (0,268; 0,950), luật chỉ theo φ_eq kém hẳn (0,332; 0,905).
+- **Mô hình vòng 1 đoán nhãn mới:** log-loss 0,355, AUC 0,942, kém hơn rõ. Vậy phải học lại trên nhãn mới, không chỉ đổi luật chọn.
+- **Bản đồ** ([results/ai/v2/ban_do.png](../results/ai/v2/ban_do.png), V = 26,5 m/s): biên P = 0,2 ở φ_eq khoảng 23–24° khi không gió, 13–14° khi gió vừa. Ở vòng 1, khi gió vừa không có biên nào.
+
+### 6.4 Hai luật chọn cung
+
+- **ai_v2 (ngưỡng):** φ_eq lớn nhất có P(khó do rẽ) < 0,2. Không đạt thì **giữ φ_eq của luật cố định**, thay vì lấy cung rộng nhất như vòng 1 (`sim/ai_du_doan.chon_phi(..., du_phong=...)`).
+- **ai_v2_cp (chi phí kỳ vọng):** φ_eq nhỏ nhất hóa C·P(khó do rẽ) + cắt góc hình học R(1 − cos(Δχ/2)) (`chon_phi_chi_phi`, `cat_goc`). **C = 100 m là SIÊU THAM SỐ, chọn trước khi chạy so sánh**: cỡ cắt góc của luật cố định ở góc 105°.
+- **Luật cố định chỉnh trên nhãn tương đối:** φ_eq = 12,5°, φ lớn nhất có tỉ lệ khó do rẽ dưới 0,2 trên tập huấn luyện. Luật này cắt góc nhiều hơn luật 15° của vòng 1, nên ablation so với cả hai.
+
+### 6.5 Ablation
+
+Cùng 54 kịch bản, cùng chuỗi gió ở cả ba kênh như mục 3, thêm một lần bay thẳng mỗi kịch bản để chấm khó do rẽ ([results/ai/so_sanh.md](../results/ai/so_sanh.md), [vết bay](../results/ai/vet_bay.png)).
+
+| Chỉ tiêu | gấp | cố định 15° (v1) | AI v1 | cố định 12,5° (v2) | **AI v2 ngưỡng** | AI v2 chi phí |
+|---|---|---|---|---|---|---|
+| Số kịch bản khó do rẽ (/54) | 54 | 15 | 14 | 14 | **14** | 17 |
+| Số kịch bản khó tuyệt đối (/54) | 54 | 23 | 25 | 26 | **24** | 26 |
+| Cắt góc trung bình, không gió (m) | 83 | 57 | 32 | 70 | **33** | 37 |
+| Cắt góc trung bình, gió vừa (m) | 79 | 57 | 89 | 70 | **61** | 45 |
+| Chạm giới hạn do rẽ, trung bình (s) | 1,26 | 0,22 | 0,15 | 0,14 | **0,16** | 1,09 |
+| Lệch ra ngoài góc, trung bình (m) | 81,7 | 0 | 0 | 0 | **0** | 3,2 |
+
+- **AI v2 ngưỡng so với luật cố định cùng nhãn (ablation chính):** số kịch bản khó do rẽ bằng nhau (14/14; không bỏ được, không gây mới). Cắt góc ít hơn ở 30/54 kịch bản, không kịch bản nào nhiều hơn (trung vị −9 m, p = 2·10⁻⁵). Đổi lại, lệch đường bo và chênh độ cao do rẽ tăng nhẹ (trung vị +0,1 m và +0,15 m, lớn nhất 4,9 m), vì cung gắt hơn.
+- **So với AI vòng 1:** số kịch bản khó do rẽ bằng nhau (14/14). Khi gió vừa, cắt góc giảm từ 89 xuống 61 m, tức hết lỗi "lấy cung rộng nhất". Tính chung cắt góc ít hơn ở 36/54 kịch bản, nhiều hơn ở 2 (p = 1,5·10⁻⁶). Chênh độ cao do rẽ tăng nhẹ (trung vị +0,7 m).
+- **So với luật cố định 15° của vòng 1:** chưa khác rõ (khó do rẽ 14 so với 15; cắt góc tính chung p = 1; lệch đường bo lớn nhất tăng trung vị 0,75 m, p = 0,002). Không gió, AI vẫn cắt góc ít hơn khoảng 42 % (57 → 33 m). **Gió vừa, AI cắt góc nhiều hơn một chút (57 → 61 m)**, vì lúc đó AI thường chọn 12,5°. Như vậy khi gió vừa, AI vòng 2 **vẫn chưa hơn** luật cố định tốt nhất; nó chỉ hết thua như vòng 1.
+- **AI v2 chi phí (C = 100 m):** cắt góc ít nhất (gió vừa 45 m), nhưng thêm 3 kịch bản khó do rẽ (17 so với 14, p = 0,25). Có kịch bản chạm giới hạn thêm tới 8,8 s và vượt ra ngoài góc tới 40 m. Đánh đổi đúng như C quy định.
+- **Độ nhạy với C** (số kịch bản khó do rẽ / cắt góc trung bình; không gió | gió vừa):
+
+  | C (m) | φ_eq trung vị | Khó do rẽ | Cắt góc (m) |
+  |---|---|---|---|
+  | 25 | 22,5° \| 45° | 8/18 \| 30/36 | 29 \| 36 |
+  | 50 | 22,5° \| 45° | 0/18 \| 25/36 | 34 \| 37 |
+  | **100** | 20° \| 18,75° | 0/18 \| 17/36 | 37 \| 45 |
+  | 200 | 20° \| 15° | 0/18 \| 14/36 | 40 \| 55 |
+
+  Với C nhỏ (25–50 m), khi gió vừa P(khó do rẽ) cao ở mọi φ_eq, nên phần cắt góc chiếm ưu thế và luật chọn cung gắt nhất (45°). Đây là điểm yếu của chi phí kỳ vọng khi xác suất gần bão hòa. C = 200 m cho cùng số kịch bản khó với luật cố định (14/36) mà cắt góc ít hơn (55 so với 57 và 70 m). Nhưng C này chọn **sau** khi thấy kết quả nên chưa được tính là kết quả. Cách đúng: chọn C trên một tập kịch bản chỉnh riêng (seed khác) rồi mới chạy tập thử.
+
+### 6.6 Kết luận vòng 2
+
+- Nhãn tương đối sửa đúng nguyên nhân đã chẩn đoán ở vòng 1. Mô hình học được phần khó do rẽ khi gió vừa (biên 13–14°), và AI không còn làm xấu hơn luật cố định cùng nhãn.
+- Lợi ích rõ vẫn chỉ ở không gió (cắt góc ít hơn khoảng 42 % so với luật cố định tốt nhất, không thêm khó). Khi gió vừa, ở bài một góc này, AI chưa hơn luật cố định tốt nhất: chọn cung lúc đó gần như chỉ là chọn giữa 12,5° và 15°.
+- Đề nghị ghi trung thực trong bài: lợi ích của AI ở đây là **thích nghi theo điều kiện** (không gió dùng cung gắt, gió vừa dùng cung rộng), không phải giảm số tình huống khó so với một luật cố định chỉnh kỹ.
+
+### 6.7 Kiểm dữ liệu theo giới hạn datasheet (ô 1 của mục 6 trong Issue #1)
+
+Bộ kiểm tra giới hạn `sim/kiem_gioi_han.py` nằm ở PR #9, chưa gộp vào nhánh này. Nên mình kiểm trên một bản gộp thử (nhánh này + #9, không xung đột) bằng [scripts/ai_kiem_gioi_han.py](../scripts/ai_kiem_gioi_han.py): chạy lại đúng 1600 lần bay qua góc của dữ liệu (cùng điều kiện, cùng seed gió) và đưa log từng lần vào bộ kiểm tra. Ngày 18/12/2026:
+
+- **Vi phạm mức HỎNG: 0/1600.** Dữ liệu huấn luyện không có lần chạy nào phải loại.
+- Cảnh báo (không loại, nhưng nhóm cần biết):
+  - dòng stack H-500 vượt ngưỡng 30 A của bộ điều khiển (sổ tay V1.3 tr. 32): 1425/1600 lần;
+  - dòng siêu tụ vượt dòng liên tục 10 A: 1139/1600 lần.
+
+  Đây đúng là hai cảnh báo PR #9 đã ghi cho nhiệm vụ chuẩn (pin nhiên liệu chạy khoảng 35 A, sổ tay tự mâu thuẫn giữa 30 A và 42 A).
+- Nhãn khó trên bản gộp trùng `data/ai/re_goc.npz` ở 1600/1600 mẫu: #9 chỉ thêm khóa log, không đổi kết quả mô phỏng.
+- Sau khi gộp #9, `scripts/ai_sinh_du_lieu.py` tự ghi cột `hong` và tính mẫu HỎNG là khó; chạy lại `scripts/ai_kiem_gioi_han.py` để kiểm lại.
+
+## 7. Giới hạn và việc tiếp
+
+- Mới chỉ một loại tình huống (một góc, bay bằng, tốc độ không đổi). Chưa có leo/hạ, đổi tốc độ, chuỗi nhiều góc, nơi giới hạn nguồn tham gia nhiều hơn. Đây là việc của vòng 3.
+- Chọn C của luật chi phí trên một tập kịch bản chỉnh riêng (seed khác tập thử), không chọn trên tập thử.
 - Mô hình cần biết σ của gió. Khi bay thật phải ước lượng σ trên máy bay; chưa làm.
 - Nhãn phụ thuộc bộ mốc: thay bộ điều khiển thì phải sinh lại dữ liệu và huấn luyện lại.
 - Phân loại không cho bảo đảm an toàn (xem Lim et al. ở trên). Nếu cần bảo đảm, chuyển sang hồi quy "khoảng cách tới giới hạn" hoặc thêm bước kiểm tra bằng mô phỏng nhanh trước khi chọn.
-- Dữ liệu sinh mất khoảng 25 phút nên không chạy ở mỗi lần đẩy. Actions chỉ chạy lại huấn luyện và so sánh (`scripts/ai_chay.py`).
+- Dữ liệu mỗi vòng sinh mất khoảng 25 phút nên không chạy ở mỗi lần đẩy. Actions chạy lại huấn luyện cả hai vòng và so sánh (`scripts/ai_chay.py`, khoảng 4 phút trên 2 nhân).

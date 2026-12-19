@@ -1,6 +1,6 @@
 # Huấn luyện mô hình AI dự đoán khó khi rẽ (tạo bởi scripts/ai_huan_luyen.py)
 
-Issue #1 mục 6. Thiết kế, giới hạn, so sánh với nghiên cứu khác: [docs/AI_DU_DOAN.md](../../docs/AI_DU_DOAN.md). Dữ liệu: [data/ai/re_goc.md](../../data/ai/re_goc.md).
+Issue #1 mục 6. Thiết kế, giới hạn, so sánh với nghiên cứu khác: [docs/AI_DU_DOAN.md](../../docs/AI_DU_DOAN.md). Dữ liệu: [data/ai/re_goc.md](../../data/ai/re_goc.md). Nhãn học: **kho**.
 
 - Dữ liệu: 1600 mẫu, tỉ lệ khó 74.9 %. Tách (seed 0): huấn luyện 1120, kiểm định 240, thử 240; ba tập rời nhau, mỗi mẫu một chuỗi gió riêng.
 - Đặc trưng: V, dchi, phi_eq, sigma_u, sigma_w (chuẩn hóa theo tập huấn luyện).
@@ -21,8 +21,8 @@ Log-loss, Brier: nhỏ hơn là tốt. AUC: 0,5 là đoán bừa, 1 là phân bi
 
 ## Tái lập
 
-- Code: commit [`50d6d03`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/50d6d0365535536b9fec69133434f6110edf7bb1) <!-- tl -->
-- Chạy lúc 2026-12-17 16:29 UTC <!-- tl -->
+- Code: commit [`3c053b4`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/3c053b443fde08704a2627b4fd0d9d5b59c89437) **có sửa chưa commit** <!-- tl -->
+- Chạy lúc 2026-12-18 11:47 UTC <!-- tl -->
 - Seed chuỗi gió: 0, 0
 - Seed: tách dữ liệu, khởi tạo MLP
 - scikit-learn ghim ở requirements.txt
