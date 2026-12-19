@@ -59,9 +59,11 @@ def _load(name, overrides):
 
 
 class HybridUAV:
-    def __init__(self, dt=0.01, overrides=None, gioi_han_nguon=True):
+    def __init__(self, dt=0.01, overrides=None, gioi_han_nguon=True, gioi_han_dong=None, i_m_max=None):
         """gioi_han_nguon=False chỉ dùng cho thí nghiệm đối chứng (T1): ga không bị cắt theo công suất nguồn
-        (phần tải nguồn không cấp được vẫn được ghi ở khóa 'short' của kết quả step)."""
+        (phần tải nguồn không cấp được vẫn được ghi ở khóa 'short' của kết quả step).
+        gioi_han_dong: TÙY CHỌN cắt ga để dòng động cơ i_m <= i_m_max (AXI 5345/20 85 A/60 s, docs/GIOI_HAN.md 2.1).
+        None = theo config/gioi_han.toml [mo_hinh] (mặc định tắt, kết quả cũ không đổi); i_m_max None = lấy từ file đó."""
         overrides = dict(overrides or {})
         self.gioi_han_nguon = gioi_han_nguon
         known = {sec for f in ("aerosonde.toml", "hybrid.toml") for sec in _load(f, {})}
@@ -81,6 +83,13 @@ class HybridUAV:
         self.P = with_mass(P, self.m_add, Mm["k_J"])                       # lựa chọn I2
         self.H, self.dt = H, dt
         self.bus = H["bus"]
+        mh = {}
+        f_gh = os.path.join(CONFIG_DIR, "gioi_han.toml")
+        if os.path.exists(f_gh):
+            with open(f_gh, "rb") as f:
+                mh = tomllib.load(f).get("mo_hinh", {})
+        self.gioi_han_dong = bool(mh.get("gioi_han_dong_dong_co", False)) if gioi_han_dong is None else bool(gioi_han_dong)
+        self.i_m_max = float(i_m_max if i_m_max is not None else mh.get("i_m_max", 85.0))
 
     # ---------------------------------------------------------------------------------------------
     def reset(self, Va=25.0, h=100.0, soc0=None, v_sc0=0.9):
@@ -144,6 +153,17 @@ class HybridUAV:
                 mid = 0.5 * (lo + hi)
                 lo, hi = (mid, hi) if p_motor(mid) + bus["p_avionics"] <= p_avail else (lo, mid)
             dth = lo
+
+        # TÙY CHỌN: ga bị giới hạn theo dòng động cơ (mặc định tắt).
+        def i_motor(d):
+            return forces_moments(P, x, (d_surf[0], d_surf[1], d_surf[2], d), bus["V_bus"], wind_ned, gust_body)[1]["i_m"]
+        current_limited = self.gioi_han_dong and i_motor(dth) > self.i_m_max
+        if current_limited:
+            lo, hi = 0.0, dth
+            for _ in range(30):
+                mid = 0.5 * (lo + hi)
+                lo, hi = (mid, hi) if i_motor(mid) <= self.i_m_max else (lo, mid)
+            dth = lo
         self.thr.d = dth                                  # ga thực tế là trạng thái của khâu giới hạn tốc độ ga
 
         delta = (d_surf[0], d_surf[1], d_surf[2], dth)
@@ -156,7 +176,7 @@ class HybridUAV:
         self.aux = aux
         self.t += dt
         return dict(t=self.t, x=self.x.copy(), delta=np.array(delta), dt_after_slew=dth_cmd,
-                    power_limited=power_limited, sat_pos=self.act.sat_pos.copy(), sat_rate=self.act.sat_rate.copy(),
+                    power_limited=power_limited, current_limited=current_limited, sat_pos=self.act.sat_pos.copy(), sat_rate=self.act.sat_rate.copy(),
                     sat_rate_throttle=self.thr.sat_rate, Va=aux["Va"], alpha=aux["alpha"], P_motor=p_load - bus["p_avionics"],
                     **r)
 

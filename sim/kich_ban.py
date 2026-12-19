@@ -56,7 +56,9 @@ def rms_so_voi(L, lenh, khoa="h"):
 
 KEYS = ["t", "h", "h_c", "Va", "Va_c", "chi", "phi", "theta", "q", "de", "da", "de_cmd", "dt_cmd", "dt_app", "P_mot",
         "P_fc", "P_b", "P_sc", "i_fc", "soc", "v_sc", "sat_e", "sat_a", "rate_e", "rate_a", "rate_t", "alpha", "short",
-        "pwr_lim"]
+        "pwr_lim",
+        # thêm cho kiểm tra giới hạn datasheet (sim/kiem_gioi_han.py, docs/GIOI_HAN.md)
+        "i_m", "Omega", "i_b", "i_b_cell", "v_b_cell", "i_sc", "v_fc", "m_h2", "dong_lim"]
 
 
 def chay(m, lenh=lenh_chuan, Tend=200.0, Va0=25.0, h0=100.0, gio=None, wn_th=15.0):
@@ -66,6 +68,7 @@ def chay(m, lenh=lenh_chuan, Tend=200.0, Va0=25.0, h0=100.0, gio=None, wn_th=15.
     ap = Autopilot(P, t0, dict(phi_max=np.radians(P["phi_max_deg"]), theta_max=np.radians(P["theta_max_deg"])), wn_th=wn_th)
     ems = FrequencySplitEMS(m.pt)
     dt = m.dt
+    nb = m.H["battery"]
     N = int(round(Tend / dt))
     L = {k: np.full(N, np.nan) for k in KEYS}
     t_hong = None
@@ -86,7 +89,9 @@ def chay(m, lenh=lenh_chuan, Tend=200.0, Va0=25.0, h0=100.0, gio=None, wn_th=15.
                    P_mot=o["P_motor"], P_fc=o["p_fc"], P_b=o["p_b"], P_sc=o["p_sc"], i_fc=o["i_fc"], soc=o["soc"],
                    v_sc=o["v_sc"], sat_e=o["sat_pos"][0], sat_a=o["sat_pos"][1], rate_e=o["sat_rate"][0],
                    rate_a=o["sat_rate"][1], rate_t=o["sat_rate_throttle"], alpha=o["alpha"], short=o["short"],
-                   pwr_lim=o["power_limited"])
+                   pwr_lim=o["power_limited"], i_m=m.aux["i_m"], Omega=m.aux["Omega"], i_b=o["i_b"],
+                   i_b_cell=o["i_b"] / nb["n_p"], v_b_cell=m.bat.voltage(o["i_b"]) / nb["n_s"], i_sc=o["i_sc"],
+                   v_fc=m.fc.v_stack(m.fc.i), m_h2=o["m_h2"], dong_lim=o.get("current_limited", False))
         for kk, v in row.items():
             L[kk][k] = v
     n = k if t_hong is not None else N
