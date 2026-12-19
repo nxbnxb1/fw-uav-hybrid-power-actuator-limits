@@ -3,8 +3,12 @@ và bộ quản lý năng lượng tạm thời (chia theo tần số). Hai bộ
 Nhiệm vụ: bay hành trình 25 m/s ở 100 m, lên cao 200 m, bước tốc độ lên 30 m/s, rẽ 90 độ.
 Ghi ra results/check.png và results/check.txt.
 
-    python scripts/run_check.py
+    python scripts/run_check.py              # bộ mốc ω_n = 9 rad/s (bản chính, lý do: docs/THI_NGHIEM.md)
+    python scripts/run_check.py --wn 15      # bộ mốc cũ ω_n = 15 rad/s, ghi results/check_wn15.* (không còn dùng)
+
+Với ω_n khác 9 tên file có thêm hậu tố _wn<ω_n> để không ghi đè bản chính.
 """
+import argparse
 import os
 import sys
 import numpy as np
@@ -14,6 +18,11 @@ from sim.model import HybridUAV
 from sim.trim import trim
 from sim.autopilot import Autopilot
 from sim.powertrain import FrequencySplitEMS
+
+ap_ = argparse.ArgumentParser()
+ap_.add_argument("--wn", type=float, default=9.0, help="ω_n vòng góc chúc ngóc của bộ mốc [rad/s], mặc định 9")
+WN = ap_.parse_args().wn
+HAU_TO = "" if WN == 9.0 else f"_wn{WN:g}"
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 m = HybridUAV(dt=0.01)
@@ -31,7 +40,8 @@ for Va in [20, 22, 25, 28, 30]:
 
 # ---- nhiệm vụ vòng kín ----------------------------------------------------------
 t0 = m.reset(Va=25.0, h=100.0)
-ap = Autopilot(P, t0, dict(phi_max=np.radians(A["phi_max_deg"]), theta_max=np.radians(A["theta_max_deg"])))  # bao bay F1
+ap = Autopilot(P, t0, dict(phi_max=np.radians(A["phi_max_deg"]), theta_max=np.radians(A["theta_max_deg"])),
+               wn_th=WN)  # bao bay F1
 ems = FrequencySplitEMS(m.pt)
 dt, Tend = m.dt, 200.0
 N = int(Tend / dt)
@@ -55,7 +65,7 @@ for k in range(N):
 
 L = log
 C = m.constraints()
-lines += ["", "Nhiệm vụ vòng kín (200 s)",
+lines += ["", f"Nhiệm vụ vòng kín (200 s), bộ mốc BM Ch. 6 với ω_n góc chúc ngóc = {WN:g} rad/s",
           f"cuối: h {L['h'][-1]:.1f} m, Va {L['Va'][-1]:.2f} m/s, hướng bay {np.degrees(L['chi'][-1]):.1f} độ",
           f"|de| lớn nhất {np.degrees(np.max(np.abs(L['de']))):.1f} độ, |da| lớn nhất {np.degrees(np.max(np.abs(L['da']))):.1f} độ",
           f"thời gian ở giới hạn cánh lái độ cao {np.sum(L['sat_e']) * dt:.2f} s, giới hạn cánh liệng {np.sum(L['sat_a']) * dt:.2f} s, "
@@ -71,7 +81,7 @@ lines += ["", "Nhiệm vụ vòng kín (200 s)",
           f"công suất SC {L['P_sc'].min():.0f}..{L['P_sc'].max():.0f} W, V_sc {L['v_sc'].min():.1f}..{L['v_sc'].max():.1f} V",
           f"tải không đáp ứng được (SC ở giới hạn) {np.sum(L['short'] > 1e-6) * dt:.2f} s, H2 đã dùng {m.fc.m_h2 * 1e3:.2f} g"]
 os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
-open(os.path.join(ROOT, "results/check.txt"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
+open(os.path.join(ROOT, f"results/check{HAU_TO}.txt"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
 print("\n".join(lines))
 
 import matplotlib
@@ -89,4 +99,4 @@ ax[3].set_ylabel("ga"); ax[3].legend()
 ax[4].plot(t, L["P_mot"], label="động cơ"); ax[4].plot(t, L["P_fc"], label="FC"); ax[4].plot(t, L["P_b"], label="ắc quy")
 ax[4].plot(t, L["P_sc"], label="SC"); ax[4].set_ylabel("công suất [W]"); ax[4].legend(); ax[4].set_xlabel("t [s]")
 fig.tight_layout()
-fig.savefig(os.path.join(ROOT, "results/check.png"), dpi=110)
+fig.savefig(os.path.join(ROOT, f"results/check{HAU_TO}.png"), dpi=110)

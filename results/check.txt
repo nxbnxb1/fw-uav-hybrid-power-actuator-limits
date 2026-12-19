@@ -1,20 +1,20 @@
 Trim (cân bằng) của BM Aerosonde + hệ nguồn: 20.72 kg (thêm 9.72 kg), quán tính x 1.44; bay bằng, V_bus = 44.4 V
 Va[m/s] alpha[độ] de[độ] dt[-] T[N] P_motor[W] i_motor[A] phần_dư
   20.0     12.88  -34.38  0.692  13.3       373      12.1 1.6e-01
-  22.0     10.47  -28.19  0.727  12.5       387      12.0 8.2e-15
+  22.0     10.47  -28.19  0.727  12.5       387      12.0 8.7e-15
   25.0      7.56  -20.15  0.801  13.2       465      13.1 5.5e-15
   28.0      5.53  -14.52  0.882  14.6       577      14.7 1.8e-15
-  30.0      4.49  -11.66  0.939  15.9       671      16.1 8.0e-15
+  30.0      4.49  -11.66  0.939  15.9       671      16.1 4.2e-15
 
-Nhiệm vụ vòng kín (200 s)
-cuối: h 198.4 m, Va 30.26 m/s, hướng bay 90.0 độ
-|de| lớn nhất 27.5 độ, |da| lớn nhất 27.5 độ
-thời gian ở giới hạn cánh lái độ cao 86.15 s, giới hạn cánh liệng 0.30 s, giới hạn tốc độ lệch cánh lái độ cao 57.85 s
-giới hạn tốc độ lệch cánh liệng 0.29 s, giới hạn tốc độ thay đổi ga 38.38 s
-góc tấn -6.3..11.8 độ, ngoài bao bay F1 2.03 s; |góc nghiêng| lớn nhất 44.5 độ
-thời gian ga bị cắt do giới hạn công suất 38.45 s
-thời gian lệnh ga bằng 1 50.95 s
+Nhiệm vụ vòng kín (200 s), bộ mốc BM Ch. 6 với ω_n góc chúc ngóc = 9 rad/s
+cuối: h 200.4 m, Va 30.07 m/s, hướng bay 90.0 độ
+|de| lớn nhất 25.9 độ, |da| lớn nhất 27.5 độ
+thời gian ở giới hạn cánh lái độ cao 0.00 s, giới hạn cánh liệng 0.30 s, giới hạn tốc độ lệch cánh lái độ cao 0.03 s
+giới hạn tốc độ lệch cánh liệng 0.28 s, giới hạn tốc độ thay đổi ga 38.07 s
+góc tấn 3.0..9.1 độ, ngoài bao bay F1 0.00 s; |góc nghiêng| lớn nhất 43.6 độ
+thời gian ga bị cắt do giới hạn công suất 38.26 s
+thời gian lệnh ga bằng 1 48.86 s
 công suất FC 431..484 W, |dI_fc/dt| lớn nhất 4.18 A/s
-công suất ắc quy -43..983 W, SOC 0.8000 -> 0.7121
-công suất SC -261..650 W, V_sc 25.0..45.0 V
+công suất ắc quy -106..861 W, SOC 0.8000 -> 0.7192
+công suất SC -247..664 W, V_sc 25.0..45.0 V
 tải không đáp ứng được (SC ở giới hạn) 0.00 s, H2 đã dùng 1.71 g

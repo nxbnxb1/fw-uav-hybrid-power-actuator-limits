@@ -8,7 +8,7 @@ Mã chung: [sim/kich_ban.py](../sim/kich_ban.py) (nhiệm vụ, chỉ tiêu). B�
 
 Biến thể: V0 lý tưởng → V1 +góc 27,5° → V2 +tốc độ 178 °/s → V3 +trễ 0,046 s → V4 +tốc độ ga 0,3/s → V5 +nguồn cắt ga.
 
-Kết quả lần chạy đầu (bộ mốc ω_n = 15 rad/s, nhiệm vụ chuẩn):
+Kết quả lần chạy đầu (bộ mốc ω_n = 15 rad/s, nhiệm vụ chuẩn; [results/T1_wn15.md](../results/T1_wn15.md), [results/check_wn15.txt](../results/check_wn15.txt), **không còn dùng**):
 - Dao động tự duy trì chỉ xuất hiện khi thêm **trễ** (V3), không phải khi thêm giới hạn góc hay tốc độ (V1, V2 gần như trùng V0).
 - Chạy thêm "chỉ trễ, không giới hạn": dao động lớn dần không chặn (lệnh cánh lái tới hàng trăm độ). Phân tích tần số: vòng góc chúc ngóc có dự trữ pha −1°, dự trữ biên độ −0,1 dB ở 30 m/s (19°, 3,1 dB ở 25 m/s).
 - **Kết luận:** dao động trong scripts/run_check.py là do bộ mốc chỉnh quá gắt so với trễ servo, giới hạn chỉ chặn biên độ. Không dùng làm bằng chứng.
@@ -17,6 +17,27 @@ Với ω_n = 9 rad/s (dự trữ ≥ 51°, ≥ 6,8 dB trong 22,3–30 m/s ở tr
 
 Thử nhanh quét lệnh (ω_n = 9, 80 s, chưa có gió): giảm lệnh tốc độ từ 25 xuống 22 m/s làm cánh lái độ cao nằm ở giới hạn khoảng 41–44 s và máy bay mất khoảng 66 m độ cao (trim ở 22 m/s cần −28,2°, vượt 27,5°); lệnh leo 100–200 m ở 25 m/s làm ga bị nguồn cắt 37–51 s.
 
-**Chưa chốt:** cách chỉnh bộ mốc (ω_n cố định theo dự trữ ổn định, hay lập lịch hệ số theo tốc độ; với trễ 0,07 s ở đầu khoảng siêu tham số, không có ω_n cố định nào đạt cả 45° và 6 dB ở 30 m/s), và mức gió giật. T1 sẽ chạy lại sau khi chốt.
+**Kết quả hiện hành (ω_n = 9 rad/s, không gió; [results/T1.md](../results/T1.md), [results/check.txt](../results/check.txt)).** Chạy `python scripts/thi_nghiem_T1.py` (mặc định ω_n = 9; `--wn 15` tái tạo bản cũ vào file `_wn15`). Với cả lệnh bậc và lệnh dốc, V0–V5 không có dao động tự duy trì (dao động độ cao đỉnh-đỉnh đoạn 110–140 s: 1,73–1,94 m với lệnh bậc, 1,66–2,01 m với lệnh dốc), không chạm giới hạn góc cánh lái độ cao, ≤ 0,03 s ở giới hạn tốc độ. Khác biệt lớn nhất giữa các biến thể nằm ở V5 (nguồn cắt ga): 37,57 s với lệnh bậc, 18,17 s với lệnh dốc; phần lớn do bộ quản lý năng lượng tạm (xem [PHUONG_AN_EMS.md](PHUONG_AN_EMS.md) mục 1). Như vậy với bộ mốc ổn định và không gió, nhiệm vụ chuẩn **chưa** cho bằng chứng chạm giới hạn cánh lái gây hại; cần lệnh hung hăng hơn (T2) hoặc gió (T4).
+
+**Chỉ tiêu sai số.** Lệnh bậc 100 m làm RMS sai số độ cao ≈ 26 m ngay cả ở V0 lý tưởng (máy bay không thể leo 100 m tức thời), nên chỉ tiêu này không phản ánh giới hạn. Đã thêm lệnh dốc `lenh_doc` trong [sim/kich_ban.py](../sim/kich_ban.py) (giữ `lenh_chuan`): độ cao tăng 1,5 m/s, SIÊU THAM SỐ khoảng 1,0–2,0 m/s, bằng một nửa tốc độ leo lớn nhất 3,01 m/s ở 25 m/s với ga = 1 ([results/kha_nang_leo.md](../results/kha_nang_leo.md), tạo bởi [scripts/kha_nang_leo.py](../scripts/kha_nang_leo.py)); tốc độ và hướng giữ bậc để đoạn 110–140 s vẫn có lệnh không đổi.
+
+| RMS sai số độ cao (m) | V0 | V3 +trễ | V5 +nguồn |
+|---|---|---|---|
+| (a) chạy lệnh bậc, chấm so với lệnh bậc (cách cũ) | 25,76 | 25,80 | 26,75 |
+| (b) chạy lệnh bậc, chấm so với lệnh dốc | 15,36 | 15,32 | 10,70 |
+| (c) chạy lệnh dốc, chấm so với lệnh dốc | 0,81 | 0,90 | 0,93 |
+
+Đề xuất dùng (c) làm chỉ tiêu chính của T1–T4; (b) vẫn 10–15 m vì máy bay bay theo lệnh bậc khác quỹ đạo dốc, nên chỉ đổi cách chấm mà giữ lệnh bậc là không đủ. Bảng đầy đủ (cả RMS tốc độ: 0,73–0,99 m/s bậc, 0,61–0,70 m/s dốc) ở results/T1.md.
+
+**Chưa chốt:** cách chỉnh bộ mốc (ω_n cố định theo dự trữ ổn định, hay lập lịch hệ số theo tốc độ; với trễ 0,07 s ở đầu khoảng siêu tham số, không có ω_n cố định nào đạt cả 45° và 6 dB ở 30 m/s), mức gió giật và EMS mốc. T1 sẽ chạy lại lần nữa sau khi chốt.
 
 Bổ sung 13/12/2026: so sánh hệ số cố định với lập lịch kiểu PX4 trên lưới tốc độ × trễ ở [results/du_tru_on_dinh.md](../results/du_tru_on_dinh.md) (tạo bởi [scripts/du_tru_on_dinh.py](../scripts/du_tru_on_dinh.py)); phương án bộ mốc ở [PHUONG_AN_DIEU_KHIEN.md](PHUONG_AN_DIEU_KHIEN.md).
+
+## Nhật ký vòng thử
+
+### Vòng 17/12/2026 (Issue #1 mục 2, nhánh `huy/sua-mo-hinh-muc-2`)
+- **Đã thử:** (1) chạy lại scripts/run_check.py và T1 với ω_n = 9 rad/s, giữ bản ω_n = 15 dưới tên `_wn15`; (2) thêm lệnh dốc khả thi và so ba cách chấm sai số độ cao; (3) đọc tóm tắt bài 11, 12, 13, 22, 38, 44 để viết [PHUONG_AN_EMS.md](PHUONG_AN_EMS.md).
+- **Kết quả:** với ω_n = 9, kiểm tra không còn chạm giới hạn góc cánh lái độ cao (cũ 86,15 s) và góc tấn không ra ngoài bao bay (cũ 2,03 s); T1 không còn dao động tự duy trì ở V3–V5. RMS sai số độ cao giảm từ 25,76–26,75 m (lệnh bậc) xuống 0,81–0,93 m (lệnh dốc). Ga vẫn bị nguồn cắt 18,17 s ngay cả với lệnh dốc 1,5 m/s (cần 850 W), do EMS tạm.
+- **Sửa tiếp:** nhóm chốt EMS mốc (đề xuất P1, bài 44) rồi cài dạng tùy chọn và chạy lại T1; chốt mức gió và chạy T1 có gió; dùng lệnh dốc (c) cho T2–T4; kiểm tra lại tốc độ leo khi đổi EMS (giới hạn công suất có thể thấp hơn trim ga = 1).
+
+Các PR bản nháp đang mở: #2 T2 đường liều–đáp ứng, #3 T4 khung Monte Carlo, #4 gió P2 (σ, L của Dryden là siêu tham số), #5 dư lượng cánh lái độ cao và cỡ pin nhiên liệu, #6 T3 hàm mô tả vòng chúc ngóc.

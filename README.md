@@ -5,22 +5,25 @@
 
 **Mục đích, câu hỏi nghiên cứu, giả thuyết, phạm vi và cách chứng minh: [docs/MUC_DICH.md](docs/MUC_DICH.md).** Tóm gọn: lập kế hoạch và dự đoán để không chạm giới hạn cơ cấu chấp hành mà vẫn đạt hiệu suất bay; chứng minh bằng (A) thí nghiệm cho thấy chạm giới hạn gây hại và (B) so sánh, ablation bộ điều khiển của nhóm.
 
-Tiến độ: đã chốt và cài mô hình; đã chạy T1; đã đọc tài liệu và đưa phương án kiến trúc bộ điều khiển, bộ mốc, ablation; chờ nhóm chọn.
+Tiến độ: đã chốt và cài mô hình; đã có mô hình gió [sim/gio.py](sim/gio.py) (Dryden theo MIL-F-8785C + giật rời rạc 1 − cos, kết quả [results/gio.md](results/gio.md); **chưa chốt mức gió**); T1 đã chạy lại với bộ mốc ω_n = 9 rad/s và thêm lệnh dốc khả thi; đã đọc tài liệu và đưa phương án kiến trúc bộ điều khiển, bộ mốc, ablation, bộ quản lý năng lượng mốc; chờ nhóm chọn.
 
 ## Nội dung repo
 | Đường dẫn | Nội dung |
 |---|---|
 | [docs/MUC_DICH.md](docs/MUC_DICH.md) | Mục đích, câu hỏi nghiên cứu, giả thuyết, phạm vi, cách chứng minh |
 | [docs/PHUONG_AN_DIEU_KHIEN.md](docs/PHUONG_AN_DIEU_KHIEN.md) | Phương án kiến trúc bộ điều khiển, bộ mốc, thí nghiệm và ablation (chờ chọn) |
+| [docs/PHUONG_AN_EMS.md](docs/PHUONG_AN_EMS.md) | Phương án bộ quản lý năng lượng (EMS) mốc có nguồn (chờ chốt) |
+| [docs/THI_NGHIEM.md](docs/THI_NGHIEM.md) | Thí nghiệm chứng minh (T1–T4), nhật ký các vòng thử |
 | [docs/GIO.md](docs/GIO.md) | Các nghiên cứu khác mô hình gió thế nào, gió đo thật, phương án gió cho nhóm |
 | [docs/MODEL.md](docs/MODEL.md) | Lý do chọn mô hình, phương trình theo nguồn, trạng thái từng khối (chuẩn / thiết kế) |
 | [docs/LUA_CHON.md](docs/LUA_CHON.md) | Các phương án có nguồn để nhóm chốt mô hình động học |
 | [docs/LITERATURE.md](docs/LITERATURE.md) | Các bài đã đọc toàn văn, dùng gì từ mỗi bài, bài nào không dùng và vì sao |
 | [refs/README.md](refs/README.md) | Danh mục nguồn (không kèm PDF) |
 | [config/](config) | Tham số Aerosonde (BM Phụ lục E) và tham số hệ nguồn lai, mỗi giá trị ghi nguồn |
-| [sim/](sim) | Máy bay 6 bậc tự do, động cơ – cánh quạt, cơ cấu chấp hành, ắc quy, pin nhiên liệu, siêu tụ, hệ nguồn, cân bằng (trim), lái tự động mốc |
+| [sim/](sim) | Máy bay 6 bậc tự do, động cơ – cánh quạt, cơ cấu chấp hành, ắc quy, pin nhiên liệu, siêu tụ, hệ nguồn, cân bằng (trim), lái tự động mốc, gió (gio.py), nhiệm vụ và chỉ tiêu (kich_ban.py: lệnh bậc `lenh_chuan`, lệnh dốc `lenh_doc`) |
 | [scripts/run_check.py](scripts/run_check.py) | Bảng trim và nhiệm vụ bay kiểm tra vòng kín |
-| [results/](results) | Kết quả của `run_check.py` |
+| [scripts/thi_nghiem_T1.py](scripts/thi_nghiem_T1.py), [scripts/kha_nang_leo.py](scripts/kha_nang_leo.py), [scripts/thu_gio.py](scripts/thu_gio.py) | Thí nghiệm T1 (lệnh bậc và dốc), khả năng leo (căn cứ tốc độ leo của lệnh dốc), thử gió |
+| [results/](results) | Kết quả do scripts/ tạo; bản chính dùng bộ mốc ω_n = 9 rad/s, file hậu tố `_wn15` là bản cũ ω_n = 15 (không còn dùng) |
 
 ## Chạy
 ```
