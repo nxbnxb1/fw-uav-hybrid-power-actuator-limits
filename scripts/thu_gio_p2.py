@@ -1,0 +1,294 @@
+"""BẢN NHÁP. Thử phương án gió P2 (docs/GIO.md mục C): Dryden với σ, L là siêu tham số có khoảng, quét trên nhiệm vụ chuẩn.
+
+    Khoảng và nguồn từng đầu khoảng lấy từ sim/gio.khoang_p2 (tóm tắt [134], [139], [140]; mức tham chiếu MIL [113]).
+    Mô hình đầy đủ (HybridUAV, gioi_han_nguon=True), bộ mốc BM ωn = 9 rad/s như scripts/thu_gio.py, h_ref = 100 m,
+    bộ lọc Dryden V = 25 m/s. Mọi ca dùng cùng các seed: cùng seed thì cùng chuỗi nhiễu trắng (so sánh ghép cặp).
+
+    A. Quét σ: Gio("mil_nhe", k_sigma=k), tức giữ dạng MIL tại h_ref (σu = σv theo tỉ lệ Hình 11, L của MIL) và đổi
+       σw từ đầu dưới ([139], σw = 0,23 m/s) qua σ đo lớn nhất ([134], σw = 0,57 m/s), các mức MIL nhẹ / vừa, tới đầu
+       trên (SIÊU THAM SỐ, tạm bằng mức mạnh MIL). Thêm một lần không gió làm mốc.
+    B. Quét L ở σ = mức vừa MIL (k_sigma = 2): L của [134] (đầu dưới), L của MIL (= ca k = 2 ở A), L của [139] (đầu trên).
+    C. Nguyên bộ σ, L của từng nguồn ([139] ở 100 m, [134]) so với ca A cùng σw nhưng dạng MIL.
+
+    Ghi results/gio_p2.md (bảng do script tạo, ô ghi trung vị [nhỏ nhất – lớn nhất] qua các seed) và results/gio_p2.png.
+
+    python scripts/thu_gio_p2.py                      # chạy đủ (34 lần mô phỏng 200 s)
+    python scripts/thu_gio_p2.py --cache /tmp/p2.json # lưu chỉ tiêu từng lần chạy; chạy lại thì dùng lại, chỉ chạy ca thiếu
+    python scripts/thu_gio_p2.py --nhanh              # thử đường ống: 5 s, 1 seed, ghi vào /tmp/thu_gio_p2_nhanh
+"""
+import argparse
+import json
+import os
+import sys
+import warnings
+
+import numpy as np
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from sim.model import HybridUAV
+from sim.kich_ban import chay, chi_tieu
+from sim.gio import Gio, khoang_p2, U20_KT
+
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+SEEDS = [1, 2, 3]
+WN_TH, DT, TEND, H_REF, V_LOC = 9.0, 0.01, 200.0, 100.0, 25.0
+K_GIUA = [1.0, 1.5, 2.0, 2.5]           # các mốc giữa của k_sigma (1, 2 là MIL nhẹ, vừa)
+K_B = 2.0                               # σ của phần B, C so sánh: mức vừa MIL
+
+CHI_TIEU_HINH = [
+    ("thời gian ở giới hạn góc cánh lái độ cao (s)", "ở giới hạn góc cánh lái độ cao (s)"),
+    ("thời gian ở giới hạn tốc độ cánh lái độ cao (s)", "ở giới hạn tốc độ cánh lái độ cao (s)"),
+    ("thời gian ở giới hạn tốc độ ga (s)", "ở giới hạn tốc độ ga (s)"),
+    ("thời gian ga bị cắt do nguồn (s)", "ga bị nguồn cắt (s)"),
+    ("RMS sai số độ cao (m)", "RMS sai số độ cao (m)"),
+    ("RMS sai số tốc độ (m/s)", "RMS sai số tốc độ (m/s)"),
+]
+
+
+def danh_sach_ca(kp):
+    """Các ca chạy: dict(ma, nhom, nhan, kw cho Gio trừ seed). Mã ca dùng làm khóa cache."""
+    s_nhe = kp["mil"]["mil_nhe"][0]
+    sd, s134, st = (kp["sigma"][k]["gia_tri"] for k in ("duoi", "do_lon_nhat", "tren"))
+    Ld, Lt = kp["L"]["duoi"]["gia_tri"], kp["L"]["tren"]["gia_tri"]
+    k_d, k_134, k_t = sd[2] / s_nhe[2], s134[2] / s_nhe[2], st[2] / s_nhe[2]
+    ten_k = {k_d: "đầu dưới [139]", k_134: "σw đo lớn nhất [134]", 1.0: "MIL nhẹ", 2.0: "MIL vừa", k_t: "đầu trên (MIL mạnh)"}
+    ca = [dict(ma="khong", nhom="A", nhan="không gió", kw=dict(muc="khong"), k=0.0)]
+    for k in sorted({k_d, k_134, *K_GIUA, k_t}):
+        ca.append(dict(ma=f"A_k{k:.4f}", nhom="A", nhan=ten_k.get(k, f"k = {k:g}"), kw=dict(muc="mil_nhe", k_sigma=k), k=k))
+    s_b = tuple(K_B * s for s in s_nhe)                 # đúng σ của ca A có k = 2
+    ca += [dict(ma="B_L134", nhom="B", nhan="L của [134]", kw=dict(muc="tuy_chinh", sigma=s_b, L=Ld), k=K_B),
+           dict(ma="B_L139", nhom="B", nhan="L của [139]", kw=dict(muc="tuy_chinh", sigma=s_b, L=Lt), k=K_B),
+           dict(ma="C_139", nhom="C", nhan="nguyên bộ [139] 100 m", kw=dict(muc="tuy_chinh", sigma=sd, L=Lt), k=k_d),
+           dict(ma="C_134", nhom="C", nhan="nguyên bộ [134]", kw=dict(muc="tuy_chinh", sigma=s134, L=Ld), k=k_134)]
+    return ca, dict(k_d=k_d, k_134=k_134, k_t=k_t)
+
+
+def tao_gio(c, seed, tend):
+    return Gio(Tend=tend, dt=DT, seed=seed, V=V_LOC, h_ref=H_REF, **c["kw"])
+
+
+def chay_tat_ca(ca, seeds, tend, cache):
+    kq = json.load(open(cache, encoding="utf-8")) if cache and os.path.exists(cache) else {}
+    so_lan = 0
+    for c in ca:
+        for s in (seeds if c["ma"] != "khong" else seeds[:1]):
+            khoa = f"{c['ma']}|{s}|{tend:g}"
+            if khoa in kq:
+                continue
+            L, info = chay(HybridUAV(dt=DT, gioi_han_nguon=True), gio=tao_gio(c, s, tend), Tend=tend, wn_th=WN_TH)
+            kq[khoa] = chi_tieu(L, info)
+            so_lan += 1
+            print(f"{c['ma']:>10s} seed {s}: xong", flush=True)
+            if cache:
+                json.dump(kq, open(cache, "w", encoding="utf-8"), ensure_ascii=False)
+    print(f"Đã chạy {so_lan} lần mô phỏng mới.")
+    out = {}
+    for c in ca:
+        out[c["ma"]] = [kq[f"{c['ma']}|{s}|{tend:g}"] for s in (seeds if c["ma"] != "khong" else seeds[:1])]
+    return out
+
+
+def o(vals):
+    """Ô bảng: trung vị [nhỏ nhất – lớn nhất]; chỉ tiêu dạng chữ ("-" hoặc thời điểm mất kiểm soát) ghi số lần."""
+    if any(isinstance(v, str) for v in vals):
+        mk = [v for v in vals if not isinstance(v, str)]
+        return f"{len(mk)}/{len(vals)} lần" if mk else "-"
+    v = np.array(vals, float)
+    f = lambda x: f"{x:.2f}" if abs(x) < 1e4 else f"{x:.3g}"
+    return f(np.median(v)) if len(v) == 1 or np.ptp(v) == 0 else f"{f(np.median(v))} [{f(v.min())}–{f(v.max())}]"
+
+
+def ba(x, fmt):
+    return "–" if x is None else "; ".join(fmt.format(v) for v in x)
+
+
+def trung_vi(kq, ma, khoa):
+    v = [r[khoa] for r in kq[ma]]
+    return float(np.median(v)) if not any(isinstance(x, str) for x in v) else np.nan
+
+
+def don_dieu(tv):
+    d = np.diff(tv)
+    return "tăng đơn điệu" if np.all(d >= 0) else ("giảm đơn điệu" if np.all(d <= 0) else "không đơn điệu")
+
+
+def ket_qua_chinh(kq, ca, kp, kk, tend):
+    """Các câu kết quả chính, số lấy thẳng từ kq (để file kết quả luôn khớp lần chạy)."""
+    A = [c for c in ca if c["nhom"] == "A" and c["ma"] != "khong"]
+    sw = lambda c: c["k"] * kp["mil"]["mil_nhe"][0][2]
+    ma = {"d": A[0]["ma"], "134": f"A_k{kk['k_134']:.4f}", "nhe": "A_k1.0000", "vua": "A_k2.0000", "t": A[-1]["ma"]}
+    GOC, TDGA, CAT = (CHI_TIEU_HINH[i][0] for i in (0, 2, 3))
+    so = lambda m, k: trung_vi(kq, m, k)
+    hon = lambda a, b: "lớn hơn" if a > b else ("nhỏ hơn" if a < b else "bằng")
+    trong_do = [c["ma"] for c in A if c["k"] <= kk["k_134"] + 1e-12]
+    max_goc_do = max(r[GOC] for m in trong_do for r in kq[m])
+    cat = [r[CAT] for c in A for r in kq[c["ma"]]]
+    dong = ["Tóm gọn:", "",
+            f"1. Trong phần khoảng σ có số đo (σw = {sw(A[0]):.2f}–{sw(A[1]):.2f} m/s, [139] đến [134], dạng MIL), thời "
+            f"gian ở giới hạn góc cánh lái độ cao lớn nhất qua mọi seed là {max_goc_do:.2f} s; thời gian ở giới hạn tốc độ "
+            f"ga (trung vị) {so(ma['d'], TDGA):.2f}–{so(ma['134'], TDGA):.2f} s, so với {so('khong', TDGA):.2f} s khi không gió.",
+            f"2. Đi tiếp tới đầu trên (σw = {sw(A[-1]):.2f} m/s, SIÊU THAM SỐ): giới hạn góc cánh lái {so(ma['nhe'], GOC):.2f} s "
+            f"(MIL nhẹ) → {so(ma['vua'], GOC):.2f} s (MIL vừa) → {so(ma['t'], GOC):.2f} s; giới hạn tốc độ ga "
+            f"{so(ma['nhe'], TDGA):.2f} → {so(ma['vua'], TDGA):.2f} → {so(ma['t'], TDGA):.2f} s (trung vị, nhiệm vụ {tend:g} s).",
+            f"3. Đổi L ở σ mức vừa: L của [134] cho {so('B_L134', GOC):.2f} s ở giới hạn góc cánh lái, so với "
+            f"{so(ma['vua'], GOC):.2f} s (L MIL) và {so('B_L139', GOC):.2f} s (L của [139]); con số của L [134] "
+            f"{hon(so('B_L134', GOC), so(ma['t'], GOC))} {so(ma['t'], GOC):.2f} s khi giữ L MIL và tăng σ lên đầu trên.",
+            f"4. Nguyên bộ σ, L của [134] cho {so('C_134', GOC):.2f} s ở giới hạn góc cánh lái và {so('C_134', TDGA):.2f} s ở "
+            f"giới hạn tốc độ ga, so với {so(ma['134'], GOC):.2f} s và {so(ma['134'], TDGA):.2f} s của dạng MIL cùng σw; nguyên "
+            f"bộ [139] cho {so('C_139', TDGA):.2f} s so với {so(ma['d'], TDGA):.2f} s ở giới hạn tốc độ ga."
+            + ((" Ở cùng σw, dùng σu, σv và L của nguồn thay cho dạng MIL làm kết quả đổi rõ (phần B cho thấy riêng L đã làm "
+                "đổi), nên quét σ mà giữ L của MIL là chưa đủ: cần quét L cùng σ.")
+               if abs(so('C_134', TDGA) - so(ma['134'], TDGA)) > 10.0 or abs(so('C_134', GOC) - so(ma['134'], GOC)) > 0.5
+               else ""),
+            f"5. Thời gian ga bị nguồn cắt trên các ca quét σ nằm trong {min(cat):.2f}–{max(cat):.2f} s qua các seed; trung vị "
+            f"theo σ {don_dieu([so(c['ma'], CAT) for c in A])}. Cần nhiều seed hơn trước khi kết luận về chỉ tiêu này.",
+            "", "Chi tiết:", ""]
+    mat = [(c["nhan"], sum(isinstance(r["mất kiểm soát (s)"], float) for r in kq[c["ma"]]), len(kq[c["ma"]])) for c in ca]
+    mat = [f"{n} ({a}/{b} lần)" for n, a, b in mat if a]
+    dong.append("- Mất kiểm soát (mô phỏng dừng sớm): " + (", ".join(mat) if mat else "không ca nào") + ".")
+    for khoa, ten in CHI_TIEU_HINH:
+        xu = don_dieu([trung_vi(kq, c["ma"], khoa) for c in A])
+        dong.append(f"- {ten[0].upper() + ten[1:]}: không gió {o([r[khoa] for r in kq['khong']])}; "
+                    f"σw = {sw(A[0]):.2f} m/s ([139]) {o([r[khoa] for r in kq[ma['d']]])}; "
+                    f"σw = {sw(A[1]):.2f} ([134]) {o([r[khoa] for r in kq[ma['134']]])}; "
+                    f"MIL nhẹ {o([r[khoa] for r in kq[ma['nhe']]])}; MIL vừa {o([r[khoa] for r in kq[ma['vua']]])}; "
+                    f"σw = {sw(A[-1]):.2f} (đầu trên) {o([r[khoa] for r in kq[ma['t']]])}. "
+                    f"Trung vị theo σ: {xu}.")
+    for khoa, ten in CHI_TIEU_HINH:
+        g = {m: trung_vi(kq, m, khoa) for m in ("B_L134", ma["vua"], "B_L139")}
+        dong.append(f"- Đổi L ở σ mức vừa, {ten}: L [134] {g['B_L134']:.2f}; L MIL {g[ma['vua']]:.2f}; "
+                    f"L [139] {g['B_L139']:.2f} (trung vị).")
+    for khoa, ten in CHI_TIEU_HINH[:4]:
+        dong.append(f"- Nguyên bộ nguồn so với dạng MIL cùng σw, {ten}: [139] {trung_vi(kq, 'C_139', khoa):.2f} so với "
+                    f"{trung_vi(kq, ma['d'], khoa):.2f}; [134] {trung_vi(kq, 'C_134', khoa):.2f} so với "
+                    f"{trung_vi(kq, ma['134'], khoa):.2f} (trung vị).")
+    return dong
+
+
+def ghi_md(kq, ca, kp, kk, seeds, tend, duong_dan):
+    s_nhe = kp["mil"]["mil_nhe"][0]
+    sw_do = kp["sigma"]["do_lon_nhat"]["gia_tri"][2]
+    md = ["# Thử gió P2: Dryden với σ, L là siêu tham số có khoảng (tạo bởi scripts/thu_gio_p2.py, BẢN NHÁP)", "",
+          "## Mục đích", "",
+          "Phương án P2 của docs/GIO.md mục C: thay vì một mức gió cố định, coi σ và L của Dryden là siêu tham số có "
+          "khoảng lấy theo số đo trong tóm tắt [134], [139] ([140] chưa có số), rồi xem các chỉ tiêu chạm giới hạn cơ cấu "
+          "chấp hành trên nhiệm vụ chuẩn đổi thế nào trên cả khoảng. Đây là phép khảo sát độ nhạy, chưa phải kết luận về "
+          "gió thật.", "",
+          "## Cách chạy", "",
+          f"Nhiệm vụ chuẩn (sim/kich_ban.py, {tend:g} s), mô hình đầy đủ (HybridUAV, gioi_han_nguon=True), bộ mốc BM "
+          f"ωn = {WN_TH:g} như scripts/thu_gio.py. Bộ lọc Dryden V = {V_LOC:g} m/s, mức MIL tính tại h_ref = {H_REF:g} m. "
+          f"Mỗi ca có gió chạy {len(seeds)} seed ({', '.join(map(str, seeds))}); cùng seed thì cùng chuỗi nhiễu trắng ở mọi "
+          "ca (ghép cặp). Ô bảng ghi trung vị [nhỏ nhất – lớn nhất] qua các seed.", "",
+          f"- A. Quét σ: Gio(\"mil_nhe\", k_sigma=k). Giữ dạng MIL tại h_ref (σu = σv = {s_nhe[0] / s_nhe[2]:.3f}·σw theo "
+          "[113] Hình 11; L của MIL) và đổi σw. Trục quét là σw: đầu dưới và mốc [134] khớp đúng σw của nguồn, còn σu, σv "
+          "theo tỉ lệ MIL nên khác σu, σv của nguồn (xem C).",
+          f"- B. Quét L ở σ mức vừa MIL (k = {K_B:g}): bộ L của [134] (đầu dưới), của MIL tại h_ref (ca A, k = {K_B:g}), "
+          "của [139] (đầu trên).",
+          "- C. Nguyên bộ σ, L của [139] (100 m) và của [134], so với ca A cùng σw.", "",
+          "## Khoảng quét và nguồn từng đầu khoảng (sim/gio.khoang_p2)", "",
+          "| Đại lượng | Mốc | (u; v; w) | Nguồn | Nội dung theo tóm tắt, lý do |", "|---|---|---|---|---|"]
+    for dl, nhom, fmt in (("σ (m/s)", kp["sigma"], "{:.2f}"), ("L (m)", kp["L"], "{:.0f}")):
+        for m in nhom.values():
+            md.append(f"| {dl} | {m['vai_tro']} | {ba(m['gia_tri'], fmt)} | {m['nguon']} | {m['noi_dung']} |")
+    for muc, (s, Lg) in kp["mil"].items():
+        md.append(f"| σ (m/s) / L (m) | tham chiếu {muc} tại {H_REF:g} m | σ {ba(s, '{:.2f}')} / L {ba(Lg, '{:.0f}')} | "
+                  f"[113] §3.7.3.4, Hình 9–11 (tom_tat/113.md) | σw = 0,1·u20, u20 = {U20_KT[muc]:g} kt đọc trên Hình 9 |")
+
+    md += ["", "## Kết quả chính (số do script điền từ lần chạy này)", ""] + ket_qua_chinh(kq, ca, kp, kk, tend)
+    md += ["", "## Giới hạn của bản nháp", "",
+           f"- Ít seed ({len(seeds)} mỗi ca) nên khoảng [nhỏ nhất – lớn nhất] chỉ cho thấy độ phân tán, chưa phải khoảng tin cậy.",
+           "- Đầu trên của σ là SIÊU THAM SỐ chưa có nguồn đo (tạm bằng mức mạnh MIL); số đo σ trong các tóm tắt của repo "
+           f"chỉ tới σw = {sw_do:.2f} m/s ([134], đã phóng). [140] có σ theo đoạn bay ở 90–580 m nhưng chưa tải nên chưa dùng.",
+           "- Nguồn đo yếu: [139] một chuyến bay một ngày, sai số đo cùng bậc σ; [134] sát sườn núi, máy bay 1,35 kg, "
+           "không cho σ trước khi phóng. σ, L của [139] khớp phổ von Kármán, dùng cho Dryden là giả thiết của nhóm.",
+           f"- Vẫn là Dryden Gauss, dừng; bộ lọc dùng V = {V_LOC:g} m/s và h_ref = {H_REF:g} m cố định trong khi nhiệm vụ bay "
+           "100 → 200 m, 25 → 30 m/s (giới hạn chung của sim/gio.py). Chưa có gió đều, cắt gió, giật, gió phi Gauss (P4).",
+           f"- Chỉ một bộ điều khiển (bộ mốc BM ωn = {WN_TH:g}); chưa so thứ hạng bộ điều khiển trên khoảng σ, L.",
+           "- RMS sai số độ cao gồm cả bậc lệnh 100 → 200 m (không gió đã là "
+           f"{trung_vi(kq, 'khong', 'RMS sai số độ cao (m)'):.2f} m), nên phản ánh gió kém hơn các chỉ tiêu thời gian ở giới hạn.",
+           "- Các chỉ tiêu tính bởi sim/kich_ban.chi_tieu; mô phỏng dừng sớm (mất kiểm soát) thì các chỉ tiêu thời gian bị "
+           "cắt ngắn theo."]
+
+    md += ["", "## Các ca chạy", "", "| Mã | Phần | Ca | k_sigma (so với MIL nhẹ) | σu; σv; σw (m/s) | Lu; Lv; Lw (m) |",
+           "|---|---|---|---|---|---|"]
+    for c in ca:
+        if c["ma"] == "khong":
+            md.append(f"| {c['ma']} | A | không gió | 0 | – | – |")
+            continue
+        g = tao_gio(c, 0, 0.0)
+        md.append(f"| {c['ma']} | {c['nhom']} | {c['nhan']} | {c['k']:.3f} | {ba(g.sigma, '{:.2f}')} | {ba(g.L, '{:.0f}')} |")
+
+    A = [c for c in ca if c["nhom"] == "A"]
+    keys = list(kq["khong"][0].keys())
+    sw = lambda c: c["k"] * s_nhe[2]
+    md += ["", "## Bảng A: quét σ (dạng MIL tại h_ref, L của MIL)", "",
+           "| Chỉ tiêu | " + " | ".join(f"σw = {sw(c):.2f} ({c['nhan']})" for c in A) + " |", "|---" * (len(A) + 1) + "|"]
+    md += ["| " + k + " | " + " | ".join(o([r[k] for r in kq[c["ma"]]]) for c in A) + " |" for k in keys]
+    BC = [("L [134]", "B_L134"), ("L MIL", f"A_k{K_B:.4f}"), ("L [139]", "B_L139"),
+          ("nguyên bộ [139]", "C_139"), (f"dạng MIL σw = {kk['k_d'] * s_nhe[2]:.2f}", f"A_k{kk['k_d']:.4f}"),
+          ("nguyên bộ [134]", "C_134"), (f"dạng MIL σw = {kk['k_134'] * s_nhe[2]:.2f}", f"A_k{kk['k_134']:.4f}")]
+    md += ["", "## Bảng B, C: đổi L ở σ mức vừa MIL; nguyên bộ σ, L của nguồn so với dạng MIL cùng σw", "",
+           "| Chỉ tiêu | " + " | ".join(t for t, _ in BC) + " |", "|---" * (len(BC) + 1) + "|"]
+    md += ["| " + k + " | " + " | ".join(o([r[k] for r in kq[m]]) for _, m in BC) + " |" for k in keys]
+    open(duong_dan, "w", encoding="utf-8").write("\n".join(md) + "\n")
+    return md
+
+
+def ve_hinh(kq, ca, kp, kk, duong_dan):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    XANH, CAM, NGOC, CHU2 = "#257de0", "#f47230", "#00b894", "#666666"     # dataviz: slot 1–3, chữ phụ
+    s_nhe = kp["mil"]["mil_nhe"][0]
+    A = [c for c in ca if c["nhom"] == "A"]
+    x = np.array([c["k"] * s_nhe[2] for c in A])
+    moc = [(kk["k_d"], "[139]"), (kk["k_134"], "[134]"), (1.0, "MIL nhẹ"), (2.0, "MIL vừa"), (kk["k_t"], "MIL mạnh")]
+    fig, axs = plt.subplots(2, 3, figsize=(13, 7.6), sharex=True)
+    for i, (ax, (khoa, ten)) in enumerate(zip(axs.flat, CHI_TIEU_HINH)):
+        v = [np.array([r[khoa] for r in kq[c["ma"]]], float) for c in A]
+        tv = np.array([np.median(a) for a in v])
+        lo, hi = tv - np.array([a.min() for a in v]), np.array([a.max() for a in v]) - tv
+        for k, nhan in moc:
+            ax.axvline(k * s_nhe[2], color="#d9d9d9", lw=0.8, ls=":", zorder=0)
+            if i < 3:
+                ax.text(k * s_nhe[2], 1.01, nhan, transform=ax.get_xaxis_transform(), rotation=90, fontsize=7,
+                        color=CHU2, ha="center", va="bottom")
+        ax.errorbar(x, tv, yerr=[lo, hi], color=XANH, lw=2, marker="o", ms=5, capsize=3, elinewidth=1,
+                    label="quét σ (dạng MIL, L của MIL)")
+        diem = [("B_L134", K_B, CAM, "^", "L của [134], σ mức vừa"), ("B_L139", K_B, NGOC, "^", "L của [139], σ mức vừa"),
+                ("C_134", kk["k_134"], CAM, "s", "nguyên bộ σ, L của [134]"),
+                ("C_139", kk["k_d"], NGOC, "s", "nguyên bộ σ, L của [139] (100 m)")]
+        for j, (m, k, mau, mk, nhan) in enumerate(diem):
+            a = np.array([r[khoa] for r in kq[m]], float)
+            dx = 0.05 if j % 2 else -0.05
+            ax.errorbar(k * s_nhe[2] + dx, np.median(a), yerr=[[np.median(a) - a.min()], [a.max() - np.median(a)]],
+                        color=mau, marker=mk, ms=8, mec="white", mew=1, ls="none", capsize=3, elinewidth=1, label=nhan)
+        ax.set_title(ten, fontsize=10, pad=34 if i < 3 else 6)
+        ax.grid(axis="y", color="#eeeeee", lw=0.8)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.tick_params(colors=CHU2, labelsize=8)
+        ax.set_ylim(bottom=0)
+        if i >= 3:
+            ax.set_xlabel(f"σw (m/s)   [σu = σv theo tỉ lệ MIL tại {H_REF:g} m]", fontsize=9, color=CHU2)
+    h, l = axs.flat[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=5, fontsize=8, frameon=False)
+    fig.suptitle("P2: chỉ tiêu nhiệm vụ chuẩn theo σ của Dryden (trung vị, vạch = nhỏ nhất – lớn nhất qua "
+                 f"{len(kq[A[1]['ma']])} seed)", fontsize=11)
+    fig.tight_layout(rect=(0, 0.05, 1, 0.97))
+    fig.savefig(duong_dan, dpi=110)
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--cache", help="tệp JSON lưu chỉ tiêu từng lần chạy (dùng lại khi chạy lại)")
+    ap.add_argument("--nhanh", action="store_true", help="thử đường ống: 5 s, 1 seed, ghi vào /tmp/thu_gio_p2_nhanh")
+    a = ap.parse_args()
+    warnings.simplefilter("ignore")
+    seeds, tend, ra = (SEEDS[:1], 5.0, "/tmp/thu_gio_p2_nhanh") if a.nhanh else (SEEDS, TEND, os.path.join(ROOT, "results"))
+    os.makedirs(ra, exist_ok=True)
+    kp = khoang_p2(H_REF)
+    ca, kk = danh_sach_ca(kp)
+    kq = chay_tat_ca(ca, seeds, tend, a.cache)
+    md = ghi_md(kq, ca, kp, kk, seeds, tend, os.path.join(ra, "gio_p2.md"))
+    ve_hinh(kq, ca, kp, kk, os.path.join(ra, "gio_p2.png"))
+    print("\n".join(md))
