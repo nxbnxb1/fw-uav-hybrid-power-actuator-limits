@@ -1,5 +1,7 @@
 # UAV cánh bằng dùng pin nhiên liệu + ắc quy + siêu tụ, có xét giới hạn cơ cấu chấp hành
 
+[![Kiểm tra và thí nghiệm](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/workflows/thi_nghiem.yml/badge.svg)](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/workflows/thi_nghiem.yml)
+
 ## Ý tưởng
 Điều khiển tối ưu UAV cánh bằng dùng nguồn lai pin nhiên liệu (FC) + ắc quy + siêu tụ (SC), sao cho trong suốt chuyến bay mọi cơ cấu chấp hành (góc lệch và tốc độ lệch của cánh lái, ga/lực đẩy, công suất – dòng – tốc độ biến thiên dòng của từng nguồn) đều không rơi vào bão hòa, để việc điều khiển luôn mượt và chuyến bay hoàn thành.
 
@@ -27,10 +29,12 @@ Tiến độ: đã chốt và cài mô hình; đã có mô hình gió [sim/gio.p
 
 ## Chạy
 ```
-pip install numpy scipy matplotlib tomli
+pip install -r requirements.txt  # phiên bản ghim, giống GitHub Actions
 python scripts/run_check.py      # nhiệm vụ mẫu, ghi results/
-python tests/test_model.py       # kiểm tra tự động mô hình
+python -m pytest -q tests        # kiểm tra tự động
+python scripts/ci.py             # kiểm tra + mọi thí nghiệm, như GitHub Actions
 ```
+GitHub Actions chạy `scripts/ci.py` ở mỗi lần đẩy lên `main` và mỗi pull request, tự commit `results/` khi số liệu đổi (kèm commit, seed, phiên bản thư viện ở `results/CI.md`). Mỗi ý tưởng mới đặt vào [y_tuong/](y_tuong/README.md) được tự động so với bộ mốc trên cùng chuỗi gió. Chi tiết: [docs/CI.md](docs/CI.md).
 Dùng mô hình trong code của bộ điều khiển: `from sim.model import HybridUAV` (xem [docs/MODEL.md](docs/MODEL.md) mục 4).
 
 ## Nguyên tắc

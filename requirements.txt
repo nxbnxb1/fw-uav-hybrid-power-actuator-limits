@@ -1,0 +1,24 @@
+# Phiên bản ghim cho mô phỏng, kiểm tra tự động và GitHub Actions (Python 3.13), Issue #1 mục 4.
+#     pip install -r requirements.txt
+# Đổi phiên bản: sửa ở đây, chạy lại  python scripts/ci.py  rồi commit cả kết quả (docs/CI.md). Các dòng dưới cùng
+# là phụ thuộc gián tiếp, lấy từ pip freeze trong môi trường sạch, ghim để môi trường tái lập đầy đủ.
+
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2
+tomli==2.5.0 ; python_version < "3.11"
+pytest==9.1.1
+
+# phụ thuộc gián tiếp của matplotlib và pytest
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+kiwisolver==1.5.1
+packaging==26.4
+pillow==13.0.0
+pyparsing==3.3.4
+python-dateutil==4.0.0
+iniconfig==2.3.1
+pluggy==1.7.0
+Pygments==2.21.0
+tzdata==2026.6

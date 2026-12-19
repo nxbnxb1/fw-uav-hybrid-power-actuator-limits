@@ -1,0 +1,77 @@
+# Kiểm tra tự động và thí nghiệm chạy liên tục (Issue #1 mục 4). Giải thích đầy đủ: docs/CI.md.
+#
+# - Mỗi lần đẩy lên main và mỗi pull request: cài thư viện bản ghim (requirements.txt), chạy python scripts/ci.py
+#   (kiểm tra tự động + mọi thí nghiệm + so mọi ý tưởng trong y_tuong/ với bộ mốc trên cùng chuỗi gió).
+# - Kết quả, nhật ký: tải ở mục Artifacts của lần chạy; tóm tắt hiện ngay trên trang lần chạy.
+# - Trên main: nếu số liệu trong results/ đổi so với bản đã commit thì tự commit results/ (kèm results/CI.md ghi
+#   commit code, seed, phiên bản thư viện). Pull request không bao giờ được commit tự động.
+# - Chạy tay: tab Actions -> "Kiểm tra và thí nghiệm" -> Run workflow.
+name: Kiểm tra và thí nghiệm
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "refs/**", "tools/**", "README.md"]
+  pull_request:
+    paths-ignore: ["docs/**", "refs/**", "tools/**", "README.md"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: thi-nghiem-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  chay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      CI_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+      CI_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      # Cùng nhân tính toán OpenBLAS trên mọi máy chạy (Intel hay AMD) để kết quả tái lập giữa các lần chạy.
+      OPENBLAS_CORETYPE: Haswell
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Cài thư viện (bản ghim ở requirements.txt)
+        run: pip install -r requirements.txt
+
+      - name: Kiểm tra tự động và thí nghiệm (scripts/ci.py)
+        run: python scripts/ci.py --hoan-lai
+
+      - name: Lưu kết quả và nhật ký (Artifacts)
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ket-qua-${{ github.run_number }}
+          path: |
+            results/
+            .ci_log/
+          include-hidden-files: true
+          retention-days: 90
+
+      - name: Commit kết quả vào main (chỉ khi số liệu đổi)
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          doi=$(python -c "import json; print(json.load(open('.ci_log/ci.json'))['so_lieu_doi'])")
+          if [ "$doi" != "True" ]; then
+            echo "Số liệu khớp bản đã commit: không commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          git commit -m "Kết quả thí nghiệm từ GitHub Actions (code ${CI_COMMIT::7}, lần chạy #${{ github.run_number }})" \
+                     -m "Tạo bởi scripts/ci.py. Chi tiết: results/CI.md; lần chạy: ${CI_RUN_URL}"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 10
+          done
+          exit 1
