@@ -229,8 +229,8 @@ Hình vết bay: [vet_bay.png](vet_bay.png).
 
 ## Tái lập
 
-- Code: commit [`3c053b4`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/3c053b443fde08704a2627b4fd0d9d5b59c89437) **có sửa chưa commit** <!-- tl -->
-- Chạy lúc 2026-12-18 11:47 UTC <!-- tl -->
+- Code: commit [`edca340`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/edca34077f52e284f591b05b251081d1c6e0e0cd) <!-- tl -->
+- Chạy lúc 2026-12-19 14:07 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/50493961189) <!-- tl -->
 - Seed chuỗi gió: 900001, 900002
 - Mô hình: results/ai/mo_hinh.json (vòng 1), results/ai/v2/mo_hinh.json (vòng 2); P_SAO = 0.2; C = 100 m; scikit-learn ghim ở requirements.txt
 - Python 3.13.18; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)
