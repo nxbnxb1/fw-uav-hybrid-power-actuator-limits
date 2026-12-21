@@ -24,15 +24,15 @@ Tạo bởi scripts/so_sanh_y_tuong.py. Code ý tưởng: [y_tuong/leo_theo_cong
 | dao động q đỉnh-đỉnh, đoạn ổn định (độ/s) | nhỏ hơn | 30.6 | 30.3 | -0.033 [-5.28 – 4.06] | 11 / 9 / 0 | 1 | chưa khác rõ |
 | dao động công suất động cơ đỉnh-đỉnh, đoạn ổn định (W) | nhỏ hơn | 1.08e+03 | 1.13e+03 | -15.8 [-211 – 394] | 11 / 9 / 0 | 1 | chưa khác rõ |
 | |de| lớn nhất (độ) | nhỏ hơn | 27.5 | 27.5 | 0 [0 – 0] | 0 / 0 / 20 | 1 | chưa khác rõ |
-| |lệnh de| lớn nhất (độ) | nhỏ hơn | 32.2 | 31.5 | 0 [-6.43 – 2.07] | 8 / 7 / 5 | 1 | chưa khác rõ |
+| |lệnh de| lớn nhất (độ) | nhỏ hơn | 32.2 | 31.5 | 0 [-6.43 – 2.07] | 9 / 7 / 4 | 1 | chưa khác rõ |
 | thời gian ở giới hạn góc cánh lái độ cao (s) | nhỏ hơn | 3.68 | 2.51 | -0.625 [-3.77 – 0.22] | 17 / 3 / 0 | 0.013 | **tốt hơn** |
 | thời gian ở giới hạn tốc độ cánh lái độ cao (s) | nhỏ hơn | 0 | 0 | 0 [0 – 0] | 0 / 0 / 20 | 1 | chưa khác rõ |
 | thời gian ở giới hạn tốc độ ga (s) | nhỏ hơn | 138 | 134 | -4.79 [-17.4 – 1.84] | 17 / 3 / 0 | 0.003 | **tốt hơn** |
 | thời gian ga bị cắt do nguồn (s) | nhỏ hơn | 29.5 | 15.4 | -12.6 [-43.4 – 4.03] | 16 / 3 / 1 | 0.013 | **tốt hơn** |
 | thời gian góc tấn ngoài bao bay (s) | nhỏ hơn | 0 | 0 | 0 [0 – 0] | 0 / 0 / 20 | 1 | chưa khác rõ |
-| |theta| lớn nhất (độ) | — | 19.4 | 19 | -0.00464 [-2.93 – 3.77e-13] | — | — | không xếp hạng |
+| |theta| lớn nhất (độ) | — | 19.4 | 19 | -0.00464 [-2.93 – 5.68e-14] | — | — | không xếp hạng |
 | thời gian nguồn không cấp đủ tải (s) | nhỏ hơn | 0 | 0 | 0 [0 – 0] | 0 / 0 / 20 | 1 | chưa khác rõ |
-| H2 đã dùng (g) | nhỏ hơn | 1.7 | 1.7 | 0 [-0.00395 – 0.00827] | 4 / 4 / 12 | 1 | chưa khác rõ |
+| H2 đã dùng (g) | nhỏ hơn | 1.7 | 1.7 | 0 [-0.00395 – 0.00827] | 4 / 6 / 10 | 1 | chưa khác rõ |
 | SOC cuối | lớn hơn | 0.719 | 0.719 | -5.24e-04 [-0.00442 – 8.85e-04] | 7 / 13 / 0 | 0.69 | chưa khác rõ |
 | thời gian ở giới hạn góc cánh liệng (s) | nhỏ hơn | 0.3 | 0.3 | 0 [-0.01 – 0.01] | 2 / 4 / 14 | 1 | chưa khác rõ |
 | thời gian ở giới hạn tốc độ cánh liệng (s) | nhỏ hơn | 0.26 | 0.27 | 0 [-0.02 – 0.02] | 4 / 7 / 9 | 1 | chưa khác rõ |
@@ -71,9 +71,9 @@ Hình: [leo_theo_cong_suat.png](leo_theo_cong_suat.png) (chuỗi gió mil_vua, s
 
 ## Tái lập
 
-- Code: commit [`9cbfe22`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/9cbfe229bff8493a44e05c10426398882c0c356e) **có sửa chưa commit** <!-- tl -->
-- Chạy lúc 2026-12-21 17:21 UTC <!-- tl -->
+- Code: commit [`ae9702e`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/ae9702ef83ca7c106126a01827fcc59d2c4bd3b2) <!-- tl -->
+- Chạy lúc 2026-12-21 18:31 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/50862016515) <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 - Mức gió: bm_vua, mil_vua (sim/gio.py, V = 25 m/s, h_ref = 100 m) và một lần không gió
 - Lệnh: lenh_doc (độ cao dốc khả thi); Tend = 200 s; dt = 0.01 s
-- Python 3.14.3; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)
+- Python 3.13.18; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)
