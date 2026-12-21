@@ -1,6 +1,6 @@
 # Mô hình AI dự đoán tình huống khó và rẽ từ trước (Issue #1 mục 6)
 
-Bản nháp: vòng 1 ngày 17/12/2026 (mục 1–5), vòng 2 ngày 18/12/2026 (mục 6). Ý tưởng của anh nxb: học các tình huống khó để biết trước đoạn quỹ đạo sắp tới máy bay có bay nổi không (chạm giới hạn cơ cấu chấp hành, bám được quỹ đạo không); nếu không thì bẻ lái từ trước, chấp nhận sai số ban đầu để dễ điều khiển rồi quay lại quỹ đạo.
+Bản hoàn thiện: vòng 1 ngày 17/12/2026 (mục 1–5), vòng 2 ngày 18/12/2026 (mục 6), hiệu chỉnh độc lập siêu tham số C và vòng 3 đa cơ động ngày 21/12/2026 (mục 6.8 và mục 7). Ý tưởng của anh nxb: học các tình huống khó để biết trước đoạn quỹ đạo sắp tới máy bay có bay nổi không (chạm giới hạn cơ cấu chấp hành, bám được quỹ đạo không); nếu không thì bẻ lái từ trước, chấp nhận sai số ban đầu để dễ điều khiển rồi quay lại quỹ đạo.
 
 ## 1. Bài toán cụ thể đã làm
 
@@ -76,7 +76,7 @@ Vì vậy, kịch bản rẽ góc tính hệ số ở 25 m/s cho mọi tốc đ�
 
 ## 5. Nghiên cứu đã làm việc tương tự và điểm mới
 
-Đọc ngày 17/12/2026 qua bản toàn văn công khai (arXiv, NSF PAR, trang của trường), bằng công cụ đọc web. Chưa thêm vào LITERATURE.md vì số thứ tự còn chờ các PR khác. Đề xuất đánh số khi gộp.
+Đọc ngày 17/12/2026 qua bản toàn văn công khai (arXiv, NSF PAR, trang của trường). Bốn bài đã đọc toàn văn đã được đánh số 151–154 trong [LITERATURE.md](LITERATURE.md) mục 13 (riêng Marque et al. 2024 chưa đọc toàn văn nên không đưa vào `LITERATURE.md`).
 
 | Nguồn | Làm gì | Khác với nhóm |
 |---|---|---|
@@ -178,11 +178,36 @@ Bộ kiểm tra giới hạn `sim/kiem_gioi_han.py` nằm ở PR #9, chưa gộp
 - Nhãn khó trên bản gộp trùng `data/ai/re_goc.npz` ở 1600/1600 mẫu: #9 chỉ thêm khóa log, không đổi kết quả mô phỏng.
 - Sau khi gộp #9, `scripts/ai_sinh_du_lieu.py` tự ghi cột `hong` và tính mẫu HỎNG là khó; chạy lại `scripts/ai_kiem_gioi_han.py` để kiểm lại.
 
-## 7. Giới hạn và việc tiếp
+### 6.8 Chọn siêu tham số C của luật chi phí trên tập chỉnh riêng (21/12/2026)
 
-- Mới chỉ một loại tình huống (một góc, bay bằng, tốc độ không đổi). Chưa có leo/hạ, đổi tốc độ, chuỗi nhiều góc, nơi giới hạn nguồn tham gia nhiều hơn. Đây là việc của vòng 3.
-- Chọn C của luật chi phí trên một tập kịch bản chỉnh riêng (seed khác tập thử), không chọn trên tập thử.
+Để bỏ hẳn lỗi rò rỉ dữ liệu nêu ở mục 6.5 (chọn `C` sau khi xem tập thử), [scripts/ai_chon_C_rieng.py](../scripts/ai_chon_C_rieng.py) tách ba tập rời nhau theo seed chuỗi gió:
+- **Tập huấn luyện:** `data/ai/re_goc_v2.npz` (1596 seed gió khác nhau, huấn luyện `results/ai/v2/mo_hinh.json`).
+- **Tập chỉnh (calibration):** 54 kịch bản trên `SEEDS_CHINH = [800001, 800002]` (0 seed trùng tập huấn luyện/tập thử), quét `C ∈ [25, 50, 75, 100, 150, 200, 300, 400]` m (`SIÊU THAM SỐ [25, 400] m`) với quy tắc chốt trước: chọn `C` có cắt góc trung bình nhỏ nhất trong số các `C` có số kịch bản khó do rẽ `≤` luật cố định `hang_so_v2` (15/54 trên tập chỉnh).
+- **Tập thử độc lập:** 54 kịch bản trên `SEEDS_THU = [900001, 900002]` (khớp `scripts/ai_so_sanh.py`), chỉ đánh giá đúng 1 lần sau khi khóa `C*`.
+
+Kết quả ([results/ai/chon_C.md](../results/ai/chon_C.md), [Pareto](../results/ai/chon_C.png)):
+- Trên tập chỉnh: chọn **`C* = 150 m`** (14/54 khó do rẽ, cắt góc trung bình 47,29 m so với 66,92 m của `hang_so_v2`).
+- Trên tập thử độc lập (`SEEDS_THU`), `ai_v2_cp(C* = 150 m)` đạt **14/54** kịch bản khó do rẽ (bằng `hang_so_v2` 14/54 và `ai_v2` 14/54; `hang_so` 15° là 15/54):
+  - Cắt góc trung bình toàn tập giảm từ **69,8 → 48,3 m** so với `hang_so_v2` (40/54 cặp tốt hơn, trung vị −22,7 m, p = 2,5·10⁻⁶) và từ **56,7 → 48,3 m** so với `hang_so` 15° (32/54 cặp tốt hơn, trung vị −6,78 m, p = 0,029; không gió 56,9 → 39,3 m, gió vừa 56,5 → 52,7 m).
+  - Đánh đổi ghi nhận trung thực: do chọn cung gắt hơn ở một vài kịch bản gió vừa, thời gian chạm giới hạn cơ cấu chấp hành do rẽ (trung bình 0,818 s so với 0,144–0,216 s) và lệch đường bo/độ cao do rẽ tăng có ý nghĩa (p < 0,04; có 2/54 kịch bản lệch ngoài góc tối đa 40 m).
+- **Kiểm tra giới hạn datasheet (`sim/kiem_gioi_han.py`):** **0/472 lần HỎNG** (0/246 trên tập chỉnh, 0/226 trên tập thử).
+
+## 7. Vòng 3: kịch bản đa cơ động — 2 góc nối tiếp + leo/hạ + đổi tốc độ (21/12/2026)
+
+Hoàn thiện mục mở rộng sang tình huống có giới hạn nguồn tham gia ([sim/re_goc_v3.py](../sim/re_goc_v3.py), [scripts/ai_v3_chay.py](../scripts/ai_v3_chay.py)):
+
+- **Kịch bản:** đường bay gồm 3 đoạn, 2 góc rẽ nối tiếp (`Δχ₁, Δχ₂`), kết hợp lệnh dốc thay đổi độ cao `Δh ∈ [−30, +60]` m (1,5 m/s) và thay đổi tốc độ `ΔV ∈ [−2, +3]` m/s khởi phát đồng thời quanh góc đầu. Nhãn **khó Vòng 3** bật nếu chạm giới hạn cánh lái > 0,1 s, **ga bị nguồn cắt > 2 s** (`T_PWR = 2 s`, SIÊU THAM SỐ), lệch đường bo > 10 m, lệch độ cao so với lệnh dốc > 10 m, mất kiểm soát hoặc HỎNG datasheet.
+- **Dữ liệu** ([data/ai/da_co_dong_v3.md](../data/ai/da_co_dong_v3.md)): 240 lần mô phỏng đầy đủ (`V₀ ∈ [24, 27]` m/s, 5 mức gió), tỉ lệ khó 85,4 %, **0/240 HỎNG datasheet**, trong đó riêng các pha leo + tăng tốc kích hoạt cắt ga do nguồn rõ rệt.
+- **Huấn luyện** ([results/ai/v3/huan_luyen.md](../results/ai/v3/huan_luyen.md), [đường học](../results/ai/v3/duong_hoc.png)): MLP 32×32 trên 8 đặc trưng `(V₀, ΔV, Δh, Δχ₁, Δχ₂, φ_eq, σ_u, σ_w)`, tách 70/15/15 (seed 0), dừng sớm tại vòng **168** (tốt nhất vòng **118**, log-loss kiểm định 0,1211). Tập thử độc lập: MLP đạt **AUC 0,956**, log-loss 0,275, Brier 0,079, đúng 91,7 % (hồi quy logistic tuyến tính AUC 0,956, log-loss 0,213; luật chỉ theo `φ_eq` AUC 0,933, đúng 80,6 %).
+- **Ablation trên 24 kịch bản thử độc lập** (`SEEDS = [930001, 930002]`, 4 chế độ đa cơ động × 3 mức gió, [results/ai/v3/so_sanh.md](../results/ai/v3/so_sanh.md), [vết bay](../results/ai/v3/vet_bay.png)): **0/72 HỎNG datasheet** (`gap` 0/24, `hang_so` 10° 0/24, `ai_v3` 0/24).
+  - So với `gap` (không bo): `ai_v3` giảm số kịch bản khó từ 24/24 xuống 16/24 (p = 0,0078), giảm mạnh chạm giới hạn cánh lái (1,65 → 0,211 s), lệch đường bo (102 → 11,4 m), lệch độ cao (40,5 → 7,85 m) và lệch ngoài góc (102 → 0 m) ở cả 24/24 cặp (p < 10⁻⁴).
+  - So với `hang_so` (`φ_eq = 10°` chỉnh trên tập huấn luyện): số kịch bản khó bằng nhau (16/24 vs 16/24); khi không gió ở 3 chế độ nhẹ hơn, `ai_v3` tự chọn cung gắt hơn (`14°–18°`), giảm cắt góc trung bình từ **102,2 → 75,3 m** (trên cả 24 kịch bản: 104 → 94,8 m, 6/24 tốt hơn, p = 0,19 chưa đạt ngưỡng ý nghĩa ở cỡ mẫu 24).
+  - **Phát hiện quan trọng về nguồn:** ở chế độ leo 50 m + tăng tốc 2 m/s, **ga bị nguồn cắt 15,2–15,5 s ở cả 3 cách** (`gap`, `hang_so`, `ai_v3`). Chỉ thay đổi bán kính cung bo ngang `φ_eq` **không giải quyết được thiếu công suất nguồn dọc** — cần phối hợp đồng thời giới hạn tốc độ leo theo nguồn hoặc EMS ắc quy bù FC (xem [Y_TUONG.md](Y_TUONG.md)).
+
+## 8. Giới hạn và việc tiếp
+
+- Dữ liệu Vòng 3 hiện có 240 mẫu (cỡ thăm dò ban đầu để kiểm chứng khung đa cơ động); muốn phân giải ranh giới 8 chiều sắc hơn cần mở rộng lên 1000–2000 mẫu và tích hợp thêm biến điều khiển dọc (giới hạn tốc độ leo / gia tốc) thay vì chỉ chọn `φ_eq`.
 - Mô hình cần biết σ của gió. Khi bay thật phải ước lượng σ trên máy bay; chưa làm.
 - Nhãn phụ thuộc bộ mốc: thay bộ điều khiển thì phải sinh lại dữ liệu và huấn luyện lại.
 - Phân loại không cho bảo đảm an toàn (xem Lim et al. ở trên). Nếu cần bảo đảm, chuyển sang hồi quy "khoảng cách tới giới hạn" hoặc thêm bước kiểm tra bằng mô phỏng nhanh trước khi chọn.
-- Dữ liệu mỗi vòng sinh mất khoảng 25 phút nên không chạy ở mỗi lần đẩy. Actions chạy lại huấn luyện cả hai vòng và so sánh (`scripts/ai_chay.py`, khoảng 4 phút trên 2 nhân).
+- Dữ liệu vòng 1 & 2 sinh mất khoảng 25 phút nên không chạy ở mỗi lần đẩy. Actions chạy lại huấn luyện cả hai vòng và so sánh (`scripts/ai_chay.py`, khoảng 4 phút trên 2 nhân); Vòng 3 chạy riêng qua `scripts/ai_v3_chay.py`.

@@ -40,4 +40,15 @@ Bổ sung 13/12/2026: so sánh hệ số cố định với lập lịch kiểu 
 - **Kết quả:** với ω_n = 9, kiểm tra không còn chạm giới hạn góc cánh lái độ cao (cũ 86,15 s) và góc tấn không ra ngoài bao bay (cũ 2,03 s); T1 không còn dao động tự duy trì ở V3–V5. RMS sai số độ cao giảm từ 25,76–26,75 m (lệnh bậc) xuống 0,81–0,93 m (lệnh dốc). Ga vẫn bị nguồn cắt 18,17 s ngay cả với lệnh dốc 1,5 m/s (cần 850 W), do EMS tạm.
 - **Sửa tiếp:** nhóm chốt EMS mốc (đề xuất P1, bài 44) rồi cài dạng tùy chọn và chạy lại T1; chốt mức gió và chạy T1 có gió; dùng lệnh dốc (c) cho T2–T4; kiểm tra lại tốc độ leo khi đổi EMS (giới hạn công suất có thể thấp hơn trim ga = 1).
 
+### Vòng 21/12/2026 (hoàn thiện các ô còn lại của Issue #1, nhánh `huy/hoan-thien-issue-1`)
+- **Đã thử:**
+  1. Gắn tự động `sim.kiem_gioi_han.kiem` vào toàn bộ các script thí nghiệm vòng kín (`run_check`, `thi_nghiem_T1`, `thu_gio`, `thu_gio_do`, `thu_gio_p2`, `thi_nghiem_T2`, `sim/monte_carlo.py`, `thi_nghiem_T4`, `ai_so_sanh`, `ai_chon_C_rieng`, `ai_v3_chay`, `nhay_toc_do_ga`, `thu_gio_tan_cao`, `chan_doan_kp_theta`, `kiem_tra_nhiet_va_gioi_han`).
+  2. Xây dựng mô hình nhiệt bậc nhất (`sim/nhiet.py`, 4 quy tắc nhiệt `[[kiem]]` trong `config/gioi_han.toml`) và chạy 4 kịch bản nhiệt ([results/nhiet.md](../results/nhiet.md)).
+  3. Khảo sát vật lý tốc độ thay đổi ga ([scripts/nhay_toc_do_ga.py](../scripts/nhay_toc_do_ga.py), [results/toc_do_ga.md](../results/toc_do_ga.md)): chứng minh nút thắt thực là ESC JETI SPIN (`0,5 /s`), không phải quán tính cơ khí cánh quạt (`2,1–55,7 /s`), với 0/36 lần HỎNG trên `[0,3; 1,0] /s`.
+  4. Chẩn đoán định lượng lỗi đảo dấu `kp_θ` ([scripts/chan_doan_kp_theta.py](../scripts/chan_doan_kp_theta.py), [results/chan_doan_kp_theta.md](../results/chan_doan_kp_theta.md)) và bổ sung tùy chọn tự bảo vệ `tu_bao_ve_wn=True` trong `sim/autopilot.py`.
+  5. Kiểm chứng công thức H-500 và hệ số `η` ([scripts/kiem_tra_h500_eta.py](../scripts/kiem_tra_h500_eta.py), [results/kiem_tra_h500_eta.md](../results/kiem_tra_h500_eta.md)), sửa `docs/MODEL.md` §2.4, sửa `reset()` thiếu `p_avionics` và lỗi đơn điệu `FuelCell` khi `i_max_stack > 35,21 A`.
+  6. Khảo sát gió tần cao × tốc độ ga ([scripts/thu_gio_tan_cao.py](../scripts/thu_gio_tan_cao.py), [results/gio_tan_cao.md](../results/gio_tan_cao.md)): 0/50 lần HỎNG.
+  7. Cài đặt 3 phương án EMS bài báo (`sim/ems_moi.py`: P1 bài 44, P2 bài 13, P3 bài 38) và mở rộng kiểm định ghép cặp thêm 7 ý tưởng trong `y_tuong/` (xem [Y_TUONG.md](Y_TUONG.md) và [bao_cao/2026-12-21.md](bao_cao/2026-12-21.md)).
+- **Kết quả:** 0 lần HỎNG datasheet trên toàn bộ các kịch bản chuẩn và quét tham số; H-500 là linh kiện duy nhất có nguy cơ quá nhiệt 65 °C ở đầu xấu siêu tham số nhiệt (`T_amb = 30 °C`, `R_th_fc = 0,085 K/W`, vượt ở `102,69 s`).
+
 Các PR bản nháp đang mở: #2 T2 đường liều–đáp ứng, #3 T4 khung Monte Carlo, #4 gió P2 (σ, L của Dryden là siêu tham số), #5 dư lượng cánh lái độ cao và cỡ pin nhiên liệu, #6 T3 hàm mô tả vòng chúc ngóc.

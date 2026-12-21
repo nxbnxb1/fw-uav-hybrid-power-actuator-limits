@@ -27,6 +27,7 @@ from .battery import Battery, BatteryParams
 from .fuel_cell import FuelCell, FuelCellParams
 from .supercap import Supercap, SupercapParams
 from .powertrain import Powertrain, PowertrainParams
+from .nhiet import MoHinhNhiet, NhietParams
 
 try:
     import tomllib
@@ -59,11 +60,14 @@ def _load(name, overrides):
 
 
 class HybridUAV:
-    def __init__(self, dt=0.01, overrides=None, gioi_han_nguon=True, gioi_han_dong=None, i_m_max=None):
+    def __init__(self, dt=0.01, overrides=None, gioi_han_nguon=True, gioi_han_dong=None, i_m_max=None,
+                 mo_hinh_nhiet=False, nhiet_params=None):
         """gioi_han_nguon=False chỉ dùng cho thí nghiệm đối chứng (T1): ga không bị cắt theo công suất nguồn
         (phần tải nguồn không cấp được vẫn được ghi ở khóa 'short' của kết quả step).
         gioi_han_dong: TÙY CHỌN cắt ga để dòng động cơ i_m <= i_m_max (AXI 5345/20 85 A/60 s, docs/GIOI_HAN.md 2.1).
-        None = theo config/gioi_han.toml [mo_hinh] (mặc định tắt, kết quả cũ không đổi); i_m_max None = lấy từ file đó."""
+        None = theo config/gioi_han.toml [mo_hinh] (mặc định tắt, kết quả cũ không đổi); i_m_max None = lấy từ file đó.
+        mo_hinh_nhiet: TÙY CHỌN bật mô hình nhiệt bậc nhất (sim/nhiet.py) cho động cơ, ESC, stack FC và cell ắc quy
+        (mặc định tắt để không đổi kết quả cũ; khi bật, step() trả thêm khóa T_mot, T_esc, T_fc, T_bat)."""
         overrides = dict(overrides or {})
         self.gioi_han_nguon = gioi_han_nguon
         known = {sec for f in ("aerosonde.toml", "hybrid.toml") for sec in _load(f, {})}
@@ -90,6 +94,9 @@ class HybridUAV:
                 mh = tomllib.load(f).get("mo_hinh", {})
         self.gioi_han_dong = bool(mh.get("gioi_han_dong_dong_co", False)) if gioi_han_dong is None else bool(gioi_han_dong)
         self.i_m_max = float(i_m_max if i_m_max is not None else mh.get("i_m_max", 85.0))
+        self.mo_hinh_nhiet = bool(mo_hinh_nhiet)
+        self._nhiet_params = nhiet_params
+        self.nhiet = None
 
     # ---------------------------------------------------------------------------------------------
     def reset(self, Va=25.0, h=100.0, soc0=None, v_sc0=0.9):
@@ -115,10 +122,11 @@ class HybridUAV:
         self.x = t0["x"].copy()
         self.x[2] = -h
         self.aux = t0["aux"]
-        self.fc.i = self.fc.i_cmd = self.fc.current_for_power(self.p_motor_now() / self.bus["eta_conv"])
+        self.fc.i = self.fc.i_cmd = self.fc.current_for_power(self.p_load_now() / self.bus["eta_conv"])
         self.act = Surfaces(np.radians(P["delta_max_deg"]), np.radians(P["rate_max_deg_s"]), P["delay_servo"], dt,
                             t0["u"][:3])
         self.thr = Throttle(P["throttle_slew"], P["throttle_min"], P["throttle_max"], dt, t0["u"][3])
+        self.nhiet = MoHinhNhiet(self._nhiet_params or NhietParams.tu_uav(self)) if self.mo_hinh_nhiet else None
         self.t = 0.0
         return t0
 
@@ -175,10 +183,15 @@ class HybridUAV:
             raise RuntimeError("|theta| > 80 độ: ra ngoài vùng dùng được của góc Euler (MODEL.md 2.2)")
         self.aux = aux
         self.t += dt
-        return dict(t=self.t, x=self.x.copy(), delta=np.array(delta), dt_after_slew=dth_cmd,
-                    power_limited=power_limited, current_limited=current_limited, sat_pos=self.act.sat_pos.copy(), sat_rate=self.act.sat_rate.copy(),
-                    sat_rate_throttle=self.thr.sat_rate, Va=aux["Va"], alpha=aux["alpha"], P_motor=p_load - bus["p_avionics"],
-                    **r)
+        ra = dict(t=self.t, x=self.x.copy(), delta=np.array(delta), dt_after_slew=dth_cmd,
+                  power_limited=power_limited, current_limited=current_limited, sat_pos=self.act.sat_pos.copy(), sat_rate=self.act.sat_rate.copy(),
+                  sat_rate_throttle=self.thr.sat_rate, Va=aux["Va"], alpha=aux["alpha"], P_motor=p_load - bus["p_avionics"],
+                  **r)
+        if self.nhiet is not None:
+            nb = self.H["battery"]
+            ra.update(self.nhiet.step(aux["i_m"], aux["V_in"], p_load - bus["p_avionics"],
+                                      r["i_fc"], self.fc.v_stack(self.fc.i), r["i_b"] / nb["n_p"], dt))
+        return ra
 
     # ---------------------------------------------------------------------------------------------
     def constraints(self):

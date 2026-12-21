@@ -26,6 +26,25 @@ Nhãn **khó do rẽ** (tương đối) dùng cùng ngưỡng với nhãn **khó
 | lệch ra ngoài góc lớn nhất (m) | 81.7 | 0 | 0 | 0 | 0 | 3.21 |
 | cắt vào trong góc lớn nhất (m) | 80.5 | 56.7 | 70.3 | 69.8 | 51.7 | 42.5 |
 | ga bị nguồn cắt (s) | 0.203 | 0.0217 | 0.0224 | 0.0228 | 0.0211 | 0.121 |
+| HỎNG datasheet (số kịch bản) | 0/54 | 0/54 | 0/54 | 0/54 | 0/54 | 0/54 |
+
+## Kiểm tra giới hạn datasheet (`sim/kiem_gioi_han.py`)
+
+Kiểm tra tự động giới hạn datasheet cho từng lần bay qua góc (`chay_goc`); nếu một cách HỎNG vượt giới hạn datasheet ở kịch bản nào thì cặp đó được đánh dấu `hop_le=False` và loại khỏi kiểm định ghép cặp `ghep_cap`.
+
+| Cách | HỎNG datasheet / tổng kịch bản | Trạng thái |
+|---|---|---|
+| gap | 0/54 | đạt (0/54) |
+| hang_so | 0/54 | đạt (0/54) |
+| ai | 0/54 | đạt (0/54) |
+| hang_so_v2 | 0/54 | đạt (0/54) |
+| ai_v2 | 0/54 | đạt (0/54) |
+| ai_v2_cp | 0/54 | đạt (0/54) |
+| cp25 | 0/54 | đạt (0/54) |
+| cp50 | 0/54 | đạt (0/54) |
+| cp200 | 0/54 | đạt (0/54) |
+
+Tổng số lần HỎNG vượt giới hạn datasheet trên 54 kịch bản: **0/54** ở mọi cách (tổng **0/486** lần chạy qua 9 cách).
 
 ## Theo mức gió
 
@@ -229,8 +248,8 @@ Hình vết bay: [vet_bay.png](vet_bay.png).
 
 ## Tái lập
 
-- Code: commit [`edca340`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/edca34077f52e284f591b05b251081d1c6e0e0cd) <!-- tl -->
-- Chạy lúc 2026-12-19 14:07 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/50493961189) <!-- tl -->
+- Code: commit [`9cbfe22`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/9cbfe229bff8493a44e05c10426398882c0c356e) **có sửa chưa commit** <!-- tl -->
+- Chạy lúc 2026-12-21 17:15 UTC <!-- tl -->
 - Seed chuỗi gió: 900001, 900002
 - Mô hình: results/ai/mo_hinh.json (vòng 1), results/ai/v2/mo_hinh.json (vòng 2); P_SAO = 0.2; C = 100 m; scikit-learn ghim ở requirements.txt
-- Python 3.13.18; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)
+- Python 3.14.3; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)

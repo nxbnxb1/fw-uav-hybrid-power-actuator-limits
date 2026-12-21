@@ -164,6 +164,44 @@ cho_phep_s = 0.0
 muc = "hong"
 nguon = "slide NRL 2019 tr.7 (Ion Tiger): bình Type III 500 g H2 ở 5000 psi"
 
+# ---------------- Giới hạn nhiệt độ linh kiện (mô hình nhiệt bậc nhất sim/nhiet.py) ----------------
+[[kiem]]
+ten = "Nhiệt độ stack pin nhiên liệu H-500"
+khoa = "T_fc"
+tren = 65.0
+don_vi = "°C"
+cho_phep_s = 0.0
+muc = "canh_bao"
+nguon = "Ngưỡng 65 °C từ sổ tay H-500 FCS-C500 V1.3, tr. PDF 8 (vận hành) & tr. PDF 15 (ngắt quá nhiệt); muc = canh_bao vì R_th_fc là SIÊU THAM SỐ [0,054; 0,085] K/W và tau_fc ∈ [91; 191] s (Donateo 2026b)"
+
+[[kiem]]
+ten = "Nhiệt độ mỗi cell ắc quy A123 ANR26650M1A"
+khoa = "T_bat"
+duoi = -30.0
+tren = 60.0
+don_vi = "°C"
+cho_phep_s = 0.0
+muc = "canh_bao"
+nguon = "Ngưỡng −30…+60 °C từ datasheet A123 ANR26650M1A MD100001-02, tr. 1; muc = canh_bao vì R_th_cell và C_th_cell là SIÊU THAM SỐ (sim/nhiet.py)"
+
+[[kiem]]
+ten = "Nhiệt độ động cơ AXI 5345/20"
+khoa = "T_mot"
+tren = 100.0
+don_vi = "°C"
+cho_phep_s = 0.0
+muc = "canh_bao"
+nguon = "SIÊU THAM SỐ T_max ∈ [80; 120] °C (hãng AXI không công bố giới hạn nhiệt độ cuộn dây/nam châm); R_th_mot và C_th_mot là SIÊU THAM SỐ (sim/nhiet.py)"
+
+[[kiem]]
+ten = "Nhiệt độ ESC (đề xuất JETI SPIN 99/125 pro opto)"
+khoa = "T_esc"
+tren = 80.0
+don_vi = "°C"
+cho_phep_s = 0.0
+muc = "canh_bao"
+nguon = "SIÊU THAM SỐ T_max ∈ [70; 90] °C (ESC chưa chọn mẫu chính thức; sổ tay SPIN pro tr. PDF 21, 24 có ngắt quá nhiệt nhưng không ghi số); eta_esc, R_th_esc, C_th_esc là SIÊU THAM SỐ (sim/nhiet.py)"
+
 # ---------------- Giới hạn TÙY CHỌN đưa vào mô hình (mặc định TẮT: kết quả cũ không đổi) ----------------
 [mo_hinh]
 gioi_han_dong_dong_co = false   # bật: ga bị cắt để dòng động cơ i_m <= i_m_max (giống cách cắt ga theo công suất nguồn)

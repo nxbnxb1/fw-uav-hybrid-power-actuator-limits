@@ -45,6 +45,7 @@ from scipy.stats import qmc, norm, chi2
 from .model import HybridUAV, SIEU_THAM_SO
 from .kich_ban import chay, chi_tieu
 from .gio import Gio
+from .kiem_gioi_han import kiem
 
 # Nguồn của khoảng từng siêu tham số (chỉ ghi chỗ đã có trong repo; lý do chi tiết ở đó).
 NGUON_KHOANG = {
@@ -153,7 +154,9 @@ def chan_doan_bo_moc(sieu_tham_so, wn_th=9.0, Va0=25.0):
 
 
 def chay_mot(mau, ch, muc_gio="mil_vua", Tend=200.0, dt=0.01, h_ref=100.0, V_gio=25.0):
-    """Chạy nhiệm vụ chuẩn (sim/kich_ban.py) cho một mẫu và một cấu hình; trả về một hàng kết quả (dict)."""
+    """Chạy nhiệm vụ chuẩn (sim/kich_ban.py) cho một mẫu và một cấu hình; trả về một hàng kết quả (dict).
+    Đồng thời gọi kiểm tra giới hạn datasheet (sim.kiem_gioi_han.kiem) và ghi hong_datasheet,
+    so_hong_datasheet, so_canh_bao_datasheet vào kết quả."""
     t0 = time.perf_counter()
     ov = {**mau.sieu_tham_so, **ch.ghi_de}
     with warnings.catch_warnings():
@@ -162,12 +165,19 @@ def chay_mot(mau, ch, muc_gio="mil_vua", Tend=200.0, dt=0.01, h_ref=100.0, V_gio
         L, info = chay(HybridUAV(dt=dt, overrides=ov, gioi_han_nguon=ch.gioi_han_nguon), gio=g, Tend=Tend,
                        wn_th=ch.wn_th)
         ct = chi_tieu(L, info)
+        vp = kiem(L)
     rs, m = r_sat(L)
     rs_cl, m_cl = r_sat(L, KENH_CANH_LAI)
     hong = info["t_hong"] is not None
+    # Với cấu hình mô hình thật (ch.gioi_han_nguon=True), hong_datasheet=True đánh dấu lần chạy HỎNG vượt giới hạn
+    # datasheet để loại khỏi thống kê hợp lệ (xem scripts/thi_nghiem_T4.py).
+    hong_datasheet = bool(vp.hong)
     row = dict(i=mau.i, seed_gio=mau.seed_gio, cau_hinh=ch.ten, **mau.sieu_tham_so,
                tre_hieu_dung=round(ov["actuators.delay_servo"] / dt) * dt, hong=hong,
-               t_hong=info["t_hong"] if hong else np.nan)
+               t_hong=info["t_hong"] if hong else np.nan,
+               hong_datasheet=hong_datasheet,
+               so_hong_datasheet=len(vp.hong),
+               so_canh_bao_datasheet=len(vp.canh_bao))
     for k, v in ct.items():
         if k != "mất kiểm soát (s)":
             row[k] = float(v)
@@ -206,12 +216,15 @@ def iqm(x, axis=-1):
     """Trung bình liên tứ phân vị: bỏ int(0,25·n) giá trị nhỏ nhất và lớn nhất rồi lấy trung bình ([118])."""
     x = np.sort(np.asarray(x, float), axis=axis)
     n = x.shape[axis]
+    if n == 0:
+        return np.full(x.shape[:axis] + x.shape[axis + 1:], np.nan) if x.ndim > 1 else np.nan
     k = int(0.25 * n)
     return np.take(x, np.arange(k, n - k), axis=axis).mean(axis=axis)
 
 
 def phan_vi(x, q=(25, 50, 75)):
-    return np.percentile(np.asarray(x, float), q)
+    x = np.asarray(x, float)
+    return np.percentile(x, q) if len(x) else np.full(len(q), np.nan)
 
 
 THONG_KE = {

@@ -97,6 +97,49 @@ def test_rang_buoc():
     assert C["i_fc"] == (1.0, 35.0)
 
 
+def test_reset_tinh_p_avionics():
+    """reset() phải tính cả p_avionics vào công suất tải bus ban đầu của pin nhiên liệu."""
+    m = HybridUAV()
+    m.reset(Va=23.0)
+    p_bus = m.p_load_now() / m.bus["eta_conv"]
+    i_mong = m.fc.current_for_power(p_bus)
+    assert abs(m.fc.i - i_mong) < 1e-6
+
+
+def test_fuel_cell_i_max_42a():
+    """Khi nâng i_max_stack = 42 A (quá đỉnh công suất ~35,21 A), p_max và current_for_power vẫn đơn điệu chính xác."""
+    from sim.fuel_cell import FuelCell, FuelCellParams
+    fc = FuelCell(FuelCellParams(i_max_stack=42.0))
+    p_dinh = fc.p_max
+    assert 480.0 < p_dinh < 520.0
+    i_gan = fc.current_for_power(0.9 * p_dinh)
+    assert i_gan <= 35.5
+    assert abs(fc.power(i_gan) - 0.9 * p_dinh) < 0.05
+
+
+def test_mo_hinh_nhiet_tich_hop():
+    """HybridUAV(mo_hinh_nhiet=True) trả đủ 4 khóa nhiệt độ hữu hạn và không gây HỎNG ở bay trim ngắn."""
+    m = HybridUAV(mo_hinh_nhiet=True)
+    t0 = m.reset(Va=23.0)
+    i_fc = m.fc.i
+    for _ in range(100):
+        o = m.step(t0["u"], i_fc, 0.0)
+    for k in ("T_fc", "T_bat", "T_mot", "T_esc"):
+        assert k in o and np.isfinite(o[k])
+
+
+def test_autopilot_tu_bao_ve_wn():
+    """Tùy chọn tu_bao_ve_wn=True chặn đảo dấu kp_th ở tốc độ cao (ví dụ 29 m/s với wn_th = 9 rad/s)."""
+    from sim.autopilot import Autopilot
+    m = HybridUAV()
+    trim = m.reset(Va=29.0)
+    lim = dict(phi_max=np.radians(45.0), theta_max=np.radians(20.0))
+    ap_goc = Autopilot(m.P, trim, lim, wn_th=9.0, tu_bao_ve_wn=False)
+    ap_bv = Autopilot(m.P, trim, lim, wn_th=9.0, tu_bao_ve_wn=True)
+    assert ap_goc.kp_th > 0.0                  # bộ gốc đảo dấu tại 29 m/s
+    assert ap_bv.kp_th < 0.0                   # bộ tự bảo vệ giữ đúng dấu âm
+
+
 if __name__ == "__main__":
     for name, f in list(globals().items()):
         if name.startswith("test_"):

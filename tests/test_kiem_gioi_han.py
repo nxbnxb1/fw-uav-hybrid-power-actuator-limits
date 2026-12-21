@@ -9,10 +9,11 @@ from sim.kiem_gioi_han import kiem, kiem_tra, doc_bang, HongGioiHan, bao_cao
 
 
 def _log(n=1000, dt=0.01, **ghi_de):
-    """Log giả hợp lệ (mọi đại lượng trong giới hạn), ghi đè từng khóa bằng mảng."""
+    """Log giả hợp lệ (mọi đại lượng điện, cơ và nhiệt trong giới hạn), ghi đè từng khóa bằng mảng."""
     L = dict(t=np.arange(n) * dt, i_m=np.full(n, 20.0), P_mot=np.full(n, 600.0), Omega=np.full(n, 500.0),
              i_fc=np.full(n, 25.0), v_fc=np.full(n, 15.0), i_b_cell=np.full(n, 5.0), v_b_cell=np.full(n, 3.3),
-             i_sc=np.full(n, 2.0), v_sc=np.full(n, 45.0), m_h2=np.linspace(0, 0.002, n))
+             i_sc=np.full(n, 2.0), v_sc=np.full(n, 45.0), m_h2=np.linspace(0, 0.002, n),
+             T_fc=np.full(n, 50.0), T_bat=np.full(n, 28.0), T_mot=np.full(n, 45.0), T_esc=np.full(n, 40.0))
     L.update(ghi_de)
     return L
 
@@ -95,6 +96,14 @@ def test_gioi_han_dong_mo_hinh_tuy_chon():
         out[ten] = (np.array(ims), np.array(lim), m.x.copy())
     assert not out["mac_dinh"][1].any() and np.array_equal(out["mac_dinh"][2], out["tat"][2])
     assert out["bat"][1].any() and out["bat"][0].max() <= 10.0 + 1e-3
+
+
+def test_canh_bao_nhiet_do():
+    """Các khóa nhiệt trong config/gioi_han.toml: vượt 65 °C ở H-500 gây cảnh báo, không làm hỏng."""
+    tfc = np.full(1000, 50.0)
+    tfc[500:] = 68.0
+    ok, vp = kiem_tra(_log(T_fc=tfc))
+    assert ok and any(v["khoa"] == "T_fc" and v["muc"] == "canh_bao" for v in vp)
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ Phổ: [gio_do_pho.png](gio_do_pho.png). Diễn biến: [gio_do.png](gio_do.png)
 
 ## Bộ mốc chịu gió đo và gió Dryden (chỉ kênh dọc)
 
-Ô Dryden: trung vị [5 % – 95 %] qua 30 chuỗi. Cột "bách phân vị": vị trí của chuỗi đo (xuôi / đảo chiều) trong phân bố Dryden; dưới 5 hoặc trên 95 là nằm ngoài dải thường gặp của Dryden.
+Ô Dryden: trung vị [5 % – 95 %] qua các chuỗi hợp lệ (tối đa 30 chuỗi; lần chạy HỎNG vượt giới hạn datasheet mức `hong` bị loại khỏi phân bố). Cột "bách phân vị": vị trí của chuỗi đo (xuôi / đảo chiều) trong phân bố Dryden; dưới 5 hoặc trên 95 là nằm ngoài dải thường gặp của Dryden.
 
 | Chỉ tiêu | Không gió | Đo, xuôi | Đo, đảo chiều | Dryden (σ, L tích phân) | bách phân vị | Dryden (σ, L khớp phổ) | bách phân vị | Dryden khớp phổ + lọc thông thấp | bách phân vị |
 |---|---|---|---|---|---|---|---|---|---|
@@ -42,6 +42,8 @@ Phổ: [gio_do_pho.png](gio_do_pho.png). Diễn biến: [gio_do.png](gio_do.png)
 ## Kết luận tự động
 
 - Mất kiểm soát: gió đo 0/2 lần; Dryden (σ, L tích phân) 0/30, Dryden (σ, L khớp phổ) 0/30, Dryden khớp phổ + lọc thông thấp 0/30.
+- HỎNG vượt giới hạn datasheet (bị loại khỏi phân bố 5–95 % của Dryden): không gió 0/1 lần; gió đo 0/2 lần; Dryden (σ, L tích phân) 0/30, Dryden (σ, L khớp phổ) 0/30, Dryden khớp phổ + lọc thông thấp 0/30.
+- Cảnh báo datasheet (không làm hỏng lần chạy): không gió 2; gió đo 2 / 2; Dryden (σ, L tích phân) trung vị 2, Dryden (σ, L khớp phổ) trung vị 2, Dryden khớp phổ + lọc thông thấp trung vị 2.
 - Chỉ tiêu có xếp hạng mà ít nhất một chuỗi đo nằm ngoài dải 5–95 % của Dryden (σ, L tích phân): dao động độ cao đỉnh-đỉnh, đoạn ổn định (m); dao động q đỉnh-đỉnh, đoạn ổn định (độ/s); dao động công suất động cơ đỉnh-đỉnh, đoạn ổn định (W); |de| lớn nhất (độ); |lệnh de| lớn nhất (độ); thời gian ở giới hạn tốc độ ga (s)
 - Chỉ tiêu có xếp hạng mà ít nhất một chuỗi đo nằm ngoài dải 5–95 % của Dryden (σ, L khớp phổ): RMS sai số tốc độ (m/s); dao động q đỉnh-đỉnh, đoạn ổn định (độ/s); dao động công suất động cơ đỉnh-đỉnh, đoạn ổn định (W); |de| lớn nhất (độ); |lệnh de| lớn nhất (độ); thời gian ở giới hạn tốc độ ga (s)
 - Chỉ tiêu có xếp hạng mà ít nhất một chuỗi đo nằm ngoài dải 5–95 % của Dryden khớp phổ + lọc thông thấp: RMS sai số tốc độ (m/s); |de| lớn nhất (độ); |lệnh de| lớn nhất (độ); thời gian ở giới hạn tốc độ ga (s)
@@ -49,8 +51,8 @@ Phổ: [gio_do_pho.png](gio_do_pho.png). Diễn biến: [gio_do.png](gio_do.png)
 
 ## Tái lập
 
-- Code: commit [`edca340`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/edca34077f52e284f591b05b251081d1c6e0e0cd) <!-- tl -->
-- Chạy lúc 2026-12-19 14:09 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/50493961189) <!-- tl -->
+- Code: commit [`9cbfe22`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/9cbfe229bff8493a44e05c10426398882c0c356e) **có sửa chưa commit** <!-- tl -->
+- Chạy lúc 2026-12-21 17:07 UTC <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30
 - Chuỗi đo: data/gio_do/mhkit_uWind_80m.csv; V = 25 m/s; lệnh lenh_doc (độ cao dốc khả thi); bộ mốc ωn = 9; Tend = 200 s; dt = 0.01 s
-- Python 3.13.18; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)
+- Python 3.14.3; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)

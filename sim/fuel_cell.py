@@ -70,16 +70,22 @@ class FuelCell:
     def i_min(self):
         return self.prm.i_min_stack * self.prm.n_par
 
-    @property
-    def p_max(self):
-        return self.power(self.i_max)
-
-    def current_for_power(self, p):
-        """Dòng cần để cấp công suất thực p (bảng tra tính một lần; P(I) tăng đơn điệu trên I_min..I_max)."""
+    def _bang_dong_bien(self):
+        """Bảng tra (I, P(I)) chỉ trên nhánh đồng biến [i_min, i_peak], tránh lỗi np.interp khi đặt i_max > i_peak (~35,21 A)."""
         if not hasattr(self, "_tab"):
             ii = np.linspace(self.i_min, self.i_max, 600)
-            self._tab = (ii, np.array([self.power(x) for x in ii]))
-        ii, pp = self._tab
+            pp = np.array([self.power(x) for x in ii])
+            k_peak = int(np.argmax(pp))
+            self._tab = (ii[:k_peak + 1], pp[:k_peak + 1])
+        return self._tab
+
+    @property
+    def p_max(self):
+        return float(self._bang_dong_bien()[1][-1])
+
+    def current_for_power(self, p):
+        """Dòng cần để cấp công suất thực p (bảng tra tính một lần trên nhánh đồng biến [i_min, i_peak])."""
+        ii, pp = self._bang_dong_bien()
         return float(np.interp(np.clip(p, pp[0], pp[-1]), pp, ii))
 
     def step(self, i_req, dt):
