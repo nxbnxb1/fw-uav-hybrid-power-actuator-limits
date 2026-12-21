@@ -17,7 +17,7 @@ class PI:
 
 
 class Autopilot:
-    def __init__(self, P, trim, limits, wn_th=15.0):
+    def __init__(self, P, trim, limits, wn_th=15.0, tu_bao_ve_wn=False, gamma_wn=1.15):
         x, u = trim["x"], trim["u"]
         Va = trim["aux"]["Va"]
         rho, S, b, c, Jy = P["rho"], P["S"], P["b"], P["c"], P["Jy"]
@@ -35,6 +35,9 @@ class Autopilot:
         wn_chi = wn_phi / 25                                           # THIẾT KẾ tách dải thông (BM: W_chi > 5)
         self.chi = PI(2 * 0.9 * wn_chi * Va / 9.81, wn_chi ** 2 * Va / 9.81,
                       -limits["phi_max"], limits["phi_max"])           # BM Eq. 6.5-6.6
+        if tu_bao_ve_wn and a_th2 > 0.0:
+            # Tùy chọn chống đổi dấu kp_θ (results/chan_doan_kp_theta.md): giữ K_θDC >= 1 - 1/gamma_wn^2 > 0
+            wn_th = max(float(wn_th), float(gamma_wn) * float(np.sqrt(a_th2)))
         z_th = 0.8                                                     # THIẾT KẾ; wn_th^2 phải lớn hơn a_th2 (BM tr.~100)
         self.kp_th = (wn_th ** 2 - a_th2) / a_th3                      # BM Eq. 6.9-6.11
         self.kd_th = (2 * z_th * wn_th - a_th1) / a_th3

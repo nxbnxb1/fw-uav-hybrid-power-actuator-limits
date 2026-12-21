@@ -11,6 +11,9 @@ Thiết kế:
     - Gió: chỉ kênh dọc trục thân (v = w = 0) cho mọi trường hợp, để so cùng một kênh:
         * chuỗi đo phát lại xuôi và đảo chiều thời gian (giả thiết Taylor, V = 25 m/s);
         * SEEDS chuỗi Dryden với (σ, L thang tích phân) và SEEDS chuỗi với (σ, L khớp phổ).
+    - Kiểm giới hạn datasheet (sim/kiem_gioi_han.kiem): lần chạy có vi phạm mức "hong" (n_hong > 0) bị loại khỏi phân bố
+      5–95 % của Dryden và được tổng kết trong mục Kết luận tự động.
+    - Biến môi trường MAX_WORKERS (tùy chọn) giới hạn số tiến trình song song; mặc định dùng os.cpu_count() or 1 cho CI.
 Ghi results/gio_do.md, results/gio_do_pho.png (phổ), results/gio_do.png (diễn biến theo thời gian).
 
     python scripts/thu_gio_do.py
@@ -27,6 +30,7 @@ sys.path.insert(0, ROOT)
 from sim.gio import chuoi_dryden
 from sim.gio_do import doc_csv, khop_dryden, khop_loc, loc_thong_thap, phat_lai, pho_dryden_u, ChuoiGio
 from sim.kich_ban import chi_tieu
+from sim.kiem_gioi_han import kiem
 from sim.so_sanh import HUONG
 from sim.tai_lap import dong_md
 import y_tuong
@@ -57,8 +61,11 @@ def _mot_lan(viec_k):
     warnings.simplefilter("ignore")
     g = _gio(viec, k)
     L, info = y_tuong.bo_moc(g, lenh=y_tuong.LENH, Tend=TEND, dt=DT)
+    vp = kiem(L)
+    n_hong = len(vp.hong)
+    n_cb = len(vp.canh_bao)
     giu = viec in (("do", 0), ("dryden_tp", SEEDS[0]))
-    return viec, chi_tieu(L, info), info["t_hong"] is not None, (
+    return viec, chi_tieu(L, info), info["t_hong"] is not None, n_hong, n_cb, (
         {kk: L[kk] for kk in ("t", "Va", "Va_c", "h", "h_c", "dt_app", "P_mot")} | {"gio_u": g.roi[:len(L["t"]), 0]}
         if giu else None)
 
@@ -67,30 +74,59 @@ def _f(x):
     return "—" if x is None or (isinstance(x, float) and not np.isfinite(x)) else (x if isinstance(x, str) else f"{x:.3g}")
 
 
+def _so_worker():
+    """Số tiến trình song song: tôn trọng biến môi trường MAX_WORKERS nếu có, mặc định os.cpu_count() or 1 cho CI."""
+    env = os.environ.get("MAX_WORKERS")
+    return max(1, int(env)) if env else (os.cpu_count() or 1)
+
+
+def _tong_hop(kq, seeds=SEEDS):
+    """Tổng hợp bảng so sánh và số liệu kiểm giới hạn datasheet, loại các lần Dryden có n_hong > 0 khỏi phân bố 5–95 %."""
+    keys = [x for x in kq[("khong", 0)]["ct"] if x != "mất kiểm soát (s)"]
+    seeds_hl = {c: [s for s in seeds if kq[(c, s)]["n_hong"] == 0] for c in LOAI}
+    hang, ngoai = [], {c: [] for c in LOAI}
+    for key in keys:
+        o = ["HỎNG" if kq[v]["n_hong"] > 0 else kq[v]["ct"][key] for v in (("khong", 0), ("do", 0), ("do_dao", 0))]
+        x_do = [None if kq[v]["n_hong"] > 0 else float(kq[v]["ct"][key]) for v in (("do", 0), ("do_dao", 0))]
+        for c in LOAI:
+            if seeds_hl[c]:
+                v = np.array([kq[(c, s)]["ct"][key] for s in seeds_hl[c]], float)
+                p5, p50, p95 = np.percentile(v, [5, 50, 95])
+                pt = [None if x is None else float(np.mean(v < x) * 100 + 0.5 * np.mean(v == x) * 100) for x in x_do]
+                o += [f"{_f(p50)} [{_f(p5)} – {_f(p95)}]", " / ".join("—" if p is None else f"{p:.0f}" for p in pt)]
+                if HUONG.get(key, 0) and np.ptp(v) > 0 and any(p is not None and (p < 5 or p > 95) for p in pt):
+                    ngoai[c].append(key)
+            else:
+                o += ["—", "— / —"]
+        hang.append((key, o))
+    thong_ke = dict(
+        n_mk={c: sum(kq[(c, s)]["mk"] for s in seeds) for c in LOAI},
+        n_mk_do=int(kq[("do", 0)]["mk"]) + int(kq[("do_dao", 0)]["mk"]),
+        n_hong_khong=int(kq[("khong", 0)]["n_hong"] > 0),
+        n_hong_do=int(kq[("do", 0)]["n_hong"] > 0) + int(kq[("do_dao", 0)]["n_hong"] > 0),
+        n_hong_dryden={c: sum(kq[(c, s)]["n_hong"] > 0 for s in seeds) for c in LOAI},
+        n_cb_khong=kq[("khong", 0)]["n_cb"],
+        n_cb_do=(kq[("do", 0)]["n_cb"], kq[("do_dao", 0)]["n_cb"]),
+        n_cb_dryden={c: (float(np.median([kq[(c, s)]["n_cb"] for s in seeds_hl[c]])) if seeds_hl[c] else np.nan)
+                     for c in LOAI},
+    )
+    return hang, ngoai, thong_ke
+
+
 def main():
     do = doc_csv(FILE)
     k = khop_dryden(do["u"], do["fs"])
     k["f_c"], k["d_chen"] = khop_loc(k)
     k_nho = {a: b for a, b in k.items() if a not in ("f", "S")}
     viec = [("khong", 0), ("do", 0), ("do_dao", 0)] + [(c, s) for c in LOAI for s in SEEDS]
-    with ProcessPoolExecutor(max_workers=os.cpu_count() or 1) as ex:
-        kq = {v: (ct, mk, log) for v, ct, mk, log in ex.map(_mot_lan, [(v, k_nho) for v in viec])}
+    with ProcessPoolExecutor(max_workers=_so_worker()) as ex:
+        kq = {v: dict(ct=ct, mk=mk, n_hong=n_hong, n_cb=n_cb, log=log)
+              for v, ct, mk, n_hong, n_cb, log in ex.map(_mot_lan, [(v, k_nho) for v in viec])}
 
-    keys = [x for x in kq[("khong", 0)][0] if x != "mất kiểm soát (s)"]
-    hang, ngoai = [], {c: [] for c in LOAI}
-    for key in keys:
-        o = [kq[("khong", 0)][0][key], kq[("do", 0)][0][key], kq[("do_dao", 0)][0][key]]
-        x_do = [float(x) for x in o[1:3]]
-        for c in LOAI:
-            v = np.array([kq[(c, s)][0][key] for s in SEEDS], float)
-            p5, p50, p95 = np.percentile(v, [5, 50, 95])
-            pt = [float(np.mean(v < x) * 100 + 0.5 * np.mean(v == x) * 100) for x in x_do]
-            o += [f"{_f(p50)} [{_f(p5)} – {_f(p95)}]", " / ".join(f"{p:.0f}" for p in pt)]
-            if HUONG.get(key, 0) and np.ptp(v) > 0 and any(p < 5 or p > 95 for p in pt):
-                ngoai[c].append(key)
-        hang.append((key, o))
-    n_mk = {c: sum(kq[(c, s)][1] for s in SEEDS) for c in LOAI}
-    n_mk_do = int(kq[("do", 0)][1]) + int(kq[("do_dao", 0)][1])
+    hang, ngoai, tk = _tong_hop(kq, SEEDS)
+    n_mk, n_mk_do = tk["n_mk"], tk["n_mk_do"]
+    n_hong_khong, n_hong_do, n_hong_dryden = tk["n_hong_khong"], tk["n_hong_do"], tk["n_hong_dryden"]
+    n_cb_khong, n_cb_do, n_cb_dryden = tk["n_cb_khong"], tk["n_cb_do"], tk["n_cb_dryden"]
 
     U = k["U"]
     md = ["# Gió đo thật so với Dryden khớp từ chính chuỗi đó (tạo bởi scripts/thu_gio_do.py)", "",
@@ -106,13 +142,18 @@ def main():
           f"| Độ dài chuỗi đo theo quãng đường (Taylor) | {U * len(do['u']) / do['fs'] / 1000:.2f} km; máy bay {V:g} m/s đi hết trong {U * len(do['u']) / do['fs'] / V:.0f} s, sau đó phát bản phản chiếu |",
           "", "Phổ: [gio_do_pho.png](gio_do_pho.png). Diễn biến: [gio_do.png](gio_do.png).", "",
           "## Bộ mốc chịu gió đo và gió Dryden (chỉ kênh dọc)", "",
-          f"Ô Dryden: trung vị [5 % – 95 %] qua {len(SEEDS)} chuỗi. Cột \"bách phân vị\": vị trí của chuỗi đo (xuôi / đảo chiều) trong "
+          f"Ô Dryden: trung vị [5 % – 95 %] qua các chuỗi hợp lệ (tối đa {len(SEEDS)} chuỗi; lần chạy HỎNG vượt giới hạn "
+          "datasheet mức `hong` bị loại khỏi phân bố). Cột \"bách phân vị\": vị trí của chuỗi đo (xuôi / đảo chiều) trong "
           "phân bố Dryden; dưới 5 hoặc trên 95 là nằm ngoài dải thường gặp của Dryden.", "",
           "| Chỉ tiêu | Không gió | Đo, xuôi | Đo, đảo chiều | " + " | ".join(f"{TEN_LOAI[c]} | bách phân vị" for c in LOAI) + " |",
           "|---" * (4 + 2 * len(LOAI)) + "|"]
     md += [f"| {key} | " + " | ".join(_f(x) for x in o) + " |" for key, o in hang]
     md += ["", "## Kết luận tự động", "",
-           f"- Mất kiểm soát: gió đo {n_mk_do}/2 lần; " + ", ".join(f"{TEN_LOAI[c]} {n_mk[c]}/{len(SEEDS)}" for c in LOAI) + "."]
+           f"- Mất kiểm soát: gió đo {n_mk_do}/2 lần; " + ", ".join(f"{TEN_LOAI[c]} {n_mk[c]}/{len(SEEDS)}" for c in LOAI) + ".",
+           f"- HỎNG vượt giới hạn datasheet (bị loại khỏi phân bố 5–95 % của Dryden): không gió {n_hong_khong}/1 lần; "
+           f"gió đo {n_hong_do}/2 lần; " + ", ".join(f"{TEN_LOAI[c]} {n_hong_dryden[c]}/{len(SEEDS)}" for c in LOAI) + ".",
+           f"- Cảnh báo datasheet (không làm hỏng lần chạy): không gió {n_cb_khong}; gió đo {n_cb_do[0]} / {n_cb_do[1]}; "
+           + ", ".join(f"{TEN_LOAI[c]} trung vị {_f(n_cb_dryden[c])}" for c in LOAI) + "."]
     md += [f"- Chỉ tiêu có xếp hạng mà ít nhất một chuỗi đo nằm ngoài dải 5–95 % của {TEN_LOAI[c]}: "
            + ("; ".join(ngoai[c]) if ngoai[c] else "không có") for c in LOAI]
     md += [
@@ -142,7 +183,7 @@ def main():
 
     fig, ax = plt.subplots(4, 1, figsize=(9, 9), sharex=True)
     for v, nhan in ((("do", 0), "gió đo phát lại"), (("dryden_tp", SEEDS[0]), f"Dryden khớp (seed {SEEDS[0]})")):
-        L = kq[v][2]
+        L = kq[v]["log"]
         ax[0].plot(L["t"], L["gio_u"], lw=.8, label=nhan)
         ax[1].plot(L["t"], L["Va"], lw=.8)
         ax[2].plot(L["t"], L["dt_app"], lw=.8)

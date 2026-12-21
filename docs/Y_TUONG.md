@@ -14,11 +14,24 @@ Lệnh của nhiệm vụ: lệnh bậc `lenh_chuan` (khi PR #7 được gộp, 
 | [lenh_toc_do_doc](../results/y_tuong/lenh_toc_do_doc.md) | Lập quỹ đạo: lệnh tốc độ dốc 0,3 m/s² thay bậc 25 → 30 m/s | Ga ở giới hạn tốc độ, ga bị cắt: không đổi; RMS sai số tốc độ xấu hơn (theo lệnh bậc), SOC tốt hơn chút | **Không hiệu quả.** Ga chạm giới hạn tốc độ chủ yếu do gió tần cao (Issue #1 mục 3, docs/GIO_DO.md), không do bước lệnh tốc độ |
 | [doi_chung_wn15](../results/y_tuong/doi_chung_wn15.md) | Đối chứng dương (ωn = 15) | Xấu hơn rõ ở nhiều chỉ tiêu, KY_VONG đạt | Khung hoạt động đúng |
 
-Nhận xét chung: chỉ tiêu "thời gian ga ở giới hạn tốc độ" (khoảng 140/200 s của bộ mốc trong gió) gần như không đổi với ý tưởng lập quỹ đạo vì nó do gió tần cao chi phối (docs/GIO_DO.md). Chỉ ý tưởng về nguồn (EMS) làm nó giảm.
+Nhận xét chung Vòng 1: chỉ tiêu "thời gian ga ở giới hạn tốc độ" (khoảng 140/200 s của bộ mốc trong gió) gần như không đổi với ý tưởng lập quỹ đạo vì nó do gió tần cao chi phối (docs/GIO_DO.md). Chỉ ý tưởng về nguồn (EMS) làm nó giảm.
+
+## Vòng 2 (21/12/2026 — lệnh dốc `lenh_doc`, 20 cặp `bm_vua`/`mil_vua` × 10 seed)
+
+Toàn bộ 7 ý tưởng mới đều đạt **20/20 cặp hợp lệ**, **0 lần mất kiểm soát** và **0 lần HỎNG datasheet** (`sim/kiem_gioi_han.py`). Bảng tổng hợp: [results/y_tuong/TONG_HOP.md](../results/y_tuong/TONG_HOP.md).
+
+| Ý tưởng | Đổi gì | Kết quả (20 cặp chuỗi gió, Wilcoxon–Holm p < 0,05) | Đánh giá |
+|---|---|---|---|
+| [ems_va_re_deu](../results/y_tuong/ems_va_re_deu.md) | Ghép EMS ắc quy bù FC + rẽ đều χ̇ ≤ 10,8 °/s (φ_ref = 30°) | **7 tốt / 2 xấu:** ga bị nguồn cắt 29,5 → **0 s**; tốc độ ga −10,9 s; góc cánh lái độ cao 3,68 → 2,29 s; góc & tốc độ cánh liệng → **0 s** (20/20); RMS độ cao & tốc độ giảm; đổi lại SOC −0,0041 và dao động công suất đoạn ổn định +43 W | **Hiệu quả cộng dồn rõ nhất.** Gom trọn lợi ích cả hai ý tưởng Vòng 1 mà không xung đột |
+| [ems_ba_vong_p1](../results/y_tuong/ems_ba_vong_p1.md) | EMS ba vòng lồng nhau P1 (bài 44, Thounthong 2009) | **5 tốt / 2 xấu:** ga bị nguồn cắt 29,5 → **0 s**; tốc độ ga −11,1 s; góc cánh lái độ cao 3,68 → 2,31 s; RMS độ cao & tốc độ giảm; đổi lại H₂ +0,049 g và SOC −0,0042 | **Hiệu quả rõ (ứng viên EMS mốc).** Đúng kiến trúc bài báo (3 vòng SC → ắc quy → FC), chạy mượt hơn EMS tạm |
+| [ems_ecms_p3](../results/y_tuong/ems_ecms_p3.md) | EMS cực tiểu hóa H₂ tương đương ECMS có phạt SOC P3 (bài 38, Guo et al. 2025) | **6 tốt / 1 xấu:** ga bị nguồn cắt 29,5 → **0 s**; tốc độ ga −11,1 s; góc cánh lái độ cao 3,68 → 2,31 s; RMS độ cao & tốc độ giảm; **H₂ giảm một nửa (1,70 → 0,833 g, 20/20)**; đổi lại SOC 0,719 → 0,662 | **Hiệu quả rõ (đánh đổi H₂/SOC có chủ đích).** Vì SOC đầu 0,8 > 0,6 (`soc_mid`), hệ số phạt chủ động xả bớt pin để giảm tải FC khỏi vùng bão hòa 35 A |
+| [governor_lenh](../results/y_tuong/governor_lenh.md) | Reference Governor K4 (bài 102): co bước lệnh theo biên cánh lái (75 %) & nguồn (85 %) | **5 tốt / 1 xấu:** bỏ sạch bão hòa góc & tốc độ cánh liệng (**0 s**, 20/20), giảm thời gian rẽ 7,95 → 6,21 s (20/20), giảm góc cánh lái độ cao (3,68 → 3,55 s) và tốc độ ga (−0,72 s); đổi lại RMS độ cao +0,94 m | **Hiệu quả, cân bằng.** Giữ nguyên bộ lái & EMS mốc nhưng bỏ được bão hòa cánh liệng và làm mềm khi chạm biên |
+| [ga_loc_thong_thap](../results/y_tuong/ga_loc_thong_thap.md) | Lọc thông thấp bậc một (τ = 0,6 s, f_c ≈ 0,27 Hz) trên sai số tốc độ vào PI ga | **3 tốt / 4 xấu:** giảm mạnh thời gian ga ở giới hạn tốc độ (**138 → 38,8 s**, −72 %, 20/20), giảm dao động công suất (−97 W) và H₂ (−0,0026 g); đổi lại trễ pha làm ga bị nguồn cắt tăng (29,5 → 38,5 s), góc cánh lái độ cao +0,32 s, SOC −0,0019 | **Đánh đổi hai mặt.** Xác nhận lọc ga cắt triệt để bão hòa tốc độ ga do gió 1–3 Hz; nên ghép cùng EMS bù FC thay vì EMS tạm |
+| [leo_theo_cong_suat](../results/y_tuong/leo_theo_cong_suat.md) | Giới hạn tốc độ leo theo công suất bus khả dụng & điện áp siêu tụ | **3 tốt / 2 xấu:** giảm một nửa ga bị nguồn cắt (29,5 → 15,4 s), giảm góc cánh lái độ cao (3,68 → 2,51 s) và tốc độ ga (−4,8 s); đổi lại leo chậm hơn nên RMS độ cao theo lệnh gốc tăng 4,98 → 11,4 m | **Đánh đổi rõ.** Hữu ích khi bắt buộc dùng EMS yếu, nhưng kém hơn hẳn việc sửa EMS (đưa cắt ga về 0 s mà vẫn leo đúng tốc độ) |
+| [dieu_khien_tecs](../results/y_tuong/dieu_khien_tecs.md) | Điều khiển dọc TECS tổng năng lượng (Lambregts, bài 107), dùng đạo hàm lọc tốc độ khí `Va` | **5 tốt / 11 xấu trong gió:** không gió chạy tốt (dao động `q` 7,42 → 0,24 °/s, cắt ga 18,2 → 6,0 s), nhưng trong gió Dryden đạo hàm `V̇` từ `Va` khuếch đại nhiễu tần cao làm ga bão hòa 198/200 s, kích hoạt nhánh ưu tiên tốc độ và tụt độ cao nặng (RMS h = 339 m) | **Không hiệu quả (phát hiện quan trọng).** Cho thấy TECS bản giản lược lấy `V̇` từ tốc độ khí sụp đổ dưới gió Dryden tần cao; TECS thật (PX4/ArduPilot) phải ước lượng gia tốc quán tính từ IMU/EKF |
 
 ## Ý tưởng tiếp theo (chưa làm)
 
-- Kết hợp EMS bù FC + rẽ đều (hai ý tưởng hiệu quả, kiểm tác động cộng dồn).
-- Giới hạn tốc độ leo theo công suất khả dụng của nguồn (lập quỹ đạo độ cao theo nguồn); có ý nghĩa sau khi gộp lệnh dốc của PR #7.
-- Ga có lọc thông thấp hoặc vùng chết với nhiễu gió tần cao, để giảm thời gian ga ở giới hạn tốc độ mà không mất bám tốc độ.
-- Rẽ sớm theo dự đoán (Issue #1 mục 6, mô hình AI).
+- Ghép EMS mốc (`ems_ba_vong_p1` hoặc `ems_ac_quy_bu_fc`) + `ga_loc_thong_thap` + `re_cong_dan` để vừa triệt tiêu cắt ga nguồn, vừa giảm 72 % bão hòa tốc độ ga, vừa bỏ bão hòa cánh liệng.
+- TECS cải tiến dùng gia tốc dọc quán tính (không vi phân trực tiếp tốc độ khí `Va` nhiễu gió) để kiểm lại so với bộ mốc trong gió.
+- Mở rộng AI rẽ trước sang bộ điều khiển dọc–ngang kết hợp (chọn đồng thời cung bo `φ_eq` và tốc độ leo giới hạn theo nguồn, xem [AI_DU_DOAN.md](AI_DU_DOAN.md) mục 7–8).

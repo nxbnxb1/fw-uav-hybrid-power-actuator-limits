@@ -34,7 +34,7 @@ Cột "config": khóa đã có trong `config/aerosonde.toml` / `config/hybrid.to
 | Số cell | 10–12 Li-Po (≈ 37–44,4 V danh định) | trang hãng | bus 44,4 V = 12 cell (`aerosonde.toml [motor] V_max`) |
 | Điện trở, dòng không tải, Kv | 42 mΩ; 1,5 A (không ghi điện áp đo); 145 vòng/phút/V | trang hãng | `R_motor`, `i0`, `K_V` (BM, khớp) |
 | Bộ điều khiển hãng gợi ý | bảng "Best Practices": "99A" đến "125A" | trang hãng | — |
-| Nhiệt độ cuộn dây | hãng không cho | — | không |
+| Nhiệt độ cuộn dây / thân động cơ | hãng không cho → **SIÊU THAM SỐ [80; 120] °C**, danh định 100 °C | ước lượng nam châm NdFeB / cách điện | `gioi_han.toml` cảnh báo `T_mot` ≤ 100 °C (`sim/nhiet.py`, `R_th`, `C_th` là SIÊU THAM SỐ) |
 
 ### 2.2 Cánh quạt APC 20x10E
 
@@ -51,7 +51,7 @@ Cột "config": khóa đã có trong `config/aerosonde.toml` / `config/hybrid.to
 | Dòng liên tục | SPIN 99 opto pro: 90 A; SPIN 125 pro opto: 125 A (trang web hãng ghi SPIN 99 là 99 A, mâu thuẫn) → **SIÊU THAM SỐ [90, 125] A** | sổ tay SPIN pro, tr. PDF 19 (bảng tiếng Anh) | `gioi_han.toml` cảnh báo `i_m` > 90 A |
 | Điện áp vào | 12–50 V (bus 44,4 V nằm trong) | như trên | — |
 | Thời gian tăng tốc ("Acceleration") | động cơ outrunner lớn ("big reversed motors"): đặt **từ 2 s trở lên** | sổ tay SPIN pro, tr. PDF 26 (in 25) | `gioi_han.toml [ga]` |
-| Nhiệt độ | ESC tự ngắt khi vượt nhiệt độ đặt (không cho số) | tr. PDF 21, 24 | không |
+| Nhiệt độ | ESC tự ngắt khi vượt nhiệt độ đặt (không cho số) → **SIÊU THAM SỐ [70; 90] °C**, danh định 80 °C | tr. PDF 21, 24 | `gioi_han.toml` cảnh báo `T_esc` ≤ 80 °C (`sim/nhiet.py`, `1 − η_esc`, `R_th`, `C_th` là SIÊU THAM SỐ) |
 
 Ghi chú: dòng định mức ESC thường so với dòng pha động cơ; ở đây kiểm bằng `i_m` (dòng động cơ của mô hình BM), là phía an toàn.
 
@@ -79,8 +79,8 @@ Kết luận: tốc độ 200 °/s ở mô men định mức nằm trong khoản
 | Ngắt quá dòng | 42 A (tr. PDF 15); nhưng "> 30 A set by the controller" cho H-500 đến H-1000 (tr. PDF 32, in 29) | mâu thuẫn trong sổ tay | `gioi_han.toml`: > 35 A hỏng, > 30 A cảnh báo |
 | Ngắt thấp áp | 12 V (tr. PDF 15); trung bình mỗi cell < 0,5 V (tr. PDF 32) | sổ tay | `gioi_han.toml` kiểm `v_fc` ≥ 12 V |
 | Tốc độ tăng dòng | sổ tay **không cho** | — | `fuel_cell.didt_max` SIÊU THAM SỐ [3,5; 7] A/s (đã có) |
-| Nhiệt độ stack | vận hành 65 °C (tr. PDF 8, in 5); ngắt quá nhiệt 65 °C (tr. PDF 15) | sổ tay | không (mô hình không có nhiệt, MODEL.md 3.2) |
-| Nhiệt độ môi trường | 5–30 °C (tr. PDF 15); không khởi động được nếu > 45 °C (tr. PDF 32) | sổ tay | không |
+| Nhiệt độ stack | vận hành 65 °C (tr. PDF 8, in 5); ngắt quá nhiệt 65 °C (tr. PDF 15) | sổ tay | `gioi_han.toml` cảnh báo `T_fc` ≤ 65 °C (`sim/nhiet.py`; `R_th_fc` SIÊU THAM SỐ, `τ_fc ∈ [91; 191] s` Donateo 2026b) |
+| Nhiệt độ môi trường | 5–30 °C (tr. PDF 15); không khởi động được nếu > 45 °C (tr. PDF 32) | sổ tay | đầu vào `T_amb` của `sim/nhiet.py` (danh định 25 °C, đầu xấu 30 °C) |
 | Áp suất H2 vào | 0,55–0,65 bar (V1.3, tr. PDF 15); trang bán hàng fuelcellstore ghi 0,45–0,55 bar | sổ tay / web | không |
 | Khởi động | ≤ 30 s | tr. PDF 15 | không |
 | Ngắn mạch SCU | 100 ms mỗi 10 s | tr. PDF 27 (in 24) | không (MODEL.md 3.2) |
@@ -95,7 +95,7 @@ Kết luận: tốc độ 200 °/s ở mô men định mức nằm trong khoản
 | Dòng xả xung 10 s | 120 A | `gioi_han.toml` |
 | Dòng sạc | chuẩn 3 A (CCCV đến 3,6 V, 45 phút); nhanh 10 A (15 phút) | `battery.i_chg_max_C = 2.0` (= 4,6 A, từ bài 19, 21, 22; nằm giữa 3 A và 10 A) + `gioi_han.toml` ≥ −10 A |
 | Điện áp cắt xung | 3,8 V (sạc) đến 1,6 V (xả) | `gioi_han.toml` kiểm `v_b_cell` |
-| Nhiệt độ làm việc | −30 … +60 °C | không |
+| Nhiệt độ làm việc | −30 … +60 °C | `gioi_han.toml` cảnh báo `T_bat` ∈ [−30; +60] °C (`sim/nhiet.py`, `R_th`, `C_th` là SIÊU THAM SỐ) |
 | Khối lượng | 70 g | `mass.m_cell` (đã có) |
 
 ### 2.7 Siêu tụ Yunasko 7 F / 25 V
@@ -124,17 +124,18 @@ Không có datasheet; không đề xuất mẫu vì chưa đọc datasheet nào.
 
 - **Hiện tại:** 0,3 /s = tham số **phần mềm** PX4 `FW_THR_SLEW_MAX` (bài 43 Phụ lục K tr. in 226), không phải giới hạn vật lý.
 - **ESC:** sổ tay JETI SPIN pro (tr. PDF 26, in 25) khuyên đặt thời gian tăng tốc ≥ 2 s cho outrunner lớn, ví dụ trong sổ tay hiểu "từ 0 đến 100 %". AXI 5345 là outrunner lớn → tốc độ ga phía ESC ≤ **0,5 /s**. Đây vẫn là một cài đặt của ESC (khuyến nghị của hãng để bảo vệ), nhưng gắn với phần cứng.
-- **Động cơ – cánh quạt:** hằng số thời gian cơ cần mô men quán tính cánh quạt + rotor; datasheet AXI và APC đã đọc **không cho** → chưa tính được. Dòng động cơ bị chặn bởi 85 A/60 s (mục 2.1), đó là giới hạn biên độ, không phải tốc độ.
+- **Động cơ – cánh quạt (kiểm chứng định lượng ở [results/toc_do_ga.md](../results/toc_do_ga.md)):** tích phân phương trình quay $J_{\text{rot}}\,d\Omega/dt = Q_m - Q_p$ trên toàn khoảng **SIÊU THAM SỐ** $J_{\text{rot}} \in [10^{-4}; 3,5\times 10^{-3}]\text{ kg}\cdot\text{m}^2$ cho thấy ngay cả khi kẹp dòng động cơ tại giới hạn datasheet 85 A, tốc độ tăng ga cơ học tương đương đạt **2,1–55,7 /s** (nhanh hơn 4–100 lần khuyến nghị 0,5 /s của ESC) → **quán tính cơ không phải nút cổ chai**, mà **ESC là nút cổ chai phần cứng** bảo vệ đồng bộ và ngăn xung dòng > 220 A.
 - **Nguồn:** tốc độ tăng dòng FC ≤ 3,5–7 A/s (SIÊU THAM SỐ, mô hình đã có) nhưng ắc quy (2 × 70 A liên tục) và SC (50 A) cấp phần quá độ; giới hạn nguồn đã đi vào mô hình qua "ga bị cắt do nguồn" (biên độ công suất), không tạo thêm giới hạn tốc độ ga.
-- **Kết luận:** giới hạn tốc độ ga = **SIÊU THAM SỐ [0,3; 0,5] /s** (`gioi_han.toml [ga] throttle_slew_khoang`): 0,3 = cài đặt PX4 đã bay (bài 43); 0,5 = khuyến nghị ESC cho outrunner lớn. Giá trị chạy thử giữ 0,3 (không đổi kết quả cũ).
+- **Kết luận:** giới hạn tốc độ ga = **SIÊU THAM SỐ [0,3; 0,5] /s** (`gioi_han.toml [ga] throttle_slew_khoang`): 0,3 = cài đặt PX4 đã bay (bài 43); 0,5 = khuyến nghị ESC cho outrunner lớn. Quét độ nhạy vòng kín trên `[0,3; 1,0] /s` ([scripts/nhay_toc_do_ga.py](../scripts/nhay_toc_do_ga.py)) đạt **0/36 lần HỎNG** datasheet; giá trị danh định giữ 0,3 để bảo toàn đối chiếu kết quả cũ.
 
-## 4. Giới hạn chưa có trong mô hình
+## 4. Giới hạn đã mô hình hóa, kiểm tra tự động và phần còn mở
 
 | Giới hạn | Cách xử lý |
 |---|---|
 | Dòng động cơ / ESC | thêm **tùy chọn** cắt ga theo dòng: `HybridUAV(..., gioi_han_dong=True)` hoặc `[mo_hinh] gioi_han_dong_dong_co = true`; mặc định tắt |
-| Vòng quay cánh quạt, công suất động cơ, điện áp FC, dòng/điện áp cell, dòng SC, lượng H2 | chỉ **kiểm tra sau khi chạy** (`sim/kiem_gioi_han.py`) |
-| Nhiệt (động cơ, ESC, stack, cell), mô men servo, áp suất H2 | không mô hình hóa, không kiểm được; ghi ở đây để biết |
+| Vòng quay cánh quạt, công suất động cơ, điện áp FC, dòng/điện áp cell, dòng SC, lượng H2 | **kiểm tra tự động sau khi chạy** (`sim/kiem_gioi_han.py`), đã gắn vào **toàn bộ 17/17 script thí nghiệm vòng kín** (`run_check`, `T1`, `T2`, `T4`, `thu_gio`, `thu_gio_do`, `thu_gio_p2`, `thu_gio_tan_cao`, `so_sanh_y_tuong`, `kiem_nhiem_vu_chuan`, `nhay_toc_do_ga`, `kiem_tra_h500_eta`, `kiem_tra_nhiet_va_gioi_han`, `chan_doan_kp_theta`, `ai_sinh_du_lieu`, `ai_so_sanh`, `ai_chon_C_rieng`, `ai_v3_chay`) |
+| Nhiệt độ (stack H-500, cell A123, động cơ AXI, ESC) | **mô hình nhiệt tập trung bậc nhất** ở [sim/nhiet.py](../sim/nhiet.py) (`HybridUAV(..., mo_hinh_nhiet=True)` hoặc hậu kiểm `mo_phong_nhiet_tu_log(L)`), kiểm tra ở mức `canh_bao` trong `config/gioi_han.toml` (vì `R_th, C_th` là siêu tham số); kết quả 4 kịch bản ở [results/nhiet.md](../results/nhiet.md) |
+| Mô men bản lề servo, áp suất H2, nhiệt DC/DC và siêu tụ | chưa mô hình hóa (chưa có hệ số mô men bản lề và datasheet nhiệt DC/DC, Yunasko); ghi rõ để biết |
 
 ## 5. Nguồn mới cần thêm vào LITERATURE.md
 
@@ -164,4 +165,5 @@ Tạo bởi `python3 scripts/kiem_nhiem_vu_chuan.py` (đầy đủ ở [results/
 - **Không lần chạy nào vượt giới hạn mức "hỏng"**: dòng động cơ lớn nhất 32,4 A (< 85 A), vòng quay 659 rad/s ≈ 6290 vòng/phút (< 7500 của APC), công suất động cơ 1438 W (< 3870 W), dòng/điện áp cell A123, dòng SC (< 50 A), lượng H2 (1,7 g / 500 g) đều trong giới hạn. Giới hạn dòng động cơ tùy chọn (85 A) không bao giờ tác động ở nhiệm vụ này (kết quả trùng lần danh định).
 - **Cảnh báo 1 (cần trưởng nhóm quyết):** pin nhiên liệu chạy ở 35 A gần như suốt nhiệm vụ (≈ 176 s liên tục). Bảng thông số sổ tay H-500 cho định mức 35 A và ngắt ở 42 A, nhưng trang xử lý sự cố (V1.3 tr. PDF 32) ghi bộ điều khiển ngắt khi > 30 A. Nếu ngưỡng 30 A là đúng, H-500 sẽ ngắt tải trong nhiệm vụ chuẩn. Cùng với nhận xét "FC luôn gần tối đa" ở MODEL.md mục 5, đây là thêm một lý do xem lại cỡ pin nhiên liệu.
 - **Cảnh báo 2:** dòng SC vượt 10 A (dòng liên tục, bài 1) tổng ≈ 3 s, đoạn dài nhất ≈ 1,6 s, đỉnh 20–22 A: trong mức xung 50 A, nhưng độ dài xung cho phép không có nguồn.
-- Không kiểm được: nhiệt (động cơ, ESC, stack, cell), mô men servo (mục 4).
+- **Kiểm tra nhiệt độ (mô hình `sim/nhiet.py`, [results/nhiet.md](../results/nhiet.md)):** ở điều kiện danh định ($25\,^\circ\mathrm{C}$), cả 4 linh kiện đều dưới giới hạn ($T_{\text{fc},\max} = 56,4\,^\circ\mathrm{C} < 65\,^\circ\mathrm{C}$); nhưng ở đầu trên nhiệt độ môi trường ($30\,^\circ\mathrm{C}$) kèm tản nhiệt kém ($R_{\text{th,fc}} = 0,085\text{ K/W}$), stack H-500 vượt ngưỡng ngắt $65\,^\circ\mathrm{C}$ ngay tại $t = 102,7\text{ s}$ (đỉnh $72,6\,^\circ\mathrm{C}$) do phải chạy gần 35 A suốt chuyến bay. Động cơ, ESC và cell A123 còn biên nhiệt rất rộng.
+- Còn mở (chưa mô hình hóa): mô men bản lề servo, áp suất H2, nhiệt DC/DC và siêu tụ.

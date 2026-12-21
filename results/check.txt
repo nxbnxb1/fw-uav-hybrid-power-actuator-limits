@@ -1,10 +1,10 @@
 Trim (cân bằng) của BM Aerosonde + hệ nguồn: 20.72 kg (thêm 9.72 kg), quán tính x 1.44; bay bằng, V_bus = 44.4 V
 Va[m/s] alpha[độ] de[độ] dt[-] T[N] P_motor[W] i_motor[A] phần_dư
   20.0     12.88  -34.38  0.692  13.3       373      12.1 1.6e-01
-  22.0     10.47  -28.19  0.727  12.5       387      12.0 8.7e-15
+  22.0     10.47  -28.19  0.727  12.5       387      12.0 1.4e-15
   25.0      7.56  -20.15  0.801  13.2       465      13.1 5.5e-15
-  28.0      5.53  -14.52  0.882  14.6       577      14.7 1.8e-15
-  30.0      4.49  -11.66  0.939  15.9       671      16.1 4.2e-15
+  28.0      5.53  -14.52  0.882  14.6       577      14.7 8.8e-15
+  30.0      4.49  -11.66  0.939  15.9       671      16.1 4.7e-15
 
 Nhiệm vụ vòng kín (200 s), bộ mốc BM Ch. 6 với ω_n góc chúc ngóc = 9 rad/s
 cuối: h 200.4 m, Va 30.07 m/s, hướng bay 90.0 độ
@@ -18,3 +18,12 @@ công suất FC 431..484 W, |dI_fc/dt| lớn nhất 4.18 A/s
 công suất ắc quy -106..861 W, SOC 0.8000 -> 0.7192
 công suất SC -247..664 W, V_sc 25.0..45.0 V
 tải không đáp ứng được (SC ở giới hạn) 0.00 s, H2 đã dùng 1.71 g
+
+Kiểm tra giới hạn datasheet (sim/kiem_gioi_han.py)
+trạng thái: HỢP LỆ (không vượt giới hạn mức HỎNG)
+số vi phạm mức HỎNG: 0, số cảnh báo: 2
+| mức | đại lượng | xấu nhất | giới hạn | tổng thời gian vượt (s) | đoạn dài nhất (s) | bắt đầu (s) |
+|---|---|---|---|---|---|---|
+| cảnh báo | Dòng stack H-500 so với ngưỡng 30 A của bộ điều khiển (`i_fc`) | 35 A | ≤ 30 A | 177.26 | 175.46 | 0.00 |
+| cảnh báo | Dòng siêu tụ so với dòng liên tục 10 A (`i_sc`) | 21.47 A | ≤ 10 A | 1.36 | 1.36 | 100.40 |
+khóa thiếu bị bỏ qua: T_fc, T_bat, T_mot, T_esc

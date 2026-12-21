@@ -30,6 +30,7 @@ from scipy.stats import binomtest
 
 from sim.ai_du_doan import MoHinh, chon_phi, chon_phi_chi_phi, P_SAO, LUOI_PHI, C_CHINH
 from sim.gio import Gio
+from sim.kiem_gioi_han import kiem
 from sim.re_goc import chay_goc, chay_thang, tuong_doi, tend_goc, R_tu_phi
 from sim.so_sanh import ghep_cap
 from sim.tai_lap import dong_md
@@ -50,6 +51,7 @@ CHI_TIEU = {"khó do rẽ (0/1)": -1, "khó tuyệt đối (0/1)": -1,
             "chạm giới hạn cơ cấu chấp hành (s)": -1, "lệch đường bo lớn nhất (m)": -1, "lệch độ cao lớn nhất (m)": -1,
             "lệch ra ngoài góc lớn nhất (m)": -1, "cắt vào trong góc lớn nhất (m)": -1, "ga bị nguồn cắt (s)": -1}
 NHI_PHAN = ("khó do rẽ (0/1)", "khó tuyệt đối (0/1)")
+K_HONG_DS = "HỎNG datasheet (0/1)"
 
 
 def phi_hang_so(data, nhan):
@@ -69,14 +71,17 @@ def phi_hang_so(data, nhan):
     return float(LUOI_PHI[i]), float(ti_le[i])
 
 
-def ct(k, r):
-    return {"khó do rẽ (0/1)": float(r["kho_rel"]), "khó tuyệt đối (0/1)": float(k["kho"]),
-            "chạm giới hạn cơ cấu chấp hành do rẽ (s)": r["t_gh_rel"], "lệch đường bo do rẽ (m)": r["e_rel"],
-            "chênh độ cao do rẽ (m)": r["h_rel"],
-            "chạm giới hạn cơ cấu chấp hành (s)": k["t_gh_a"] + k["t_toc_a"] + k["t_gh_e"],
-            "lệch đường bo lớn nhất (m)": k["e_duong"], "lệch độ cao lớn nhất (m)": k["dh"],
-            "lệch ra ngoài góc lớn nhất (m)": k["lech_ngoai"], "cắt vào trong góc lớn nhất (m)": k["cat_trong"],
-            "ga bị nguồn cắt (s)": k["t_ga_cat"]}
+def ct(k, r, vp=None):
+    out = {"khó do rẽ (0/1)": float(r["kho_rel"]), "khó tuyệt đối (0/1)": float(k["kho"]),
+           "chạm giới hạn cơ cấu chấp hành do rẽ (s)": r["t_gh_rel"], "lệch đường bo do rẽ (m)": r["e_rel"],
+           "chênh độ cao do rẽ (m)": r["h_rel"],
+           "chạm giới hạn cơ cấu chấp hành (s)": k["t_gh_a"] + k["t_toc_a"] + k["t_gh_e"],
+           "lệch đường bo lớn nhất (m)": k["e_duong"], "lệch độ cao lớn nhất (m)": k["dh"],
+           "lệch ra ngoài góc lớn nhất (m)": k["lech_ngoai"], "cắt vào trong góc lớn nhất (m)": k["cat_trong"],
+           "ga bị nguồn cắt (s)": k["t_ga_cat"]}
+    if vp is not None:
+        out[K_HONG_DS] = float(bool(vp.hong))
+    return out
 
 
 def _kich_ban(viec):
@@ -91,7 +96,8 @@ def _kich_ban(viec):
     cache = {}
     for phi in set(phi_cach.values()):
         k = chay_goc(V, dchi, 0.0 if phi is None else R_tu_phi(V, phi), muc, seed, trai, L1=L1, Tend=Tend)
-        cache[phi] = (ct(k, tuong_doi(k, thang)), k["vet"])
+        vp = kiem(k["log"])
+        cache[phi] = (ct(k, tuong_doi(k, thang), vp), k["vet"])
     return {c: cache[phi] for c, phi in phi_cach.items()}
 
 
@@ -149,6 +155,28 @@ def main():
           "| Chỉ tiêu | " + " | ".join(CACH) + " |", "|---|" + "---|" * len(CACH)]
     for k in CHI_TIEU:
         md.append(f"| {k} | " + " | ".join(f"{np.mean([r[k] for r in bang[c]]):.3g}" for c in CACH) + " |")
+    md.append("| HỎNG datasheet (số kịch bản) | " + " | ".join(
+        f"{int(sum(bool(r[K_HONG_DS]) for r in bang[c]))}/{n}" for c in CACH) + " |")
+    dem_hong_ds = {c: int(sum(bool(r[K_HONG_DS]) for r in bang[c])) for c in tat_ca}
+    tong_hong_ds = sum(dem_hong_ds.values())
+    tong_lan_ds = len(tat_ca) * n
+    md += ["", "## Kiểm tra giới hạn datasheet (`sim/kiem_gioi_han.py`)", "",
+           "Kiểm tra tự động giới hạn datasheet cho từng lần bay qua góc (`chay_goc`); nếu một cách HỎNG vượt giới "
+           "hạn datasheet ở kịch bản nào thì cặp đó được đánh dấu `hop_le=False` và loại khỏi kiểm định ghép cặp "
+           "`ghep_cap`.", "",
+           "| Cách | HỎNG datasheet / tổng kịch bản | Trạng thái |", "|---|---|---|"]
+    for c in tat_ca:
+        h = dem_hong_ds[c]
+        tt = f"đạt (0/{n})" if h == 0 else f"**HỎNG ({h}/{n}) — loại cặp khỏi thống kê**"
+        md.append(f"| {c} | {h}/{n} | {tt} |")
+    md.append("")
+    if tong_hong_ds == 0:
+        md.append(f"Tổng số lần HỎNG vượt giới hạn datasheet trên {n} kịch bản: **0/{n}** ở mọi cách "
+                  f"(tổng **0/{tong_lan_ds}** lần chạy qua {len(tat_ca)} cách).")
+    else:
+        md.append(f"**CẢNH BÁO — KHÔNG DÙNG LẦN HỎNG NHƯ KẾT QUẢ HỢP LỆ:** phát hiện tổng "
+                  f"**{tong_hong_ds}/{tong_lan_ds}** lần chạy HỎNG vượt giới hạn datasheet; mọi cặp chứa lần HỎNG "
+                  "đã bị đánh dấu `hop_le=False` và loại khỏi `ghep_cap`.")
     md += ["", "## Theo mức gió", "", "| Gió | Chỉ tiêu | " + " | ".join(CACH) + " |", "|---|---|" + "---|" * len(CACH)]
     for ten_g, s in (("không", khong_gio), ("vừa (BM, MIL)", ~khong_gio)):
         for k, f in (("số kịch bản khó do rẽ", lambda v: f"{int(np.sum(v))}/{len(v)}"),
@@ -159,17 +187,23 @@ def main():
             md.append(f"| {ten_g} | {k} | " + " | ".join(f(np.array([r[cot] for r in bang[c]])[s]) for c in CACH) + " |")
 
     def so(doi, moi, ghi_chu=""):
-        hang = ghep_cap(bang[doi], bang[moi], [True] * n, huong=CHI_TIEU)
+        hop_le = [not (bool(bang[doi][i][K_HONG_DS]) or bool(bang[moi][i][K_HONG_DS])) for i in range(n)]
+        hang = ghep_cap(bang[doi], bang[moi], hop_le, huong=CHI_TIEU)
+        n_hl = sum(hop_le)
+        idx_hl = [i for i, h in enumerate(hop_le) if h]
         out = ["", f"## {moi} so với {doi} (ghép cặp, {moi} − {doi}){ghi_chu}", ""]
+        if n_hl < n:
+            out.append(f"- **CẢNH BÁO:** chỉ {n_hl}/{n} cặp hợp lệ (đã loại {n - n_hl} cặp có lần HỎNG vượt giới hạn datasheet).")
         for k in NHI_PHAN:
-            a = np.array([r[k] for r in bang[doi]]); b = np.array([r[k] for r in bang[moi]])
+            a = np.array([bang[doi][i][k] for i in idx_hl]); b = np.array([bang[moi][i][k] for i in idx_hl])
             t, x, p = _kiem_dinh_nhi_phan(a, b)
-            out.append(f"- {k[:-6]}: {doi} {int(a.sum())}/{n}, {moi} {int(b.sum())}/{n}; {moi} bỏ được ở {t} kịch bản, "
+            out.append(f"- {k[:-6]}: {doi} {int(a.sum())}/{n_hl}, {moi} {int(b.sum())}/{n_hl}; {moi} bỏ được ở {t} kịch bản, "
                        f"gây mới ở {x} (kiểm định dấu chính xác p = {p:.3g}).")
         out += ["", "| Chỉ tiêu | trung vị chênh lệch [nhỏ nhất – lớn nhất] | tốt hơn / xấu hơn / bằng | p (Holm) | Kết luận |",
                 "|---|---|---|---|---|"]
         out += [f"| {r['chi_tieu']} | {r['d_tv']:.3g} [{r['d_min']:.3g} – {r['d_max']:.3g}] | {r['tot']} / {r['xau']} / "
-                f"{r['bang']} | {r['p_holm']:.2g} | {r['ket_luan']} |" for r in hang if r["chi_tieu"] not in NHI_PHAN]
+                f"{r['bang']} | {r['p_holm']:.2g} | {r['ket_luan']} |"
+                for r in hang if r["chi_tieu"] in CHI_TIEU and r["chi_tieu"] not in NHI_PHAN]
         return out
 
     md += so("gap", "ai", " — vòng 1") + so("hang_so", "ai", " — vòng 1, ablation chính")

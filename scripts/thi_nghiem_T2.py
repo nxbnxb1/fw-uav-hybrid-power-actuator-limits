@@ -47,6 +47,7 @@ from sim.model import HybridUAV
 from sim.kich_ban import chay, chi_tieu
 from sim.gio import MUC as MUC_GIO, Gio
 from sim.trim import trim
+from sim.kiem_gioi_han import kiem
 
 VA0, H0, T_LENH, T_RE = 25.0, 100.0, 10.0, 30.0     # trạng thái đầu, lúc đổi lệnh, thời gian lệnh rẽ đều
 DT, WN_TH, TEND = 0.01, 9.0, 150.0
@@ -85,6 +86,8 @@ K_SUT = "sụt độ cao dưới mức ban đầu 100 m (m)"
 K_VMIN = "Va nhỏ nhất sau lệnh (m/s)"
 K_RSAT = "r_sat sau lệnh, mọi kênh (%)"
 K_MKS = "mất kiểm soát (s)"
+K_HONG_DS = "HỎNG datasheet (số mục)"
+K_CB_DS = "cảnh báo datasheet (số mục)"
 BBGH = "[bỏ giới hạn] "
 
 
@@ -150,7 +153,8 @@ def doi_vuot(L, P):
 
 
 def mot_lan(viec):
-    """Một lần mô phỏng. viec = (truc, lieu, muc, seed, kieu, tend); kieu = "day_du" hoặc "bo_gioi_han"."""
+    """Một lần mô phỏng. viec = (truc, lieu, muc, seed, kieu, tend); kieu = "day_du" hoặc "bo_gioi_han".
+    Đồng thời chạy kiểm tra giới hạn datasheet (sim.kiem_gioi_han.kiem) và lưu số mục HỎNG/cảnh báo vào chi_tieu."""
     truc, lieu, muc, seed, kieu, tend = viec
     warnings.simplefilter("ignore")
     P_that = HybridUAV(dt=DT).P
@@ -161,9 +165,14 @@ def mot_lan(viec):
     L, info = chay(m, lenh=lh, Tend=tend, Va0=VA0, h0=H0, gio=g, wn_th=WN_TH)
     ct = chi_tieu(L, info, doan_on_dinh=(tend - 20.0, tend))
     ct.update(chi_tieu_them(L, lh))
+    vp = kiem(L)
+    ct[K_HONG_DS] = len(vp.hong)
+    ct[K_CB_DS] = len(vp.canh_bao)
+    hong_datasheet = bool(vp.hong)
     if kieu == "bo_gioi_han":
         ct.update(doi_vuot(L, P_that))
-    return dict(truc=truc, lieu=lieu, muc=muc, seed=seed, kieu=kieu, chi_tieu=ct)
+    return dict(truc=truc, lieu=lieu, muc=muc, seed=seed, kieu=kieu,
+                hong_datasheet=hong_datasheet, chi_tieu=ct)
 
 
 def v_trim_nho_nhat():
@@ -216,6 +225,7 @@ def so(x, nd=2):
 
 def o_bang(vals, nd=2):
     """Trung vị [nhỏ nhất – lớn nhất] khi có nhiều seed (như scripts/thu_gio.py)."""
+    vals = [v for v in vals if v is not None]
     if not vals:
         return "–"
     if any(isinstance(v, str) for v in vals):
@@ -313,6 +323,49 @@ def ket_qua_chinh(D):
     return dong
 
 
+def _la_hong_ds(r):
+    """True nếu lần chạy r vượt giới hạn datasheet mức HỎNG."""
+    if "hong_datasheet" in r:
+        return bool(r["hong_datasheet"])
+    return bool(r["chi_tieu"].get(K_HONG_DS, 0))
+
+
+def tong_ket_datasheet(lc):
+    """Mục tổng kết kiểm tra giới hạn datasheet ở mô hình đầy đủ (tương thích ngược với JSON cũ)."""
+    dd = [r for r in lc if r["kieu"] == "day_du"]
+    da_kiem = [r for r in dd if "hong_datasheet" in r or K_HONG_DS in r["chi_tieu"]]
+    if not da_kiem:
+        return ["", "## Kiểm tra giới hạn datasheet (mô hình đầy đủ)", "",
+                f"Dữ liệu `.json` chưa có trường kiểm tra giới hạn datasheet (`hong_datasheet` / `{K_HONG_DS}`) "
+                "vì được tạo trước khi gắn `sim/kiem_gioi_han.py`. Chạy lại mô phỏng để ghi kiểm tra datasheet "
+                "cho từng lần chạy."]
+    hong = [r for r in da_kiem if _la_hong_ds(r)]
+    cb = [r for r in da_kiem if (r["chi_tieu"].get(K_CB_DS) or 0) > 0]
+    out = ["", "## Kiểm tra giới hạn datasheet (mô hình đầy đủ)", "",
+           f"- Kiểm tra tự động bằng `sim/kiem_gioi_han.py` (bảng giới hạn: `config/gioi_han.toml`, `docs/GIOI_HAN.md`): "
+           f"đã kiểm **{len(da_kiem)}/{len(dd)}** lần chạy mô hình đầy đủ.",
+           f"- Số lần **HỎNG** vượt giới hạn datasheet: **{len(hong)}/{len(da_kiem)}**.",
+           f"- Số lần có **cảnh báo** datasheet: **{len(cb)}/{len(da_kiem)}**."]
+    if len(da_kiem) < len(dd):
+        out.append(f"- Ghi chú: còn {len(dd) - len(da_kiem)} lần chạy cũ (gộp qua `--tiep`) chưa có trường kiểm tra datasheet.")
+    if hong:
+        out += ["",
+                f"**CẢNH BÁO — KHÔNG DÙNG NHƯ KẾT QUẢ HỢP LỆ:** có **{len(hong)}/{len(da_kiem)}** lần chạy ở mô hình "
+                "đầy đủ vượt giới hạn datasheet mức HỎNG (`sim/kiem_gioi_han.py`). Theo quy ước của đề tài "
+                "(`docs/GIOI_HAN.md`), các lần chạy này **không được dùng như kết quả hợp lệ**:",
+                "",
+                "| Trục | Liều | Mức gió | Seed | HỎNG datasheet (số mục) | Cảnh báo datasheet (số mục) |",
+                "|---|---|---|---|---|---|"]
+        for r in hong:
+            out.append(f"| {TRUC[r['truc']]['ten']} | {r['lieu']:g} {TRUC[r['truc']]['dv']} | "
+                       f"{TEN_MUC.get(r['muc'], r['muc'])} | {r['seed']} | "
+                       f"{r['chi_tieu'].get(K_HONG_DS, '–')} | {r['chi_tieu'].get(K_CB_DS, '–')} |")
+    else:
+        out.append(f"- Kết luận: **không có lần chạy nào HỎNG vượt giới hạn datasheet (0/{len(da_kiem)})** ở mô hình "
+                   "đầy đủ; mọi lần chạy đều hợp lệ về giới hạn linh kiện.")
+    return out
+
+
 # ------------------------------------------------------------------------------------------------- báo cáo
 def bao_cao(D, ra):
     lc, meta = D["lan_chay"], D["meta"]
@@ -348,6 +401,7 @@ def bao_cao(D, ra):
            + LY_DO_KHOANG[t].replace("{V_TRIM}", vt) for t in truc_ds]
     md += ["", "## Kết quả chính (câu do script viết từ số liệu)", ""]
     md += [f"- {d}" for d in ket_qua_chinh(D)]
+    md += tong_ket_datasheet(lc)
     md += ["", "## Giới hạn của bản nháp", "",
            f"- Mỗi mức gió chỉ {len(meta['seeds'])} chuỗi gió (seed {', '.join(map(str, meta['seeds']))}): kết quả có "
            "gió là một lần thử, chưa có khoảng tin cậy. Chạy nhiều seed bằng `--seeds`.",
@@ -400,10 +454,9 @@ def bao_cao(D, ra):
            + (" / dưới gió" if meta.get("bo_gioi_han_co_gio") else "") + "; nhiều seed thì trung vị [nhỏ nhất – lớn nhất].", ""]
     for truc in truc_ds:
         T, lieus = TRUC[truc], meta["lieu"][truc]
-        mau = next(r for r in lc if r["truc"] == truc and r["kieu"] == "day_du")["chi_tieu"]
-        keys = list(mau.keys())
-        keys_bb = [k for k in next(r for r in lc if r["truc"] == truc and r["kieu"] == "bo_gioi_han")["chi_tieu"]
-                   if k.startswith(BBGH)]
+        keys = list(dict.fromkeys(k for r in lc if r["truc"] == truc and r["kieu"] == "day_du" for k in r["chi_tieu"]))
+        keys_bb = list(dict.fromkeys(k for r in lc if r["truc"] == truc and r["kieu"] == "bo_gioi_han"
+                                     for k in r["chi_tieu"] if k.startswith(BBGH)))
         md += [f"### {T['ten']} [{T['dv']}]", "",
                "| Chỉ tiêu | " + " | ".join(f"{x:g} {T['dv']}" for x in lieus) + " |", "|---" * (len(lieus) + 1) + "|"]
         muc_bb = ["khong"] + ([m for m in muc_ds if m != "khong"] if meta.get("bo_gioi_han_co_gio") else [])

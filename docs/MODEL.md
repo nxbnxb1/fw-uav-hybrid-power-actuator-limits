@@ -55,19 +55,19 @@ Khối lượng = 11 kg của BM + khối lượng hệ nguồn (config `[mass]`
 Mô men quán tính = BM × k_J, **siêu tham số** k_J ∈ [1; 1,88]: 1 = mọi khối lượng thêm đặt đúng trọng tâm; 1,88 = khối lượng thêm phân bố giống khung (quán tính tỉ lệ khối lượng). Chạy thử dùng 1,44. Trọng tâm giữ như BM (giả thiết).
 Giả thiết: 11 kg của BM chưa gồm hệ nguồn nào (BM không ghi phân bổ khối lượng). Ion Tiger (16 kg) có 38 % khối lượng là hệ nguồn; ở đây là 47 %.
 
-Trim ở 20,72 kg (`results/check.txt`; công suất ở bus gồm 20 W thiết bị điện tử và hiệu suất bộ biến đổi 0,95):
+Trim ở 20,72 kg (`results/check.txt`; kiểm chứng quy chiếu công suất ở [results/kiem_tra_h500_eta.md](../results/kiem_tra_h500_eta.md), gồm 20 W thiết bị điện tử và hiệu suất DC/DC η = 0,95):
 
-| V_a [m/s] | góc tấn [độ] | cánh lái độ cao [độ] | ga | động cơ [W] | cần ở bus [W] |
-|---|---|---|---|---|---|
-| 20 | — | — | — | — | không trim được: cánh lái độ cao cần −34°, vượt giới hạn |
-| 22 | 10,5 | −28,2 | 0,73 | 387 | 429 |
-| 25 | 7,6 | −20,2 | 0,80 | 465 | 511 |
-| 28 | 5,5 | −14,5 | 0,88 | 577 | 628 |
-| 30 | 4,5 | −11,7 | 0,94 | 671 | 727 |
+| V_a [m/s] | góc tấn [độ] | cánh lái độ cao [độ] | ga | động cơ [W] | tải bus [W] | FC cần [W] |
+|---|---|---|---|---|---|---|
+| 20 | — | — | — | — | — | không trim được: cánh lái độ cao cần −35,6° (`sim/trim.py` dừng ở cận −34,4°), vượt ±27,5° |
+| 22 | 10,5 | −28,2 | 0,73 | 387 | 407 | 429 |
+| 25 | 7,6 | −20,2 | 0,80 | 465 | 485 | 511 |
+| 28 | 5,5 | −14,5 | 0,88 | 577 | 597 | 628 |
+| 30 | 4,5 | −11,7 | 0,94 | 671 | 691 | 727 |
 
-Hệ quả:
-- Một stack H-500 cấp tối đa khoảng 484 W thực (35 A, trừ 4 % phụ trợ), tức khoảng 460 W ở bus: **chỉ đủ bay bằng quanh 22–23 m/s**; nhanh hơn hoặc leo thì ắc quy phải bù.
-- **Dải bay bằng dùng được rất hẹp: khoảng 22,3–23,3 m/s** (với giá trị danh định: góc lệch 27,5°, phụ trợ 4 %). Dưới 22,3 m/s cánh lái độ cao cần quá 27,5° để trim; trên 23,3 m/s pin nhiên liệu không cấp đủ, ắc quy phải bù. Nhóm quyết định giữ nguyên cấu hình này (2026-12-12). `HybridUAV.reset` cảnh báo khi trim vượt giới hạn.
+Hệ quả (đã sửa lỗi tính trùng hiệu suất η hai lần của bản trước, kiểm chứng trong [results/kiem_tra_h500_eta.md](../results/kiem_tra_h500_eta.md)):
+- Một stack H-500 cấp tối đa khoảng 484,5 W thực ở đầu ra FC (35 A, trừ 4 % phụ trợ), tương ứng 460,3 W phía bus DC: **đủ bay bằng tới 24,2 m/s** (23,8–24,5 m/s theo khoảng phụ trợ 6–2 %); nhanh hơn hoặc leo thì ắc quy phải bù.
+- **Dải bay bằng chỉ bằng FC ở trọng tâm BM hẹp: 22,2–24,2 m/s** (với giá trị danh định: góc lệch 27,5°, phụ trợ 4 %). Dưới 22,2 m/s cánh lái độ cao cần quá 27,5° để trim; trên 24,2 m/s pin nhiên liệu không cấp đủ, ắc quy phải bù. Nhóm quyết định giữ nguyên cấu hình này (2026-12-12). `HybridUAV.reset` cảnh báo khi trim vượt giới hạn.
 - Ở khối lượng này cánh lái độ cao gần hết hành trình ngay khi bay bằng (−20° ở 25 m/s, −28° ở 22 m/s, giới hạn ±27,5°): khung Aerosonde với trọng tâm của BM không còn đủ dư lượng điều khiển dọc.
 
 ### 2.5 Giới hạn cơ cấu chấp hành
@@ -81,12 +81,12 @@ Hệ quả:
 Chủ động hoàn toàn: FC qua DC/DC một chiều, ắc quy và SC qua DC/DC hai chiều, bus ổn áp. Chọn vì (bài 11) cấu hình này tách rời từng nguồn và cho phép bộ quản lý năng lượng đặt công suất từng nguồn; bài 13 dùng nó khi bay thật. Bộ biến đổi của SC giữ cân bằng bus. Code: [sim/powertrain.py](../sim/powertrain.py).
 
 ### 3.2 Pin nhiên liệu
-Một stack Horizon H-500 (24 cell, hút khí trời, 500 W định mức ở 14,4 V / 35 A; stack 2,52 kg, bộ điều khiển 0,40 kg), qua một bộ biến đổi. Cỡ 500 W theo UAV bay lâu Ion Tiger của NRL (16 kg, một stack khoảng 550 W, bay 26 h; slide NRL 2019 ghi máy bay chạy hết công suất hơn 20 % thời gian bay và ắc quy không bù đủ). Bay bằng 25 m/s cần khoảng 423 W ở bus. Code: [sim/fuel_cell.py](../sim/fuel_cell.py).
+Một stack Horizon H-500 (24 cell, hút khí trời, 500 W định mức ở 14,4 V / 35 A; stack 2,52 kg, bộ điều khiển 0,40 kg), qua một bộ biến đổi. Cỡ 500 W theo UAV bay lâu Ion Tiger của NRL (16 kg, một stack khoảng 550 W, bay 26 h; slide NRL 2019 ghi máy bay chạy hết công suất hơn 20 % thời gian bay và ắc quy không bù đủ). Ở 20,72 kg, bay bằng 25 m/s cần 485 W trên bus (511 W ở đầu ra FC; ở 11 kg gốc của BM là 402 W trên bus / 423 W ở đầu ra FC). Code: [sim/fuel_cell.py](../sim/fuel_cell.py).
 - **Đường tĩnh:** V = V0 − B ln I − R I − m e^{nI} (dạng của bài 43 Eq. 4.1). Sổ tay H-500 chỉ có đồ thị (tr.29), nên nhóm số hóa đồ thị vector ([scripts/so_hoa_h500.py](../scripts/so_hoa_h500.py), dữ liệu [data/h500_iv.csv](../data/h500_iv.csv)) và khớp: V0 21,508 V, B 0,90716 V, R 0, m 0,13112 V, n 0,096665 1/A; sai số RMS 0,10 V, lớn nhất 0,19 V trên 1–40 A. Kiểm tra chéo: V·I lệch đồ thị P-I tối đa 2,4 %; lưu lượng H2 theo Faraday ở 35 A (6,39 L/min) khớp sổ tay (6,5 L/min). R = 0 vì số hạng mũ hấp thụ phần dốc ohm: các tham số chỉ là đường cong thực nghiệm. Đã cân nhắc và không dùng: bộ tham số Amphlett cho "Horizon 500 W" của Processes 2021 (36 cell, 52 cm², chỉ tới 430 W, điện áp hở mạch 29,4 V so với 22,8 V của sổ tay — một stack khác); 4 × FLY-150 của bài 43 (ghép 4 stack là giả thiết, không có hệ thật).
 - **Vì sao không dùng mô hình Amphlett (bài 39–41):** hệ số của nó khớp trên stack Ballard nén khí (3 atm; p_O2 0,6–3,1 atm). Stack UAV hút khí trời ở khoảng 1 atm, ngoài vùng đó, và chưa có hệ số Amphlett cho loại stack này. Trạng thái động duy nhất của bài 41 là nhiệt độ stack (hằng số thời gian vài chục phút): không có hằng số thời gian điện hóa, không có giới hạn tốc độ tải.
 - **Định hình dòng:** giới hạn 1–35 A (định mức, sổ tay tr.15; ngắt quá dòng 42 A). Giới hạn tốc độ tăng dòng: **siêu tham số** [3,5; 7] A/s, tức [0,1; 0,2] × dòng định mức mỗi giây, quy đổi từ bài 44 (4 A/s cho stack ~0,5 kW) và bài 37 (±40 A/s cho hệ 0–200 A); không nguồn nào đo cho stack này; chạy thử dùng giữa khoảng 5,25 A/s. Trễ 1 s (bài 12). Giới hạn tốc độ tăng dòng tránh thiếu khí phản ứng (bài 12, 44).
 - **Phụ trợ:** **siêu tham số** [2; 6] % công suất stack (quạt của stack hút khí trời 1 kW, Donateo et al. 2026); chạy thử dùng 4 %.
-- **Không mô hình hóa:** quá độ nhiệt (90–190 s, Donateo 2026; đường tĩnh lấy ở nhiệt độ vận hành), xung ngắn mạch SCU 100 ms mỗi 10 s và xả khí định kỳ (ảnh hưởng trung bình đã nằm trong đường cong của hãng).
+- **Quá độ nhiệt tùy chọn:** mô hình điện hóa vẫn dùng đường tĩnh ở nhiệt độ vận hành, còn quá độ nhiệt bậc nhất của stack H-500 (`τ_fc ∈ [91, 191] s`, Donateo 2026b), động cơ AXI, ESC và cell A123 đã được cài dưới dạng mô-đun tùy chọn ở [sim/nhiet.py](../sim/nhiet.py) (xem [results/nhiet.md](../results/nhiet.md)). Xung ngắn mạch SCU 100 ms mỗi 10 s và xả khí định kỳ vẫn chưa mô hình hóa riêng (ảnh hưởng trung bình đã nằm trong đường cong của hãng).
 - **Suy giảm tuổi thọ:** các hệ số của bài 46 (mỗi cell: khởi động – dừng 13,79 µV/chu kỳ, thay đổi tải 0,4185 µV/chu kỳ, chạy không tải 8,662 µV/h, công suất cao 10,00 µV/h, k = 1,72) đã có trong config nhưng chưa dùng: chúng đo trên stack xe buýt 10 kW, và bài không định nghĩa chu kỳ thay đổi tải theo biên độ hay tốc độ.
 
 ### 3.3 Ắc quy (chuẩn)

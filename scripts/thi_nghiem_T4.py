@@ -39,6 +39,7 @@ MO_TA_B = ["thời gian nguồn không cấp đủ tải (s)", "|lệnh de| lớ
 
 
 def doc_csv(path):
+    """Đọc tệp CSV kết quả thô (tương thích ngược với CSV cũ chưa có các cột kiểm tra datasheet)."""
     rows = []
     with open(path, encoding="utf-8") as f:
         for r in csv.DictReader(f):
@@ -46,8 +47,10 @@ def doc_csv(path):
             for k, v in r.items():
                 if k in ("cau_hinh", "muc_gio"):
                     row[k] = v
-                elif k == "hong":
+                elif k in ("hong", "hong_datasheet"):
                     row[k] = v == "True"
+                elif k in ("so_hong_datasheet", "so_canh_bao_datasheet"):
+                    row[k] = int(float(v)) if v not in ("", "nan") else 0
                 else:
                     row[k] = float(v) if v not in ("", "nan") else np.nan
             row["i"], row["seed_gio"], row["seed_sobol"] = int(row["i"]), int(row["seed_gio"]), int(row["seed_sobol"])
@@ -128,17 +131,25 @@ if __name__ == "__main__":
     n = len(idx)
     col = lambda R, k, sel=None: np.array([R[i][k] for i in idx], float)[slice(None) if sel is None else sel]
     hong_a, hong_b = col(RA, "hong").astype(bool), col(RB, "hong").astype(bool)
+    co_kiem_ds = all("hong_datasheet" in RA[i] for i in idx)
+    hong_ds_a = np.array([bool(RA[i].get("hong_datasheet", False)) for i in idx], bool)
+    hong_ds_b = np.array([bool(RB[i].get("hong_datasheet", False)) for i in idx], bool)
+    so_cb_ds_a = np.array([int(RA[i].get("so_canh_bao_datasheet", 0)) for i in idx], int)
+    hop_le_ds = ~hong_ds_a
+    n_hong_ds_a, n_hong_ds_b = int(hong_ds_a.sum()), int(hong_ds_b.sum())
+    n_hop_le_ds = int(hop_le_ds.sum())
     t_chay = np.array([r["thời gian chạy (s)"] for r in rows], float)
 
     # Chẩn đoán bộ mốc (chỉ tính trim): ωn có lớn hơn √a_θ2 không (kp_θ đúng dấu)
     CD = {i: chan_doan_bo_moc({k: RA[i][k] for k, _, _ in bien}, a.wn_th) for i in idx}
     hop_le = np.array([CD[i]["hop_le"] for i in idx])
+    hop_le_bm = hop_le & hop_le_ds
     # a_θ2 tỉ lệ 1/Jy = 1/(k_J·Jy_BM) nên ngưỡng k_J để ωn > √a_θ2 là a_θ2(k_J = 1)/ωn²
     kJ_nguong = chan_doan_bo_moc({"mass.k_J": 1.0}, a.wn_th)["can_a_th2"] ** 2 / a.wn_th ** 2
     kJ_lo, kJ_hi = next((lo, hi) for k, lo, hi in bien if k == "mass.k_J")
     K_DD = "dao động độ cao đỉnh-đỉnh, đoạn ổn định (m)"
     tv = lambda R, sel: float(np.nanmedian(col(R, K_DD, sel))) if sel.any() else np.nan
-    i_min = min((i for j, i in enumerate(idx) if hop_le[j]), key=lambda i: CD[i]["K_th_DC"], default=None)
+    i_min = min((i for j, i in enumerate(idx) if hop_le_bm[j]), key=lambda i: CD[i]["K_th_DC"], default=None)
 
     def so_sanh(sel):
         return {k: so_sanh_ghep_cap(col(RA, k, sel), col(RB, k, sel), True, hong_a[sel], hong_b[sel], B=a.B, seed=7)
@@ -160,9 +171,10 @@ if __name__ == "__main__":
         p = PW[CHI_TIEU_CHINH]
         return mu2(max(v for v in (p["n_than_trong"], p["n_iqm"], 2) if v is not None))
 
-    tat_ca = np.ones(n, bool)
-    KQ, KQ_hl = so_sanh(tat_ca), (so_sanh(hop_le) if hop_le.sum() >= 4 else None)
-    PW, PW_hl = power(KQ), (power(KQ_hl) if KQ_hl else None)
+    KQ = so_sanh(hop_le_ds) if n_hop_le_ds > 0 else None
+    KQ_hl = so_sanh(hop_le_bm) if hop_le_bm.sum() >= 4 else None
+    PW = power(KQ) if KQ else None
+    PW_hl = power(KQ_hl) if KQ_hl else None
 
     def bang_so_sanh(KQ):
         out = ["| Chỉ tiêu | IQM A | IQM B | Phân vị A | Phân vị B | TB d = A − B | IQM d | P(A tốt hơn B) |",
@@ -218,6 +230,21 @@ if __name__ == "__main__":
           f"{a.seed_gio0} + i; tổng {len(rows)} lần chạy. Sobol' vì có 6 biến ([116]: mặc định an toàn khi từ 4 biến).",
           "", "| Siêu tham số (khóa override) | Khoảng | Nguồn của khoảng |", "|---|---|---|"]
     md += [f"| `{k}` | [{lo:g}; {hi:g}] | {NGUON_KHOANG.get(k, '–')} |" for k, lo, hi in bien]
+    if co_kiem_ds:
+        dong_ds = (f"Kiểm tra giới hạn datasheet (`sim/kiem_gioi_han.py`): HỎNG datasheet A {n_hong_ds_a}/{n} "
+                   f"(B đối chứng không có thật: {n_hong_ds_b}/{n}); mẫu có cảnh báo datasheet ở A: "
+                   f"{int((so_cb_ds_a > 0).sum())}/{n}.")
+        if n_hong_ds_a:
+            dong_ds += (f" **CẢNH BÁO:** {n_hong_ds_a}/{n} cặp có cấu hình A vượt giới hạn datasheet mức HỎNG "
+                        f"đã bị loại khỏi các bảng thống kê hợp lệ (còn {n_hop_le_ds}/{n} cặp hợp lệ về datasheet; "
+                        "không dùng lần HỎNG như kết quả hợp lệ).")
+        else:
+            dong_ds += f" Không có lần HỎNG vượt giới hạn datasheet ở cấu hình A (0/{n}); toàn bộ {n} cặp hợp lệ."
+    else:
+        dong_ds = ("Kiểm tra giới hạn datasheet (`sim/kiem_gioi_han.py`): tệp CSV đầu vào chưa có cột "
+                   "`hong_datasheet` (dữ liệu cũ); coi mọi mẫu hợp lệ về datasheet khi tính lại từ CSV cũ.")
+    ghi_chu_b1 = (f"đã loại {n_hong_ds_a} cặp HỎNG datasheet ở A, còn {n_hop_le_ds}/{n} cặp hợp lệ"
+                  if n_hong_ds_a else "mọi mẫu")
     md += ["",
            "- Trễ servo bị làm tròn về bội của dt trong sim/actuators.py, nên trễ hiệu dụng chỉ nhận các giá trị "
            "0,03; 0,04; …; 0,07 s.",
@@ -229,35 +256,41 @@ if __name__ == "__main__":
            "## Kết quả chạy thử", "",
            f"Số lần mất kiểm soát (|θ| > 80°): A {int(hong_a.sum())}/{n}, B {int(hong_b.sum())}/{n}. "
            f"Thời gian một lần chạy: trung vị {np.median(t_chay):.1f} s (máy 2 lõi dùng chung, chạy với nice).", "",
+           dong_ds, "",
            "### Phát hiện: bộ mốc ωn cố định sai dấu ở đầu dưới khoảng k_J", "",
            f"{int((~hop_le).sum())}/{n} mẫu có ωn = {a.wn_th:g} ≤ √a_θ2 tại trim 25 m/s, tức kp_θ = (ωn² − a_θ2)/a_θ3 "
            "sai dấu (docs/PHUONG_AN_DIEU_KHIEN.md, quyết định 1: cận dưới √a2 để kp đúng dấu). a_θ2 tỉ lệ với 1/Jy và Jy "
            f"nhân với k_J, nên với ωn = {a.wn_th:g} cố định thiết kế sai dấu khi k_J < {kJ_nguong:.3f}, tức "
            f"{100 * (kJ_nguong - kJ_lo) / (kJ_hi - kJ_lo):.0f} % khoảng k_J [{kJ_lo:g}; {kJ_hi:g}]. Trung vị dao động độ "
-           f"cao đỉnh-đỉnh (đoạn ổn định, bỏ lần mất kiểm soát): mẫu sai dấu A {f3(tv(RA, ~hop_le))} m, B "
-           f"{f3(tv(RB, ~hop_le))} m; mẫu đúng dấu A {f3(tv(RA, hop_le))} m, B {f3(tv(RB, hop_le))} m. Ở các mẫu sai "
+           f"cao đỉnh-đỉnh (đoạn ổn định, bỏ lần mất kiểm soát và HỎNG datasheet ở A): mẫu sai dấu A "
+           f"{f3(tv(RA, ~hop_le & hop_le_ds))} m, B {f3(tv(RB, ~hop_le & hop_le_ds))} m; mẫu đúng dấu A "
+           f"{f3(tv(RA, hop_le_bm))} m, B {f3(tv(RB, hop_le_bm))} m. Ở các mẫu sai "
            "dấu, chênh lệch A − B lẫn lỗi thiết kế bộ mốc với hại của giới hạn. Gần ranh giới K_θDC = kp_θ·a_θ3/ωn² → 0, "
            "mà hệ số vòng độ cao tỉ lệ 1/K_θDC (sim/autopilot.py, BM Eq. 6.12–6.13), nên điều kiện ωn > √a_θ2 là cần "
            "nhưng có thể chưa đủ" + (f": mẫu đúng dấu có K_θDC nhỏ nhất (mẫu {i_min}, K_θDC = {CD[i_min]['K_th_DC']:.3f}) "
                                      f"có dao động độ cao đỉnh-đỉnh A {f3(RA[i_min][K_DD])} m / B {f3(RB[i_min][K_DD])} m"
-                                     if i_min is not None else "") + ". Bảng 1 dùng mọi mẫu; Bảng 1b chỉ dùng "
-           "các mẫu có ωn > √a_θ2. **Bảng 1b là chẩn đoán đặt ra sau khi xem dữ liệu, không phải phép thử đã định "
-           "trước.**", "",
-           "Bảng 1. So sánh ghép cặp, mọi mẫu. Ô ghi ước lượng [CI 95 %]; phân vị ghi P25 / P50 / P75.", ""]
-    md += bang_so_sanh(KQ)
+                                     if i_min is not None else "") + ". Bảng 1 dùng mọi mẫu hợp lệ về datasheet ở A; "
+           "Bảng 1b chỉ dùng các mẫu hợp lệ về datasheet có ωn > √a_θ2. **Bảng 1b là chẩn đoán đặt ra sau khi xem dữ liệu, "
+           "không phải phép thử đã định trước.**", "",
+           f"Bảng 1. So sánh ghép cặp ({ghi_chu_b1}). Ô ghi ước lượng [CI 95 %]; phân vị ghi P25 / P50 / P75.", ""]
+    if KQ:
+        md += bang_so_sanh(KQ)
+    else:
+        md.append("Không có cặp hợp lệ nào sau khi loại các cặp HỎNG datasheet ở cấu hình A.")
     if KQ_hl:
-        md += ["", f"Bảng 1b. Như Bảng 1, chỉ các mẫu có ωn > √a_θ2 ({int(hop_le.sum())} mẫu; chẩn đoán).", ""]
+        md += ["", f"Bảng 1b. Như Bảng 1, chỉ các mẫu hợp lệ về datasheet có ωn > √a_θ2 ({int(hop_le_bm.sum())} mẫu; chẩn đoán).", ""]
         md += bang_so_sanh(KQ_hl)
-    md += ["", "Bảng 2. Mô tả riêng từng cấu hình, mọi mẫu (IQM; phân vị P25 / P50 / P75). r_sat theo [115] Eq. 62; "
+    md += ["", f"Bảng 2. Mô tả riêng từng cấu hình ({ghi_chu_b1}; IQM; phân vị P25 / P50 / P75). r_sat theo [115] Eq. 62; "
            "nhóm tách riêng cánh lái (góc, tốc độ cánh lái độ cao và liệng) với mọi kênh (thêm tốc độ ga, nguồn cắt ga). "
            "Ở B các giới hạn đã bỏ nên r_sat = 0 theo cách dựng.", "", "| Cấu hình | Chỉ tiêu | IQM | Phân vị |",
            "|---|---|---|---|"]
     for ten, R, ks in ((TEN_A, RA, MO_TA_A), (TEN_B, RB, MO_TA_B)):
         for k in ks:
-            v = col(R, k)
+            v = col(R, k, hop_le_ds)
             md.append(f"| {ten} | {esc(k)} | {f3(float(iqm(v)))} | {' / '.join(f3(x) for x in phan_vi(v))} |")
     md += ["", "Đọc nhanh (câu do script tạo từ số liệu):"]
-    md += doc_nhanh(KQ, "mọi mẫu")
+    if KQ:
+        md += doc_nhanh(KQ, ghi_chu_b1)
     if KQ_hl:
         md += doc_nhanh(KQ_hl, "mẫu có ωn > √a_θ2")
     md += [f"- Với n = {n} và CI bootstrap xấp xỉ, các con số trên chỉ cho biết khung chạy đúng và cỡ của hiệu ứng, "
@@ -272,18 +305,21 @@ if __name__ == "__main__":
            "lực 0,8 (xấp xỉ chuẩn); \"> 10⁵\" khi chênh lệch thí điểm gần 0.", "",
            "| Tập mẫu | Chỉ tiêu | SD(d) | SD cận trên 80 % | h | n chuẩn | n thận trọng | n theo IQM | n phát hiện |",
            "|---|---|---|---|---|---|---|---|---|"]
-    md += bang_power(PW, "mọi mẫu")
+    if PW:
+        md += bang_power(PW, ghi_chu_b1)
     if PW_hl:
         md += bang_power(PW_hl, "ωn > √a_θ2")
-    n_dx = de_xuat(PW)
-    dx = [f"**Đề xuất cho chỉ tiêu chính** ({CHI_TIEU_CHINH}; lấy giá trị lớn hơn của \"n thận trọng\" và \"n theo "
-          "IQM\", làm tròn lên lũy thừa của 2 cho dãy Sobol'):",
-          f"- giữ nguyên thiết lập (mọi mẫu): n = {n_dx} mẫu, {2 * n_dx} lần chạy, khoảng "
-          f"{2 * n_dx * np.median(t_chay) / 3600:.1f} giờ máy với một tiến trình ở tốc độ của lần chạy thử;"]
-    if PW_hl:
-        n_hl = de_xuat(PW_hl)
-        dx.append(f"- nếu sửa bộ mốc để ωn > √a_θ2 trên cả khoảng k_J (ước lượng từ {int(hop_le.sum())} mẫu hợp lệ): "
-                  f"n = {n_hl} mẫu, {2 * n_hl} lần chạy, khoảng {2 * n_hl * np.median(t_chay) / 3600:.1f} giờ máy.")
+    dx = []
+    if PW:
+        n_dx = de_xuat(PW)
+        dx = [f"**Đề xuất cho chỉ tiêu chính** ({CHI_TIEU_CHINH}; lấy giá trị lớn hơn của \"n thận trọng\" và \"n theo "
+              "IQM\", làm tròn lên lũy thừa của 2 cho dãy Sobol'):",
+              f"- giữ nguyên thiết lập ({ghi_chu_b1}): n = {n_dx} mẫu, {2 * n_dx} lần chạy, khoảng "
+              f"{2 * n_dx * np.median(t_chay) / 3600:.1f} giờ máy với một tiến trình ở tốc độ của lần chạy thử;"]
+        if PW_hl:
+            n_hl = de_xuat(PW_hl)
+            dx.append(f"- nếu sửa bộ mốc để ωn > √a_θ2 trên cả khoảng k_J (ước lượng từ {int(hop_le_bm.sum())} mẫu hợp lệ): "
+                      f"n = {n_hl} mẫu, {2 * n_hl} lần chạy, khoảng {2 * n_hl * np.median(t_chay) / 3600:.1f} giờ máy.")
     md += [""] + dx + ["- Các chỉ tiêu khác cần số lần khác (bảng trên); nhóm chốt chỉ tiêu, h và bộ mốc trước khi chạy lớn.",
                        "",
                        "## Giới hạn của bản nháp", "",
@@ -299,23 +335,28 @@ if __name__ == "__main__":
                        "cánh lái chạm giới hạn lẫn do nguồn cắt ga; muốn tách thì thêm cấu hình (ví dụ chỉ bỏ giới hạn nguồn).",
                        "- r_sat chỉ gồm các kênh có trong log của sim/kich_ban.py (chưa có cánh lái hướng).",
                        "- Lần mất kiểm soát: loại khỏi chênh lệch d (chỉ tiêu tính trên log bị cắt), tính là kém nhất "
-                       "trong P(A tốt hơn B).", "",
+                       "trong P(A tốt hơn B). Lần có `hong_datasheet = True` ở cấu hình A: loại cặp khỏi mọi bảng thống "
+                       "kê hợp lệ và báo riêng.", "",
                        "## Phụ lục: từng mẫu", "",
                        "Cột \"ωn > √a_θ2\": thiết kế vòng góc chúc ngóc của bộ mốc đúng dấu; K_θDC = 1 − a_θ2/ωn² (âm "
-                       "khi sai dấu). \"hỏng t\": thời điểm mất kiểm soát (|θ| > 80°).", "",
+                       "khi sai dấu). \"hỏng t\": thời điểm mất kiểm soát (|θ| > 80°). \"HỎNG datasheet (A)\": số mục "
+                       "vượt giới hạn datasheet mức HỎNG của cấu hình A (`–` nếu đọc từ CSV cũ chưa có cột này).", "",
                        "| i | seed gió | " + " | ".join(f"`{k.split('.', 1)[1]}`" for k, _, _ in bien) +
                        f" | trễ hiệu dụng (s) | √a_θ2 (rad/s) | K_θDC | ωn > √a_θ2 | {CHI_TIEU_CHINH}: A | B | d | "
-                       "dao động độ cao đỉnh-đỉnh A / B (m) | hỏng t (s) |",
-                       "|---" * (len(bien) + 11) + "|"]
+                       "dao động độ cao đỉnh-đỉnh A / B (m) | hỏng t (s) | HỎNG datasheet (A) |",
+                       "|---" * (len(bien) + 12) + "|"]
     for j, i in enumerate(idx):
         x, y = RA[i][CHI_TIEU_CHINH], RB[i][CHI_TIEU_CHINH]
         k_dd = K_DD
         hong = "; ".join(f"{t} {R[i]['t_hong']:.1f}" for t, R in (("A", RA), ("B", RB)) if R[i]["hong"]) or "–"
+        hong_ds = ("–" if not co_kiem_ds else
+                   (f"**HỎNG ({RA[i].get('so_hong_datasheet', 1)})**" if RA[i]["hong_datasheet"] else "0"))
         md.append(f"| {i} | {RA[i]['seed_gio']} | " + " | ".join(f3(RA[i][k]) for k, _, _ in bien) +
                   f" | {RA[i]['tre_hieu_dung']:.2f} | {CD[i]['can_a_th2']:.2f} | {CD[i]['K_th_DC']:.3f} | "
                   f"{'có' if hop_le[j] else '**không**'} | "
-                  f"{f3(x)} | {f3(y)} | {f3(x - y)} | {f3(RA[i][k_dd])} / {f3(RB[i][k_dd])} | {hong} |")
+                  f"{f3(x)} | {f3(y)} | {f3(x - y)} | {f3(RA[i][k_dd])} / {f3(RB[i][k_dd])} | {hong} | {hong_ds} |")
     md += ["", f"![T4]({os.path.basename(a.ra)}.png)", ""]
+    os.makedirs(os.path.dirname(a.ra) or ".", exist_ok=True)
     open(a.ra + ".md", "w", encoding="utf-8").write("\n".join(md))
     print("\n".join(md))
 
@@ -334,6 +375,9 @@ if __name__ == "__main__":
     if (hong_a | hong_b).any():
         m_ = hong_a | hong_b
         ax[0].scatter(xb[m_], xa[m_], s=150, facecolors="none", edgecolors=CHU, linewidths=1.0, label="có lần mất kiểm soát")
+    if hong_ds_a.any():
+        ax[0].scatter(xb[hong_ds_a], xa[hong_ds_a], s=180, marker="s", facecolors="none", edgecolors="#cc0000",
+                      linewidths=1.4, label=f"HỎNG datasheet ở A ({n_hong_ds_a})")
     lo_, hi_ = min(xa.min(), xb.min()), max(xa.max(), xb.max())
     ax[0].plot([lo_, hi_], [lo_, hi_], color=XAM, lw=0.8, ls="--")
     ax[0].text(0.03, 0.97, "trên đường chéo: A kém hơn B", transform=ax[0].transAxes, fontsize=8, va="top", color=CHU)
@@ -344,21 +388,23 @@ if __name__ == "__main__":
     ax[0].legend(fontsize=7, loc="lower right")
     rng = np.random.default_rng(0)
     for j, k in enumerate(CHI_TIEU_SO_SANH):
-        r, A_ = KQ[k], ax[j + 1]
-        d, hl = r["d"], hop_le[r["cap_dung"]]
-        jit = rng.uniform(-0.15, 0.15, len(d))
-        A_.scatter(jit[hl], d[hl], s=22, color=XANH, edgecolors="white", linewidths=0.8)
-        A_.scatter(jit[~hl], d[~hl], s=26, color=CAM, marker="X", edgecolors="white", linewidths=0.6)
-        for x0, rr, ten in ((0.45, r, "mọi mẫu"), (0.75, KQ_hl[k] if KQ_hl else None, "ωn > √a_θ2")):
-            if rr is None:
-                continue
-            e, l, h = rr["iqm_d"]
-            A_.errorbar([x0], [e], yerr=[[e - l], [h - e]], fmt="o", color=CHU, ms=6, capsize=4, lw=1.5,
-                        mfc=CHU if ten == "mọi mẫu" else "white")
+        A_ = ax[j + 1]
+        if KQ:
+            r = KQ[k]
+            d, hl = r["d"], hop_le[hop_le_ds][r["cap_dung"]]
+            jit = rng.uniform(-0.15, 0.15, len(d))
+            A_.scatter(jit[hl], d[hl], s=22, color=XANH, edgecolors="white", linewidths=0.8)
+            A_.scatter(jit[~hl], d[~hl], s=26, color=CAM, marker="X", edgecolors="white", linewidths=0.6)
+            for x0, rr, ten in ((0.45, r, "mọi mẫu"), (0.75, KQ_hl[k] if KQ_hl else None, "ωn > √a_θ2")):
+                if rr is None:
+                    continue
+                e, l, h = rr["iqm_d"]
+                A_.errorbar([x0], [e], yerr=[[e - l], [h - e]], fmt="o", color=CHU, ms=6, capsize=4, lw=1.5,
+                            mfc=CHU if ten == "mọi mẫu" else "white")
         A_.axhline(0, color=XAM, lw=0.8)
         A_.set_xlim(-0.4, 1.0)
         A_.set_xticks([0, 0.45, 0.75])
-        A_.set_xticklabels(["từng cặp", "IQM, CI 95 %\nmọi mẫu", "IQM, CI 95 %\nωn > √a_θ2"], fontsize=7)
+        A_.set_xticklabels(["từng cặp", "IQM, CI 95 %\nhợp lệ", "IQM, CI 95 %\nωn > √a_θ2"], fontsize=7)
         A_.set_title(k, fontsize=9)
         A_.set_ylabel("d = A − B", fontsize=8)
     fig.suptitle(f"T4 (BẢN NHÁP, chạy thử n = {n}): chênh lệch ghép cặp \"{TEN_A}\" − \"{TEN_B}\"; "

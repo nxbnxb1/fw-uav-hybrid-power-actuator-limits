@@ -1,6 +1,8 @@
 # Thử gió: nhiệm vụ chuẩn, mô hình đầy đủ, bộ mốc BM ωn = 9 (tạo bởi scripts/thu_gio.py)
 
-Mỗi mức có gió chạy 5 chuỗi gió (seed 1–5); ô ghi trung vị [nhỏ nhất – lớn nhất]. Bộ lọc Dryden dùng V = 25 m/s; mức MIL tính tại h = 100 m.
+Mỗi mức có gió chạy 5 chuỗi gió (seed 1–5); ô ghi trung vị [nhỏ nhất – lớn nhất] trên các lần chạy hợp lệ. Bộ lọc Dryden dùng V = 25 m/s; mức MIL tính tại h = 100 m.
+
+Quy tắc kiểm giới hạn datasheet (`sim/kiem_gioi_han.py`, `config/gioi_han.toml`): lần chạy có ít nhất một vi phạm mức `hong` bị đánh dấu **HỎNG** (`hong_gh = True`) và **bị loại khỏi thống kê** (trung vị, nhỏ nhất, lớn nhất) của các chỉ tiêu hợp lệ; nếu mọi lần chạy ở một mức đều HỎNG thì ô ghi `—`. Vi phạm mức `canh_bao` không làm hỏng lần chạy và được ghi kèm ở hàng "cảnh báo datasheet (trung vị)".
 
 | Mức | σu, σv, σw (m/s) | Lu, Lv, Lw (m) |
 |---|---|---|
@@ -12,6 +14,8 @@ Mỗi mức có gió chạy 5 chuỗi gió (seed 1–5); ô ghi trung vị [nh�
 | Chỉ tiêu | không gió | BM nhẹ | BM vừa | MIL nhẹ | MIL vừa |
 |---|---|---|---|---|---|
 | mất kiểm soát (s) | - | - | - | - | - |
+| HỎNG vượt giới hạn datasheet | 0 | 0 | 0 | 0 | 0 |
+| cảnh báo datasheet (trung vị) | 2 | 2 | 2 | 2 | 2 |
 | RMS sai số độ cao (m) | 26.75 | 26.97 [24.82–30.85] | 29.56 [24.16–36.10] | 27.34 [24.73–32.06] | 32.27 [22.48–36.41] |
 | RMS sai số tốc độ (m/s) | 0.99 | 1.15 [1.08–1.29] | 1.63 [1.58–1.77] | 1.15 [1.12–1.25] | 1.71 [1.64–1.72] |
 | dao động độ cao đỉnh-đỉnh, đoạn ổn định (m) | 1.91 | 2.80 [2.44–3.86] | 6.08 [5.35–6.18] | 2.93 [2.20–4.13] | 5.72 [5.23–6.63] |
