@@ -219,6 +219,7 @@ Bổ sung ngày 15/12/2026 (từ đợt đọc về gió; xem [GIO.md](GIO.md)):
 | 148 | Tài liệu mô tả tháp đo NREL NWTC M5/M2 | nrel.gov (máy nhóm không phân giải được tên miền) | ứng viên bộ dữ liệu gió cao tần |
 | 149 | A. T. Y. Gong, luận án ĐH Sydney 2018 (bài 43), Mục 6.2 | hdl:2123/18912 (kho trả 403 cho truy cập tự động; nhóm có bản gốc bài 43) | bộ sinh gió giật trong HWIL |
 | 150 | Bài 45, AIAA 2018 | 10.2514/6.2018-5017 | mô hình gió giật trong HWIL |
+| 172 | Lee, điều khiển LQG có bay thật (tên đầy đủ kiểm khi tải) | 10.1017/S0001924000005340 | bằng chứng bay thật cho LQR/LQI kênh dọc |
 
 Truy cập mở nhưng máy chủ chặn truy cập tự động (thành viên mở bằng trình duyệt rồi đặt vào thư mục chung là được): I. Queinnec và cộng sự, "Anti-windup algorithms for pilot-induced-oscillation alleviation", Aerospace Lab 13 (2017), doi:10.12762/2017.AL13-07; D. H. Klyde, luận án TU Delft 2022 về PIO và giới hạn tốc độ mặt lái, doi:10.4233/uuid:5c7e535b-0110-488a-b9d5-073ee3c39059; E. Ljudén, luận văn KTH 2020, urn:nbn:se:kth:diva-276461; RCC 326-16 *UAV Mishap Taxonomy*, DTIC AD1002959; bài Sci. Rep. 2022 về suy giảm PEMFC theo bậc tải, doi:10.1038/s41598-022-25037-0.
 
@@ -313,3 +314,16 @@ Nguồn mới cho bảng giới hạn vật lý của linh kiện trong [GIOI_HA
 | 163 | Amanda Hodgson, Natalie Kelly, David Peel, "Unmanned Aerial Vehicles (UAVs) for Surveying Marine Fauna: A Dugong Case Study", PLoS ONE 8(11) (2013) e79556, doi:10.1371/journal.pone.0079556 | Căn cứ đường bay khảo sát P1: 10 dải × 1,8 km, cách 72 m, gió 3,1–13,4 m/s. Không có thứ tự dải, bán kính rẽ. |
 | 164 | Mehmet Iscan, Batuhan Temiz, "Autopilot-Preserving Residual Q-Learning with HJB-Inspired Finite-Action Risk Filtering for Fixed-Wing UAV Command Supervision", arXiv:2606.01397v1 (2026), bản thảo | Gần nhất về học cách chỉnh lệnh cho UAV cánh bằng; chọn 1 trong 7 hành động, không nhìn đoạn đường sắp tới, không có nguồn. Bằng chứng yếu. |
 | 165 | Huan Nguyen, Sondre Holm Fyhn, Paolo De Petris, Kostas Alexis (NTNU), "Motion Primitives-based Navigation Planning using Deep Collision Prediction (ORACLE)", arXiv:2201.03254v3 (2022) | Nguồn của ý "đoán rồi chọn"; quadrotor tránh vật cản. Độ chính xác cao vẫn va chạm 10/20 lần ở môi trường khó. |
+
+## 15. Nguồn về giữ độ cao và tốc độ (166–171, đã đọc toàn văn)
+
+Đọc ngày 22/12/2026. Dùng cho [GIU_DO_CAO.md](GIU_DO_CAO.md). Phần bù khi rẽ trong mã PX4, ArduPilot: [tom_tat/104_105_bu_re.md](tom_tat/104_105_bu_re.md).
+
+| Số | Tài liệu | Phần dùng và ghi chú |
+|---|---|---|
+| 166 | Peter Bauer, "A Modified Total Energy Control Scheme for Unmanned Aircraft", J. Intelligent & Robotic Systems 109 (2023) 66, doi:10.1007/s10846-023-01998-w | So PI, TECS, TECSMOD bằng bay thật; vòng góc chúc ngóc PD: lệnh 30°, thật 12°. |
+| 167 | Eric Schaar (DLR), "Comparing Incremental Nonlinear Dynamic Inversion and Total Energy Control for Morphing Wing UAVs", báo cáo DLR-IB-FT-BS-2024-83 (2024), đồ án, không bình duyệt | INDI so với TECS trên mô hình tuyến tính. Bằng chứng yếu. |
+| 168 | J.-M. Kai, T. Hamel, C. Samson, "A unified approach to fixed-wing aircraft path following guidance and control", Automatica 108 (2019) 108491, doi:10.1016/j.automatica.2019.07.004; nhóm đọc bản arXiv:1803.05184v2 | Bù khi rẽ có sẵn trong luật; công thức chặn góc tấn (Eq. 43), không báo kết quả. |
+| 169 | Zimao Sheng, Hong'an Yang, Shuxiang Yang, Zirui Yu, "Robust Longitudinal-lateral Look-ahead Pursuit Path-Following Control: Fast Finite-Time Stability Guarantee", arXiv:2505.16407v2 (2025), bản thảo; chưa đọc bản tạp chí | Nối tầng bám hệ số tải; lệnh chứa 1/cos φ. |
+| 170 | Jon Mullen, Sean C. C. Bailey, Jesse B. Hoagg, "Filtered dynamic inversion for altitude control of fixed-wing unmanned air vehicles", Aerospace Science and Technology 54 (2016) 241–252, doi:10.1016/j.ast.2016.04.013 | Bay thật: chỉ thay vòng góc chúc ngóc, sai số độ cao (m²) giảm khoảng 3 lần khi k = 30. |
+| 171 | Andrew G. P. Sarmento và cộng sự, "Optimization of Longitudinal Control of an Agricultural UAV Using LQR-PID Control", ICAS 2020, bài 1187 | LQR kênh dọc, chỉ mô phỏng, UAV 60 kg. Bằng chứng yếu. |
