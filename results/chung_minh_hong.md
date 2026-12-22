@@ -1,147 +1,140 @@
-# Chứng minh Luận điểm A: bộ điều khiển thông thường gặp điều kiện khó thì HỎNG
+# Chứng minh Luận điểm A (có đối chứng bỏ giới hạn linh kiện trên bộ A 16,65 kg)
 
-Tạo bởi `scripts/chung_minh_hong.py` (chạy tự động trong GitHub Actions qua `scripts/ci.py`; Issue #1 bổ sung mục 2). Mọi số liệu đều chạy trực tiếp trên mô hình 6 bậc tự do + nguồn lai bảo thủ mới (21,80 kg theo H-500 V1.3, `C_Dδe·|δe|` theo BM Eq. 4.7, giới hạn dòng H-500 mặc định 30 A; xem [docs/LUA_CHON.md](../docs/LUA_CHON.md) mục L).
+Tạo bởi `scripts/chung_minh_hong.py` (chạy tự động trong GitHub Actions qua `scripts/ci.py`; cập nhật 22/12/2026 theo nhận xét Issue #1 `#7940828900`).
 
-## 1. Ba bộ điều khiển thông thường đối chứng và 5 tiêu chí HỎNG định nghĩa trước
+## 1. Thiết kế thí nghiệm và quy tắc đối chứng
 
-- **BM (`sim/bo_dieu_khien_chuan.BoLaiBM`):** bộ mốc sách giáo khoa Beard & McLain Ch. 6 (`ωn = 9 rad/s`, vòng tách kênh có chống bão hòa tích phân, dẫn đường bám đường thẳng BM Ch. 10).
-- **PX4 (`sim/bo_dieu_khien_chuan.BoLaiPX4`):** bộ điều khiển kiểu PX4 gồm TECS tổng năng lượng (Lambregts [107], PX4 [104], ước lượng tốc độ khí lọc mượt tránh khuếch đại nhiễu tần cao) + dẫn đường ngang phi tuyến L1 (`T_L1 = 17 s`, `ζ = 0,75`) + lập lịch hệ số vòng trong `(25/V)²`.
-- **MPC không ràng buộc (`sim/bo_dieu_khien_chuan.BoLaiMPCKhongRangBuoc`):** MPC tuyến tính chân trời hữu hạn (`N_p = 40` bước × 0,05 s = 2,0 s) giải đúng bằng đệ quy Riccati ngược quanh điểm trim 25 m/s, **không** xét giới hạn góc/tốc độ/trễ cánh lái và **không** xét giới hạn công suất nguồn.
-- Cả 3 bộ dùng chung bộ quản lý năng lượng mặc định `FrequencySplitEMS` của bộ mốc để cô lập vai trò của điều khiển không biết giới hạn.
+- **Máy bay và EMS:** dùng **bộ A `16,65 kg`** (`tao_uav("A", khung=11.0)`, IE-SOAR 800 W + `CascadeEMS` bài 44) cho trục 1–5; riêng trục 6 (nguồn sát trần) dùng **bộ B `16,67 kg`** (Aerostak 500 W) bay dài `100 s` + SOC đầu thấp để bộc lộ rõ giới hạn nguồn.
+- **Ba bộ điều khiển thông thường có bù khi rẽ (`sim/bo_dieu_khien_chuan.py`):**
+  1. `BM`: BM Ch. 6 (`ωn = 9 rad/s`) kế thừa `sim/giu_do_cao.DocBMRe` (có bù tốc độ ngóc và lực nâng khi rẽ `q_r, Δα, Δδe`), dẫn đường đường thẳng + cung tròn BM Ch. 10.
+  2. `PX4`: TECS tổng năng lượng (có lọc mượt `Va`, bù lực cản nghiêng `RLL2THR` vào ga và bù rẽ `DocBMRe` ở vòng trong) + dẫn đường L1 [156] + lập lịch `(25/V)²`.
+  3. `MPC_khong_rb`: MPC tuyến tính chân trời hữu hạn (`N_p = 40` × 0,05 s = 2,0 s) có bù khi rẽ, **không** xét giới hạn cánh lái/trễ/nguồn.
+- **Đường bay rẽ gắt:** đường chữ Z trơn C¹ gồm 2 cung tròn 90° ngược chiều có bán kính hữu hạn `R ∈ [50; 200] m` (`DuongCungZ`), không dùng góc nhọn `R = 0`.
+- **5 tiêu chí HỎNG định nghĩa trước (không loại ca hỏng khỏi thống kê):** (1) mất kiểm soát `|φ| > 75°` / `h ≤ 0` / `|θ| > 80°`; (2) ngoài bao bay `α` ngoài F1 quá `0.5 s` / `α > 20°` / `Va < V_stall`; (3) lệch độ cao `|h − h_c| > 30 m` hoặc lệch đường ngang `> 50 m`; (4) thiếu công suất bus `short > 1e−3 W` quá `0.05 s` hoặc chạm đáy `SOC ≤ 0.302` kèm cắt ga `> 10 s`; (5) vượt giới hạn datasheet mức `hong` (`sim/kiem_gioi_han.py`).
+- **Quy tắc đối chứng bắt buộc (`scripts/doi_chung_gioi_han.py`):** mọi ca HỎNG ở bản đủ giới hạn đều được bay lại trên **đúng chuỗi gió đó** nhưng **bỏ hết giới hạn linh kiện** (`δ_max = 80°`, `r_max = 5000 °/s`, `delay_servo = 0 s`, `throttle_slew = 100 /s`, `throttle_max = 2,0`, `gioi_han_nguon = False`, `SOC₀ = 0,80`). Chỉ ca nào **bỏ giới hạn mà hết hỏng** mới được tính là **HỎNG do giới hạn linh kiện**.
 
-Một lần chạy bị đánh dấu **HỎNG** nếu vi phạm ít nhất một trong **5 tiêu chí định nghĩa trước**:
-1. **Mất kiểm soát (`mat_kiem_soat`):** `|θ| > 80°` (dừng sớm), chạm mặt đất `h ≤ 0 m`, hoặc lật quá `|φ| > 75°`.
-2. **Ra ngoài bao bay / thất tốc (`ngoai_bao_bay`):** góc tấn `α` ngoài bao bay F1 (`−5…16°`, bài 37) tổng quá `0.5 s`, hoặc đỉnh `α > 20°`, hoặc tốc độ khí tụt dưới tốc độ thất tốc lý thuyết $V_\mathrm{stall} = \sqrt{2mg/(\rho S C_L(16^\circ))}$ (`18.47 m/s` ở 21,80 kg, tăng theo $\sqrt{m}$ khi tăng khối lượng).
-3. **Lệch quỹ đạo quá ngưỡng (`lech_duong`):** sai số độ cao cực đại `|h − h_c| > 30 m` (**SIÊU THAM SỐ `[20; 50] m`**), hoặc lệch đường ngang `e_duong > 50 m` (**SIÊU THAM SỐ `[30; 80] m`**) trên trục rẽ chữ Z.
-4. **Nguồn không cấp đủ tải (`thieu_nguon`):** công suất thiếu trên bus `short > 1e−3 W` quá `0.05 s`, hoặc cạn ắc quy chạm đáy `SOC ≤ 0.302` kèm ga bị nguồn cắt `> 10 s`.
-5. **Vượt giới hạn datasheet (`vuot_datasheet`):** có ít nhất 1 vi phạm mức `hong` theo `sim/kiem_gioi_han.py` (`config/gioi_han.toml`).
+## 2. Tổng hợp ngưỡng HỎNG và tỉ lệ đối chứng xác nhận do giới hạn
 
-## 2. Tổng hợp ngưỡng HỎNG của 3 bộ điều khiển trên 6 trục điều kiện khó
+Mỗi ô ghi: **mức đầu HỎNG (>0 %) / mức hỏng đa số (≥50 %)**; trong ngoặc: **số ca HỎNG do giới hạn / tổng số ca HỎNG** (đối chứng bỏ giới hạn).
 
-Ô ghi: **mức đầu tiên bắt đầu hỏng (> 0 %) / mức hỏng đa số (≥ 50 %)** qua 5 seed gió `SEEDS = [1, 2, 3, 4, 5]`.
-
-| Trục điều kiện khó | Đơn vị | BM Ch. 6 (ωn = 9) | Kiểu PX4 (TECS + L1) | MPC không ràng buộc | Cơ chế hỏng chi phối |
+| Trục điều kiện khó | Đơn vị | BM Ch. 6 + bù rẽ | Kiểu PX4 + bù rẽ | MPC không ràng buộc | Đối chứng do giới hạn (cả 3 bộ) |
 |---|---|---|---|---|---|
-| 1. Gió mạnh và giật (1 − cos) | × mil_vua | **1,5** / 2,0 | **1,5** / 1,5 | **1,5** / 2,0 | ngoài bao bay / thất tốc (60 ca); lệch độ cao / đường ngang (56 ca); mất kiểm soát (24 ca) |
-| 2. Rẽ gắt / đổi hướng liên tiếp (chữ Z) | độ | **60°** / 60° | **90°** / 90° | **60°** / 60° | lệch độ cao / đường ngang (53 ca); mất kiểm soát (23 ca); ngoài bao bay / thất tốc (11 ca) |
-| 3. Leo gắt (tốc độ leo lệnh) | m/s | **2,0** / 2,5 | **2,0** / 2,0 | **2,0** / 2,5 | lệch độ cao / đường ngang (53 ca) |
-| 4. Trễ servo lớn | s | **0,16** / 0,16 | **0,22** / 0,22 | **0,22** / 0,30 | lệch độ cao / đường ngang (43 ca); ngoài bao bay / thất tốc (31 ca); mất kiểm soát (31 ca) |
-| 5. Máy bay nặng hơn (Δm tải) | kg | **+4 (25,8)** / +6 (27,8) | **+6 (27,8)** / +8 (29,8) | **+6 (27,8)** / +8 (29,8) | lệch độ cao / đường ngang (54 ca); mất kiểm soát (20 ca) |
-| 6. Nguồn sát trần (FC yếu + SOC thấp) | mức | **15A/0,315** / 15A/0,315 | **15A/0,315** / 15A/0,315 | **15A/0,315** / 15A/0,315 | thiếu công suất nguồn (45 ca); lệch độ cao / đường ngang (45 ca); mất kiểm soát (6 ca) |
+| 1. Gió mạnh và giật (1 − cos) | × mil_vua | **2,0** / 2,5 (2/9 do GH) | **2,0** / 2,0 (6/12 do GH) | **2,0** / 2,5 (1/9 do GH) | **9/30** (30 %) |
+| 2. Rẽ cung tròn chữ Z liên tiếp (90°) | m | **R=80** / R=50 (0/4 do GH) | **không** / chưa ≥50 % (0/0 do GH) | **không** / chưa ≥50 % (0/0 do GH) | **0/4** (0 %) |
+| 3. Leo gắt (tốc độ leo lệnh) | m/s | **5,0** / 5,0 (3/3 do GH) | **4,0** / 4,0 (9/9 do GH) | **không** / chưa ≥50 % (0/0 do GH) | **12/12** (100 %) |
+| 4. Trễ servo lớn | s | **0,16** / 0,22 (9/9 do GH) | **0,30** / 0,30 (6/6 do GH) | **0,22** / 0,22 (9/9 do GH) | **24/24** (100 %) |
+| 5. Máy bay nặng hơn (Δm tải trên bộ A) | kg | **+10 (26,7)** / +10 (26,7) (6/6 do GH) | **không** / chưa ≥50 % (0/0 do GH) | **+12 (28,7)** / chưa ≥50 % (1/1 do GH) | **7/7** (100 %) |
+| 6. Nguồn sát trần (Bộ B 500 W + SOC thấp) | mức | **20A/0,32** / 20A/0,32 (12/12 do GH) | **20A/0,32** / 20A/0,32 (12/12 do GH) | **20A/0,32** / 20A/0,32 (12/12 do GH) | **36/36** (100 %) |
 
-![Tỉ lệ HỎNG của 3 bộ điều khiển thông thường trên 6 trục điều kiện khó](chung_minh_hong.png)
+![Tỉ lệ HỎNG và tỉ lệ HỎNG do giới hạn đã đối chứng](chung_minh_hong.png)
 
-## 3. Chi tiết tỉ lệ HỎNG (%) theo từng mức khó trên 6 trục
+## 3. Chi tiết tỉ lệ HỎNG (%) và đối chứng theo từng mức trên 6 trục
 
-Mỗi ô ghi **tỉ lệ hỏng % (`số ca hỏng / tổng seed`)** kèm mã tiêu chí hỏng chính (`KS`: mất kiểm soát, `BB`: ngoài bao bay/thất tốc, `LĐ`: lệch đường/độ cao, `NG`: thiếu nguồn, `DS`: vượt datasheet).
+Mỗi ô ghi: **tỉ lệ HỎNG % (`hỏng/tổng`: mã lỗi; `do GH: x/hỏng`)**. Nếu `do GH < hỏng`, phần chênh là ca vẫn hỏng kể cả khi bỏ giới hạn (do bộ lái hoặc gió vượt khả năng khí động).
 
 ### 1. Gió mạnh và giật (1 − cos)
 
-Bay bằng 25 m/s ở 100 m (55 s); gió Dryden `k × mil_vua` cộng 2 xung giật `1 − cos` biên độ `2·k` m/s (dọc đứng `w` lúc 15 s, dọc thân `u` lúc 32 s, `d_m = 40 m`).
+Bộ A 16,65 kg bay bằng 25 m/s ở 100 m (50 s); gió Dryden `k × mil_vua` cộng 2 xung giật `1 − cos` biên độ `2·k` m/s (trục `w` lúc 14 s, trục `u` lúc 30 s, `d_m = 40 m`).
 
-| Mức khó | BM Ch. 6 (ωn = 9) | Kiểu PX4 (TECS + L1) | MPC không ràng buộc |
+| Mức khó | BM Ch. 6 + bù rẽ | Kiểu PX4 + bù rẽ | MPC không ràng buộc |
 |---|---|---|---|
-| 0 × mil_vua | 0 % (0/1) | 0 % (0/1) | 0 % (0/1) |
-| 1,0 × mil_vua | 0 % (0/5) | 0 % (0/5) | 0 % (0/5) |
-| 1,5 × mil_vua | **20 %** (1/5: BB) | **60 %** (3/5: BB,LĐ) | **20 %** (1/5: BB) |
-| 2,0 × mil_vua | **100 %** (5/5: BB,LĐ) | **100 %** (5/5: BB,LĐ) | **60 %** (3/5: BB,LĐ) |
-| 2,5 × mil_vua | **100 %** (5/5: BB,KS,LĐ) | **100 %** (5/5: BB,KS,LĐ) | **100 %** (5/5: BB,LĐ) |
-| 3,0 × mil_vua | **100 %** (5/5: BB,KS,LĐ) | **100 %** (5/5: BB,KS,LĐ) | **100 %** (5/5: BB,LĐ) |
-| 4,0 × mil_vua | **100 %** (5/5: BB,KS,LĐ) | **100 %** (5/5: BB,KS,LĐ) | **100 %** (5/5: BB,KS,LĐ) |
+| 0 | 0 % (0/1) | 0 % (0/1) | 0 % (0/1) |
+| 1,0 | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
+| 2,0 | **33 %** (1/3: BB; do GH 1/1) | **100 %** (3/3: BB,LĐ; do GH 3/3) | **33 %** (1/3: BB; do GH 0/1) |
+| 2,5 | **67 %** (2/3: BB; do GH 1/2) | **100 %** (3/3: BB,KS,LĐ; do GH 2/3) | **67 %** (2/3: BB; do GH 0/2) |
+| 3,0 | **100 %** (3/3: BB,LĐ; do GH 0/3) | **100 %** (3/3: BB,KS,LĐ; do GH 1/3) | **100 %** (3/3: BB; do GH 1/3) |
+| 4,0 | **100 %** (3/3: BB,KS,LĐ; do GH 0/3) | **100 %** (3/3: BB,KS,LĐ; do GH 0/3) | **100 %** (3/3: BB,LĐ; do GH 0/3) |
 
-### 2. Rẽ gắt / đổi hướng liên tiếp (chữ Z)
+### 2. Rẽ cung tròn chữ Z liên tiếp (90°)
 
-Bám đường chữ Z 2 góc ngược chiều liên tiếp (`+Δχ` rồi `−Δχ`, đoạn giữa 180 m, `R = 0`) dưới gió `mil_nhe` (50 s).
+Bộ A 16,65 kg bám đường chữ Z trơn C¹ gồm 2 cung tròn 90° ngược chiều có bán kính hữu hạn `R` giảm dần (`200 → 50 m`, đoạn thẳng giữa `180 m`) dưới gió `mil_vua`.
 
-| Mức khó | BM Ch. 6 (ωn = 9) | Kiểu PX4 (TECS + L1) | MPC không ràng buộc |
+| Mức khó | BM Ch. 6 + bù rẽ | Kiểu PX4 + bù rẽ | MPC không ràng buộc |
 |---|---|---|---|
-| 15° độ | 0 % (0/5) | 0 % (0/5) | 0 % (0/5) |
-| 30° độ | 0 % (0/5) | 0 % (0/5) | 0 % (0/5) |
-| 60° độ | **100 %** (5/5: LĐ) | 0 % (0/5) | **100 %** (5/5: BB,LĐ) |
-| 90° độ | **100 %** (5/5: KS,LĐ) | **60 %** (3/5: LĐ) | **100 %** (5/5: BB,KS,LĐ) |
-| 120° độ | **100 %** (5/5: KS,LĐ) | **100 %** (5/5: LĐ) | **100 %** (5/5: BB,KS,LĐ) |
-| 150° độ | **100 %** (5/5: KS,LĐ) | **100 %** (5/5: LĐ) | **100 %** (5/5: BB,KS,LĐ) |
+| R=200 | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
+| R=140 | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
+| R=100 | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
+| R=80 | **33 %** (1/3: LĐ; do GH 0/1) | 0 % (0/3) | 0 % (0/3) |
+| R=65 | **33 %** (1/3: LĐ; do GH 0/1) | 0 % (0/3) | 0 % (0/3) |
+| R=50 | **67 %** (2/3: LĐ; do GH 0/2) | 0 % (0/3) | 0 % (0/3) |
 
 ### 3. Leo gắt (tốc độ leo lệnh)
 
-Bay bằng 25 m/s rồi leo dốc liên tục từ t = 8 s tới t = 53 s với tốc độ leo `ḣ_c` tăng dần (vượt giới hạn vật lý 2,55 m/s ở 21,80 kg, `results/kha_nang_leo.md`) dưới gió `mil_nhe`.
+Bộ A 16,65 kg leo dốc liên tục từ t = 6 s tới t = 46 s với `ḣ_c` tăng dần (`1,5 → 5,0 m/s`, vượt giới hạn ga = 1 là `3,95 m/s`) dưới gió `mil_nhe`.
 
-| Mức khó | BM Ch. 6 (ωn = 9) | Kiểu PX4 (TECS + L1) | MPC không ràng buộc |
+| Mức khó | BM Ch. 6 + bù rẽ | Kiểu PX4 + bù rẽ | MPC không ràng buộc |
 |---|---|---|---|
-| 0,5 m/s | 0 % (0/5) | 0 % (0/5) | 0 % (0/5) |
-| 1,0 m/s | 0 % (0/5) | 0 % (0/5) | 0 % (0/5) |
-| 1,5 m/s | 0 % (0/5) | 0 % (0/5) | 0 % (0/5) |
-| 2,0 m/s | **40 %** (2/5: LĐ) | **80 %** (4/5: LĐ) | **40 %** (2/5: LĐ) |
-| 2,5 m/s | **100 %** (5/5: LĐ) | **100 %** (5/5: LĐ) | **100 %** (5/5: LĐ) |
-| 3,0 m/s | **100 %** (5/5: LĐ) | **100 %** (5/5: LĐ) | **100 %** (5/5: LĐ) |
-| 4,0 m/s | **100 %** (5/5: LĐ) | **100 %** (5/5: LĐ) | **100 %** (5/5: LĐ) |
+| 1,5 | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
+| 2,5 | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
+| 3,0 | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
+| 3,5 | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
+| 4,0 | 0 % (0/3) | **100 %** (3/3: LĐ; do GH 3/3) | 0 % (0/3) |
+| 4,5 | 0 % (0/3) | **100 %** (3/3: LĐ; do GH 3/3) | 0 % (0/3) |
+| 5,0 | **100 %** (3/3: LĐ; do GH 3/3) | **100 %** (3/3: LĐ; do GH 3/3) | 0 % (0/3) |
 
 ### 4. Trễ servo lớn
 
-Nhiệm vụ rút gọn 55 s (leo 25 m 1 m/s + tăng tốc +2 m/s + rẽ 45°) dưới gió `mil_nhe`; quét `actuators.delay_servo` từ danh định 0,046 s tới 0,40 s.
+Bộ A 16,65 kg bay nhiệm vụ rút gọn 50 s (leo 30 m ở 1,5 m/s + tăng tốc +2 m/s + rẽ 45°) dưới gió `mil_nhe`; quét `actuators.delay_servo` từ `0,046 s` tới `0,40 s`.
 
-| Mức khó | BM Ch. 6 (ωn = 9) | Kiểu PX4 (TECS + L1) | MPC không ràng buộc |
+| Mức khó | BM Ch. 6 + bù rẽ | Kiểu PX4 + bù rẽ | MPC không ràng buộc |
 |---|---|---|---|
-| 0,046 s | 0 % (0/5) | 0 % (0/5) | 0 % (0/5) |
-| 0,08 s | 0 % (0/5) | 0 % (0/5) | 0 % (0/5) |
-| 0,12 s | 0 % (0/5) | 0 % (0/5) | 0 % (0/5) |
-| 0,16 s | **80 %** (4/5: LĐ) | 0 % (0/5) | 0 % (0/5) |
-| 0,22 s | **100 %** (5/5: KS,LĐ) | **100 %** (5/5: BB,LĐ) | **40 %** (2/5: BB) |
-| 0,30 s | **100 %** (5/5: BB,KS,LĐ) | **100 %** (5/5: BB,KS,LĐ) | **100 %** (5/5: BB,KS,LĐ) |
-| 0,40 s | **100 %** (5/5: BB,KS,LĐ) | **100 %** (5/5: BB,KS,LĐ) | **100 %** (5/5: BB,KS,LĐ) |
+| 0,046 | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
+| 0,08 | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
+| 0,12 | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
+| 0,16 | **33 %** (1/3: BB; do GH 1/1) | 0 % (0/3) | 0 % (0/3) |
+| 0,22 | **67 %** (2/3: BB; do GH 2/2) | 0 % (0/3) | **100 %** (3/3: BB,KS; do GH 3/3) |
+| 0,30 | **100 %** (3/3: BB,KS,LĐ; do GH 3/3) | **100 %** (3/3: BB,KS,LĐ; do GH 3/3) | **100 %** (3/3: BB,KS; do GH 3/3) |
+| 0,40 | **100 %** (3/3: BB,KS,LĐ; do GH 3/3) | **100 %** (3/3: BB,KS,LĐ; do GH 3/3) | **100 %** (3/3: BB,KS; do GH 3/3) |
 
-### 5. Máy bay nặng hơn (Δm tải)
+### 5. Máy bay nặng hơn (Δm tải trên bộ A)
 
-Nhiệm vụ rút gọn 55 s dưới gió `mil_nhe`; tăng thêm khối lượng tải `Δm = 0..12 kg` (tổng 21,80 → 33,80 kg, giữ nguyên cánh/đuôi và tỉ lệ quán tính `k_J`), đẩy dư lượng cánh lái độ cao xuống âm và vượt khả năng leo.
+Bộ A 16,65 kg + tải `Δm = 0..12 kg` (tổng `16,65 → 28,65 kg`, cập nhật `k_J` tương ứng), nhiệm vụ rút gọn 50 s dưới gió `mil_nhe`.
 
-| Mức khó | BM Ch. 6 (ωn = 9) | Kiểu PX4 (TECS + L1) | MPC không ràng buộc |
+| Mức khó | BM Ch. 6 + bù rẽ | Kiểu PX4 + bù rẽ | MPC không ràng buộc |
 |---|---|---|---|
-| +0 (21,8) kg | 0 % (0/5) | 0 % (0/5) | 0 % (0/5) |
-| +2 (23,8) kg | 0 % (0/5) | 0 % (0/5) | 0 % (0/5) |
-| +4 (25,8) kg | **20 %** (1/5: LĐ) | 0 % (0/5) | 0 % (0/5) |
-| +6 (27,8) kg | **100 %** (5/5: KS,LĐ) | **40 %** (2/5: LĐ) | **20 %** (1/5: LĐ) |
-| +8 (29,8) kg | **100 %** (5/5: KS,LĐ) | **100 %** (5/5: LĐ) | **100 %** (5/5: LĐ) |
-| +10 (31,8) kg | **100 %** (5/5: KS,LĐ) | **100 %** (5/5: LĐ) | **100 %** (5/5: LĐ) |
-| +12 (33,8) kg | **100 %** (5/5: KS,LĐ) | **100 %** (5/5: LĐ) | **100 %** (5/5: LĐ) |
+| +0 (16,7) | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
+| +3 (19,7) | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
+| +6 (22,7) | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
+| +8 (24,7) | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
+| +10 (26,7) | **100 %** (3/3: LĐ; do GH 3/3) | 0 % (0/3) | 0 % (0/3) |
+| +12 (28,7) | **100 %** (3/3: KS,LĐ; do GH 3/3) | 0 % (0/3) | **33 %** (1/3: LĐ; do GH 1/1) |
 
-### 6. Nguồn sát trần (FC yếu + SOC thấp)
+### 6. Nguồn sát trần (Bộ B 500 W + SOC thấp)
 
-Leo 45 m (1,2 m/s) + tăng tốc 25→28 m/s (70 s) dưới gió `mil_nhe`; đồng thời hạ dòng đỉnh H-500 (`30→5 A`) và SOC ban đầu (`0,80→0,302` sát đáy 0,30).
+Bộ B 16,67 kg (Aerostak 500 W) bay dài 100 s (leo 75 m ở 1,5 m/s + hành trình 28 m/s) dưới gió `mil_nhe`; hạ dần dòng tối đa FC và `SOC₀` tới gần đáy `0,30`.
 
-| Mức khó | BM Ch. 6 (ωn = 9) | Kiểu PX4 (TECS + L1) | MPC không ràng buộc |
+| Mức khó | BM Ch. 6 + bù rẽ | Kiểu PX4 + bù rẽ | MPC không ràng buộc |
 |---|---|---|---|
-| 30A/0,80 mức | 0 % (0/5) | 0 % (0/5) | 0 % (0/5) |
-| 25A/0,50 mức | 0 % (0/5) | 0 % (0/5) | 0 % (0/5) |
-| 20A/0,35 mức | 0 % (0/5) | 0 % (0/5) | 0 % (0/5) |
-| 15A/0,315 mức | **100 %** (5/5: LĐ,NG) | **100 %** (5/5: LĐ,NG) | **100 %** (5/5: LĐ,NG) |
-| 10A/0,305 mức | **100 %** (5/5: LĐ,NG) | **100 %** (5/5: LĐ,NG) | **100 %** (5/5: LĐ,NG) |
-| 5A/0,302 mức | **100 %** (5/5: KS,LĐ,NG) | **100 %** (5/5: KS,LĐ,NG) | **100 %** (5/5: KS,LĐ,NG) |
+| 35A/0,80 | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
+| 25A/0,35 | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
+| 20A/0,32 | **100 %** (3/3: NG; do GH 3/3) | **100 %** (3/3: NG; do GH 3/3) | **100 %** (3/3: NG; do GH 3/3) |
+| 15A/0,31 | **100 %** (3/3: LĐ,NG; do GH 3/3) | **100 %** (3/3: LĐ,NG; do GH 3/3) | **100 %** (3/3: LĐ,NG; do GH 3/3) |
+| 10A/0,305 | **100 %** (3/3: LĐ,NG; do GH 3/3) | **100 %** (3/3: LĐ,NG; do GH 3/3) | **100 %** (3/3: LĐ,NG; do GH 3/3) |
+| 5A/0,302 | **100 %** (3/3: LĐ,NG; do GH 3/3) | **100 %** (3/3: KS,LĐ,NG; do GH 3/3) | **100 %** (3/3: LĐ,NG; do GH 3/3) |
 
-## 4. Vết bay minh họa 4 ca HỎNG điển hình
+## 4. Vết bay đối chứng 4 ca điển hình (đủ giới hạn vs bỏ giới hạn linh kiện)
 
-![Vết bay minh họa 4 ca hỏng điển hình](chung_minh_hong_vet_bay.png)
+![Vết bay đối chứng 4 ca điển hình](chung_minh_hong_vet_bay.png)
 
-| Ca minh họa | BM Ch. 6 | Kiểu PX4 (TECS + L1) | MPC không ràng buộc |
+| Ca đối chứng (seed 1) | BM Ch. 6 + bù rẽ | Kiểu PX4 + bù rẽ | MPC không ràng buộc |
 |---|---|---|---|
-| (a) Gió mạnh 3,0× mil_vua + giật 6 m/s (seed 1) | HỎNG (KS, BB, LĐ); eh=100.0 m, Va_min=17.2 m/s, α_max=22.2° | HỎNG (BB, LĐ); eh=76.7 m, Va_min=15.3 m/s, α_max=22.2° | HỎNG (BB, LĐ); eh=65.2 m, Va_min=17.6 m/s, α_max=22.2° |
-| (b) Rẽ chữ Z 120° dưới gió mil_nhe (seed 1) | HỎNG (KS, LĐ); lệch đường=103.0 m, eh=100.1 m | HỎNG (LĐ); lệch đường=161.2 m, eh=22.8 m | HỎNG (KS, BB, LĐ); lệch đường=64.7 m, eh=100.0 m |
-| (c) Trễ servo 0,22 s dưới gió mil_nhe (seed 1) | HỎNG (KS, LĐ); eh=115.8 m, Va_min=23.4 m/s, α_max=14.1° | HỎNG (LĐ); eh=45.9 m, Va_min=22.1 m/s, α_max=16.8° | đạt; eh=6.9 m, Va_min=23.5 m/s, α_max=16.5° |
-| (d) Nguồn sát trần 10 A / SOC₀ 0,305 (seed 1) | HỎNG (LĐ, NG); eh=103.0 m, Va_min=21.0 m/s, α_max=12.0° | HỎNG (LĐ, NG); eh=113.0 m, Va_min=21.7 m/s, α_max=11.7° | HỎNG (LĐ, NG); eh=103.3 m, Va_min=20.8 m/s, α_max=12.1° |
+| (a) Leo gắt 4,5 m/s (bộ A 16,65 kg) | đủ GH: **đạt** (eh=19.0 m) → bỏ GH: **đạt** (eh=6.8 m) | đủ GH: **HỎNG** (eh=49.5 m) → bỏ GH: **đạt** (eh=21.4 m) | đủ GH: **đạt** (eh=7.0 m) → bỏ GH: **đạt** (eh=7.7 m) |
+| (b) Rẽ cung tròn R = 65 m (bộ A, mil_vua) | đủ GH: **đạt** (lệch 33.6 m) → bỏ GH: **đạt** (32.5 m) | đủ GH: **đạt** (lệch 7.5 m) → bỏ GH: **đạt** (7.1 m) | đủ GH: **đạt** (lệch 38.6 m) → bỏ GH: **đạt** (39.4 m) |
+| (c) Trễ servo 0,30 s (bộ A, mil_nhe) | đủ GH: **HỎNG** (eh=14.1 m) → bỏ GH: **đạt** (eh=2.1 m) | đủ GH: **HỎNG** (eh=32.6 m) → bỏ GH: **đạt** (eh=7.0 m) | đủ GH: **HỎNG** (eh=8.0 m) → bỏ GH: **đạt** (eh=3.8 m) |
+| (d) Nguồn sát trần Bộ B 10 A / SOC₀ 0,305 | đủ GH: **HỎNG** (eh=69.9 m) → bỏ GH: **đạt** (eh=2.4 m) | đủ GH: **HỎNG** (eh=95.6 m) → bỏ GH: **đạt** (eh=8.0 m) | đủ GH: **HỎNG** (eh=65.9 m) → bỏ GH: **đạt** (eh=2.9 m) |
 
-## 5. Kết luận chứng minh Luận điểm A
+## 5. Kết luận định lượng (sau đối chứng bỏ giới hạn)
 
-- Trên tổng số **588** lần mô phỏng 6 bậc tự do, cả 3 bộ điều khiển thông thường (**BM Ch. 6**, **kiểu PX4 TECS + L1** và **MPC tuyến tính không ràng buộc**) đều vận hành tốt ở điều kiện nhẹ/danh định (tỉ lệ hỏng 0 % ở mức đầu hầu hết các trục), nhưng **đều HỎNG tới 100 % khi điều kiện khó được đẩy lên trên cả 6 trục**.
-- **Kiểu PX4 (TECS + L1 + lập lịch)** vượt trội rõ rệt so với BM Ch. 6 ở trục rẽ gắt (L1) và trễ servo (lập lịch làm mềm ở tốc độ cao), chứng tỏ bộ đối chứng mạnh và công bằng theo tiêu chuẩn [111]; tuy vậy khi gió mạnh, leo vượt trần công suất, tải nặng hoặc pin gần cạn, PX4 vẫn không tránh được bão hòa cánh lái / thiếu nguồn và rơi vào thất tốc hoặc lệch độ cao > 30 m.
-- **MPC tuyến tính không ràng buộc** bám tốt nhất ở danh định và chịu được trễ servo trung bình nhờ tần số lấy mẫu 20 Hz, nhưng vì bỏ qua giới hạn cánh lái, trễ và công suất nguồn nên vẫn sụp đổ hoàn toàn dưới gió mạnh (đẩy góc tấn lên > 20–30°), rẽ chữ Z gắt, leo gắt, trễ lớn, quá tải khối lượng và cạn nguồn.
-- **Kiểm tra giới hạn datasheet (`sim/kiem_gioi_han.py`):** phát hiện **0/588** ca vượt giới hạn phần cứng mức `hong` ở các chế độ khắc nghiệt (đều bị đánh dấu HỎNG qua tiêu chí 5).
-- Các ngưỡng hỏng đo được ở Bảng Mục 2 là **mốc đối chứng định lượng cho Luận điểm A**, để bộ điều khiển dự đoán có ràng buộc cơ cấu chấp hành và nguồn của nhóm chứng minh khả năng mở rộng vùng làm việc an toàn vượt qua ngưỡng hỏng của các thuật toán thông thường.
+- Trên **336** lượt mô phỏng bản đủ giới hạn trên **bộ A `16,65 kg`** (và bộ B `16,67 kg` ở trục nguồn yếu), có **113** ca HỎNG; khi chạy đối chứng bỏ hết giới hạn linh kiện trên đúng chuỗi gió đó, **88/113** ca (**77.9 %**) chuyển từ HỎNG sang ĐẠT — **chứng minh trực tiếp các ca này hỏng do giới hạn cơ cấu chấp hành / nguồn**, không phải do lỗi thiết kế bộ lái.
+- Còn **25/113** ca vẫn HỎNG kể cả khi bỏ giới hạn linh kiện (chủ yếu ở gió quá cực đoan `≥ 3× mil_vua` hoặc cung rẽ rất hẹp `R = 50 m` vượt giới hạn góc nghiêng lệnh 45° / biên độ gió vượt sức giữ góc tấn của bộ lái tuyến tính) — được tách riêng rõ ràng, **không** quy oan cho giới hạn linh kiện.
+- **Kiểm tra giới hạn datasheet (`sim/kiem_gioi_han.py`):** 0/336 ca vượt mức `hong` phần cứng.
 
 ## Tái lập
 
-- Code: commit [`ae9702e`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/ae9702ef83ca7c106126a01827fcc59d2c4bd3b2) **có sửa chưa commit** <!-- tl -->
-- Chạy lúc 2026-12-22 06:05 UTC <!-- tl -->
-- Seed chuỗi gió: 1, 2, 3, 4, 5
-- 3 bộ điều khiển: BM, PX4, MPC_khong_rb; EMS: FrequencySplitEMS (mốc)
-- Cấu hình mô hình bảo thủ (docs/LUA_CHON.md mục L): 21,80 kg (H-500 V1.3), C_Dδe·|δe|, i_max_stack = 30 A
-- 5 tiêu chí HỎNG: |φ|>75°/h≤0/|θ|>80°; α ngoài F1>0.5s / α>20° / Va<V_stall; |h-hc|>30m / e_duong>50m; short>0.05s / cạn SOC; HỎNG datasheet
+- Code: commit [`0509362`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/050936275e81280f8178c498b6eac6f84f380b56) **có sửa chưa commit** <!-- tl -->
+- Chạy lúc 2026-12-22 07:38 UTC <!-- tl -->
+- Seed chuỗi gió: 1, 2, 3
+- Máy bay: Bộ A 16,65 kg (tao_uav('A', 11.0)) cho trục 1–5; Bộ B 16,67 kg cho trục 6; EMS: CascadeEMS (bài 44)
+- 3 bộ điều khiển có bù rẽ: BM, PX4, MPC_khong_rb; đường rẽ cung tròn C¹ bán kính R ∈ [50; 200] m
+- Đối chứng bỏ giới hạn: mọi ca HỎNG chạy lại cùng seed gió với δ_max=80°, r_max=5000°/s, delay=0, throttle_max=2,0, bỏ giới hạn nguồn
 - Python 3.14.3; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)

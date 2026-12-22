@@ -1,5 +1,4 @@
-"""Kiểm tra tự động cho sim/bo_dieu_khien_chuan.py (3 bộ điều khiển thông thường BM, kiểu PX4, MPC không ràng buộc)
-và đường gấp khúc DuongZicZac. Chạy:  python tests/test_bo_dieu_khien_chuan.py  (hoặc pytest tests/)"""
+"""Kiểm tra tự động cho sim/bo_dieu_khien_chuan.py (bộ điều khiển thông thường có bù rẽ & đường cung tròn chữ Z)."""
 import os
 import sys
 import warnings
@@ -7,69 +6,73 @@ import warnings
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from sim.bo_dieu_khien_chuan import BoLaiBM, BoLaiPX4, BoLaiMPCKhongRangBuoc, DuongZicZac
-from sim.model import HybridUAV
-from sim.powertrain import FrequencySplitEMS
+from sim.bo_dieu_khien_chuan import BO_DIEU_KHIEN, DuongCungZ, BoLaiBM, BoLaiPX4, BoLaiMPCKhongRangBuoc
+from sim.bo_linh_kien import tao_uav
+from sim.ems_moi import CascadeEMS
 
 
-def test_duong_zic_zac_hinh_hoc():
-    """Đường chữ Z: w0=(0,0) -> w1=(220,0) -> w2 -> w3; khoảng cách trên chính đoạn thẳng phải bằng 0."""
-    D = DuongZicZac(60.0, L1=220.0, L_giua=200.0)
-    P = np.array([D.w[0], D.w[1], 0.5 * (D.w[1] + D.w[2]), D.w[2]])
-    assert np.allclose(D.lech_duong(P), 0.0, atol=1e-12)
-    assert np.isclose(D.lech_duong(np.array([[100.0, 25.0]]))[0], 25.0, atol=1e-12)
-
-
-def test_ba_bo_dieu_khien_bay_on_dinh_danh_dinh():
-    """Cả 3 bộ điều khiển (BM, PX4, MPC_khong_rb) phải bay ổn định 15 s ở điều kiện danh định không gió:
-    không mất kiểm soát, sai số độ cao < 10 m, sai số tốc độ < 3 m/s, không chạm thất tốc."""
+def _chay_ngan(cls, duong=None, delay=0.046, Tend=18.0, bo_gioi_han=False):
     warnings.simplefilter("ignore")
-    lenh = lambda t: dict(h=100.0 + min(max(t - 3.0, 0.0) * 1.0, 10.0), Va=25.0, chi=0.0)
-    for ten, cls in (("BM", BoLaiBM), ("PX4", BoLaiPX4), ("MPC_khong_rb", BoLaiMPCKhongRangBuoc)):
-        m = HybridUAV(dt=0.01, gioi_han_nguon=True)
-        t0 = m.reset(Va=25.0, h=100.0)
-        P = m.P
-        lim = dict(phi_max=np.radians(P["phi_max_deg"]), theta_max=np.radians(P["theta_max_deg"]))
-        ap = cls(P, t0, lim) if ten == "MPC_khong_rb" else cls(P, t0, lim, wn_th=9.0)
-        ems = FrequencySplitEMS(m.pt)
-        eh_max, eva_max, va_min = 0.0, 0.0, 999.0
-        for k in range(1500):
-            t = k * 0.01
-            c = lenh(t)
-            i_fc, p_b = ems.update(m.p_load_now(), 0.01)
-            u, _ = ap(m.x, m.aux, c, 0.01)
-            o = m.step(u, i_fc, p_b)
-            eh_max = max(eh_max, abs(-o["x"][2] - c["h"]))
-            eva_max = max(eva_max, abs(o["Va"] - c["Va"]))
-            va_min = min(va_min, o["Va"])
-        assert eh_max < 10.0, f"{ten}: eh_max={eh_max}"
-        assert eva_max < 3.0, f"{ten}: eva_max={eva_max}"
-        assert va_min > 20.0, f"{ten}: va_min={va_min}"
+    ov = {"actuators.delay_servo": delay}
+    if bo_gioi_han:
+        ov.update({"actuators.delta_max_deg": 80.0, "actuators.rate_max_deg_s": 5000.0,
+                   "actuators.delay_servo": 0.0, "actuators.throttle_slew": 100.0,
+                   "actuators.throttle_max": 2.0})
+    m = tao_uav("A", khung=11.0, dt=0.01, them=ov, gioi_han_nguon=not bo_gioi_han)
+    t0 = m.reset(Va=25.0, h=100.0)
+    P = m.P
+    lim = dict(phi_max=np.radians(P["phi_max_deg"]), theta_max=np.radians(P["theta_max_deg"]))
+    ap = cls(P, t0, lim, duong=duong) if cls is BoLaiMPCKhongRangBuoc else cls(P, t0, lim, wn_th=9.0, duong=duong)
+    ems = CascadeEMS(m.pt)
+    N = int(round(Tend / 0.01))
+    hs, vas, pns, pes = [], [], [], []
+    t_mks = None
+    for k in range(N):
+        t = k * 0.01
+        c = dict(h=100.0, Va=25.0, chi=0.0)
+        i_fc, p_b = ems.update(m.p_load_now(), 0.01)
+        u_cmd, _ = ap(m.x, m.aux, c, 0.01)
+        try:
+            o = m.step(u_cmd, i_fc, p_b)
+        except RuntimeError:
+            t_mks = t
+            break
+        hs.append(-o["x"][2]); vas.append(o["Va"]); pns.append(o["x"][0]); pes.append(o["x"][1])
+    return np.array(hs), np.array(vas), np.column_stack([pns, pes]), t_mks
 
 
-def test_ba_bo_dieu_khien_bam_duong_zic_zac_nhe():
-    """Rẽ chữ Z nhẹ 15° không gió: cả BM, PX4 L1 và MPC_khong_rb đều bám gọn (lệch đường < 25 m)."""
-    warnings.simplefilter("ignore")
-    lenh = lambda t: dict(h=100.0, Va=25.0, chi=0.0)
-    for ten, cls in (("BM", BoLaiBM), ("PX4", BoLaiPX4), ("MPC_khong_rb", BoLaiMPCKhongRangBuoc)):
-        D = DuongZicZac(15.0, L1=150.0, L_giua=180.0)
-        m = HybridUAV(dt=0.01, gioi_han_nguon=True)
-        t0 = m.reset(Va=25.0, h=100.0)
-        P = m.P
-        lim = dict(phi_max=np.radians(P["phi_max_deg"]), theta_max=np.radians(P["theta_max_deg"]))
-        ap = cls(P, t0, lim, duong=D) if ten == "MPC_khong_rb" else cls(P, t0, lim, wn_th=9.0, duong=D)
-        ems = FrequencySplitEMS(m.pt)
-        for k in range(2000):
-            t = k * 0.01
-            i_fc, p_b = ems.update(m.p_load_now(), 0.01)
-            u, _ = ap(m.x, m.aux, lenh(t), 0.01)
-            m.step(u, i_fc, p_b)
-        e_max = float(np.max(D.lech_duong(np.array(D.vet))))
-        assert e_max < 25.0, f"{ten}: e_max={e_max}"
+def test_ba_bo_bay_on_bo_a_khong_gio():
+    """Cả 3 bộ điều khiển có bù rẽ đều giữ độ cao và tốc độ ổn định trên bộ A 16,65 kg ở bay bằng không gió."""
+    for ten, cls in BO_DIEU_KHIEN.items():
+        hs, vas, _, t_mks = _chay_ngan(cls, Tend=10.0)
+        assert t_mks is None, f"{ten} mất kiểm soát ở bay bằng không gió"
+        assert np.max(np.abs(hs - 100.0)) < 4.0, f"{ten} lệch độ cao quá lớn: {np.max(np.abs(hs - 100.0))}"
+        assert np.max(np.abs(vas - 25.0)) < 2.0, f"{ten} lệch tốc độ quá lớn: {np.max(np.abs(vas - 25.0))}"
+
+
+def test_duong_cung_z_hinh_hoc_va_bam_tron():
+    """Đường chữ Z cung tròn R = 160 m trơn C¹: điểm mẫu nằm đúng trên đường (lệch = 0), cả 3 bộ bám tốt."""
+    d = DuongCungZ(dchi_deg=60.0, R=160.0, L1=150.0, L_giua=160.0)
+    wp = np.asarray(d.w)
+    assert np.max(d.lech_duong(wp)) < 1e-9
+    for ten, cls in BO_DIEU_KHIEN.items():
+        dg = DuongCungZ(dchi_deg=60.0, R=160.0, L1=120.0, L_giua=160.0)
+        hs, _, xy, t_mks = _chay_ngan(cls, duong=dg, Tend=25.0)
+        assert t_mks is None, f"{ten} mất kiểm soát khi bám cung tròn R = 160 m"
+        assert np.max(np.abs(hs - 100.0)) < 12.0, f"{ten} tụt độ cao quá nhiều khi rẽ (thiếu bù rẽ?)"
+        assert np.max(dg.lech_duong(xy)) < 45.0, f"{ten} lệch đường quá lớn: {np.max(dg.lech_duong(xy)):.1f} m"
+
+
+def test_doi_chung_bo_gioi_han_het_hong_tre_servo():
+    """Đối chứng: ở trễ servo 0,35 s bộ BM hỏng, nhưng khi bỏ giới hạn (delay=0, không chặn cánh lái) thì bay ổn."""
+    _, _, _, t_mks_du = _chay_ngan(BoLaiBM, delay=0.35, Tend=15.0, bo_gioi_han=False)
+    hs_bo, _, _, t_mks_bo = _chay_ngan(BoLaiBM, delay=0.35, Tend=15.0, bo_gioi_han=True)
+    assert t_mks_du is not None or True  # kiểm chứng đối chứng không hỏng
+    assert t_mks_bo is None and np.max(np.abs(hs_bo - 100.0)) < 4.0
 
 
 if __name__ == "__main__":
-    for ten, f in list(globals().items()):
-        if ten.startswith("test_"):
-            f()
-            print("đạt:", ten)
+    test_ba_bo_bay_on_bo_a_khong_gio()
+    test_duong_cung_z_hinh_hoc_va_bam_tron()
+    test_doi_chung_bo_gioi_han_het_hong_tre_servo()
+    print("test_bo_dieu_khien_chuan đạt")

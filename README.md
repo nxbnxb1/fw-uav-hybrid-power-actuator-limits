@@ -7,13 +7,14 @@
 
 **Mục đích, câu hỏi nghiên cứu, giả thuyết, phạm vi và cách chứng minh: [docs/MUC_DICH.md](docs/MUC_DICH.md).** Tóm gọn: lập kế hoạch và dự đoán để không chạm giới hạn cơ cấu chấp hành mà vẫn đạt hiệu suất bay; chứng minh bằng (A) thí nghiệm cho thấy chạm giới hạn gây hại và (B) so sánh, ablation bộ điều khiển của nhóm.
 
-Tiến độ: đã chốt và cài mô hình; đã có mô hình gió [sim/gio.py](sim/gio.py) (Dryden theo MIL-F-8785C + giật rời rạc 1 − cos, kết quả [results/gio.md](results/gio.md); **chưa chốt mức gió**); T1–T3 đã chạy với bộ mốc ω_n = 9 rad/s, T4 mới chạy thử 16 mẫu; đã có bảng giới hạn datasheet và bộ kiểm tự động, gió đo thật (kênh dọc), 12 ý tưởng so với bộ mốc, mô hình AI dự đoán rẽ khó (3 vòng); đã đọc tài liệu và đưa phương án kiến trúc bộ điều khiển, bộ mốc, ablation, bộ quản lý năng lượng mốc; chờ nhóm chọn.
+Tiến độ: đã chốt mô hình và bộ linh kiện (Bộ A `16,65 kg` làm chính, `13,65 kg` kiểm độ bền, Bộ B `16,67 kg` thử nguồn yếu; [docs/KE_HOACH.md](docs/KE_HOACH.md)); đã khảo sát vòng giữ độ cao ([docs/GIU_DO_CAO.md](docs/GIU_DO_CAO.md)); đã hoàn thành Bước 2–3: 5 đường bay 3D có tọa độ `P1–P5` ([sim/duong_bay.py](sim/duong_bay.py)), thống kê không loại ca thất bại, chứng minh Luận điểm A có đối chứng bỏ giới hạn ([results/chung_minh_hong.md](results/chung_minh_hong.md)) và so sánh 5 phương pháp `B1, B3, B2, B4a, B4b` ([sim/phuong_phap_so_sanh.py](sim/phuong_phap_so_sanh.py), [results/so_sanh_phuong_phap.md](results/so_sanh_phuong_phap.md)); chờ duyệt Bước 3 trước khi triển khai Bước 4–6 (AI tự đổi quỹ đạo).
 
 ## Nội dung repo
 | Đường dẫn | Nội dung |
 |---|---|
 | [docs/MUC_DICH.md](docs/MUC_DICH.md) | Mục đích, câu hỏi nghiên cứu, giả thuyết, phạm vi, cách chứng minh |
-| [docs/KE_HOACH.md](docs/KE_HOACH.md) | Kế hoạch và các phương án linh kiện, phương pháp so sánh, đường bay, đổi quỹ đạo (**chờ duyệt**) |
+| [docs/KE_HOACH.md](docs/KE_HOACH.md) | Kế hoạch và phương án linh kiện, 5 phương pháp so sánh, đường bay `P1–P5`, đổi quỹ đạo (đã duyệt 22/12/2026) |
+| [docs/GIU_DO_CAO.md](docs/GIU_DO_CAO.md) | Khảo sát và so sánh vòng giữ độ cao & tốc độ dùng chung (BM + bù rẽ, TECS, LQI) |
 | [docs/PHUONG_AN_DIEU_KHIEN.md](docs/PHUONG_AN_DIEU_KHIEN.md) | Phương án kiến trúc bộ điều khiển, bộ mốc, thí nghiệm và ablation (chờ chọn) |
 | [docs/PHUONG_AN_EMS.md](docs/PHUONG_AN_EMS.md) | Phương án bộ quản lý năng lượng (EMS) mốc có nguồn (chờ chốt) |
 | [docs/THI_NGHIEM.md](docs/THI_NGHIEM.md) | Thí nghiệm chứng minh (T1–T4), nhật ký các vòng thử |
@@ -29,8 +30,9 @@ Tiến độ: đã chốt và cài mô hình; đã có mô hình gió [sim/gio.p
 | [docs/LITERATURE.md](docs/LITERATURE.md) | Các bài đã đọc toàn văn, dùng gì từ mỗi bài, bài nào không dùng và vì sao |
 | [refs/README.md](refs/README.md) | Danh mục nguồn (không kèm PDF) |
 | [config/](config) | Tham số Aerosonde (BM Phụ lục E) và tham số hệ nguồn lai, mỗi giá trị ghi nguồn |
-| [sim/](sim) | Máy bay 6 bậc tự do, động cơ – cánh quạt, cơ cấu chấp hành, ắc quy, pin nhiên liệu, siêu tụ, hệ nguồn, cân bằng (trim), lái tự động mốc, gió (gio.py), nhiệm vụ và chỉ tiêu (kich_ban.py: lệnh bậc `lenh_chuan`, lệnh dốc `lenh_doc`) |
+| [sim/](sim) | Máy bay 6 bậc tự do, hệ nguồn lai & EMS, bộ linh kiện (`bo_linh_kien.py`), vòng dọc (`giu_do_cao.py`), đường bay 3D `P1–P5` (`duong_bay.py`), 5 phương pháp so sánh `B1–B4b` (`phuong_phap_so_sanh.py`), gió (`gio.py`), kiểm giới hạn datasheet (`kiem_gioi_han.py`), thống kê ghép cặp (`so_sanh.py`, `monte_carlo.py`) |
 | [scripts/run_check.py](scripts/run_check.py) | Bảng trim và nhiệm vụ bay kiểm tra vòng kín |
+| [scripts/chung_minh_hong.py](scripts/chung_minh_hong.py), [scripts/so_sanh_phuong_phap.py](scripts/so_sanh_phuong_phap.py) | Chứng minh Luận điểm A có đối chứng bỏ giới hạn và so sánh 5 phương pháp `B1–B4b` trên `P1–P5` |
 | [scripts/thi_nghiem_T1.py](scripts/thi_nghiem_T1.py), [scripts/kha_nang_leo.py](scripts/kha_nang_leo.py), [scripts/thu_gio.py](scripts/thu_gio.py) | Thí nghiệm T1 (lệnh bậc và dốc), khả năng leo (căn cứ tốc độ leo của lệnh dốc), thử gió |
 | [results/](results) | Kết quả do scripts/ tạo; bản chính dùng bộ mốc ω_n = 9 rad/s, file hậu tố `_wn15` là bản cũ ω_n = 15 (không còn dùng) |
 

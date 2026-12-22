@@ -10,7 +10,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import y_tuong
 from sim import kich_ban
 from sim.gio import Gio
-from sim.so_sanh import holm, ghep_cap, ket_luan_chung, chi_tieu_them
+from sim.so_sanh import holm, ghep_cap, ket_luan_chung, chi_tieu_them, thong_ke_that_bai
 from sim.tai_lap import dong_md, bo_dong_tai_lap, DAU_TL
 
 
@@ -42,6 +42,17 @@ def test_ghep_cap_bo_cap_khong_hop_le():
     bt = [{"A": 2.0}, {"A": 2.0}, {"A": 2.0}, {"A": 100.0}]
     r = ghep_cap(moc, bt, [True, True, True, False], huong={"A": -1})[0]
     assert r["n"] == 3 and r["d_max"] == 1.0
+
+
+def test_thong_ke_that_bai_khong_loai_lan_hong():
+    """Thống kê tỉ lệ thất bại tính trên đủ N cặp và ngăn kết luận 'tốt hơn bộ mốc' khi biến thể hỏng thêm."""
+    tb = thong_ke_that_bai([False] * 10, [False] * 8 + [True, True])
+    assert tb["n"] == 10 and tb["n_tb_moc"] == 0 and tb["n_tb_bt"] == 2 and tb["ti_le_bt_pct"] == 20.0
+    hang = [{"chi_tieu": "A", "ket_luan": "tốt hơn"}]
+    kl, tot, xau = ket_luan_chung(hang, tb=tb)
+    assert kl == "đánh đổi" and len(xau) == 1 and "thất bại" in xau[0]
+    tb2 = thong_ke_that_bai([True] * 8 + [False] * 2, [False] * 10)
+    assert tb2["ket_luan"] == "tốt hơn" and tb2["ti_le_moc_pct"] == 80.0 and tb2["ti_le_bt_pct"] == 0.0
 
 
 def test_moi_y_tuong_chay_duoc():

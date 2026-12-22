@@ -146,6 +146,12 @@ Tọa độ (Bắc, Đông, cao) [m]:
 | 5 | Quy tắc chọn chỉ dùng vật lý, rồi thêm AI phương án 1, rồi 3 | AI không hơn mô hình đơn giản |
 | 6 | Thử trên các chuyến bay dài, tắt từng phần để so | |
 
+**Tiến độ cập nhật (22/12/2026):**
+- **Bước 1:** đã xong (`sim/bo_linh_kien.py`, [results/bo_linh_kien.md](../results/bo_linh_kien.md), [GIU_DO_CAO.md](GIU_DO_CAO.md)).
+- **Bước 2:** đã xong — 5 đường bay có tọa độ `P1–P5` ở [sim/duong_bay.py](../sim/duong_bay.py) (tỉ lệ bán kính `(V/24)²`, đo lệch đường ngang `[m]`, nhận máy bay bất kỳ từ `tao_uav(...)`), thống kê không loại lần bay thất bại ở `sim/so_sanh.py`, `sim/monte_carlo.py`, `scripts/so_sanh_y_tuong.py`, `scripts/thi_nghiem_T4.py`.
+- **Bước 3:** đã xong — 5 phương pháp `B1, B3, B2, B4a, B4b` ở [sim/phuong_phap_so_sanh.py](../sim/phuong_phap_so_sanh.py), chạy quét độ khó + kiểm độ bền `13,65 kg` + bay dài nguồn yếu Bộ B + đối chứng bỏ giới hạn tại [results/so_sanh_phuong_phap.md](../results/so_sanh_phuong_phap.md). Thử kiểm vòng dọc trên `P5` ở `24 m/s` cho thấy `DocLQI` (tuyến tính hóa ở `25 m/s` bay bằng) bị trôi độ cao `44,8–73,4 m` khi vừa rẽ vừa leo/hạ, còn `DocBMRe` (`BM + bù rẽ`) giữ `6,5–15,3 m` (kiểm chứng cảnh báo ở [GIU_DO_CAO.md](GIU_DO_CAO.md) mục 5).
+- **Bước 4–6 (AI):** chưa bắt đầu, chờ trưởng nhóm duyệt kết quả Bước 3.
+
 ## 6. Quyết định
 
 | Mục | Trạng thái (22/12/2026) |
