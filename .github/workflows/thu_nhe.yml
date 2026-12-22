@@ -33,6 +33,7 @@ jobs:
       - name: Chạy các lệnh trong .thu_nhe
         run: |
           set -eo pipefail
+          [ -f .thu_nhe ] || { echo 'Không có file .thu_nhe, bỏ qua.'; exit 0; }
           while IFS= read -r l; do
             [ -z "$l" ] && continue
             echo "::group::python $l"; python $l < /dev/null; echo "::endgroup::"
