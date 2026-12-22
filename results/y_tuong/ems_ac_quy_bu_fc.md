@@ -12,9 +12,10 @@ Tạo bởi scripts/so_sanh_y_tuong.py. Code ý tưởng: [y_tuong/ems_ac_quy_bu
 
 - Tốt hơn rõ: RMS sai số độ cao (m); RMS sai số tốc độ (m/s); dao động độ cao đỉnh-đỉnh, đoạn ổn định (m); |lệnh de| lớn nhất (độ); thời gian ở giới hạn góc cánh lái độ cao (s); thời gian ở giới hạn tốc độ ga (s); thời gian ga bị cắt do nguồn (s); thời gian ở giới hạn góc cánh liệng (s)
 - Xấu hơn rõ: dao động công suất động cơ đỉnh-đỉnh, đoạn ổn định (W); H2 đã dùng (g); SOC cuối
-- Cặp hợp lệ: 20/20 (mức gió bm_vua, mil_vua × 10 seed). Mất kiểm soát: bộ mốc 0, ý tưởng 0 lần. HỎNG (vượt giới hạn datasheet): bộ mốc 0, ý tưởng 0 lần.
+- **Tỉ lệ thất bại (toàn bộ 20 cặp gió, không loại lần hỏng):** bộ mốc **0.0 %** (0/20), ý tưởng **0.0 %** (0/20); cặp ý tưởng cứu được / làm hỏng thêm: 0 / 0 (McNemar p = 1, chưa khác rõ).
+- Cặp cùng hoàn thành (dùng cho chỉ tiêu liên tục bên dưới): 20/20 (mức gió bm_vua, mil_vua × 10 seed). Mất kiểm soát: bộ mốc 0, ý tưởng 0 lần. Vượt datasheet mức HỎNG: bộ mốc 0, ý tưởng 0 lần.
 
-## So sánh ghép cặp trên các chuỗi gió (p < 0.05 sau hiệu chỉnh Holm)
+## So sánh ghép cặp trên các chuỗi gió (chỉ tiêu liên tục trên cặp cùng hoàn thành, p < 0.05 sau Holm)
 
 | Chỉ tiêu | Hướng tốt | Bộ mốc (trung vị) | Ý tưởng (trung vị) | Chênh lệch ý tưởng − mốc: trung vị [nhỏ nhất – lớn nhất] | Cặp tốt hơn / xấu hơn / bằng | p (Holm) | Kết luận |
 |---|---|---|---|---|---|---|---|
@@ -71,8 +72,8 @@ Hình: [ems_ac_quy_bu_fc.png](ems_ac_quy_bu_fc.png) (chuỗi gió mil_vua, seed 
 
 ## Tái lập
 
-- Code: commit [`c08de5d`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/c08de5d2a53f6148d4477ea0acd6ef795221ce9f) <!-- tl -->
-- Chạy lúc 2026-12-22 07:52 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/50994794687) <!-- tl -->
+- Code: commit [`d6a9f65`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/d6a9f652964766392de5f129552c822b23e5c7bc) <!-- tl -->
+- Chạy lúc 2026-12-22 11:58 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51042599427) <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 - Mức gió: bm_vua, mil_vua (sim/gio.py, V = 25 m/s, h_ref = 100 m) và một lần không gió
 - Lệnh: lenh_doc (độ cao dốc khả thi); Tend = 200 s; dt = 0.01 s

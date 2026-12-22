@@ -22,8 +22,8 @@ Log-loss, Brier: nhỏ hơn là tốt. AUC: 0,5 là đoán bừa, 1 là phân bi
 
 ## Tái lập
 
-- Code: commit [`c08de5d`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/c08de5d2a53f6148d4477ea0acd6ef795221ce9f) <!-- tl -->
-- Chạy lúc 2026-12-22 07:02 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/50994794687) <!-- tl -->
+- Code: commit [`d6a9f65`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/d6a9f652964766392de5f129552c822b23e5c7bc) <!-- tl -->
+- Chạy lúc 2026-12-22 11:12 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51042599427) <!-- tl -->
 - Seed chuỗi gió: 0, 0
 - Seed: tách dữ liệu, khởi tạo MLP
 - scikit-learn ghim ở requirements.txt

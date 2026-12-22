@@ -131,10 +131,10 @@ Bộ B 16,67 kg (Aerostak 500 W) bay dài 100 s (leo 75 m ở 1,5 m/s + hành tr
 
 ## Tái lập
 
-- Code: commit [`68ea7ef`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/68ea7efc585d9b8b6da7081294dd144081c95929) **có sửa chưa commit** <!-- tl -->
-- Chạy lúc 2026-12-22 08:30 UTC <!-- tl -->
+- Code: commit [`d6a9f65`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/d6a9f652964766392de5f129552c822b23e5c7bc) <!-- tl -->
+- Chạy lúc 2026-12-22 11:49 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51042599427) <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3
 - Máy bay: Bộ A 16,65 kg (tao_uav('A', 11.0)) cho trục 1–5; Bộ B 16,67 kg cho trục 6; EMS: CascadeEMS (bài 44)
 - 3 bộ điều khiển dùng vòng dọc LQI (#7941062084): BM, PX4, MPC_khong_rb; đường rẽ cung tròn C¹ bán kính R ∈ [50; 200] m
 - Đối chứng bỏ giới hạn: mọi ca HỎNG chạy lại cùng seed gió với δ_max=80°, r_max=5000°/s, delay=0, throttle_max=2,0, bỏ giới hạn nguồn
-- Python 3.14.3; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)
+- Python 3.13.18; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)
