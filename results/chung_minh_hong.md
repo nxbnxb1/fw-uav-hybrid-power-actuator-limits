@@ -19,8 +19,8 @@ Mỗi ô ghi: **mức đầu HỎNG (>0 %) / mức hỏng đa số (≥50 %)**; 
 
 | Trục điều kiện khó | Đơn vị | BM ngang + LQI dọc | PX4 L1 + LQI dọc | MPC không ràng buộc | Đối chứng do giới hạn (cả 3 bộ) |
 |---|---|---|---|---|---|
-| 1. Gió mạnh và giật (1 − cos) | × mil_vua | **2,0** / 2,5 (1/9 do GH) | **2,0** / 2,5 (1/9 do GH) | **2,0** / 2,5 (1/9 do GH) | **3/27** (11 %) |
-| 2. Rẽ cung tròn chữ Z liên tiếp (90°) | m | **R=65** / R=50 (0/3 do GH) | **không** / chưa ≥50 % (0/0 do GH) | **không** / chưa ≥50 % (0/0 do GH) | **0/3** (0 %) |
+| 1. Gió mạnh và giật (1 − cos) | × mil_vua | **2,0** / 2,5 (2/9 do GH) | **2,0** / 3,0 (0/7 do GH) | **2,0** / 2,5 (1/9 do GH) | **3/25** (12 %) |
+| 2. Rẽ cung tròn chữ Z liên tiếp (90°) | m | **R=80** / R=50 (0/4 do GH) | **không** / chưa ≥50 % (0/0 do GH) | **không** / chưa ≥50 % (0/0 do GH) | **0/4** (0 %) |
 | 3. Leo gắt (tốc độ leo lệnh) | m/s | **5,0** / chưa ≥50 % (1/1 do GH) | **không** / chưa ≥50 % (0/0 do GH) | **không** / chưa ≥50 % (0/0 do GH) | **1/1** (100 %) |
 | 4. Trễ servo lớn | s | **0,30** / 0,30 (6/6 do GH) | **0,30** / 0,30 (6/6 do GH) | **0,22** / 0,22 (9/9 do GH) | **21/21** (100 %) |
 | 5. Máy bay nặng hơn (Δm tải trên bộ A) | kg | **+12 (28,7)** / +12 (28,7) (3/3 do GH) | **+12 (28,7)** / +12 (28,7) (3/3 do GH) | **+12 (28,7)** / chưa ≥50 % (1/1 do GH) | **7/7** (100 %) |
@@ -41,8 +41,8 @@ Bộ A 16,65 kg bay bằng 25 m/s ở 100 m (50 s); gió Dryden `k × mil_vua` c
 | 0 | 0 % (0/1) | 0 % (0/1) | 0 % (0/1) |
 | 1,0 | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
 | 2,0 | **33 %** (1/3: BB; do GH 0/1) | **33 %** (1/3: BB; do GH 0/1) | **33 %** (1/3: BB; do GH 0/1) |
-| 2,5 | **67 %** (2/3: BB; do GH 1/2) | **67 %** (2/3: BB; do GH 1/2) | **67 %** (2/3: BB; do GH 0/2) |
-| 3,0 | **100 %** (3/3: BB,LĐ; do GH 0/3) | **100 %** (3/3: BB,LĐ; do GH 0/3) | **100 %** (3/3: BB; do GH 1/3) |
+| 2,5 | **67 %** (2/3: BB; do GH 1/2) | **33 %** (1/3: BB; do GH 0/1) | **67 %** (2/3: BB; do GH 0/2) |
+| 3,0 | **100 %** (3/3: BB; do GH 1/3) | **67 %** (2/3: BB; do GH 0/2) | **100 %** (3/3: BB; do GH 1/3) |
 | 4,0 | **100 %** (3/3: BB,KS,LĐ; do GH 0/3) | **100 %** (3/3: BB,KS,LĐ; do GH 0/3) | **100 %** (3/3: BB,LĐ; do GH 0/3) |
 
 ### 2. Rẽ cung tròn chữ Z liên tiếp (90°)
@@ -54,7 +54,7 @@ Bộ A 16,65 kg bám đường chữ Z trơn C¹ gồm 2 cung tròn 90° ngượ
 | R=200 | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
 | R=140 | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
 | R=100 | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
-| R=80 | 0 % (0/3) | 0 % (0/3) | 0 % (0/3) |
+| R=80 | **33 %** (1/3: LĐ; do GH 0/1) | 0 % (0/3) | 0 % (0/3) |
 | R=65 | **33 %** (1/3: LĐ; do GH 0/1) | 0 % (0/3) | 0 % (0/3) |
 | R=50 | **67 %** (2/3: LĐ; do GH 0/2) | 0 % (0/3) | 0 % (0/3) |
 
@@ -118,21 +118,21 @@ Bộ B 16,67 kg (Aerostak 500 W) bay dài 100 s (leo 75 m ở 1,5 m/s + hành tr
 
 | Ca đối chứng (seed 1) | BM ngang + LQI dọc | PX4 L1 + LQI dọc | MPC không ràng buộc |
 |---|---|---|---|
-| (a) Leo gắt 4,5 m/s (bộ A 16,65 kg) | đủ GH: **đạt** (eh=10.2 m) → bỏ GH: **đạt** (eh=7.6 m) | đủ GH: **đạt** (eh=10.1 m) → bỏ GH: **đạt** (eh=7.6 m) | đủ GH: **đạt** (eh=7.0 m) → bỏ GH: **đạt** (eh=7.7 m) |
-| (b) Rẽ cung tròn R = 65 m (bộ A, mil_vua) | đủ GH: **đạt** (lệch 24.5 m) → bỏ GH: **đạt** (20.8 m) | đủ GH: **đạt** (lệch 6.9 m) → bỏ GH: **đạt** (7.0 m) | đủ GH: **đạt** (lệch 38.6 m) → bỏ GH: **đạt** (39.4 m) |
-| (c) Trễ servo 0,30 s (bộ A, mil_nhe) | đủ GH: **HỎNG** (eh=4.0 m) → bỏ GH: **đạt** (eh=2.2 m) | đủ GH: **HỎNG** (eh=5.9 m) → bỏ GH: **đạt** (eh=2.2 m) | đủ GH: **HỎNG** (eh=8.0 m) → bỏ GH: **đạt** (eh=3.8 m) |
-| (d) Nguồn sát trần Bộ B 10 A / SOC₀ 0,305 | đủ GH: **HỎNG** (eh=67.0 m) → bỏ GH: **đạt** (eh=1.9 m) | đủ GH: **HỎNG** (eh=64.4 m) → bỏ GH: **đạt** (eh=1.9 m) | đủ GH: **HỎNG** (eh=65.9 m) → bỏ GH: **đạt** (eh=2.9 m) |
+| (a) Leo gắt 4,5 m/s (bộ A 16,65 kg) | đủ GH: **đạt** (eh=10.6 m) → bỏ GH: **đạt** (eh=7.7 m) | đủ GH: **đạt** (eh=10.6 m) → bỏ GH: **đạt** (eh=7.7 m) | đủ GH: **đạt** (eh=7.0 m) → bỏ GH: **đạt** (eh=7.7 m) |
+| (b) Rẽ cung tròn R = 65 m (bộ A, mil_vua) | đủ GH: **đạt** (lệch 24.8 m) → bỏ GH: **đạt** (22.1 m) | đủ GH: **đạt** (lệch 6.2 m) → bỏ GH: **đạt** (6.5 m) | đủ GH: **đạt** (lệch 38.6 m) → bỏ GH: **đạt** (39.4 m) |
+| (c) Trễ servo 0,30 s (bộ A, mil_nhe) | đủ GH: **HỎNG** (eh=4.6 m) → bỏ GH: **đạt** (eh=2.7 m) | đủ GH: **HỎNG** (eh=5.3 m) → bỏ GH: **đạt** (eh=2.7 m) | đủ GH: **HỎNG** (eh=8.0 m) → bỏ GH: **đạt** (eh=3.8 m) |
+| (d) Nguồn sát trần Bộ B 10 A / SOC₀ 0,305 | đủ GH: **HỎNG** (eh=66.7 m) → bỏ GH: **đạt** (eh=1.9 m) | đủ GH: **HỎNG** (eh=64.1 m) → bỏ GH: **đạt** (eh=1.9 m) | đủ GH: **HỎNG** (eh=65.9 m) → bỏ GH: **đạt** (eh=2.9 m) |
 
 ## 5. Kết luận định lượng (sau đối chứng bỏ giới hạn)
 
-- Trên **336** lượt mô phỏng bản đủ giới hạn trên **bộ A `16,65 kg`** (và bộ B `16,67 kg` ở trục nguồn yếu), có **95** ca HỎNG; khi chạy đối chứng bỏ hết giới hạn linh kiện trên đúng chuỗi gió đó, **68/95** ca (**71.6 %**) chuyển từ HỎNG sang ĐẠT — **chứng minh trực tiếp các ca này hỏng do giới hạn cơ cấu chấp hành / nguồn**, không phải do lỗi thiết kế bộ lái.
-- Còn **27/95** ca vẫn HỎNG kể cả khi bỏ giới hạn linh kiện (chủ yếu ở gió quá cực đoan `≥ 3× mil_vua` hoặc cung rẽ rất hẹp `R = 50 m` vượt giới hạn góc nghiêng lệnh 45° / biên độ gió vượt sức giữ góc tấn của bộ lái tuyến tính) — được tách riêng rõ ràng, **không** quy oan cho giới hạn linh kiện.
+- Trên **336** lượt mô phỏng bản đủ giới hạn trên **bộ A `16,65 kg`** (và bộ B `16,67 kg` ở trục nguồn yếu), có **94** ca HỎNG; khi chạy đối chứng bỏ hết giới hạn linh kiện trên đúng chuỗi gió đó, **68/94** ca (**72.3 %**) chuyển từ HỎNG sang ĐẠT — **chứng minh trực tiếp các ca này hỏng do giới hạn cơ cấu chấp hành / nguồn**, không phải do lỗi thiết kế bộ lái.
+- Còn **26/94** ca vẫn HỎNG kể cả khi bỏ giới hạn linh kiện (chủ yếu ở gió quá cực đoan `≥ 3× mil_vua` hoặc cung rẽ rất hẹp `R = 50 m` vượt giới hạn góc nghiêng lệnh 45° / biên độ gió vượt sức giữ góc tấn của bộ lái tuyến tính) — được tách riêng rõ ràng, **không** quy oan cho giới hạn linh kiện.
 - **Kiểm tra giới hạn datasheet (`sim/kiem_gioi_han.py`):** 0/336 ca vượt mức `hong` phần cứng.
 
 ## Tái lập
 
-- Code: commit [`d6a9f65`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/d6a9f652964766392de5f129552c822b23e5c7bc) <!-- tl -->
-- Chạy lúc 2026-12-22 11:49 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51042599427) <!-- tl -->
+- Code: commit [`6cb1774`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/6cb1774456b5fb36c07f96797939a57a66554a6b) <!-- tl -->
+- Chạy lúc 2026-12-22 16:11 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51102466216) <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3
 - Máy bay: Bộ A 16,65 kg (tao_uav('A', 11.0)) cho trục 1–5; Bộ B 16,67 kg cho trục 6; EMS: CascadeEMS (bài 44)
 - 3 bộ điều khiển dùng vòng dọc LQI (#7941062084): BM, PX4, MPC_khong_rb; đường rẽ cung tròn C¹ bán kính R ∈ [50; 200] m
