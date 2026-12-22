@@ -71,9 +71,9 @@ Hình: [lenh_toc_do_doc.png](lenh_toc_do_doc.png) (chuỗi gió mil_vua, seed 1)
 
 ## Tái lập
 
-- Code: commit [`ae9702e`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/ae9702ef83ca7c106126a01827fcc59d2c4bd3b2) **có sửa chưa commit** <!-- tl -->
-- Chạy lúc 2026-12-22 06:41 UTC <!-- tl -->
+- Code: commit [`c08de5d`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/c08de5d2a53f6148d4477ea0acd6ef795221ce9f) <!-- tl -->
+- Chạy lúc 2026-12-22 07:52 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/50994794687) <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 - Mức gió: bm_vua, mil_vua (sim/gio.py, V = 25 m/s, h_ref = 100 m) và một lần không gió
 - Lệnh: lenh_doc (độ cao dốc khả thi); Tend = 200 s; dt = 0.01 s
-- Python 3.14.3; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)
+- Python 3.13.18; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)

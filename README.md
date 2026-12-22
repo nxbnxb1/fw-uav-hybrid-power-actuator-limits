@@ -14,7 +14,8 @@ Tiến độ: đã chốt mô hình và bộ linh kiện (Bộ A `16,65 kg` làm
 |---|---|
 | [docs/MUC_DICH.md](docs/MUC_DICH.md) | Mục đích, câu hỏi nghiên cứu, giả thuyết, phạm vi, cách chứng minh |
 | [docs/KE_HOACH.md](docs/KE_HOACH.md) | Kế hoạch và phương án linh kiện, 5 phương pháp so sánh, đường bay `P1–P5`, đổi quỹ đạo (đã duyệt 22/12/2026) |
-| [docs/GIU_DO_CAO.md](docs/GIU_DO_CAO.md) | Khảo sát và so sánh vòng giữ độ cao & tốc độ dùng chung (BM + bù rẽ, TECS, LQI) |
+| [docs/BANG_CHUNG.md](docs/BANG_CHUNG.md) | Bằng chứng có đối chứng: giới hạn nào làm phương pháp thông thường thất bại |
+| [docs/GIU_DO_CAO.md](docs/GIU_DO_CAO.md) | Khảo sát, so sánh và độ bền của vòng giữ độ cao, tốc độ dùng chung (`LQI` chính, `BM + bù rẽ` phụ) |
 | [docs/PHUONG_AN_DIEU_KHIEN.md](docs/PHUONG_AN_DIEU_KHIEN.md) | Phương án kiến trúc bộ điều khiển, bộ mốc, thí nghiệm và ablation (chờ chọn) |
 | [docs/PHUONG_AN_EMS.md](docs/PHUONG_AN_EMS.md) | Phương án bộ quản lý năng lượng (EMS) mốc có nguồn (chờ chốt) |
 | [docs/THI_NGHIEM.md](docs/THI_NGHIEM.md) | Thí nghiệm chứng minh (T1–T4), nhật ký các vòng thử |
