@@ -44,9 +44,38 @@ Yêu cầu đặt trước là 0 lần thất bại khi bỏ hết giới hạn 
 - **Vòng phụ: BM + bù khi rẽ.** Đơn giản, có gốc sách và mã đang bay; chạy kèm để kết luận không phụ thuộc vào một bộ lái.
 - **Không dùng TECS làm vòng chính:** bản cài của nhóm chưa đạt yêu cầu ở 16,65 kg. Không kết luận TECS nói chung là kém; đây là bản rút gọn, hai bộ hệ số.
 
-## 5. Hạn chế
+## 5. Độ bền và đối chứng từng giới hạn (22/12/2026)
 
-- LQI được thiết kế từ đúng mô hình đang mô phỏng, ở 25 m/s; trọng số do nhóm đặt. Chưa thử khi hệ số khí động sai lệch, khi bay tốc độ khác, hay khi hạ độ cao. **Phải thử trước khi dùng cho thí nghiệm chính.**
-- LQI vẫn để cánh lái độ cao chạm giới hạn tới 7,4 s trong 90 s. Không thất bại ở đây không có nghĩa là không chạm giới hạn.
+Số liệu: [results/do_ben_giu_do_cao/](../results/do_ben_giu_do_cao/), script [do_ben_giu_do_cao.py](../scripts/do_ben_giu_do_cao.py). Bộ A, 16,65 kg. Số trong bảng là số lần thất bại.
+
+| Phép thử | LQI, bỏ hết giới hạn | LQI, đủ giới hạn | BM + bù rẽ, bỏ hết giới hạn | BM + bù rẽ, đủ giới hạn |
+|---|---|---|---|---|
+| Mô hình sai lệch ngẫu nhiên, 16 mẫu × 6 bài | **0/96** | 6/96 | 11/96 | 25/96 |
+| Đổi tốc độ sang 22 m/s | **0/20** | 1/20 | 12/20 | 16/20 |
+| Đổi tốc độ sang 28 m/s | **0/20** | 0/20 | 0/20 | 0/20 |
+| Đổi tốc độ sang 30 m/s | **0/20** | 0/20 | 0/20 | 0/20 |
+| Hai bài khó nhất, 10 chuỗi gió và không gió | **0/22** | 6/22 | 4/22 | 16/22 |
+
+- **LQI giữ được yêu cầu trong mọi phép thử:** bỏ hết giới hạn thì 0 lần thất bại. Vì vậy mọi lần thất bại của LQI ở đây đều cần có giới hạn linh kiện mới xảy ra.
+- **LQI lập lịch theo tốc độ** cho cùng số lần thất bại với LQI cố định, nên dùng bản cố định cho đơn giản.
+- **BM + bù khi rẽ không đạt yêu cầu ngoài điều kiện danh định.** Kết quả 0/24 ở mục 3 chỉ đúng với 25 m/s, đúng mô hình và 3 chuỗi gió. Vẫn chạy kèm làm vòng phụ, nhưng chỉ được tính những lần thất bại biến mất khi bỏ giới hạn.
+
+**Giới hạn nào gây thất bại (LQI, hai bài khó nhất).** 6 chuyến thất bại khi đủ giới hạn, ghép cặp cùng chuỗi gió:
+
+| Bỏ | Số chuyến hết thất bại |
+|---|---|
+| trần ga và nguồn | 6/6 |
+| giới hạn góc và tốc độ cánh lái | 2/6 |
+| giới hạn tốc độ ga | 0/6 |
+| tất cả | 6/6 |
+
+Trần ga và nguồn là nguyên nhân chính; phép thử này bỏ hai thứ cùng lúc nên chưa tách được trần ga với nguồn. Ở 2 chuyến, bỏ riêng giới hạn cánh lái cũng đủ hết thất bại, tức là hai loại giới hạn cùng góp phần. Khi bỏ giới hạn cánh lái mà vẫn còn trần ga, góc tấn có lần lên 37,6°: LQI không có phần chặn góc tấn.
+
+## 6. Hạn chế
+
+- Độ rộng các khoảng sai lệch mô hình (5–20 %) và trọng số LQI do nhóm đặt.
+- Mới 6 chuyến thất bại của LQI ở phép đối chứng, từ 2 bài bay và 10 chuỗi gió; chưa đủ để ước lượng tỉ lệ.
+- Hai bài gây thất bại đều leo 4,5 m/s, cao hơn khả năng leo tối đa khi bay thẳng ở ga = 1 (3,75 m/s). Thất bại vì vậy có phần do nhiệm vụ đòi quá sức máy bay, đúng tình huống đề tài muốn đoán trước, nhưng phải nói rõ khi viết bài.
+- LQI chưa có phần chặn góc tấn.
 - Bằng chứng tài liệu cho LQR kênh dọc còn yếu; cần đọc thêm bài có bay thật (số 172 ở [LITERATURE.md](LITERATURE.md) mục 9).
-- Mới 3 chuỗi gió, một mức gió.
+- Mới một mức gió.

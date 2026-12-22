@@ -67,3 +67,8 @@ Các bản nháp sau đã gộp vào `main` ngày 19/12/2026: T2 đường liề
 - **Đã thử:** BM hiện tại, BM + bù khi rẽ, thêm tích phân, ba bản TECS, LQI ([GIU_DO_CAO.md](GIU_DO_CAO.md), [results/giu_do_cao/](../results/giu_do_cao/)); chạy lại hai phép chọn linh kiện trên mô hình lực cản mới.
 - **Kết quả:** nguyên nhân chính làm tụt độ cao là không bù khi rẽ. LQI và BM + bù khi rẽ không thất bại lần nào khi bỏ hết giới hạn linh kiện. Bản có tích phân dao động nên loại.
 - **Sửa tiếp:** thử LQI khi mô hình sai lệch và ở tốc độ khác; tách xem giới hạn nào gây ra 5/24 lần thất bại của BM + bù khi rẽ.
+
+### Vòng 22/12/2026 (độ bền của LQI và đối chứng từng giới hạn, nhánh `thu/do-ben`)
+- **Đã thử:** mô hình sai lệch, tốc độ 22/28/30 m/s, hạ độ cao, bỏ lần lượt từng giới hạn với 10 chuỗi gió ([GIU_DO_CAO.md](GIU_DO_CAO.md) mục 5).
+- **Kết quả:** LQI không thất bại lần nào khi bỏ hết giới hạn (0/178). Đủ giới hạn thì thất bại 6/22 ở hai bài khó nhất, cả 6 hết khi bỏ trần ga và nguồn. BM + bù khi rẽ không bền ở 22 m/s và khi mô hình sai lệch.
+- **Sửa tiếp:** tách trần ga với nguồn; thử nhiệm vụ nằm trong khả năng leo; bay dài với ắc quy vơi.

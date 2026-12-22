@@ -224,6 +224,30 @@ class DocLQI(DocBMSua):
         return np.array([u[0], da, dr, float(np.clip(u[1], 0.0, hi))]), dict(phi_c=phi_c, th_c=x[7])
 
 
+
+class DocLQILap(DocLQI):
+    """LQI lập lịch theo tốc độ lệnh: thiết kế ở nhiều tốc độ, nội suy hệ số và điểm cân bằng."""
+    LUOI = (20.0, 22.0, 24.0, 26.0, 28.0, 30.0, 32.0)
+
+    def __init__(self, P, t0, limits, wn_th=9.0):
+        super().__init__(P, t0, limits, wn_th=wn_th)
+        ds = []
+        for v in self.LUOI:
+            t = trim(P, v)
+            if t["residual"] < 1e-6:
+                ds.append((v, DocLQI(P, t, limits, wn_th=wn_th)))
+        self.vs = np.array([v for v, _ in ds])
+        self.Ks, self.xs = np.array([d.K for _, d in ds]), np.array([d.x0 for _, d in ds])
+        self.us = np.array([d.u_trim for _, d in ds])
+
+    def __call__(self, x, aux, cmd, dt):
+        v = float(np.clip(cmd["Va"], self.vs[0], self.vs[-1]))
+        i = int(np.clip(np.searchsorted(self.vs, v) - 1, 0, len(self.vs) - 2))
+        a = (v - self.vs[i]) / (self.vs[i + 1] - self.vs[i])
+        self.K, self.x0, self.u_trim = ((1 - a) * A[i] + a * A[i + 1] for A in (self.Ks, self.xs, self.us))
+        return super().__call__(x, aux, cmd, dt)
+
+
 PHUONG_AN = {"BM (hiện tại)": DocBM, "BM + bù rẽ": DocBMRe, "TECS, hệ số PX4": DocTECS, "TECS, chỉnh": DocTECSChinh,
              "TECS, chỉnh, không tích phân θ": DocTECSBu, "LQI": DocLQI}
 # Đã loại ở vòng 1 (dao động, góc tấn ra ngoài bao bay): bản có tích phân góc chúc ngóc với vòng độ cao của BM.
