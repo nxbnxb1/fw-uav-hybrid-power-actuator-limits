@@ -1,2 +1,1 @@
--m pytest -q tests/test_bo_linh_kien.py
-scripts/so_sanh_bo_linh_kien.py
+scripts/doi_chung_gioi_han.py
