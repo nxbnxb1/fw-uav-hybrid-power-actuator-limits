@@ -1,0 +1,39 @@
+# Các bộ linh kiện để so sánh (docs/KE_HOACH.md mục 1). Mỗi mục là danh sách giá trị ghi đè lên aerosonde.toml, hybrid.toml.
+# Dùng qua sim/bo_linh_kien.py: tao_uav("A", khung=8.0). KHÔNG đổi mặc định của HybridUAV().
+#
+# Khung (thân, servo, điện tử, động cơ): GIẢ ĐỊNH của nhóm, SIÊU THAM SỐ [8; 11] kg, chưa có nguồn đạt yêu cầu.
+#   8 kg  : giả định phần khung khô; 11 kg: cộng nguyên hệ nguồn vào số 11 kg của BM (trường hợp xấu nhất).
+# k_J tính trong sim/bo_linh_kien.py theo đúng quy tắc của hybrid.toml: giữa khoảng [1; m/11].
+
+[chung]                          # giống nhau ở A và B
+"battery.n_p" = 1                # A123 13s1p (0,91 kg); docs/PHUONG_AN_QUA_TAI.md b2: vẫn dư dòng xả cho ga = 1
+"mass.m_dcdc" = 0.62             # như hybrid.toml (bài 13)
+
+[A]                              # IE-SOAR 800 W; datasheet Gen2 12/2025 và tài liệu kỹ thuật 4/2026 của Intelligent Energy
+"mass.m_fc_stack" = 1.45         # kg
+"mass.m_fc_ctrl" = 0.315         # kg, bộ điều áp H2
+"mass.m_h2_tank" = 1.80          # kg, bình 3 L / 300 bar (đã gồm H2)
+# Hãng cho công suất đầu ra đã ổn áp, không cho đường U-I. Mô hình: điện áp không đổi 44,4 V, tối đa 800 W, không trừ phụ
+# trợ (coi 800 W là công suất thực). Công suất này vẫn đi qua DC/DC eta = 0,95 của repo, nên lên bus còn 760 W (thận trọng).
+"fuel_cell.V0" = 44.4
+"fuel_cell.B" = 0.0
+"fuel_cell.R" = 0.0
+"fuel_cell.m" = 0.0
+"fuel_cell.i_max_stack" = 18.018 # 800 / 44,4
+"fuel_cell.p_bop_frac" = 0.0
+"fuel_cell.didt_max" = 2.70      # A/s, SIÊU THAM SỐ [1,8; 3,6] = [0,1; 0,2] x định mức mỗi giây (quy tắc của hybrid.toml); hãng không công bố
+"fuel_cell.n_cell" = 71          # GIẢ ĐỊNH, chỉ để đếm H2 (ứng với hiệu suất 50 % LHV); không dùng H2 để so sánh
+
+[B]                              # H3 Dynamics Aerostak 500; brochure 2022
+"mass.m_fc_stack" = 1.58         # kg
+"mass.m_fc_ctrl" = 0.25          # kg, bộ điều áp H2
+"mass.m_h2_tank" = 1.75          # kg, bình F3 3 L / 300 bar
+# Brochure: 28,0-42,8 V, 0-20 A, 500 W. Mô hình: đường thẳng từ 42,8 V (0 A) tới 28 V tại 500 W (17,86 A); coi 500 W là thực.
+"fuel_cell.V0" = 42.8
+"fuel_cell.B" = 0.0
+"fuel_cell.R" = 0.8288
+"fuel_cell.m" = 0.0
+"fuel_cell.i_max_stack" = 17.857
+"fuel_cell.p_bop_frac" = 0.0
+"fuel_cell.didt_max" = 2.68      # A/s, SIÊU THAM SỐ [1,79; 3,57], cùng quy tắc
+"fuel_cell.n_cell" = 45          # GIẢ ĐỊNH, chỉ để đếm H2
