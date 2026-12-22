@@ -72,3 +72,8 @@ Các bản nháp sau đã gộp vào `main` ngày 19/12/2026: T2 đường liề
 - **Đã thử:** mô hình sai lệch, tốc độ 22/28/30 m/s, hạ độ cao, bỏ lần lượt từng giới hạn với 10 chuỗi gió ([GIU_DO_CAO.md](GIU_DO_CAO.md) mục 5).
 - **Kết quả:** LQI không thất bại lần nào khi bỏ hết giới hạn (0/178). Đủ giới hạn thì thất bại 6/22 ở hai bài khó nhất, cả 6 hết khi bỏ trần ga và nguồn. BM + bù khi rẽ không bền ở 22 m/s và khi mô hình sai lệch.
 - **Sửa tiếp:** tách trần ga với nguồn; thử nhiệm vụ nằm trong khả năng leo; bay dài với ắc quy vơi.
+
+### Vòng 22/12/2026 (bằng chứng có đối chứng, nhánh `thu/bang-chung`)
+- **Đã thử:** nhiệm vụ vừa sức và quá sức, hai mức gió, tách trần ga với nguồn; bay dài 600 s với ắc quy bắt đầu ở 80/50/40/33 %, bộ A và B ([BANG_CHUNG.md](BANG_CHUNG.md)).
+- **Kết quả:** chuyến ngắn 18 lần thất bại, đều hết khi bỏ trần ga; chuyến dài 17 lần, đều hết khi bỏ giới hạn nguồn. Bỏ hết giới hạn: 0 lần.
+- **Sửa tiếp:** lặp lại với các phương pháp B1–B4; thêm bảo vệ tốc độ và góc tấn cho vòng dùng chung rồi thử lại.
