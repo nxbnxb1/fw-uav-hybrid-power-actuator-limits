@@ -138,10 +138,10 @@ Leo 45 m (1,2 m/s) + tăng tốc 25→28 m/s (70 s) dưới gió `mil_nhe`; đ�
 
 ## Tái lập
 
-- Code: commit [`ae9702e`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/ae9702ef83ca7c106126a01827fcc59d2c4bd3b2) **có sửa chưa commit** <!-- tl -->
-- Chạy lúc 2026-12-22 06:05 UTC <!-- tl -->
+- Code: commit [`c08de5d`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/c08de5d2a53f6148d4477ea0acd6ef795221ce9f) <!-- tl -->
+- Chạy lúc 2026-12-22 07:44 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/50994794687) <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3, 4, 5
 - 3 bộ điều khiển: BM, PX4, MPC_khong_rb; EMS: FrequencySplitEMS (mốc)
 - Cấu hình mô hình bảo thủ (docs/LUA_CHON.md mục L): 21,80 kg (H-500 V1.3), C_Dδe·|δe|, i_max_stack = 30 A
 - 5 tiêu chí HỎNG: |φ|>75°/h≤0/|θ|>80°; α ngoài F1>0.5s / α>20° / Va<V_stall; |h-hc|>30m / e_duong>50m; short>0.05s / cạn SOC; HỎNG datasheet
-- Python 3.14.3; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)
+- Python 3.13.18; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)
