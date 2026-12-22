@@ -1,4 +1,4 @@
-# Vòng giữ độ cao và tốc độ dùng chung: khảo sát và so sánh (chờ trưởng nhóm duyệt)
+# Vòng giữ độ cao và tốc độ dùng chung: khảo sát và so sánh
 
 Ngày 22/12/2026. Vòng này dùng chung cho các phương pháp so sánh B1–B3 và cho thuật toán của nhóm. Code: [sim/giu_do_cao.py](../sim/giu_do_cao.py), [scripts/so_sanh_giu_do_cao.py](../scripts/so_sanh_giu_do_cao.py).
 
@@ -38,7 +38,7 @@ Yêu cầu đặt trước là 0 lần thất bại khi bỏ hết giới hạn 
 
 **Bằng chứng cho luận điểm của đề tài (mới ở mức sơ bộ):** với BM + bù khi rẽ ở 16,65 kg, 5/24 lần thất bại biến mất khi bỏ hết giới hạn linh kiện. Chưa tách được do giới hạn nào.
 
-## 4. Đề xuất
+## 4. Quyết định (trưởng nhóm duyệt ngày 22/12/2026)
 
 - **Vòng chính: LQI.** Mạnh nhất, nên không bị chê là so với đối thủ yếu; thất bại còn lại ở điều kiện khó hơn sẽ dễ quy cho giới hạn linh kiện hơn.
 - **Vòng phụ: BM + bù khi rẽ.** Đơn giản, có gốc sách và mã đang bay; chạy kèm để kết luận không phụ thuộc vào một bộ lái.
