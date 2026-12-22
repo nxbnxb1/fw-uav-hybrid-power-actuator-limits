@@ -513,15 +513,15 @@ def ghi_bao_cao_md(rows, ca_mau, path_md):
         "# Chứng minh Luận điểm A (có đối chứng bỏ giới hạn linh kiện trên bộ A 16,65 kg)",
         "",
         "Tạo bởi `scripts/chung_minh_hong.py` (chạy tự động trong GitHub Actions qua `scripts/ci.py`; cập nhật 22/12/2026 "
-        "theo nhận xét Issue #1 `#7940828900`).",
+        "theo nhận xét Issue #1 `#7940828900` và chốt vòng dọc LQI `#7941062084`).",
         "",
         "## 1. Thiết kế thí nghiệm và quy tắc đối chứng",
         "",
         "- **Máy bay và EMS:** dùng **bộ A `16,65 kg`** (`tao_uav(\"A\", khung=11.0)`, IE-SOAR 800 W + `CascadeEMS` bài 44) cho trục 1–5; "
         "riêng trục 6 (nguồn sát trần) dùng **bộ B `16,67 kg`** (Aerostak 500 W) bay dài `100 s` + SOC đầu thấp để bộc lộ rõ giới hạn nguồn.",
-        "- **Ba bộ điều khiển thông thường có bù khi rẽ (`sim/bo_dieu_khien_chuan.py`):**",
-        "  1. `BM`: BM Ch. 6 (`ωn = 9 rad/s`) kế thừa `sim/giu_do_cao.DocBMRe` (có bù tốc độ ngóc và lực nâng khi rẽ `q_r, Δα, Δδe`), dẫn đường đường thẳng + cung tròn BM Ch. 10.",
-        "  2. `PX4`: TECS tổng năng lượng (có lọc mượt `Va`, bù lực cản nghiêng `RLL2THR` vào ga và bù rẽ `DocBMRe` ở vòng trong) + dẫn đường L1 [156] + lập lịch `(25/V)²`.",
+        "- **Ba bộ điều khiển thông thường dùng vòng dọc LQI đã chốt (`sim/bo_dieu_khien_chuan.py`, `docs/GIU_DO_CAO.md`):**",
+        "  1. `BM`: vòng dọc `DocLQI` (LQI + bù khi rẽ `q_r, Δα, Δδe`, chốt `#7941062084`), vòng ngang BM Ch. 6 và dẫn đường đường thẳng + cung tròn BM Ch. 10.",
+        "  2. `PX4`: vòng dọc `DocLQI` (thay phần dọc TECS theo `#7941062084`) + dẫn đường ngang L1 [156] + lập lịch góc nghiêng `(25/V)²`.",
         "  3. `MPC_khong_rb`: MPC tuyến tính chân trời hữu hạn (`N_p = 40` × 0,05 s = 2,0 s) có bù khi rẽ, **không** xét giới hạn cánh lái/trễ/nguồn.",
         "- **Đường bay rẽ gắt:** đường chữ Z trơn C¹ gồm 2 cung tròn 90° ngược chiều có bán kính hữu hạn `R ∈ [50; 200] m` (`DuongCungZ`), không dùng góc nhọn `R = 0`.",
         "- **5 tiêu chí HỎNG định nghĩa trước (không loại ca hỏng khỏi thống kê):** "
@@ -538,7 +538,7 @@ def ghi_bao_cao_md(rows, ca_mau, path_md):
         "",
         "Mỗi ô ghi: **mức đầu HỎNG (>0 %) / mức hỏng đa số (≥50 %)**; trong ngoặc: **số ca HỎNG do giới hạn / tổng số ca HỎNG** (đối chứng bỏ giới hạn).",
         "",
-        "| Trục điều kiện khó | Đơn vị | BM Ch. 6 + bù rẽ | Kiểu PX4 + bù rẽ | MPC không ràng buộc | Đối chứng do giới hạn (cả 3 bộ) |",
+        "| Trục điều kiện khó | Đơn vị | BM ngang + LQI dọc | PX4 L1 + LQI dọc | MPC không ràng buộc | Đối chứng do giới hạn (cả 3 bộ) |",
         "|---|---|---|---|---|---|",
     ]
     for spec in CAC_TRUC:
@@ -568,7 +568,7 @@ def ghi_bao_cao_md(rows, ca_mau, path_md):
         sub_truc = [r for r in rows if r["truc"] == spec["ma"]]
         md += [
             f"### {spec['ten']}", "", spec["mo_ta"], "",
-            "| Mức khó | BM Ch. 6 + bù rẽ | Kiểu PX4 + bù rẽ | MPC không ràng buộc |",
+            "| Mức khó | BM ngang + LQI dọc | PX4 L1 + LQI dọc | MPC không ràng buộc |",
             "|---|---|---|---|",
         ]
         for gt, nh_str in zip(spec["muc"], spec["nhan"]):
@@ -592,7 +592,7 @@ def ghi_bao_cao_md(rows, ca_mau, path_md):
         "",
         "![Vết bay đối chứng 4 ca điển hình](chung_minh_hong_vet_bay.png)",
         "",
-        "| Ca đối chứng (seed 1) | BM Ch. 6 + bù rẽ | Kiểu PX4 + bù rẽ | MPC không ràng buộc |",
+        "| Ca đối chứng (seed 1) | BM ngang + LQI dọc | PX4 L1 + LQI dọc | MPC không ràng buộc |",
         "|---|---|---|---|",
     ]
     def _fmt_dc(pair, dung_duong=False):
@@ -622,7 +622,7 @@ def ghi_bao_cao_md(rows, ca_mau, path_md):
         seeds=SEEDS,
         them=[
             "Máy bay: Bộ A 16,65 kg (tao_uav('A', 11.0)) cho trục 1–5; Bộ B 16,67 kg cho trục 6; EMS: CascadeEMS (bài 44)",
-            f"3 bộ điều khiển có bù rẽ: {', '.join(BO_LIST)}; đường rẽ cung tròn C¹ bán kính R ∈ [50; 200] m",
+            f"3 bộ điều khiển dùng vòng dọc LQI (#7941062084): {', '.join(BO_LIST)}; đường rẽ cung tròn C¹ bán kính R ∈ [50; 200] m",
             "Đối chứng bỏ giới hạn: mọi ca HỎNG chạy lại cùng seed gió với δ_max=80°, r_max=5000°/s, delay=0, throttle_max=2,0, bỏ giới hạn nguồn",
         ],
     )

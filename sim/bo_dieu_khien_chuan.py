@@ -1,12 +1,11 @@
-"""Các bộ điều khiển bay thông thường (có bù khi rẽ theo `sim/giu_do_cao.DocBMRe`, không xét giới hạn cơ cấu chấp hành
-và nguồn) phục vụ chứng minh Luận điểm A (Issue #1 bổ sung 21/12 & nhận xét sửa 22/12 `#7940828900`).
+"""Các bộ điều khiển bay thông thường (vòng dọc dùng chung `DocLQI` theo chốt 22/12 `#7941062084`, không xét giới hạn
+cơ cấu chấp hành và nguồn) phục vụ chứng minh Luận điểm A (Issue #1 bổ sung 21/12 & nhận xét 22/12 `#7940828900`, `#7941062084`).
 
 Ba bộ điều khiển chuẩn hóa trên cùng giao diện `(x, aux, cmd, dt) -> (u_cmd, info)`:
-1. `BoLaiBM`: bộ mốc BM Ch. 6 (`ω_n = 9 rad/s`, kế thừa `DocBMRe` có **bù khi rẽ** `q_r, Δα, Δδe` và tự bảo vệ dấu `kp_θ`,
-   dẫn đường đường thẳng + cung tròn BM Ch. 10).
-2. `BoLaiPX4`: bộ điều khiển kiểu PX4 — TECS tổng năng lượng có lọc mượt tốc độ khí + **bù khi rẽ** cả kênh dọc (`q_r, Δα, Δδe`)
-   lẫn lực cản tăng thêm vào ga (`RLL2THR · (1/cosφ − 1)`, theo mã PX4 `TECS.cpp` [104]) + dẫn đường ngang phi tuyến L1 [156]
-   + lập lịch vòng trong `(V_ref / V_a)²`.
+1. `BoLaiBM`: vòng dọc `DocLQI` (LQI + bù khi rẽ `sim/giu_do_cao.py`, chốt `#7941062084`), vòng ngang BM Ch. 6 & dẫn đường
+   đoạn thẳng + cung tròn BM Ch. 10 (`DuongCungZ`).
+2. `BoLaiPX4`: vòng dọc `DocLQI` (thay cho phần dọc TECS theo `#7941062084`) + dẫn đường ngang phi tuyến L1 [156]
+   + lập lịch vòng trong góc nghiêng `(V_ref / V_a)²` kiểu PX4 [104].
 3. `BoLaiMPCKhongRangBuoc`: MPC tuyến tính chân trời hữu hạn (`N_p = 40` bước × 0,05 s = 2,0 s) giải Riccati ngược trên mô hình
    6 bậc tự do tuyến tính hóa quanh trim, có bù khi rẽ ở kênh dọc nhưng **không** xét giới hạn cánh lái, trễ hay nguồn.
 
@@ -16,8 +15,7 @@ góc nhọn `R = 0` không máy bay cánh bằng nào bám đúng được.
 import numpy as np
 from scipy.linalg import expm
 
-from sim.autopilot import PI
-from sim.giu_do_cao import DocBMRe, PHI_BU
+from sim.giu_do_cao import DocLQI, PHI_BU
 from sim.mav import forces_moments, derivatives, rot_v_to_b
 
 G = 9.81
@@ -214,11 +212,11 @@ DuongZicZac = DuongCungZ
 
 
 # ======================================================================================================================
-# 1. Bộ mốc BM Ch. 6 + bù khi rẽ (`DocBMRe` trong sim/giu_do_cao.py)
+# 1. Bộ lái BM ngang + vòng dọc dùng chung LQI (`DocLQI` trong sim/giu_do_cao.py, chốt #7941062084)
 # ======================================================================================================================
-class BoLaiBM(DocBMRe):
-    """Bộ mốc BM Ch. 6 (`ω_n = 9 rad/s`) có **bù khi rẽ** (`DocBMRe`: hãm `q − q_r`, cộng `Δα` và `Δδe`),
-    hỗ trợ dẫn đường đoạn thẳng + cung tròn BM Ch. 10 (`DuongCungZ`)."""
+class BoLaiBM(DocLQI):
+    """Vòng dọc dùng chung `DocLQI` (LQI + bù khi rẽ, chốt `#7941062084`), vòng ngang BM Ch. 6 và dẫn đường
+    đoạn thẳng + cung tròn BM Ch. 10 (`DuongCungZ`)."""
 
     def __init__(self, P, trim, limits, wn_th=9.0, duong=None):
         super().__init__(P, trim, limits, wn_th=wn_th)
@@ -233,26 +231,16 @@ class BoLaiBM(DocBMRe):
 
 
 # ======================================================================================================================
-# 2. Bộ điều khiển kiểu PX4: TECS + bù khi rẽ + dẫn đường L1 + lập lịch (25/V)²
+# 2. Bộ lái kiểu PX4: dẫn đường ngang L1 + lập lịch (25/V)² + vòng dọc dùng chung LQI (`DocLQI`, #7941062084)
 # ======================================================================================================================
-# SIÊU THAM SỐ bộ kiểu PX4 (chỉnh trên điều kiện danh định + đối chứng không giới hạn đạt 0 hỏng):
 PX4_V_REF = 25.0          # m/s, tốc độ tham chiếu lập lịch hệ số (25/V)² (PX4 [104])
-PX4_TAU_H = 4.5           # s, SIÊU THAM SỐ [3, 8] s: hằng số thời gian vòng độ cao TECS
-PX4_TAU_V = 4.0           # s, SIÊU THAM SỐ [2, 6] s: hằng số thời gian vòng tốc độ TECS
-PX4_TAU_VA_LOC = 1.2      # s, SIÊU THAM SỐ [0.5, 2.0] s: hằng số lọc tốc độ khí ước lượng V̇
-PX4_H_DOT_MAX = 5.5       # m/s, SIÊU THAM SỐ: giới hạn lệnh tốc độ leo/hạ
-PX4_V_DOT_MAX = 2.5       # m/s², SIÊU THAM SỐ: giới hạn gia tốc tốc độ khí lệnh
-PX4_KP_E, PX4_KI_E = 2.2, 0.55     # SIÊU THAM SỐ: PI tổng năng lượng riêng -> ga
-PX4_FF_E = 1.6                     # SIÊU THAM SỐ: feedforward leo -> ga
-PX4_RLL2THR = 0.25                 # SIÊU THAM SỐ: bù lực cản khi nghiêng (1/cosφ − 1) vào ga (PX4 FW_T_RLL2THR [104])
-PX4_KP_B, PX4_KI_B = 1.15, 0.30    # SIÊU THAM SỐ: PI phân bố năng lượng riêng -> góc chúc ngóc θ_c
 PX4_L1_PERIOD = 17.0      # s, mặc định PX4 FW_L1_PERIOD [104]
 PX4_L1_DAMPING = 0.75     # -, mặc định PX4 FW_L1_DAMPING [104]
 
 
-class BoLaiPX4(DocBMRe):
-    """Bộ điều khiển kiểu PX4: TECS tổng năng lượng có lọc mượt + **bù khi rẽ** (cả kênh dọc `q_r, Δα, Δδe`
-    của `DocBMRe` lẫn bù lực cản nghiêng vào ga như mã PX4 [104]) + dẫn đường ngang L1 [156] + lập lịch `(V_ref/Va)²`.
+class BoLaiPX4(DocLQI):
+    """Bộ điều khiển kiểu PX4: dẫn đường ngang phi tuyến L1 [156] + lập lịch vòng trong góc nghiêng `(V_ref/Va)²`
+    ghép lên vòng giữ độ cao và tốc độ dùng chung `DocLQI` (chốt `#7941062084`).
     Không xét giới hạn tốc độ/trễ servo hay giới hạn công suất nguồn."""
 
     def __init__(self, P, trim, limits, wn_th=9.0, duong=None):
@@ -260,27 +248,19 @@ class BoLaiPX4(DocBMRe):
         self.g = float(P["g"])
         self.phi_max = float(limits["phi_max"])
         self.theta_max = float(limits["theta_max"])
-        self.thr_max = float(P["throttle_max"])
         self.duong = duong
-        self.pi_E = PI(PX4_KP_E, PX4_KI_E, 0.0, self.thr_max)
-        self.pi_B = PI(PX4_KP_B, PX4_KI_B, -self.theta_max, self.theta_max)
-        self._va_loc = float(trim["aux"]["Va"])
-        self._va_loc_truoc = self._va_loc
-        self._vdot_loc = 0.0
 
     def __call__(self, x, aux, cmd, dt):
         phi, th, chi = float(x[6]), float(x[7]), float(x[8])
-        p, q, r = float(x[9]), float(x[10]), float(x[11])
-        h = float(-x[2])
+        p, r = float(x[9]), float(x[11])
         Va = max(float(aux["Va"]), 5.0)
 
         v_ned = rot_v_to_b(phi, th, chi).T @ np.array([x[3], x[4], x[5]], dtype=float)
-        vn, ve, h_dot = float(v_ned[0]), float(v_ned[1]), float(-v_ned[2])
+        vn, ve = float(v_ned[0]), float(v_ned[1])
         Vg = max(float(np.hypot(vn, ve)), 5.0)
-
         scale = float(np.clip((PX4_V_REF / max(Va, 12.0)) ** 2, 0.4, 2.5))
 
-        # --- Kênh ngang: dẫn đường L1 ---
+        # --- Kênh ngang: dẫn đường L1 [156] + lập lịch góc nghiêng (25/V)² kiểu PX4 [104] ---
         if self.duong is not None:
             phi_c = self.duong.phi_c_l1(x[0], x[1], vn, ve, g=self.g, phi_max=self.phi_max)
         else:
@@ -294,35 +274,9 @@ class BoLaiPX4(DocBMRe):
         self.xw += (-self.p_wo * self.xw + r) * dt
         dr = self.u_trim[2] + self.k_r * (r - self.p_wo * self.xw)
 
-        # --- Kênh dọc: TECS + bù lực cản nghiêng vào ga + bù khi rẽ (q_r, Δα, Δδe) ở vòng trong ---
-        a_va = min(dt / PX4_TAU_VA_LOC, 1.0)
-        self._va_loc_truoc = self._va_loc
-        self._va_loc += a_va * (Va - self._va_loc)
-        vdot_raw = (self._va_loc - self._va_loc_truoc) / max(dt, 1e-6)
-        self._vdot_loc += a_va * (float(np.clip(vdot_raw, -3.0, 3.0)) - self._vdot_loc)
-
-        h_dot_c = float(np.clip((float(cmd["h"]) - h) / PX4_TAU_H, -PX4_H_DOT_MAX, PX4_H_DOT_MAX))
-        v_dot_c = float(np.clip((float(cmd["Va"]) - self._va_loc) / PX4_TAU_V, -PX4_V_DOT_MAX, PX4_V_DOT_MAX))
-
-        Va_ref = max(self._va_loc, 12.0)
-        gam_c, gam = h_dot_c / Va_ref, h_dot / Va_ref
-        gva_c, gva = v_dot_c / self.g, self._vdot_loc / self.g
-
-        n_load = 1.0 / max(np.cos(float(np.clip(phi, -PHI_BU, PHI_BU))), 0.25)
-        e_E = (gam_c + gva_c) - (gam + gva)
-        dt_ = self.pi_E(e_E, dt, ff=self.u_trim[3] + PX4_FF_E * gam_c + PX4_RLL2THR * (n_load - 1.0))
-
-        ga_bao_hoa = (dt_ >= self.thr_max - 0.005) or (dt_ <= 0.005)
-        if ga_bao_hoa:
-            e_B = 0.4 * (gam_c - gam) - 1.3 * (gva_c - gva)
-        else:
-            e_B = (gam_c - gam) - (gva_c - gva)
-        th_c = self.pi_B(e_B, dt, ff=self.th_trim)
-
-        # Vòng trong có bù khi rẽ (q_r, Δα, Δδe) theo DocBMRe + lập lịch (V_ref/Va)²
-        q_r, dal, dde = self.bu(phi, th, Va)
-        de = self.u_trim[0] + dde + scale * (self.kp_th * (th_c + dal - th) - self.kd_th * (q - q_r))
-        return np.array([de, da, dr, dt_]), dict(phi_c=phi_c, th_c=th_c)
+        # --- Kênh dọc: vòng giữ độ cao và tốc độ dùng chung DocLQI (chốt #7941062084) ---
+        u_lqi, info = super().__call__(x, aux, cmd, dt)
+        return np.array([u_lqi[0], da, dr, u_lqi[3]], dtype=float), dict(phi_c=phi_c, th_c=info["th_c"])
 
 
 # ======================================================================================================================
@@ -505,7 +459,7 @@ BO_DIEU_KHIEN = {
 }
 
 TEN_BO_DIEU_KHIEN = {
-    "BM": "BM Ch. 6 + bù rẽ (ωn = 9)",
-    "PX4": "Kiểu PX4 (TECS + bù rẽ + L1)",
+    "BM": "BM ngang + LQI dọc",
+    "PX4": "PX4 L1 + LQI dọc",
     "MPC_khong_rb": "MPC tuyến tính không ràng buộc",
 }

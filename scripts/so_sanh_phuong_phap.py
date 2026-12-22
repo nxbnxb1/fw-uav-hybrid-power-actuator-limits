@@ -163,7 +163,7 @@ def _ve_hinh(rows, path_png):
     for pp in PP_LIST:
         uav = tao_uav("A", khung=11.0, dt=DT)
         gio = Gio("mil_vua", Tend=155.0, dt=DT, seed=1, V=VA, wind_ned=(0.0, 7.0, 0.0))
-        kq = chay_duong_bay(uav, _tao_bo_dieu_khien(pp, "BM_re"), tao_duong_bay("P5", Va=VA, k_R=1.0),
+        kq = chay_duong_bay(uav, _tao_bo_dieu_khien(pp, "LQI"), tao_duong_bay("P5", Va=VA, k_R=1.0),
                             gio=gio, dt=DT, t_max=150.0, giu_log=True)
         L = kq["log"]
         ax.plot(L["pe"], L["pn"], ls=KDL_PP[pp], color=MAU_PP[pp], lw=1.5,
@@ -182,9 +182,9 @@ def _ve_hinh(rows, path_png):
         gio2 = Gio("mil_nhe", Tend=205.0, dt=DT, seed=1, V=VA, wind_ned=(0.0, 4.0, 0.0))
         d1 = DuongBay("P3_leo", "P3 đoạn leo 120→300 m", p3_full.cac_doan[2:6], Va=VA)
         d2 = DuongBay("P3_leo", "P3 đoạn leo 120→300 m", p3_full.cac_doan[2:6], Va=VA)
-        k_du = chay_duong_bay(uav_du, _tao_bo_dieu_khien(pp, "BM_re"), d1,
+        k_du = chay_duong_bay(uav_du, _tao_bo_dieu_khien(pp, "LQI"), d1,
                               gio=gio1, dt=DT, t_max=200.0, soc0=0.312, giu_log=True)
-        k_bo = chay_duong_bay(uav_bo, _tao_bo_dieu_khien(pp, "BM_re"), d2,
+        k_bo = chay_duong_bay(uav_bo, _tao_bo_dieu_khien(pp, "LQI"), d2,
                               gio=gio2, dt=DT, t_max=200.0, soc0=0.80, giu_log=True)
         if pp == "B1":
             ax.plot(k_bo["log"]["t"], k_bo["log"]["h_c"], "k--", lw=1.1, label="Độ cao P3 leo 120→300 m")
@@ -216,10 +216,9 @@ def _ghi_md(rows, path_md):
         "## 1. Thiết lập công bằng và tiêu chí đánh giá",
         "",
         "- **5 phương pháp (`sim/phuong_phap_so_sanh.py`):** " + "; ".join(f"`{k}` ({TEN_PHUONG_PHAP[k]})" for k in PP_LIST) + ".",
-        "- **So công bằng:** B1, B3, B2 và B4a dùng chung vòng trong góc nghiêng + giảm chấn hướng và chung vòng giữ độ cao/tốc độ "
-        "`DocBMRe` (`BM + bù khi rẽ`, chạy đối chiếu với `DocLQI` ở mục 5 — phát hiện `DocLQI` thiết kế tại 25 m/s bị tụt độ cao "
-        "45–73 m trên đoạn vừa rẽ vừa hạ độ cao của `P5` ở 24 m/s, kiểm chứng đúng hạn chế đã cảnh báo ở [docs/GIU_DO_CAO.md](../docs/GIU_DO_CAO.md) mục 5); "
-        "dùng chung `CascadeEMS` (bài 44) và đúng cùng chuỗi gió nhân quả.",
+        "- **So công bằng (chốt `#7941062084` và [docs/GIU_DO_CAO.md](../docs/GIU_DO_CAO.md)):** B1, B3, B2 và B4a dùng chung vòng trong "
+        "góc nghiêng + giảm chấn hướng và chung vòng giữ độ cao/tốc độ chính **`DocLQI`** (vòng phụ **`DocBMRe`** chạy đối chứng ở mục 5, "
+        "chỉ tính những lần thất bại biến mất khi bỏ giới hạn linh kiện); dùng chung `CascadeEMS` (bài 44) và đúng cùng chuỗi gió nhân quả.",
         "- **Máy bay:** chính **Bộ A `16,65 kg`** (`tao_uav(\"A\", 11.0)`), kiểm độ bền **Bộ A `13,65 kg`** (`khung=8.0`), "
         "và thử nguồn yếu **Bộ B `16,67 kg`** (Aerostak 500 W, `SOC₀ = 0,312`, bay `200 s` trên đoạn leo `120 → 300 m` của `P3`).",
         "- **Không loại lần bay thất bại:** mọi lần mất kiểm soát, lỗi bộ giải (≥ 10 bước liên tiếp), ngoài bao bay (`α` ngoài F1 > 0,5 s / `α > 20°` / `Va < V_stall`), "
@@ -312,18 +311,20 @@ def _ghi_md(rows, path_md):
 
     md += [
         "",
-        "## 5. Kiểm độ bền vòng dọc (`BM + bù rẽ` vs `LQI`) cho B1–B3 trên P5 (Bộ A 16,65 kg, gió 7 m/s, leo & hạ ở 24 m/s)",
+        "## 5. Vòng dọc phụ `DocBMRe` (`BM + bù rẽ`) đối chiếu với vòng chính `DocLQI` trên P5 (Bộ A 16,65 kg, gió 7 m/s, kèm đối chứng)",
         "",
-        "| Phương pháp | Vòng dọc `BM + bù rẽ` (thất bại / lệch max / eh max) | Vòng dọc `LQI` (thất bại / lệch max / eh max) |",
+        "| Phương pháp | Vòng chính `DocLQI` (thất bại / do GH / lệch max / eh max) | Vòng phụ `DocBMRe` (thất bại / do GH / lệch max / eh max) |",
         "|---|---|---|",
     ]
-    p4_doc = [r for r in rows if r["nhom"] == "vong_doc_LQI"]
+    p4_doc = [r for r in rows if r["nhom"] == "vong_doc_BMre"]
     for pp in ("B1", "B3", "B2"):
-        s_bm = [r for r in p2_11 if r["pp"] == pp and r["w_mean"] == 7.0]
-        s_lqi = [r for r in p4_doc if r["pp"] == pp]
-        f_bm = f"{sum(r['that_bai'] for r in s_bm)}/{len(s_bm)}; {np.median([r['lech_duong_max_m'] for r in s_bm]):.1f} m; {np.median([r['lech_h_max_m'] for r in s_bm]):.1f} m"
-        f_lqi = f"{sum(r['that_bai'] for r in s_lqi)}/{len(s_lqi)}; {np.median([r['lech_duong_max_m'] for r in s_lqi]):.1f} m; {np.median([r['lech_h_max_m'] for r in s_lqi]):.1f} m"
-        md.append(f"| `{pp}` | {f_bm} | {f_lqi} |")
+        s_lqi = [r for r in p2_11 if r["pp"] == pp and r["w_mean"] == 7.0]
+        s_bm = [r for r in p4_doc if r["pp"] == pp]
+        f_lqi = (f"{sum(r['that_bai'] for r in s_lqi)}/{len(s_lqi)} (GH {sum(r['do_gioi_han'] for r in s_lqi)}); "
+                 f"{np.median([r['lech_duong_max_m'] for r in s_lqi]):.1f} m; {np.median([r['lech_h_max_m'] for r in s_lqi]):.1f} m")
+        f_bm = (f"{sum(r['that_bai'] for r in s_bm)}/{len(s_bm)} (GH {sum(r['do_gioi_han'] for r in s_bm)}); "
+                f"{np.median([r['lech_duong_max_m'] for r in s_bm]):.1f} m; {np.median([r['lech_h_max_m'] for r in s_bm]):.1f} m")
+        md.append(f"| `{pp}` | {f_lqi} | {f_bm} |")
 
     tong_quet = p2_11 + p2_8 + p3_b
     n_tb_all = sum(r["that_bai"] for r in tong_quet)
@@ -334,15 +335,15 @@ def _ghi_md(rows, path_md):
         "",
         "## 6. Tóm tắt phát hiện Bước 2–3",
         "",
-        f"- Trên toàn bộ nhóm quét độ khó + nguồn yếu ({len(tong_quet)} lượt bay), ghi nhận **{n_tb_all}** ca thất bại, "
+        f"- Trên toàn bộ nhóm quét độ khó + nguồn yếu dùng vòng dọc chính `DocLQI` ({len(tong_quet)} lượt bay), ghi nhận **{n_tb_all}** ca thất bại, "
         f"trong đó đối chứng bỏ giới hạn xác nhận **{n_gh_all}/{n_tb_all}** ca (**{100.0 * n_gh_all / max(n_tb_all, 1):.1f} %**) "
         "hết thất bại ngay khi bỏ giới hạn linh kiện.",
-        "- **Phát hiện quan trọng cho lựa chọn vòng dọc ([docs/GIU_DO_CAO.md](../docs/GIU_DO_CAO.md) mục 5):** "
-        "trên đường bay `P5` ở `24 m/s` (có cả leo lẫn hạ độ cao kết hợp gió `7 m/s`), `BM + bù rẽ` giữ sai số độ cao ổn định "
-        "(`~6–15 m`), trong khi `DocLQI` (tuyến tính hóa cố định tại `25 m/s` bay bằng) bị trôi độ cao `45–73 m`. Vì vậy các phép "
-        "so sánh chính ở Mục 2–4 dùng `BM + bù rẽ` để không lẫn lỗi vòng dọc vào giới hạn linh kiện.",
-        "- Trên cả 5 đường bay `P1–P5` ở gió nhẹ–vừa (`4 m/s`), cả 5 phương pháp đều bám tốt (`RMS` ngang `0,2–6,8 m`); "
-        "khi tăng gió lên `7–10 m/s` trên `P5` hoặc leo dài với `SOC₀` thấp trên Bộ B (`P3_leo`), giới hạn cánh lái, tốc độ ga và cắt ga nguồn lần lượt bị chạm trước rồi dẫn tới lệch đường, lệch độ cao hoặc thất tốc.",
+        "- **Vai trò của `DocLQI` và đối chứng:** trên `P5` ở `24 m/s` (vừa rẽ gắt vừa leo/hạ trong gió `7 m/s`), `DocLQI` khi bỏ hết "
+        "giới hạn linh kiện vẫn bám ổn (`eh < 10 m`), trong khi ở bản đủ giới hạn cánh lái độ cao và trần ga chạm giới hạn gây lệch độ cao — "
+        "vì vậy các ca thất bại của `DocLQI` được đối chứng xác nhận trực tiếp là **do giới hạn linh kiện** (khớp `docs/GIU_DO_CAO.md` mục 5).",
+        "- Trên cả 5 đường bay `P1–P5` ở gió nhẹ–vừa (`4 m/s`), cả 5 phương pháp đều bám tốt (`RMS` ngang `0,3–6,8 m`); "
+        "khi tăng gió lên `7–10 m/s` trên `P5` hoặc leo dài với `SOC₀` thấp trên Bộ B (`P3_leo`), giới hạn cánh lái, tốc độ ga và cắt ga nguồn "
+        "lần lượt bị chạm trước rồi dẫn tới lệch đường, lệch độ cao hoặc lỗi bộ giải (5/5 phương pháp thất bại trên Bộ B `P3_leo` và 5/5 đạt khi bỏ giới hạn nguồn).",
     ]
     md += dong_md(
         seeds=SEEDS,
@@ -364,7 +365,7 @@ def main():
     t0 = time.perf_counter()
     viec = []
 
-    # 1. Thử nhẹ cả 5 phương pháp trên cả 5 đường bay P1–P5 (Bộ A 16,65 kg, gió 4 m/s + mil_nhe, vòng dọc BM_re)
+    # 1. Thử nhẹ cả 5 phương pháp trên cả 5 đường bay P1–P5 (Bộ A 16,65 kg, gió 4 m/s + mil_nhe, vòng dọc chính LQI)
     for md_name, kw_d, tmax in (
         ("P1", {}, 150.0),
         ("P2", {}, 150.0),
@@ -373,30 +374,30 @@ def main():
         ("P5", {"k_R": 1.2}, 150.0),
     ):
         for pp in PP_LIST:
-            viec.append(("nam_duong", pp, md_name, kw_d, "A", 11.0, 4.0, "mil_nhe", 1, tmax, None, "BM_re", False))
+            viec.append(("nam_duong", pp, md_name, kw_d, "A", 11.0, 4.0, "mil_nhe", 1, tmax, None, "LQI", False))
 
-    # 2a. Quét độ khó theo gió 0, 4, 7, 10 m/s (+ mil_vua) trên P5 (k_R=1,0) với Bộ A 16,65 kg + đối chứng
+    # 2a. Quét độ khó theo gió 0, 4, 7, 10 m/s (+ mil_vua) trên P5 (k_R=1,0) với Bộ A 16,65 kg + đối chứng (LQI chính)
     for w in GIO_MUC:
         seeds_w = [1] if w == 0.0 else SEEDS
         muc_r = "khong" if w == 0.0 else "mil_vua"
         for s in seeds_w:
             for pp in PP_LIST:
-                viec.append(("quet_gio_A11", pp, "P5", {"k_R": 1.0}, "A", 11.0, w, muc_r, s, 140.0, None, "BM_re", True))
+                viec.append(("quet_gio_A11", pp, "P5", {"k_R": 1.0}, "A", 11.0, w, muc_r, s, 140.0, None, "LQI", True))
 
-    # 2b. Kiểm độ bền khối lượng Bộ A 13,65 kg (khung 8 kg) ở gió 7 & 10 m/s + đối chứng
+    # 2b. Kiểm độ bền khối lượng Bộ A 13,65 kg (khung 8 kg) ở gió 7 & 10 m/s + đối chứng (LQI chính)
     for w in (7.0, 10.0):
         for s in SEEDS:
             for pp in PP_LIST:
-                viec.append(("quet_gio_A8", pp, "P5", {"k_R": 1.0}, "A", 8.0, w, "mil_vua", s, 140.0, None, "BM_re", True))
+                viec.append(("quet_gio_A8", pp, "P5", {"k_R": 1.0}, "A", 8.0, w, "mil_vua", s, 140.0, None, "LQI", True))
 
     # 3. Bay dài thử giới hạn nguồn: Bộ B 16,67 kg (500 W), SOC₀ = 0,312, đoạn leo 120->300 m của P3 (200 s) + đối chứng
     for pp in PP_LIST:
-        viec.append(("nguon_B_P3", pp, "P3_leo", {}, "B", 11.0, 4.0, "mil_nhe", 1, 200.0, 0.312, "BM_re", True))
+        viec.append(("nguon_B_P3", pp, "P3_leo", {}, "B", 11.0, 4.0, "mil_nhe", 1, 200.0, 0.312, "LQI", True))
 
-    # 4. Đối chiếu vòng dọc LQI cho B1–B3 trên P5 gió 7 m/s (kiểm hạn chế GIU_DO_CAO.md mục 5)
+    # 4. Vòng dọc phụ DocBMRe cho B1–B3 trên P5 gió 7 m/s kèm đối chứng bỏ giới hạn (chốt #7941062084)
     for s in SEEDS:
         for pp in ("B1", "B3", "B2"):
-            viec.append(("vong_doc_LQI", pp, "P5", {"k_R": 1.0}, "A", 11.0, 7.0, "mil_vua", s, 140.0, None, "LQI", False))
+            viec.append(("vong_doc_BMre", pp, "P5", {"k_R": 1.0}, "A", 11.0, 7.0, "mil_vua", s, 140.0, None, "BM_re", True))
 
     print(f"Chạy {len(viec)} lượt cơ sở (+ đối chứng bỏ giới hạn cho mọi ca thất bại) trên {a.so_tien_trinh} tiến trình...", flush=True)
     rows = []
