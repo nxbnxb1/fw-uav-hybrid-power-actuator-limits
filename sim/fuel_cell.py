@@ -39,7 +39,7 @@ class FuelCellParams:
     n_cell: int = 24             # sổ tay H-500 tr.15
     n_par: int = 1               # một stack, theo cỡ Ion Tiger
     i_min_stack: float = 1.0     # A, đầu dưới của dải khớp
-    i_max_stack: float = 35.0    # A, định mức, sổ tay tr.15
+    i_max_stack: float = 30.0    # A, mặc định bảo thủ (ngưỡng bộ ĐK > 30 A, sổ tay V1.3 tr. PDF 32); SIÊU THAM SỐ [30, 42] A (định mức 35 A, ngắt 42 A ở tr. PDF 15)
     didt_max: float = 5.25       # A/s, SIÊU THAM SỐ [3.5, 7], giá trị giữa khoảng
     tau: float = 1.0             # s, bài 12
     p_bop_frac: float = 0.04     # SIÊU THAM SỐ [0.02, 0.06], giá trị giữa khoảng

@@ -92,7 +92,7 @@ Ghi chú: mô hình C_L của BM chuyển sang tấm phẳng quanh α₀ = 0,47 
 | I1 | giữ 11 kg và quán tính BM | BM Bảng E.1 | giữ nguyên bộ tham số đã công bố; coi hệ nguồn lai thay cho động cơ + ắc quy có sẵn | không phản ánh khối lượng hệ nguồn |
 | I2 | 11 kg + khối lượng hệ nguồn | khối lượng linh kiện: stack FLY-150 320 g, module SC 279 g (bài 43); ắc quy theo cấu hình chọn | sát thực tế hơn | phần quán tính tăng thêm phải tự tính (vị trí đặt linh kiện), không có nguồn |
 
-Đã chốt I2 với stack H-500 thay cho FLY-150 (20,72 kg; khối lượng từng linh kiện ở mục `[mass]` của [config/hybrid.toml](../config/hybrid.toml) và [MODEL.md](MODEL.md) 2.4).
+Đã chốt I2 với stack H-500 thay cho FLY-150 (cập nhật bảo thủ theo V1.3 thành **21,80 kg** với cận dưới V1.1 20,72 kg ở mục L; khối lượng từng linh kiện ở mục `[mass]` của [config/hybrid.toml](../config/hybrid.toml) và [MODEL.md](MODEL.md) 2.4).
 
 ## J. Số stack pin nhiên liệu
 
@@ -122,6 +122,17 @@ Nếu chưa chốt vận tốc hành trình → **siêu tham số** số stack �
 | Hệ số bộ lái tự động mốc | ω_φ 12, ω_θ 15 rad/s, … | đặt cực theo BM Ch. 6 | chỉ dùng cho bộ điều khiển so sánh; ghi rõ cách chọn |
 | Quản lý năng lượng mốc | lọc tần số τ_FC 20 s, τ_b 2 s | chưa có nguồn | chỉ là bộ so sánh; thay bằng luật của bài 44 (SC giữ bus, ắc quy giữ SC, FC giữ ắc quy) nếu muốn có nguồn |
 
+## L. Giải quyết 4 tham số treo theo nguyên tắc bảo thủ (21/12/2026)
+
+Theo quy tắc mới từ Issue #1 (bình luận ngày 21/12/2026): khi tài liệu mâu thuẫn hoặc chưa rõ ràng thì không chờ chốt tay mà **tự chọn giá trị bảo thủ (bất lợi hơn cho máy bay) làm mặc định**, đặt giá trị kia làm đầu khoảng và quét như **SIÊU THAM SỐ**.
+
+| Mục | Mặc định mới (bảo thủ) | Khoảng SIÊU THAM SỐ / đối chiếu | Nguồn (trang) & ngữ cảnh | Lý do bảo thủ và vị trí sửa |
+|---|---|---|---|---|
+| **L1. Lỗi tính trùng `η = 0,95`** | Tính đúng 1 lần `η = 0,95` ở mỗi bộ DC/DC | — (lỗi tài liệu, không phải siêu tham số) | `sim/powertrain.py` (cân bằng bus `< 1e-12 W`), kiểm chứng ở [results/kiem_tra_h500_eta.md](../results/kiem_tra_h500_eta.md) | `docs/MODEL.md` mục 2.4 trước đó chia `η` hai lần (nhầm cột `P_FC,cần` là tải bus rồi nhân `η` lần nữa); đã sửa bảng tách rõ `tải bus [W]` và `FC cần [W]` |
+| **L2. Dấu `C_Dδe`** | Dùng `C_D_delta_e · \|δ_e\|` (`longitudinal.cd_de_abs = true`) | `cd_de_abs ∈ {true, false}` (đối chiếu dạng tuyến tính Eq. 4.25) | BM (bản thảo 2/10/2025): **Eq. 4.7** (mục 4.2.1) viết rõ $C_D(\alpha, q, \delta_e) = C_D(\alpha) + C_{D_q}\frac{c}{2V_a}q + C_{D_{\delta_e}}\|\delta_e\|$; Eq. 4.25 và Eq. 5.4–5.6 viết tuyến tính không trị tuyệt đối | Về vật lý, lệch cánh lái về bất kỳ phía nào đều làm tăng lực cản biên dạng; với trim nâng mũi $\delta_e \approx -21{,}5^\circ$ và $C_{D_{\delta_e}} = +0{,}0135 > 0$, dạng có dấu làm giảm lực cản một cách phi vật lý ($\Delta C_D \approx -0{,}0051$). Đổi sang `\|δ_e\|` tăng lực cản thêm $\Delta C_D \approx +0{,}0102$, đẩy công suất động cơ bay bằng ở 25 m/s / 21,80 kg tăng **`+66,6 W`** (`478,6 → 545,2 W`) nên bảo thủ hơn hẳn (`config/aerosonde.toml`, `sim/mav.py`) |
+| **L3. Khối lượng H-500** | Stack **3,37 kg** + bộ điều khiển **0,627 kg** → máy bay **21,80 kg**, `k_J = 1,49` | `mass.m_fc_stack ∈ [2,52; 3,37]` kg; `mass.m_fc_ctrl ∈ [0,40; 0,627]` kg; `mass.k_J ∈ [1,0; 1,98]` | Sổ tay `Manual_FCS-C500_V1.3_EN` **tr. PDF 15 (in 12)** ghi stack 3370 g và bộ điều khiển 627 g; sổ tay cũ V1.1 **tr. 15** (và trang bán hàng fuelcellstore) ghi 2520 g và 400 g | V1.3 là bản mới hơn và nặng hơn `+1,077 kg` (bất lợi hơn về dư lượng cánh lái độ cao và công suất bay bằng → bảo thủ hơn). Đưa vào `config/hybrid.toml [mass]` và `SIEU_THAM_SO` ở `sim/model.py` |
+| **L4. Ngưỡng dòng H-500** | **30,0 A** (`fuel_cell.i_max_stack = 30.0`, $P_{\mathrm{FC,max}} = 461{,}9\text{ W}$ thực / `438,8 W` bus) | `fuel_cell.i_max_stack ∈ [30,0; 42,0]` A | Sổ tay `Manual_FCS-C500_V1.3_EN`: **tr. PDF 15 (in 12)** ghi định mức `35 A @ 14,4 V (500 W)` và ngắt quá dòng phần cứng `42 A` (ngắt thấp áp `12 V` tương ứng `39,83 A` trên đường U-I số hóa); **tr. PDF 32 (in 29)** bảng xử lý sự cố ghi bộ điều khiển ngắt tải khi dòng `> 30 A set by the controller` (ghi chung cho dãy H-500–H-1000, không phân định rõ liên tục hay đỉnh ngắn hạn) | Vì ngữ cảnh hai trang mâu thuẫn chưa loại trừ được việc bộ điều khiển thật ngắt ở 30 A, chọn **30 A** (bảo thủ nhất, giảm `22,5 W` so với 35 A) làm mặc định trong `config/hybrid.toml` và `sim/fuel_cell.py`, quét `[30, 42] A` như siêu tham số (`sim/model.py`; lưu ý vượt `35,21 A` công suất bắt đầu giảm và từ `39,83 A` vi phạm HỎNG thấp áp `< 12 V`, xem [results/kiem_tra_h500_eta.md](../results/kiem_tra_h500_eta.md)) |
+
 ---
 
 ## Đã chốt
@@ -129,13 +140,15 @@ Nếu chưa chốt vận tốc hành trình → **siêu tham số** số stack �
 | Mục | Lựa chọn | Lý do | Ngày | Người chốt |
 |---|---|---|---|---|
 | Khung máy bay | Aerosonde theo Beard & McLain (11 kg, tham số Bảng E.1/E.2) | khung 6 bậc tự do chuẩn giáo khoa, tham số đầy đủ; cùng cỡ với UAV pin nhiên liệu bay lâu Ion Tiger của NRL (≈16 kg, ≈550 W, bay 26–48 h). Không hệ bay lâu nào công bố đủ cả mô hình bay lẫn mô hình nguồn; hệ của Gong (bài 43) đủ cả hai nhưng chỉ bay khoảng 15–20 phút | 2026-12-12 | trưởng nhóm |
-| Cỡ hệ nguồn | loại bay lâu: pin nhiên liệu ≈500–600 W lo toàn bộ bay hành trình, ắc quy + siêu tụ lo phần đỉnh; mô hình pin nhiên liệu cỡ 500 W lấy từ nguồn đo thật (đang tìm) | theo cỡ Ion Tiger; bay bằng 25 m/s cần 382 W ở động cơ | 2026-12-12 | trưởng nhóm |
+| Cỡ hệ nguồn | loại bay lâu: pin nhiên liệu ≈500–600 W lo toàn bộ bay hành trình, ắc quy + siêu tụ lo phần đỉnh; mô hình pin nhiên liệu cỡ 500 W lấy từ nguồn đo thật (đang tìm) | theo cỡ Ion Tiger; bay bằng 25 m/s cần 382 W ở động cơ (11 kg gốc) | 2026-12-12 | trưởng nhóm |
 | Mô hình pin nhiên liệu | một stack Horizon H-500 (P1): đường U-I của sổ tay hãng, nhóm số hóa và khớp | đúng cỡ 500 W; số liệu trong sổ tay tự nhất quán (lưu lượng H2 khớp Faraday); các phương án khác: tham số Processes 2021 chỉ tới 430 W và là stack khác, 4 × FLY-150 là ghép giả định | 2026-12-12 | trưởng nhóm |
 | B. Servo cánh lái | B1: giới hạn tốc độ 178 độ/s + trễ 0,046 s (Simmons 2023); góc, tốc độ, trễ là siêu tham số | có bão hòa tốc độ (đối tượng nghiên cứu); đo khi bay trên máy bay gần cỡ nhất; đưa thẳng vào ràng buộc MPC | 2026-12-12 | trưởng nhóm |
-| C. Ga | C2: 0–1 và 0,3 /s | thêm giới hạn tốc độ ga theo cấu hình bộ lái của bài 43 (chuyến bay HWIL) | 2026-12-12 | trưởng nhóm |
+| C. Ga | C2: 0–1 và 0,3 /s (SIÊU THAM SỐ [0,3; 0,5] /s) | 0,3 /s theo cấu hình PX4 bài 43; 0,5 /s theo khuyến nghị ESC JETI SPIN tr. PDF 26 (đã chứng minh quán tính cơ không phải nút thắt ở `results/toc_do_ga.md`) | 2026-12-21 | Huy (bảo thủ) |
 | E. Cấu hình nguồn | E1: chủ động hoàn toàn | chia công suất thành biến điều khiển; dễ so sánh với bài 13, 19–22, 37, 38, 44 | 2026-12-12 | trưởng nhóm |
 | F. Bao bay | F1: α −5…16°, φ ±45°, θ ±20° (bài 37) | chặn bộ điều khiển đẩy máy bay vào vùng gần thất tốc khi cơ cấu chấp hành bão hòa | 2026-12-12 | trưởng nhóm |
 | H. Biểu diễn góc | H1: góc Euler | với F1 (θ ≤ 20°) không gần điểm suy biến; ràng buộc viết trực tiếp | 2026-12-12 | trưởng nhóm |
-| I. Khối lượng | I2: 11 kg + hệ nguồn 9,72 kg = 20,72 kg; quán tính × k_J (siêu tham số [1; 1,88]) | sát thực tế; khối lượng từng linh kiện có nguồn (MODEL.md 2.4) | 2026-12-12 | trưởng nhóm |
+| I & L3. Khối lượng (cập nhật V1.3) | I2 với H-500 V1.3: 11 kg + hệ nguồn 10,80 kg = **21,80 kg**; `m_fc_stack ∈ [2,52; 3,37]`, `m_fc_ctrl ∈ [0,40; 0,627]` kg; `k_J ∈ [1,0; 1,98]` (mặc định 1,49) | sổ tay V1.3 tr. PDF 15 mới hơn và bảo thủ hơn V1.1 (+1,08 kg); giữ cận dưới V1.1 để quét siêu tham số | 2026-12-21 | Huy (theo nguyên tắc bảo thủ, Issue #1) |
 | K. Dòng xả tối đa ắc quy | 70 A mỗi cell (30,4C) | datasheet A123 ANR26650M1A; cell của Tremblay–Dessaint khớp datasheet (3,3 V, 2,3 Ah, 10 mΩ) | 2026-12-12 | theo nguồn |
-| Dư lượng ở 20,72 kg | giữ nguyên (a): không đổi trọng tâm, không thêm stack, không thu nhỏ bình H2; dải bay bằng dùng được ≈ 22,3–23,3 m/s | quyết định của nhóm; hạn chế ghi ở MODEL.md 2.4 | 2026-12-12 | trưởng nhóm |
+| L2. Dấu lực cản cánh lái độ cao | `C_D_delta_e · \|δ_e\|` (`longitudinal.cd_de_abs = true`) | đúng BM Eq. 4.7 và vật lý (lực cản tăng khi lệch về cả hai phía); đặt `false` để đối chiếu Eq. 4.25 | 2026-12-21 | Huy (theo nguyên tắc bảo thủ, Issue #1) |
+| L4. Ngưỡng dòng H-500 | mặc định **30 A**, siêu tham số `[30; 42] A` | bảo thủ theo ngưỡng ngắt bộ ĐK `> 30 A` (V1.3 tr. PDF 32), quét tới định mức 35 A và ngắt quá dòng 42 A (tr. PDF 15) | 2026-12-21 | Huy (theo nguyên tắc bảo thủ, Issue #1) |
+| Dư lượng ở 21,80 kg | giữ nguyên (a): không đổi trọng tâm, không thêm stack, không thu nhỏ bình H2; ở 30 A + 21,80 kg dải bay bằng chỉ bằng FC rỗng ($V_{\min} > V_{\max,\mathrm{FC}}$), chứng minh rõ tính cấp thiết của quản lý nguồn/lập quỹ đạo | cập nhật từ quyết định 2026-12-12 sau khi áp tham số bảo thủ L2–L4; số liệu ở `MODEL.md` 2.4 | 2026-12-21 | Huy (cập nhật bảo thủ) |

@@ -10,7 +10,7 @@ Tạo bởi scripts/so_sanh_y_tuong.py. Code ý tưởng: [y_tuong/governor_lenh
 
 ## Kết luận: đánh đổi
 
-- Tốt hơn rõ: thời gian ở giới hạn góc cánh lái độ cao (s); thời gian ở giới hạn tốc độ ga (s); thời gian ở giới hạn góc cánh liệng (s); thời gian ở giới hạn tốc độ cánh liệng (s); thời gian rẽ tới hướng mới ±5° (s)
+- Tốt hơn rõ: thời gian ở giới hạn góc cánh lái độ cao (s); thời gian ở giới hạn tốc độ ga (s); thời gian ga bị cắt do nguồn (s); thời gian ở giới hạn góc cánh liệng (s); thời gian ở giới hạn tốc độ cánh liệng (s); thời gian rẽ tới hướng mới ±5° (s)
 - Xấu hơn rõ: RMS sai số độ cao (m)
 - Cặp hợp lệ: 20/20 (mức gió bm_vua, mil_vua × 10 seed). Mất kiểm soát: bộ mốc 0, ý tưởng 0 lần. HỎNG (vượt giới hạn datasheet): bộ mốc 0, ý tưởng 0 lần.
 
@@ -18,61 +18,61 @@ Tạo bởi scripts/so_sanh_y_tuong.py. Code ý tưởng: [y_tuong/governor_lenh
 
 | Chỉ tiêu | Hướng tốt | Bộ mốc (trung vị) | Ý tưởng (trung vị) | Chênh lệch ý tưởng − mốc: trung vị [nhỏ nhất – lớn nhất] | Cặp tốt hơn / xấu hơn / bằng | p (Holm) | Kết luận |
 |---|---|---|---|---|---|---|---|
-| RMS sai số độ cao (m) | nhỏ hơn | 4.98 | 6.02 | 0.939 [-0.507 – 2.44] | 2 / 18 / 0 | 3.62e-04 | **xấu hơn** |
-| RMS sai số tốc độ (m/s) | nhỏ hơn | 1.62 | 1.59 | 0.0173 [-0.191 – 0.207] | 6 / 14 / 0 | 1 | chưa khác rõ |
-| dao động độ cao đỉnh-đỉnh, đoạn ổn định (m) | nhỏ hơn | 5.76 | 5.84 | -0.0881 [-2.17 – 3.85] | 12 / 8 / 0 | 1 | chưa khác rõ |
-| dao động q đỉnh-đỉnh, đoạn ổn định (độ/s) | nhỏ hơn | 30.6 | 30.4 | 0.00128 [-4.19 – 2.58] | 10 / 10 / 0 | 1 | chưa khác rõ |
-| dao động công suất động cơ đỉnh-đỉnh, đoạn ổn định (W) | nhỏ hơn | 1.08e+03 | 1.09e+03 | -2 [-69.7 – 163] | 11 / 9 / 0 | 1 | chưa khác rõ |
+| RMS sai số độ cao (m) | nhỏ hơn | 12.1 | 12.9 | 1.26 [-0.0825 – 3.23] | 2 / 18 / 0 | 6.16e-04 | **xấu hơn** |
+| RMS sai số tốc độ (m/s) | nhỏ hơn | 2.83 | 2.96 | 0.0217 [-0.083 – 0.499] | 8 / 12 / 0 | 1 | chưa khác rõ |
+| dao động độ cao đỉnh-đỉnh, đoạn ổn định (m) | nhỏ hơn | 12.4 | 14.9 | 0.955 [-2.68 – 7.24] | 8 / 12 / 0 | 0.53 | chưa khác rõ |
+| dao động q đỉnh-đỉnh, đoạn ổn định (độ/s) | nhỏ hơn | 34.8 | 35.7 | -0.0264 [-2.3 – 4.53] | 11 / 9 / 0 | 1 | chưa khác rõ |
+| dao động công suất động cơ đỉnh-đỉnh, đoạn ổn định (W) | nhỏ hơn | 749 | 913 | 7.41 [-218 – 532] | 9 / 11 / 0 | 1 | chưa khác rõ |
 | |de| lớn nhất (độ) | nhỏ hơn | 27.5 | 27.5 | 0 [0 – 0] | 0 / 0 / 20 | 1 | chưa khác rõ |
-| |lệnh de| lớn nhất (độ) | nhỏ hơn | 32.2 | 31.9 | -0.106 [-4.28 – 0.642] | 11 / 5 / 4 | 0.29 | chưa khác rõ |
-| thời gian ở giới hạn góc cánh lái độ cao (s) | nhỏ hơn | 3.68 | 3.55 | -0.28 [-1.77 – 0.26] | 16 / 3 / 1 | 0.041 | **tốt hơn** |
+| |lệnh de| lớn nhất (độ) | nhỏ hơn | 39.7 | 39.7 | -0.0431 [-3.99 – 1.5] | 12 / 6 / 2 | 1 | chưa khác rõ |
+| thời gian ở giới hạn góc cánh lái độ cao (s) | nhỏ hơn | 27.9 | 24.9 | -1.67 [-4.17 – 1.65] | 18 / 2 / 0 | 0.0063 | **tốt hơn** |
 | thời gian ở giới hạn tốc độ cánh lái độ cao (s) | nhỏ hơn | 0 | 0 | 0 [0 – 0] | 0 / 0 / 20 | 1 | chưa khác rõ |
-| thời gian ở giới hạn tốc độ ga (s) | nhỏ hơn | 138 | 137 | -0.72 [-4.03 – 0.43] | 15 / 5 / 0 | 0.025 | **tốt hơn** |
-| thời gian ga bị cắt do nguồn (s) | nhỏ hơn | 29.5 | 25.2 | -1.56 [-10.7 – 2.42] | 15 / 4 / 1 | 0.056 | chưa khác rõ |
+| thời gian ở giới hạn tốc độ ga (s) | nhỏ hơn | 158 | 157 | -1.19 [-4.22 – 0.44] | 19 / 1 / 0 | 2.54e-04 | **tốt hơn** |
+| thời gian ga bị cắt do nguồn (s) | nhỏ hơn | 75.5 | 75.3 | -3.77 [-10.8 – 0.73] | 18 / 2 / 0 | 4.81e-04 | **tốt hơn** |
 | thời gian góc tấn ngoài bao bay (s) | nhỏ hơn | 0 | 0 | 0 [0 – 0] | 0 / 0 / 20 | 1 | chưa khác rõ |
-| |theta| lớn nhất (độ) | — | 19.4 | 19.8 | 9.56e-05 [-1.68 – 2.03] | — | — | không xếp hạng |
+| |theta| lớn nhất (độ) | — | 20.1 | 20.5 | -0.131 [-2.12 – 1.66] | — | — | không xếp hạng |
 | thời gian nguồn không cấp đủ tải (s) | nhỏ hơn | 0 | 0 | 0 [0 – 0] | 0 / 0 / 20 | 1 | chưa khác rõ |
-| H2 đã dùng (g) | nhỏ hơn | 1.7 | 1.7 | -5.08e-05 [-0.0109 – 0.00246] | 11 / 2 / 7 | 0.11 | chưa khác rõ |
-| SOC cuối | lớn hơn | 0.719 | 0.719 | 8.08e-05 [-5.77e-04 – 0.0013] | 11 / 9 / 0 | 1 | chưa khác rõ |
-| thời gian ở giới hạn góc cánh liệng (s) | nhỏ hơn | 0.3 | 0 | -0.3 [-0.36 – -0.25] | 20 / 0 / 0 | 0.0014 | **tốt hơn** |
-| thời gian ở giới hạn tốc độ cánh liệng (s) | nhỏ hơn | 0.26 | 0 | -0.26 [-0.31 – -0.24] | 20 / 0 / 0 | 0.0014 | **tốt hơn** |
-| |phi| lớn nhất (độ) | — | 44.8 | 45 | 0.467 [-3.59 – 3.69] | — | — | không xếp hạng |
-| độ cao thấp hơn lệnh lớn nhất khi rẽ (m) | nhỏ hơn | 3.34 | 2.7 | -0.207 [-2.43 – 2.12] | 13 / 7 / 0 | 1 | chưa khác rõ |
-| thời gian rẽ tới hướng mới ±5° (s) | nhỏ hơn | 7.95 | 6.21 | -1.76 [-3.09 – -0.85] | 20 / 0 / 0 | 0.0014 | **tốt hơn** |
+| H2 đã dùng (g) | nhỏ hơn | 1.5 | 1.5 | 0 [-9.41e-04 – 0] | 4 / 0 / 16 | 0.68 | chưa khác rõ |
+| SOC cuối | lớn hơn | 0.704 | 0.704 | 3.21e-04 [-0.00153 – 0.00121] | 15 / 5 / 0 | 0.39 | chưa khác rõ |
+| thời gian ở giới hạn góc cánh liệng (s) | nhỏ hơn | 0.31 | 0 | -0.31 [-0.41 – -0.25] | 20 / 0 / 0 | 0.0012 | **tốt hơn** |
+| thời gian ở giới hạn tốc độ cánh liệng (s) | nhỏ hơn | 0.26 | 0 | -0.26 [-0.3 – -0.14] | 20 / 0 / 0 | 0.0013 | **tốt hơn** |
+| |phi| lớn nhất (độ) | — | 44.4 | 44.7 | 0.347 [-7.84 – 2.77] | — | — | không xếp hạng |
+| độ cao thấp hơn lệnh lớn nhất khi rẽ (m) | nhỏ hơn | 4.94 | 6.12 | -0.461 [-7.7 – 3.34] | 11 / 9 / 0 | 1 | chưa khác rõ |
+| thời gian rẽ tới hướng mới ±5° (s) | nhỏ hơn | 8.19 | 7.37 | -0.84 [-3.28 – 0.67] | 17 / 3 / 0 | 0.015 | **tốt hơn** |
 
 ## Không gió (một lần, tất định)
 
 | Chỉ tiêu | Bộ mốc | Ý tưởng |
 |---|---|---|
 | mất kiểm soát (s) | - | - |
-| RMS sai số độ cao (m) | 0.934 | 2.22 |
-| RMS sai số tốc độ (m/s) | 0.702 | 0.701 |
-| dao động độ cao đỉnh-đỉnh, đoạn ổn định (m) | 2.01 | 2.2 |
-| dao động q đỉnh-đỉnh, đoạn ổn định (độ/s) | 7.42 | 7.82 |
-| dao động công suất động cơ đỉnh-đỉnh, đoạn ổn định (W) | 167 | 238 |
-| |de| lớn nhất (độ) | 24.7 | 24.9 |
-| |lệnh de| lớn nhất (độ) | 24.7 | 24.9 |
+| RMS sai số độ cao (m) | 5.11 | 10.5 |
+| RMS sai số tốc độ (m/s) | 1.71 | 1.47 |
+| dao động độ cao đỉnh-đỉnh, đoạn ổn định (m) | 3.93 | 12.1 |
+| dao động q đỉnh-đỉnh, đoạn ổn định (độ/s) | 18.7 | 22.4 |
+| dao động công suất động cơ đỉnh-đỉnh, đoạn ổn định (W) | 188 | 76.8 |
+| |de| lớn nhất (độ) | 26.7 | 27.4 |
+| |lệnh de| lớn nhất (độ) | 26.7 | 27.4 |
 | thời gian ở giới hạn góc cánh lái độ cao (s) | 0 | 0 |
 | thời gian ở giới hạn tốc độ cánh lái độ cao (s) | 0 | 0 |
-| thời gian ở giới hạn tốc độ ga (s) | 17.7 | 7.33 |
-| thời gian ga bị cắt do nguồn (s) | 18.2 | 7.65 |
+| thời gian ở giới hạn tốc độ ga (s) | 99 | 89.1 |
+| thời gian ga bị cắt do nguồn (s) | 99.9 | 90.9 |
 | thời gian góc tấn ngoài bao bay (s) | 0 | 0 |
-| |theta| lớn nhất (độ) | 13.7 | 15.4 |
+| |theta| lớn nhất (độ) | 14.3 | 16.3 |
 | thời gian nguồn không cấp đủ tải (s) | 0 | 0 |
-| H2 đã dùng (g) | 1.71 | 1.71 |
-| SOC cuối | 0.718 | 0.719 |
+| H2 đã dùng (g) | 1.5 | 1.5 |
+| SOC cuối | 0.697 | 0.696 |
 | thời gian ở giới hạn góc cánh liệng (s) | 0.3 | 0 |
-| thời gian ở giới hạn tốc độ cánh liệng (s) | 0.28 | 0 |
-| |phi| lớn nhất (độ) | 43.7 | 45.1 |
-| độ cao thấp hơn lệnh lớn nhất khi rẽ (m) | 3.19 | 1.26 |
-| thời gian rẽ tới hướng mới ±5° (s) | 7.76 | 6.02 |
+| thời gian ở giới hạn tốc độ cánh liệng (s) | 0.29 | 0 |
+| |phi| lớn nhất (độ) | 44.7 | 44.7 |
+| độ cao thấp hơn lệnh lớn nhất khi rẽ (m) | 2.7 | 6.78 |
+| thời gian rẽ tới hướng mới ±5° (s) | 7.74 | 7.34 |
 
 Hình: [governor_lenh.png](governor_lenh.png) (chuỗi gió mil_vua, seed 1).
 
 ## Tái lập
 
-- Code: commit [`9cbfe22`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/9cbfe229bff8493a44e05c10426398882c0c356e) **có sửa chưa commit** <!-- tl -->
-- Chạy lúc 2026-12-21 17:21 UTC <!-- tl -->
+- Code: commit [`ae9702e`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/ae9702ef83ca7c106126a01827fcc59d2c4bd3b2) **có sửa chưa commit** <!-- tl -->
+- Chạy lúc 2026-12-22 06:41 UTC <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 - Mức gió: bm_vua, mil_vua (sim/gio.py, V = 25 m/s, h_ref = 100 m) và một lần không gió
 - Lệnh: lenh_doc (độ cao dốc khả thi); Tend = 200 s; dt = 0.01 s

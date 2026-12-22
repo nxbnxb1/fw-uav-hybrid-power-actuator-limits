@@ -1,29 +1,28 @@
-Trim (cân bằng) của BM Aerosonde + hệ nguồn: 20.72 kg (thêm 9.72 kg), quán tính x 1.44; bay bằng, V_bus = 44.4 V
+Trim (cân bằng) của BM Aerosonde + hệ nguồn: 21.80 kg (thêm 10.79 kg), quán tính x 1.49; bay bằng, V_bus = 44.4 V
 Va[m/s] alpha[độ] de[độ] dt[-] T[N] P_motor[W] i_motor[A] phần_dư
-  20.0     12.88  -34.38  0.692  13.3       373      12.1 1.6e-01
-  22.0     10.47  -28.19  0.727  12.5       387      12.0 1.4e-15
-  25.0      7.56  -20.15  0.801  13.2       465      13.1 5.5e-15
-  28.0      5.53  -14.52  0.882  14.6       577      14.7 8.8e-15
-  30.0      4.49  -11.66  0.939  15.9       671      16.1 4.7e-15
+  20.0     13.17  -34.38  0.735  17.6       487      14.9 4.1e-01
+  22.0     11.10  -29.95  0.757  15.5       470      14.0 3.4e-14
+  25.0      8.07  -21.54  0.825  15.9       545      14.9 3.9e-15
+  28.0      5.94  -15.65  0.902  17.0       654      16.3 3.0e-15
+  30.0      4.85  -12.65  0.956  18.1       746      17.6 1.3e-13
 
 Nhiệm vụ vòng kín (200 s), bộ mốc BM Ch. 6 với ω_n góc chúc ngóc = 9 rad/s
-cuối: h 200.4 m, Va 30.07 m/s, hướng bay 90.0 độ
-|de| lớn nhất 25.9 độ, |da| lớn nhất 27.5 độ
-thời gian ở giới hạn cánh lái độ cao 0.00 s, giới hạn cánh liệng 0.30 s, giới hạn tốc độ lệch cánh lái độ cao 0.03 s
-giới hạn tốc độ lệch cánh liệng 0.28 s, giới hạn tốc độ thay đổi ga 38.07 s
-góc tấn 3.0..9.1 độ, ngoài bao bay F1 0.00 s; |góc nghiêng| lớn nhất 43.6 độ
-thời gian ga bị cắt do giới hạn công suất 38.26 s
-thời gian lệnh ga bằng 1 48.86 s
-công suất FC 431..484 W, |dI_fc/dt| lớn nhất 4.18 A/s
-công suất ắc quy -106..861 W, SOC 0.8000 -> 0.7192
-công suất SC -247..664 W, V_sc 25.0..45.0 V
-tải không đáp ứng được (SC ở giới hạn) 0.00 s, H2 đã dùng 1.71 g
+cuối: h 200.1 m, Va 30.27 m/s, hướng bay 90.0 độ
+|de| lớn nhất 27.5 độ, |da| lớn nhất 27.5 độ
+thời gian ở giới hạn cánh lái độ cao 0.08 s, giới hạn cánh liệng 0.30 s, giới hạn tốc độ lệch cánh lái độ cao 0.03 s
+giới hạn tốc độ lệch cánh liệng 0.29 s, giới hạn tốc độ thay đổi ga 103.21 s
+góc tấn 1.3..10.0 độ, ngoài bao bay F1 0.00 s; |góc nghiêng| lớn nhất 44.5 độ
+thời gian ga bị cắt do giới hạn công suất 103.97 s
+thời gian lệnh ga bằng 1 95.54 s
+công suất FC 462..462 W, |dI_fc/dt| lớn nhất 0.00 A/s
+công suất ắc quy 0..907 W, SOC 0.8000 -> 0.6949
+công suất SC -184..310 W, V_sc 25.0..45.0 V
+tải không đáp ứng được (SC ở giới hạn) 0.00 s, H2 đã dùng 1.50 g
 
 Kiểm tra giới hạn datasheet (sim/kiem_gioi_han.py)
 trạng thái: HỢP LỆ (không vượt giới hạn mức HỎNG)
-số vi phạm mức HỎNG: 0, số cảnh báo: 2
+số vi phạm mức HỎNG: 0, số cảnh báo: 1
 | mức | đại lượng | xấu nhất | giới hạn | tổng thời gian vượt (s) | đoạn dài nhất (s) | bắt đầu (s) |
 |---|---|---|---|---|---|---|
-| cảnh báo | Dòng stack H-500 so với ngưỡng 30 A của bộ điều khiển (`i_fc`) | 35 A | ≤ 30 A | 177.26 | 175.46 | 0.00 |
-| cảnh báo | Dòng siêu tụ so với dòng liên tục 10 A (`i_sc`) | 21.47 A | ≤ 10 A | 1.36 | 1.36 | 100.40 |
+| cảnh báo | Dòng siêu tụ so với dòng liên tục 10 A (`i_sc`) | 12.89 A | ≤ 10 A | 0.66 | 0.66 | 144.85 |
 khóa thiếu bị bỏ qua: T_fc, T_bat, T_mot, T_esc

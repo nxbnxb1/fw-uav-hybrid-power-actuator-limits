@@ -49,7 +49,7 @@ Xây dựng bộ điều khiển **lập kế hoạch và dự đoán** cho UAV 
 
 | Mục | Chọn | Ghi chú |
 |---|---|---|
-| Máy bay | Aerosonde, 20,72 kg, mô hình 6 bậc tự do theo Beard & McLain | [MODEL.md](MODEL.md), [LUA_CHON.md](LUA_CHON.md) |
+| Máy bay | Aerosonde, 21,80 kg (bảo thủ theo H-500 V1.3; cận dưới V1.1: 20,72 kg), mô hình 6 bậc tự do theo Beard & McLain | [MODEL.md](MODEL.md), [LUA_CHON.md](LUA_CHON.md) |
 | Nguồn | 1 stack Horizon H-500 + ắc quy A123 + siêu tụ, nối chủ động | config/hybrid.toml |
 | Cơ cấu chấp hành | Góc ±27,5°; tốc độ 178 °/s, siêu tham số [75, 235]; trễ 0,046 s, siêu tham số [0,03; 0,07]; ga 0,3/s | B1, C2 |
 | Phương pháp | Chỉ mô phỏng | Không bay thật trong phạm vi này |
