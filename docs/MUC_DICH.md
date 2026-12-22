@@ -48,6 +48,13 @@ Xây dựng bộ điều khiển **lập kế hoạch và dự đoán** cho UAV 
 | Ngoại cảnh | gió ước lượng (trung bình và mức rối), nhiệt độ, mật độ không khí |
 | Quỹ đạo sắp bay | góc rẽ, độ cao và tốc độ sắp tới |
 
+### Quỹ đạo, huấn luyện và thử (trưởng nhóm chốt 22/12/2026)
+
+- **Quỹ đạo ban đầu do người đặt**, là đường bay có tọa độ, độ cao và tốc độ.
+- **Khi bay, đến đoạn khó thì thuật toán tự điều chỉnh quỹ đạo đó**, qua đoạn khó thì quay về quỹ đạo ban đầu. Đoạn không khó thì giữ nguyên.
+- **Huấn luyện AI** trên các đoạn ngắn vài chục giây quanh tình huống khó.
+- **Thử** trên các chuyến bay dài, nhiều bối cảnh giống thực tế, để đánh giá khách quan. Quỹ đạo và chuỗi gió dùng để thử không được xuất hiện khi huấn luyện.
+
 ## 3. Câu hỏi nghiên cứu
 
 - **Q1.** Khi bộ điều khiển thông thường (có chống bão hòa) xuất lệnh chạm giới hạn cơ cấu chấp hành thì hại tới đâu? Hại trong điều kiện nào: mức hung hăng của lệnh, gió, tốc độ bay, trễ, tốc độ lệch servo?
