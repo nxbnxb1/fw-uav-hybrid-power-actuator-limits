@@ -1,6 +1,6 @@
 {
  "thong_tin": {
-  "commit": "edca34077f52e284f591b05b251081d1c6e0e0cd",
+  "commit": "ae9702ef83ca7c106126a01827fcc59d2c4bd3b2",
   "co_sua": false,
   "python": "3.13.18",
   "he_dieu_hanh": "Linux 7.0.0-1020-azure (x86_64)",
@@ -9,103 +9,123 @@
    "scipy": "1.18.1",
    "matplotlib": "3.11.2"
   },
-  "luc": "2026-12-19 13:41 UTC",
-  "lan_chay": "https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/50493961189"
+  "luc": "2026-12-21 17:49 UTC",
+  "lan_chay": "https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/50862016515"
  },
  "thi_nghiem": [
   {
    "ten": "y_tuong",
    "lenh": "python scripts/so_sanh_y_tuong.py",
    "seed": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10",
-   "giay": 1902.5,
+   "giay": 2545.2,
    "ma_thoat": 0
   },
   {
    "ten": "ai",
    "lenh": "python scripts/ai_chay.py",
    "seed": "900001, 900002",
-   "giay": 1571.7,
+   "giay": 1516.5,
    "ma_thoat": 0
   },
   {
    "ten": "thu_gio",
    "lenh": "python scripts/thu_gio.py",
    "seed": "1, 2, 3, 4, 5",
-   "giay": 1699.8,
+   "giay": 1623.6,
    "ma_thoat": 0
   },
   {
    "ten": "gio_do",
    "lenh": "python scripts/thu_gio_do.py",
    "seed": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30",
-   "giay": 1694.0,
+   "giay": 1629.1,
    "ma_thoat": 0
   },
   {
    "ten": "T1",
    "lenh": "python scripts/thi_nghiem_T1.py",
    "seed": "không dùng số ngẫu nhiên",
-   "giay": 791.1,
+   "giay": 778.4,
    "ma_thoat": 0
   },
   {
    "ten": "du_tru_on_dinh",
    "lenh": "python scripts/du_tru_on_dinh.py",
    "seed": "không dùng số ngẫu nhiên",
-   "giay": 129.7,
+   "giay": 109.5,
    "ma_thoat": 0
   },
   {
    "ten": "run_check",
    "lenh": "python scripts/run_check.py",
    "seed": "không dùng số ngẫu nhiên",
-   "giay": 106.7,
+   "giay": 108.9,
    "ma_thoat": 0
   },
   {
    "ten": "kiem_tra",
    "lenh": "python -m pytest -q tests",
    "seed": "—",
-   "giay": 278.7,
+   "giay": 651.7,
    "ma_thoat": 0
   }
  ],
  "file": {
   "results/T1.png": "hình vẽ lại",
   "results/T1_doc.png": "hình vẽ lại",
-  "results/ai/ban_do.png": "hình vẽ lại",
-  "results/ai/duong_hoc.png": "hình vẽ lại",
   "results/ai/huan_luyen.md": "khớp",
-  "results/ai/so_sanh.md": "khớp",
-  "results/ai/v2/ban_do.png": "hình vẽ lại",
-  "results/ai/v2/duong_hoc.png": "hình vẽ lại",
+  "results/ai/so_sanh.md": "đổi",
   "results/ai/v2/huan_luyen.md": "khớp",
   "results/ai/vet_bay.png": "hình vẽ lại",
   "results/check.png": "hình vẽ lại",
+  "results/check.txt": "đổi",
   "results/gio.png": "hình vẽ lại",
   "results/gio_do.md": "đổi",
   "results/gio_do.png": "hình vẽ lại",
   "results/gio_do_pho.png": "hình vẽ lại",
   "results/y_tuong/TONG_HOP.md": "đổi",
+  "results/y_tuong/dieu_khien_tecs.md": "đổi",
+  "results/y_tuong/dieu_khien_tecs.png": "hình vẽ lại",
   "results/y_tuong/doi_chung_wn15.md": "đổi",
   "results/y_tuong/doi_chung_wn15.png": "hình vẽ lại",
   "results/y_tuong/ems_ac_quy_bu_fc.md": "đổi",
   "results/y_tuong/ems_ac_quy_bu_fc.png": "hình vẽ lại",
+  "results/y_tuong/ems_ba_vong_p1.md": "đổi",
+  "results/y_tuong/ems_ba_vong_p1.png": "hình vẽ lại",
+  "results/y_tuong/ems_ecms_p3.md": "đổi",
+  "results/y_tuong/ems_ecms_p3.png": "hình vẽ lại",
+  "results/y_tuong/ems_va_re_deu.md": "đổi",
+  "results/y_tuong/ems_va_re_deu.png": "hình vẽ lại",
+  "results/y_tuong/ga_loc_thong_thap.md": "đổi",
+  "results/y_tuong/ga_loc_thong_thap.png": "hình vẽ lại",
+  "results/y_tuong/governor_lenh.md": "đổi",
+  "results/y_tuong/governor_lenh.png": "hình vẽ lại",
   "results/y_tuong/lap_lich_px4.md": "đổi",
   "results/y_tuong/lap_lich_px4.png": "hình vẽ lại",
   "results/y_tuong/lenh_toc_do_doc.md": "đổi",
   "results/y_tuong/lenh_toc_do_doc.png": "hình vẽ lại",
+  "results/y_tuong/leo_theo_cong_suat.md": "đổi",
+  "results/y_tuong/leo_theo_cong_suat.png": "hình vẽ lại",
   "results/y_tuong/re_cong_dan.md": "đổi",
   "results/y_tuong/re_cong_dan.png": "hình vẽ lại"
  },
  "so_lieu_doi": true,
  "file_doi": [
+  "results/ai/so_sanh.md",
+  "results/check.txt",
   "results/gio_do.md",
   "results/y_tuong/TONG_HOP.md",
+  "results/y_tuong/dieu_khien_tecs.md",
   "results/y_tuong/doi_chung_wn15.md",
   "results/y_tuong/ems_ac_quy_bu_fc.md",
+  "results/y_tuong/ems_ba_vong_p1.md",
+  "results/y_tuong/ems_ecms_p3.md",
+  "results/y_tuong/ems_va_re_deu.md",
+  "results/y_tuong/ga_loc_thong_thap.md",
+  "results/y_tuong/governor_lenh.md",
   "results/y_tuong/lap_lich_px4.md",
   "results/y_tuong/lenh_toc_do_doc.md",
+  "results/y_tuong/leo_theo_cong_suat.md",
   "results/y_tuong/re_cong_dan.md"
  ],
  "pip_freeze": [

@@ -33,17 +33,17 @@ Làm ngày 17/12/2026, tiếp theo khảo sát [GIO.md](GIO.md) (15/12) và PR #
 - **Phổ** khớp Dryden tới khoảng 0,3 Hz ở điểm đo (khoảng 1 Hz với máy bay). Trên đó phổ đo dốc hơn hẳn và thấp hơn Dryden 3 lần ở 1 Hz. Trên 3 Hz phổ phẳng ra và có các đỉnh hẹp, là dấu hiệu nhiễu hoặc dao động kết cấu, không phải gió.
 - Lọc thông thấp bậc một khớp được phần này với f_c = 0,82 Hz ở điểm đo (2,6 Hz với máy bay). Nếu nguyên nhân là phong kế chén thì hằng số quãng đường d = U/(2πf_c) ≈ 1,5 m, cỡ thường gặp của phong kế chén. Vì vậy **chưa biết phần tần cao thấp là do gió thật hay do cảm biến**.
 
-**Vòng kín** (bộ mốc, chỉ kênh dọc; trung vị [5–95 %] của 30 chuỗi Dryden):
+**Vòng kín** (bộ mốc, chỉ kênh dọc; trung vị [5–95 %] của 30 chuỗi Dryden). Số cập nhật 22/12/2026 theo lần chạy Actions với lệnh độ cao dốc `lenh_doc`; bản 17/12 dùng lệnh bậc nên số khác:
 
 | Chỉ tiêu | Gió đo (xuôi / ngược) | Dryden khớp phổ | Dryden khớp phổ + lọc thông thấp |
 |---|---|---|---|
-| Thời gian ở giới hạn tốc độ ga (s) | **80,9 / 83,5** | 139 [137–143] | 42,1 [33–49,6] |
-| Thời gian ga bị nguồn cắt (s) | 31,7 / 33,0 | 29,9 [19,9–38] | 31,5 [21,2–39,2] |
-| RMS sai số tốc độ (m/s) | 1,55 / 1,51 | 1,41 [1,32–1,61] | 1,38 [1,29–1,58] |
-| Dao động q đỉnh-đỉnh, đoạn ổn định (độ/s) | 11,0 / 9,82 | 12,2 [10,1–14,2] | 11,6 [9,62–13,4] |
+| Thời gian ở giới hạn tốc độ ga (s) | **73,9 / 72,7** | 136 [131–141] | 29,9 [17,5–47,3] |
+| Thời gian ga bị nguồn cắt (s) | 22,0 / 18,9 | 16,4 [3,63–33,9] | 18,7 [4,73–37,4] |
+| RMS sai số tốc độ (m/s) | 1,49 / 1,28 | 1,21 [1,08–1,44] | 1,18 [1,04–1,41] |
+| Dao động q đỉnh-đỉnh, đoạn ổn định (độ/s) | 9,79 / 11,9 | 12,2 [10,1–15,0] | 11,3 [9,18–14,5] |
 | Mất kiểm soát (số lần) | 0 / 2 | 0 / 30 | 0 / 30 |
 
-- **Phát hiện chính:** thời gian ga nằm ở giới hạn tốc độ (0,3 /s) **phụ thuộc gần như hoàn toàn vào năng lượng gió ở tần 1–3 Hz** (với máy bay). Dryden không lọc cho 139–155 s; cùng Dryden đó bỏ phần trên 2,6 Hz chỉ còn 42 s; gió đo nằm giữa (81–84 s), ngoài dải của cả hai. Các chỉ tiêu khác (dao động q, công suất, ga bị nguồn cắt, SOC) của gió đo phần lớn nằm trong dải Dryden, hoặc chỉ lệch ở một trong hai chiều phát (nghĩa là do biến động của một mẫu).
+- **Phát hiện chính:** thời gian ga nằm ở giới hạn tốc độ (0,3 /s) **phụ thuộc gần như hoàn toàn vào năng lượng gió ở tần 1–3 Hz** (với máy bay). Dryden không lọc cho 136–153 s; cùng Dryden đó bỏ phần trên 2,6 Hz chỉ còn 30 s; gió đo nằm giữa (73–74 s), ngoài dải của cả hai. Các chỉ tiêu khác (dao động q, công suất, ga bị nguồn cắt, SOC) của gió đo phần lớn nằm trong dải Dryden, hoặc chỉ lệch ở một trong hai chiều phát (nghĩa là do biến động của một mẫu).
 - **Hệ quả cho nhóm:** mọi kết luận dựa trên "thời gian ở giới hạn tốc độ ga" (ví dụ T1, results/gio.md: ga ở giới hạn khoảng 135/200 s) **phụ thuộc vào mô hình gió ở tần cao**, phần mà Dryden (độ dốc −2 thay vì −5/3) và dữ liệu đo này đều không chắc. Cùng lúc, giới hạn tốc độ ga 0,3 /s cũng là siêu tham số (PR #9: [0,3; 0,5] /s). Nên báo cáo chỉ tiêu này kèm độ nhạy theo cả hai, hoặc dùng thêm chỉ tiêu ít nhạy tần cao hơn (ví dụ thời gian ga bị nguồn cắt, thứ hầu như không đổi giữa các mô hình gió trên).
 - Kênh dọc với σ, L khớp: Dryden mô tả được phần lớn tác động lên vòng kín, trừ phần tần cao. Kết quả này **chưa nói gì về kênh đứng**.
 

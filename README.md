@@ -7,16 +7,23 @@
 
 **Mục đích, câu hỏi nghiên cứu, giả thuyết, phạm vi và cách chứng minh: [docs/MUC_DICH.md](docs/MUC_DICH.md).** Tóm gọn: lập kế hoạch và dự đoán để không chạm giới hạn cơ cấu chấp hành mà vẫn đạt hiệu suất bay; chứng minh bằng (A) thí nghiệm cho thấy chạm giới hạn gây hại và (B) so sánh, ablation bộ điều khiển của nhóm.
 
-Tiến độ: đã chốt và cài mô hình; đã có mô hình gió [sim/gio.py](sim/gio.py) (Dryden theo MIL-F-8785C + giật rời rạc 1 − cos, kết quả [results/gio.md](results/gio.md); **chưa chốt mức gió**); T1 đã chạy lại với bộ mốc ω_n = 9 rad/s và thêm lệnh dốc khả thi; đã đọc tài liệu và đưa phương án kiến trúc bộ điều khiển, bộ mốc, ablation, bộ quản lý năng lượng mốc; chờ nhóm chọn.
+Tiến độ: đã chốt và cài mô hình; đã có mô hình gió [sim/gio.py](sim/gio.py) (Dryden theo MIL-F-8785C + giật rời rạc 1 − cos, kết quả [results/gio.md](results/gio.md); **chưa chốt mức gió**); T1–T3 đã chạy với bộ mốc ω_n = 9 rad/s, T4 mới chạy thử 16 mẫu; đã có bảng giới hạn datasheet và bộ kiểm tự động, gió đo thật (kênh dọc), 12 ý tưởng so với bộ mốc, mô hình AI dự đoán rẽ khó (3 vòng); đã đọc tài liệu và đưa phương án kiến trúc bộ điều khiển, bộ mốc, ablation, bộ quản lý năng lượng mốc; chờ nhóm chọn.
 
 ## Nội dung repo
 | Đường dẫn | Nội dung |
 |---|---|
 | [docs/MUC_DICH.md](docs/MUC_DICH.md) | Mục đích, câu hỏi nghiên cứu, giả thuyết, phạm vi, cách chứng minh |
+| [docs/KE_HOACH.md](docs/KE_HOACH.md) | Kế hoạch và các phương án linh kiện, phương pháp so sánh, đường bay, đổi quỹ đạo (**chờ duyệt**) |
 | [docs/PHUONG_AN_DIEU_KHIEN.md](docs/PHUONG_AN_DIEU_KHIEN.md) | Phương án kiến trúc bộ điều khiển, bộ mốc, thí nghiệm và ablation (chờ chọn) |
 | [docs/PHUONG_AN_EMS.md](docs/PHUONG_AN_EMS.md) | Phương án bộ quản lý năng lượng (EMS) mốc có nguồn (chờ chốt) |
 | [docs/THI_NGHIEM.md](docs/THI_NGHIEM.md) | Thí nghiệm chứng minh (T1–T4), nhật ký các vòng thử |
 | [docs/GIO.md](docs/GIO.md) | Các nghiên cứu khác mô hình gió thế nào, gió đo thật, phương án gió cho nhóm |
+| [docs/GIO_DO.md](docs/GIO_DO.md) | Phát lại chuỗi gió đo thật 80 m, so với Dryden khớp từ chính chuỗi đó |
+| [docs/GIOI_HAN.md](docs/GIOI_HAN.md) | Giới hạn từng linh kiện theo datasheet, bộ kiểm vi phạm tự động |
+| [docs/PHUONG_AN_QUA_TAI.md](docs/PHUONG_AN_QUA_TAI.md) | Phương án cho máy bay quá tải và nguồn sát trần (chờ chọn) |
+| [docs/Y_TUONG.md](docs/Y_TUONG.md) | Các ý tưởng đã kiểm định so với bộ mốc, kể cả ý tưởng không hiệu quả |
+| [docs/AI_DU_DOAN.md](docs/AI_DU_DOAN.md) | Mô hình AI dự đoán rẽ khó và bẻ lái từ trước |
+| [docs/bao_cao/](docs/bao_cao) | Báo cáo ngắn theo ngày |
 | [docs/MODEL.md](docs/MODEL.md) | Lý do chọn mô hình, phương trình theo nguồn, trạng thái từng khối (chuẩn / thiết kế) |
 | [docs/LUA_CHON.md](docs/LUA_CHON.md) | Các phương án có nguồn để nhóm chốt mô hình động học |
 | [docs/LITERATURE.md](docs/LITERATURE.md) | Các bài đã đọc toàn văn, dùng gì từ mỗi bài, bài nào không dùng và vì sao |
