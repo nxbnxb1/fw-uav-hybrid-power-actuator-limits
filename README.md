@@ -13,6 +13,7 @@ Tiến độ: đã chốt và cài mô hình; đã có mô hình gió [sim/gio.p
 | Đường dẫn | Nội dung |
 |---|---|
 | [docs/MUC_DICH.md](docs/MUC_DICH.md) | Mục đích, câu hỏi nghiên cứu, giả thuyết, phạm vi, cách chứng minh |
+| [docs/KE_HOACH.md](docs/KE_HOACH.md) | Kế hoạch và các phương án linh kiện, phương pháp so sánh, đường bay, đổi quỹ đạo (**chờ duyệt**) |
 | [docs/PHUONG_AN_DIEU_KHIEN.md](docs/PHUONG_AN_DIEU_KHIEN.md) | Phương án kiến trúc bộ điều khiển, bộ mốc, thí nghiệm và ablation (chờ chọn) |
 | [docs/PHUONG_AN_EMS.md](docs/PHUONG_AN_EMS.md) | Phương án bộ quản lý năng lượng (EMS) mốc có nguồn (chờ chốt) |
 | [docs/THI_NGHIEM.md](docs/THI_NGHIEM.md) | Thí nghiệm chứng minh (T1–T4), nhật ký các vòng thử |
