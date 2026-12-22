@@ -262,16 +262,22 @@ def diem_cai_thien(a, b, nho_hon_la_tot=True, hong_a=None, hong_b=None):
 
 
 def so_sanh_ghep_cap(a, b, nho_hon_la_tot=True, hong_a=None, hong_b=None, B=10000, muc=0.95, seed=0):
-    """So sánh ghép cặp hai cấu hình trên cùng các mẫu (a[i], b[i] cùng mẫu i).
-    Chênh lệch d = a − b chỉ tính trên các cặp không cặp nào mất kiểm soát; P(A tốt hơn B) tính trên mọi cặp."""
+    """So sánh ghép cặp hai cấu hình trên TOÀN BỘ n mẫu (không loại lần bay thất bại khỏi thống kê):
+      - `ti_le_hong_a`, `ti_le_hong_b`, `chenh_ti_le_hong`: tỉ lệ thất bại (mất kiểm soát hoặc vượt giới hạn) kèm CI bootstrap trên đủ n mẫu.
+      - `p_tot_hon`: P(A tốt hơn B) tính trên ĐỦ n cặp (lần thất bại tính là kém nhất).
+      - `iqm_*`, `tb_d`, `iqm_d`: thống kê liên tục bổ sung trên các cặp cùng hoàn thành (tránh lấy số từ log bị cắt)."""
     a, b = np.asarray(a, float), np.asarray(b, float)
     ha = np.zeros(len(a), bool) if hong_a is None else np.asarray(hong_a, bool)
     hb = np.zeros(len(b), bool) if hong_b is None else np.asarray(hong_b, bool)
     ok = ~(ha | hb)
     d = a[ok] - b[ok]
     s = diem_cai_thien(a, b, nho_hon_la_tot, ha, hb)
+    fa, fb = ha.astype(float), hb.astype(float)
     return dict(
         n=len(a), n_hong_a=int(ha.sum()), n_hong_b=int(hb.sum()), n_cap_dung=int(ok.sum()),
+        ti_le_hong_a=bootstrap_ci(fa, "trung_binh", B, muc, seed + 5),
+        ti_le_hong_b=bootstrap_ci(fb, "trung_binh", B, muc, seed + 6),
+        chenh_ti_le_hong=bootstrap_ci(fa - fb, "trung_binh", B, muc, seed + 7),
         iqm_a=bootstrap_ci(a[ok], "iqm", B, muc, seed), iqm_b=bootstrap_ci(b[ok], "iqm", B, muc, seed + 1),
         phan_vi_a=phan_vi(a[ok]), phan_vi_b=phan_vi(b[ok]),
         tb_d=bootstrap_ci(d, "trung_binh", B, muc, seed + 2), iqm_d=bootstrap_ci(d, "iqm", B, muc, seed + 3),

@@ -60,6 +60,7 @@ def test_diem_cai_thien_va_mat_kiem_soat():
     assert np.array_equal(s, [0.0, 1.0])
     r = so_sanh_ghep_cap([1, 2, 3], [2, 3, 4], hong_a=[0, 0, 1], B=200)
     assert r["n_cap_dung"] == 2 and len(r["d"]) == 2 and r["n_hong_a"] == 1
+    assert abs(r["ti_le_hong_a"][0] - 1.0 / 3.0) < 1e-12 and r["ti_le_hong_b"][0] == 0.0
 
 
 def test_sobol_dung_khoang_va_can_bang():

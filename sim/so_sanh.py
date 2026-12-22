@@ -9,11 +9,13 @@ Thiết kế: mỗi chuỗi gió (mức, seed) chạy cả bộ mốc lẫn bi�
 Kết luận một chỉ tiêu: "tốt hơn" / "xấu hơn" khi p (Holm) < ALPHA và trung vị d khác 0 theo hướng tương ứng;
 ngược lại "chưa khác rõ".
 
-Cặp không hợp lệ (bị loại khỏi thống kê, đếm riêng): một trong hai lần chạy mất kiểm soát (log bị cắt) hoặc HỎNG
-(vượt giới hạn datasheet mức "hong", khi đã có sim/kiem_gioi_han.py).
+Quy tắc ngày 22/12/2026 (docs/MUC_DICH.md mục 2): **không loại lần bay thất bại khỏi thống kê.**
+Mọi lần mất kiểm soát hoặc vượt giới hạn (HỎNG) đều được tính vào **tỉ lệ thất bại** (`thong_ke_that_bai`, trên toàn bộ
+các cặp `N`) và đưa thẳng vào kết luận (`ket_luan_chung`). Các chỉ tiêu liên tục (RMS, thời gian chạm biên...) vẫn tính
+trên các cặp cùng hoàn thành để không lấy số từ log bị cắt, nhưng luôn báo kèm tỉ lệ thất bại toàn phần.
 """
 import numpy as np
-from scipy.stats import wilcoxon
+from scipy.stats import binomtest, wilcoxon
 
 ALPHA = 0.05
 
@@ -126,10 +128,47 @@ def ghep_cap(moc, bt, hop_le, huong=None):
     return hang
 
 
-def ket_luan_chung(hang):
-    """Một dòng kết luận cho cả biến thể, từ kết luận từng chỉ tiêu."""
+def thong_ke_that_bai(tb_moc, tb_bt):
+    """Thống kê tỉ lệ thất bại ghép cặp trên TOÀN BỘ các cặp (không loại bất kỳ lần bay hỏng nào).
+    tb_moc, tb_bt: danh sách bool (True = thất bại: mất kiểm soát hoặc HỎNG datasheet)."""
+    a = np.asarray(tb_moc, dtype=bool)
+    b = np.asarray(tb_bt, dtype=bool)
+    n = len(a)
+    n_a, n_b = int(a.sum()), int(b.sum())
+    tot = int(np.sum(a & ~b))          # bộ mốc thất bại, biến thể đạt
+    xau = int(np.sum(~a & b))          # bộ mốc đạt, biến thể thất bại
+    cung_dat = int(np.sum(~a & ~b))
+    cung_tb = int(np.sum(a & b))
+    n_disc = tot + xau
+    p_mcnemar = float(binomtest(tot, n_disc, 0.5).pvalue) if n_disc > 0 else 1.0
+    if p_mcnemar < ALPHA and tot > xau:
+        kl = "tốt hơn"
+    elif p_mcnemar < ALPHA and xau > tot:
+        kl = "xấu hơn"
+    else:
+        kl = "chưa khác rõ"
+    return dict(
+        n=n, n_tb_moc=n_a, n_tb_bt=n_b,
+        ti_le_moc_pct=100.0 * n_a / max(n, 1),
+        ti_le_bt_pct=100.0 * n_b / max(n, 1),
+        chenh_pct=100.0 * (n_b - n_a) / max(n, 1),
+        tot=tot, xau=xau, cung_dat=cung_dat, cung_tb=cung_tb,
+        p_mcnemar=p_mcnemar, ket_luan=kl,
+    )
+
+
+def ket_luan_chung(hang, tb=None):
+    """Một dòng kết luận cho cả biến thể, gộp cả tỉ lệ thất bại (`tb` từ `thong_ke_that_bai`) lẫn chỉ tiêu liên tục."""
     tot = [r["chi_tieu"] for r in hang if r["ket_luan"] == "tốt hơn"]
     xau = [r["chi_tieu"] for r in hang if r["ket_luan"] == "xấu hơn"]
+    if tb is not None:
+        if tb["ket_luan"] == "tốt hơn":
+            tot.insert(0, "tỉ lệ thất bại (%)")
+        elif tb["ket_luan"] == "xấu hơn":
+            xau.insert(0, "tỉ lệ thất bại (%)")
+        elif tb["n_tb_bt"] > tb["n_tb_moc"]:
+            # Biến thể có thêm ca thất bại so với mốc -> không thể kết luận thuần "tốt hơn bộ mốc"
+            xau.insert(0, f"thêm {tb['n_tb_bt'] - tb['n_tb_moc']} ca thất bại")
     if tot and not xau:
         return "tốt hơn bộ mốc", tot, xau
     if xau and not tot:
