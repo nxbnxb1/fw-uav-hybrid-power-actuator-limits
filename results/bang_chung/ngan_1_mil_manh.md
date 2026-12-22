@@ -4,20 +4,20 @@ Bộ A, 16,65 kg, 10 chuỗi gió.
 
 | | Thất bại | Lý do | Lệch độ cao lớn nhất: trung vị; xấu nhất (m) | Góc tấn lớn nhất (°) | Tốc độ nhỏ nhất (m/s) | Cánh lái độ cao ở giới hạn, xấu nhất (s) | Ga tối đa, xấu nhất (s) | Ga bị nguồn cắt, xấu nhất (s) | SOC nhỏ nhất (%) |
 |---|---|---|---|---|---|---|---|---|---|
-| đủ giới hạn | **4/10** | độ cao 4 | 13,9; 52,0 | 20,6 | 16,3 | 15,8 | 35,0 | 0,0 | 70,1 |
-| bỏ giới hạn nguồn | **4/10** | độ cao 4 | 13,9; 52,0 | 20,6 | 16,3 | 15,8 | 35,0 | 0,0 | 70,1 |
-| bỏ trần ga | **0/10** | — | 7,1; 16,3 | 15,3 | 18,4 | 5,3 | 22,5 | 13,4 | 63,6 |
-| bỏ giới hạn cánh lái | **3/10** | góc tấn 3, độ cao 2 | 9,2; 76,0 | 35,0 | 12,0 | 0,0 | 41,5 | 0,0 | 65,5 |
-| bỏ ga, tốc độ ga, nguồn | **0/10** | — | 6,9; 16,8 | 15,2 | 18,7 | 5,3 | 21,7 | 0,0 | 66,5 |
-| bỏ hết | **0/10** | — | 6,9; 9,2 | 15,7 | 18,7 | 0,0 | 21,7 | 0,0 | 66,6 |
+| đủ giới hạn | **4/10** | độ cao 4 | 15,3; 53,7 | 18,6 | 16,0 | 10,9 | 35,7 | 0,0 | 70,5 |
+| bỏ giới hạn nguồn | **4/10** | độ cao 4 | 15,3; 53,7 | 18,6 | 16,0 | 10,9 | 35,7 | 0,0 | 70,5 |
+| bỏ trần ga | **1/10** | độ cao 1 | 8,4; 24,4 | 15,1 | 18,7 | 5,8 | 25,2 | 11,0 | 64,2 |
+| bỏ giới hạn cánh lái | **4/10** | độ cao 3, góc tấn 3 | 9,5; 85,2 | 35,7 | 12,0 | 0,0 | 43,3 | 0,0 | 65,0 |
+| bỏ ga, tốc độ ga, nguồn | **1/10** | độ cao 1 | 8,0; 24,8 | 14,9 | 18,7 | 5,8 | 23,2 | 0,0 | 66,1 |
+| bỏ hết | **0/10** | — | 7,6; 9,0 | 15,0 | 18,7 | 0,0 | 22,8 | 0,0 | 66,2 |
 
-Ghép cặp: 4 chuyến thất bại khi đủ giới hạn. Số chuyến hết thất bại khi: bỏ giới hạn nguồn 0; bỏ trần ga 4; bỏ giới hạn cánh lái 1; bỏ ga, tốc độ ga, nguồn 4; bỏ hết 4.
+Ghép cặp: 4 chuyến thất bại khi đủ giới hạn. Số chuyến hết thất bại khi: bỏ giới hạn nguồn 0; bỏ trần ga 3; bỏ giới hạn cánh lái 2; bỏ ga, tốc độ ga, nguồn 3; bỏ hết 4.
 
 
 ## Tái lập
 
-- Code: commit [`c2cdf6f`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/c2cdf6f0c37784b9092d83987fc8675a38d1150a) <!-- tl -->
-- Chạy lúc 2026-12-22 07:25 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/50999402206) <!-- tl -->
+- Code: commit [`6cb1774`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/6cb1774456b5fb36c07f96797939a57a66554a6b) <!-- tl -->
+- Chạy lúc 2026-12-22 15:59 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51102466216) <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 - Mỗi lần bay 90 s, dt = 0,01 s; tổng 60 lần
 - Python 3.13.18; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)
