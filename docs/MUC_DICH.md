@@ -62,9 +62,9 @@ Xây dựng bộ điều khiển **lập kế hoạch và dự đoán** cho UAV 
 | Thí nghiệm | Nội dung | Trạng thái |
 |---|---|---|
 | T1 | Cùng bộ điều khiển, thêm dần từng giới hạn | Đã chạy lại với ω_n = 9 rad/s, lệnh bậc và lệnh dốc ([results/T1.md](../results/T1.md)); chạy lại lần nữa khi chốt bộ mốc, EMS mốc và mức gió |
-| T2 | Quét mức hung hăng của lệnh, vẽ đường liều–đáp ứng | Chưa làm |
-| T3 | Phân tích hàm mô tả của vòng chúc ngóc có giới hạn tốc độ và trễ, so với mô phỏng | Mới có phần dự trữ ổn định tuyến tính |
-| T4 | Monte Carlo trên các siêu tham số và gió | Chưa làm |
+| T2 | Quét mức hung hăng của lệnh, vẽ đường liều–đáp ứng | Có bản nháp, 1 chuỗi gió ([results/T2.md](../results/T2.md)) |
+| T3 | Phân tích hàm mô tả của vòng chúc ngóc có giới hạn tốc độ và trễ, so với mô phỏng | Có bản nháp ([results/T3.md](../results/T3.md)) |
+| T4 | Monte Carlo trên các siêu tham số và gió | Đã có khung, mới chạy thử 16 mẫu, chưa phải kết quả ([results/T4.md](../results/T4.md)) |
 
 **Phần B: bộ điều khiển của nhóm (trả lời Q2–Q4).**
 - So với bộ mốc **có** chống bão hòa, không so với bộ yếu.
