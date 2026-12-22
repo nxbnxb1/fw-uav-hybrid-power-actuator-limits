@@ -1,12 +1,12 @@
-scripts/soat_pr23.py p5 B1
-scripts/soat_pr23.py p5 B3
-scripts/soat_pr23.py p5 B2
-scripts/soat_pr23.py p5 B4a
-scripts/soat_pr23.py p5 B4b 0,4
-scripts/soat_pr23.py p5 B4b 7,10
-scripts/soat_pr23.py kr B1,B3,B2,B4a
-scripts/soat_pr23.py kr B4b
-scripts/soat_pr23.py nguon B1,B3,B2,B4a
-scripts/soat_pr23.py nguon B4b
-scripts/soat_pr23.py lang B4b
-scripts/soat_pr23.py lang B1,B2
+scripts/soat_pr23_v2.py lqi B1
+scripts/soat_pr23_v2.py lqi B3
+scripts/soat_pr23_v2.py lqi B2
+scripts/soat_pr23_v2.py lqi B4a
+scripts/soat_pr23_v2.py vet
+scripts/soat_pr23_v2.py b4b
+scripts/soat_pr23_v2.py bc_ngan mil_vua khi
+scripts/soat_pr23_v2.py bc_ngan mil_vua loc
+scripts/soat_pr23_v2.py bc_ngan mil_manh khi
+scripts/soat_pr23_v2.py bc_ngan mil_manh loc
+scripts/soat_pr23_v2.py bc_dai khi
+scripts/soat_pr23_v2.py bc_dai loc
