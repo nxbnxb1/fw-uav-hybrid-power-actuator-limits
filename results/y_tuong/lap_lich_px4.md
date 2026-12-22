@@ -8,72 +8,71 @@ Tạo bởi scripts/so_sanh_y_tuong.py. Code ý tưởng: [y_tuong/lap_lich_px4.
 
 **Bộ mốc.** Lái tự động BM Ch. 6, ωn = 9 rad/s, EMS tạm chia theo tần số, mô hình đầy đủ (y_tuong/__init__.py). Lệnh: lenh_doc (độ cao dốc khả thi), 200 s.
 
-## Kết luận: đánh đổi
+## Kết luận: xấu hơn bộ mốc
 
-- Tốt hơn rõ: RMS sai số tốc độ (m/s)
-- Xấu hơn rõ: RMS sai số độ cao (m); dao động độ cao đỉnh-đỉnh, đoạn ổn định (m); |lệnh de| lớn nhất (độ); thời gian ở giới hạn góc cánh lái độ cao (s); SOC cuối; thời gian ở giới hạn tốc độ cánh liệng (s); thời gian rẽ tới hướng mới ±5° (s)
+- Xấu hơn rõ: |lệnh de| lớn nhất (độ); thời gian ở giới hạn góc cánh lái độ cao (s); thời gian ở giới hạn tốc độ ga (s)
 - Cặp hợp lệ: 20/20 (mức gió bm_vua, mil_vua × 10 seed). Mất kiểm soát: bộ mốc 0, ý tưởng 0 lần. HỎNG (vượt giới hạn datasheet): bộ mốc 0, ý tưởng 0 lần.
 
 ## So sánh ghép cặp trên các chuỗi gió (p < 0.05 sau hiệu chỉnh Holm)
 
 | Chỉ tiêu | Hướng tốt | Bộ mốc (trung vị) | Ý tưởng (trung vị) | Chênh lệch ý tưởng − mốc: trung vị [nhỏ nhất – lớn nhất] | Cặp tốt hơn / xấu hơn / bằng | p (Holm) | Kết luận |
 |---|---|---|---|---|---|---|---|
-| RMS sai số độ cao (m) | nhỏ hơn | 4.98 | 8.71 | 1.54 [-0.622 – 9.64] | 2 / 18 / 0 | 8.11e-04 | **xấu hơn** |
-| RMS sai số tốc độ (m/s) | nhỏ hơn | 1.62 | 1.56 | -0.0426 [-0.18 – 0.0307] | 14 / 6 / 0 | 0.038 | **tốt hơn** |
-| dao động độ cao đỉnh-đỉnh, đoạn ổn định (m) | nhỏ hơn | 5.76 | 14.7 | 5.66 [-2.27 – 37] | 3 / 17 / 0 | 0.0027 | **xấu hơn** |
-| dao động q đỉnh-đỉnh, đoạn ổn định (độ/s) | nhỏ hơn | 30.6 | 30.6 | -1.75 [-7.5 – 3.79] | 14 / 6 / 0 | 0.14 | chưa khác rõ |
-| dao động công suất động cơ đỉnh-đỉnh, đoạn ổn định (W) | nhỏ hơn | 1.08e+03 | 1.04e+03 | -136 [-331 – 361] | 14 / 6 / 0 | 0.49 | chưa khác rõ |
+| RMS sai số độ cao (m) | nhỏ hơn | 12.1 | 11.9 | 0.0159 [-0.353 – 0.523] | 8 / 12 / 0 | 1 | chưa khác rõ |
+| RMS sai số tốc độ (m/s) | nhỏ hơn | 2.83 | 2.86 | -0.0141 [-0.087 – 0.0779] | 14 / 6 / 0 | 1 | chưa khác rõ |
+| dao động độ cao đỉnh-đỉnh, đoạn ổn định (m) | nhỏ hơn | 12.4 | 13.1 | 0.31 [-1.18 – 10.8] | 4 / 16 / 0 | 0.12 | chưa khác rõ |
+| dao động q đỉnh-đỉnh, đoạn ổn định (độ/s) | nhỏ hơn | 34.8 | 35.6 | 0.802 [-1.9 – 5.69] | 9 / 11 / 0 | 1 | chưa khác rõ |
+| dao động công suất động cơ đỉnh-đỉnh, đoạn ổn định (W) | nhỏ hơn | 749 | 690 | -3.39 [-258 – 123] | 10 / 10 / 0 | 1 | chưa khác rõ |
 | |de| lớn nhất (độ) | nhỏ hơn | 27.5 | 27.5 | 0 [0 – 0] | 0 / 0 / 20 | 1 | chưa khác rõ |
-| |lệnh de| lớn nhất (độ) | nhỏ hơn | 32.2 | 33.9 | 2.28 [0.282 – 6.78] | 0 / 20 / 0 | 3.62e-05 | **xấu hơn** |
-| thời gian ở giới hạn góc cánh lái độ cao (s) | nhỏ hơn | 3.68 | 4.96 | 1.53 [0.1 – 5] | 0 / 20 / 0 | 3.62e-05 | **xấu hơn** |
-| thời gian ở giới hạn tốc độ cánh lái độ cao (s) | nhỏ hơn | 0 | 0 | 0 [-0.03 – 0] | 1 / 0 / 19 | 1 | chưa khác rõ |
-| thời gian ở giới hạn tốc độ ga (s) | nhỏ hơn | 138 | 139 | 0.505 [-1.88 – 2.89] | 5 / 15 / 0 | 0.1 | chưa khác rõ |
-| thời gian ga bị cắt do nguồn (s) | nhỏ hơn | 29.5 | 30.1 | -0.065 [-3.64 – 4.92] | 10 / 9 / 1 | 1 | chưa khác rõ |
+| |lệnh de| lớn nhất (độ) | nhỏ hơn | 39.7 | 45.9 | 5.53 [0.312 – 10.3] | 0 / 20 / 0 | 3.62e-05 | **xấu hơn** |
+| thời gian ở giới hạn góc cánh lái độ cao (s) | nhỏ hơn | 27.9 | 32.5 | 3.54 [0.61 – 7.54] | 0 / 20 / 0 | 3.62e-05 | **xấu hơn** |
+| thời gian ở giới hạn tốc độ cánh lái độ cao (s) | nhỏ hơn | 0 | 0 | 0 [-0.04 – 0] | 2 / 0 / 18 | 1 | chưa khác rõ |
+| thời gian ở giới hạn tốc độ ga (s) | nhỏ hơn | 158 | 159 | 0.5 [-0.74 – 2.06] | 5 / 15 / 0 | 0.029 | **xấu hơn** |
+| thời gian ga bị cắt do nguồn (s) | nhỏ hơn | 75.5 | 77.9 | 0.68 [-1.93 – 5.6] | 6 / 14 / 0 | 0.51 | chưa khác rõ |
 | thời gian góc tấn ngoài bao bay (s) | nhỏ hơn | 0 | 0 | 0 [0 – 0] | 0 / 0 / 20 | 1 | chưa khác rõ |
-| |theta| lớn nhất (độ) | — | 19.4 | 19.2 | -0.0717 [-0.416 – 0.385] | — | — | không xếp hạng |
+| |theta| lớn nhất (độ) | — | 20.1 | 19.9 | -0.0636 [-1.52 – 0.535] | — | — | không xếp hạng |
 | thời gian nguồn không cấp đủ tải (s) | nhỏ hơn | 0 | 0 | 0 [0 – 0] | 0 / 0 / 20 | 1 | chưa khác rõ |
-| H2 đã dùng (g) | nhỏ hơn | 1.7 | 1.7 | 8.17e-04 [-0.0073 – 0.0148] | 4 / 16 / 0 | 0.24 | chưa khác rõ |
-| SOC cuối | lớn hơn | 0.719 | 0.716 | -0.00271 [-0.00818 – 0.00251] | 4 / 16 / 0 | 0.0059 | **xấu hơn** |
-| thời gian ở giới hạn góc cánh liệng (s) | nhỏ hơn | 0.3 | 0.3 | 0 [-0.02 – 0.01] | 8 / 3 / 9 | 0.53 | chưa khác rõ |
-| thời gian ở giới hạn tốc độ cánh liệng (s) | nhỏ hơn | 0.26 | 0.28 | 0.01 [-0.01 – 0.02] | 2 / 15 / 3 | 0.022 | **xấu hơn** |
-| |phi| lớn nhất (độ) | — | 44.8 | 45 | 0.337 [-0.391 – 3.59] | — | — | không xếp hạng |
-| độ cao thấp hơn lệnh lớn nhất khi rẽ (m) | nhỏ hơn | 3.34 | 2.27 | -1.42 [-5.3 – 2.76] | 14 / 6 / 0 | 0.14 | chưa khác rõ |
-| thời gian rẽ tới hướng mới ±5° (s) | nhỏ hơn | 7.95 | 8.93 | 0.45 [-0.09 – 2.37] | 5 / 15 / 0 | 0.0082 | **xấu hơn** |
+| H2 đã dùng (g) | nhỏ hơn | 1.5 | 1.5 | 0 [-2.13e-04 – 0.00141] | 8 / 7 / 5 | 1 | chưa khác rõ |
+| SOC cuối | lớn hơn | 0.704 | 0.703 | -3.69e-04 [-0.00213 – 6.34e-04] | 4 / 16 / 0 | 0.058 | chưa khác rõ |
+| thời gian ở giới hạn góc cánh liệng (s) | nhỏ hơn | 0.31 | 0.31 | 0 [-0.02 – 0.01] | 4 / 4 / 12 | 1 | chưa khác rõ |
+| thời gian ở giới hạn tốc độ cánh liệng (s) | nhỏ hơn | 0.26 | 0.27 | 0 [-0.03 – 0.02] | 4 / 9 / 7 | 1 | chưa khác rõ |
+| |phi| lớn nhất (độ) | — | 44.4 | 44.2 | -0.0101 [-0.972 – 0.902] | — | — | không xếp hạng |
+| độ cao thấp hơn lệnh lớn nhất khi rẽ (m) | nhỏ hơn | 4.94 | 4.98 | -0.162 [-1.8 – 3.76] | 12 / 8 / 0 | 1 | chưa khác rõ |
+| thời gian rẽ tới hướng mới ±5° (s) | nhỏ hơn | 8.19 | 8.28 | -0.01 [-2.13 – 1.85] | 11 / 9 / 0 | 1 | chưa khác rõ |
 
 ## Không gió (một lần, tất định)
 
 | Chỉ tiêu | Bộ mốc | Ý tưởng |
 |---|---|---|
 | mất kiểm soát (s) | - | - |
-| RMS sai số độ cao (m) | 0.934 | 11.3 |
-| RMS sai số tốc độ (m/s) | 0.702 | 0.758 |
-| dao động độ cao đỉnh-đỉnh, đoạn ổn định (m) | 2.01 | 20.9 |
-| dao động q đỉnh-đỉnh, đoạn ổn định (độ/s) | 7.42 | 0.5 |
-| dao động công suất động cơ đỉnh-đỉnh, đoạn ổn định (W) | 167 | 151 |
-| |de| lớn nhất (độ) | 24.7 | 24.6 |
-| |lệnh de| lớn nhất (độ) | 24.7 | 24.6 |
+| RMS sai số độ cao (m) | 5.11 | 4.76 |
+| RMS sai số tốc độ (m/s) | 1.71 | 1.74 |
+| dao động độ cao đỉnh-đỉnh, đoạn ổn định (m) | 3.93 | 3.83 |
+| dao động q đỉnh-đỉnh, đoạn ổn định (độ/s) | 18.7 | 15.7 |
+| dao động công suất động cơ đỉnh-đỉnh, đoạn ổn định (W) | 188 | 81 |
+| |de| lớn nhất (độ) | 26.7 | 27.3 |
+| |lệnh de| lớn nhất (độ) | 26.7 | 27.3 |
 | thời gian ở giới hạn góc cánh lái độ cao (s) | 0 | 0 |
 | thời gian ở giới hạn tốc độ cánh lái độ cao (s) | 0 | 0 |
-| thời gian ở giới hạn tốc độ ga (s) | 17.7 | 33.9 |
-| thời gian ga bị cắt do nguồn (s) | 18.2 | 33.9 |
+| thời gian ở giới hạn tốc độ ga (s) | 99 | 100 |
+| thời gian ga bị cắt do nguồn (s) | 99.9 | 101 |
 | thời gian góc tấn ngoài bao bay (s) | 0 | 0 |
-| |theta| lớn nhất (độ) | 13.7 | 13.7 |
+| |theta| lớn nhất (độ) | 14.3 | 14.3 |
 | thời gian nguồn không cấp đủ tải (s) | 0 | 0 |
-| H2 đã dùng (g) | 1.71 | 1.71 |
-| SOC cuối | 0.718 | 0.707 |
+| H2 đã dùng (g) | 1.5 | 1.5 |
+| SOC cuối | 0.697 | 0.697 |
 | thời gian ở giới hạn góc cánh liệng (s) | 0.3 | 0.3 |
-| thời gian ở giới hạn tốc độ cánh liệng (s) | 0.28 | 0.28 |
-| |phi| lớn nhất (độ) | 43.7 | 44.8 |
-| độ cao thấp hơn lệnh lớn nhất khi rẽ (m) | 3.19 | 0 |
-| thời gian rẽ tới hướng mới ±5° (s) | 7.76 | 8.74 |
+| thời gian ở giới hạn tốc độ cánh liệng (s) | 0.29 | 0.29 |
+| |phi| lớn nhất (độ) | 44.7 | 44.6 |
+| độ cao thấp hơn lệnh lớn nhất khi rẽ (m) | 2.7 | 4.51 |
+| thời gian rẽ tới hướng mới ±5° (s) | 7.74 | 8.08 |
 
 Hình: [lap_lich_px4.png](lap_lich_px4.png) (chuỗi gió mil_vua, seed 1).
 
 ## Tái lập
 
-- Code: commit [`ae9702e`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/ae9702ef83ca7c106126a01827fcc59d2c4bd3b2) <!-- tl -->
-- Chạy lúc 2026-12-21 18:31 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/50862016515) <!-- tl -->
+- Code: commit [`ae9702e`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/ae9702ef83ca7c106126a01827fcc59d2c4bd3b2) **có sửa chưa commit** <!-- tl -->
+- Chạy lúc 2026-12-22 06:41 UTC <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 - Mức gió: bm_vua, mil_vua (sim/gio.py, V = 25 m/s, h_ref = 100 m) và một lần không gió
 - Lệnh: lenh_doc (độ cao dốc khả thi); Tend = 200 s; dt = 0.01 s
-- Python 3.13.18; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)
+- Python 3.14.3; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)

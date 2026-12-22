@@ -75,8 +75,8 @@ Kết luận: tốc độ 200 °/s ở mô men định mức nằm trong khoản
 
 | Đại lượng | Giới hạn | Nguồn | config |
 |---|---|---|---|
-| Dòng định mức | 35 A @ 14,4 V, 500 W | tr. PDF 15 (in 12) | `fuel_cell.i_max_stack = 35` (đã có) |
-| Ngắt quá dòng | 42 A (tr. PDF 15); nhưng "> 30 A set by the controller" cho H-500 đến H-1000 (tr. PDF 32, in 29) | mâu thuẫn trong sổ tay | `gioi_han.toml`: > 35 A hỏng, > 30 A cảnh báo |
+| Dòng định mức | 35 A @ 14,4 V, 500 W | tr. PDF 15 (in 12) | `fuel_cell.i_max_stack = 30` (bảo thủ theo tr. PDF 32; siêu tham số `[30; 42] A`, xem [LUA_CHON.md](LUA_CHON.md) mục L) |
+| Ngắt quá dòng | 42 A (tr. PDF 15); nhưng "> 30 A set by the controller" cho H-500 đến H-1000 (tr. PDF 32, in 29) | mâu thuẫn trong sổ tay | mặc định bảo thủ `i_max_stack = 30 A` (quét `[30; 42] A`); `gioi_han.toml`: > 35 A hỏng, > 30 A cảnh báo |
 | Ngắt thấp áp | 12 V (tr. PDF 15); trung bình mỗi cell < 0,5 V (tr. PDF 32) | sổ tay | `gioi_han.toml` kiểm `v_fc` ≥ 12 V |
 | Tốc độ tăng dòng | sổ tay **không cho** | — | `fuel_cell.didt_max` SIÊU THAM SỐ [3,5; 7] A/s (đã có) |
 | Nhiệt độ stack | vận hành 65 °C (tr. PDF 8, in 5); ngắt quá nhiệt 65 °C (tr. PDF 15) | sổ tay | `gioi_han.toml` cảnh báo `T_fc` ≤ 65 °C (`sim/nhiet.py`; `R_th_fc` SIÊU THAM SỐ, `τ_fc ∈ [91; 191] s` Donateo 2026b) |
@@ -85,7 +85,7 @@ Kết luận: tốc độ 200 °/s ở mô men định mức nằm trong khoản
 | Khởi động | ≤ 30 s | tr. PDF 15 | không |
 | Ngắn mạch SCU | 100 ms mỗi 10 s | tr. PDF 27 (in 24) | không (MODEL.md 3.2) |
 
-**Phát hiện cần trưởng nhóm xem:** bản V1.3 ghi khối lượng stack 3370 g và bộ điều khiển 627 g (tr. PDF 15), khác 2520 g / 400 g mà repo lấy từ V1.1 (`hybrid.toml [mass]`, trang bán hàng fuelcellstore cũng ghi 2520 g / 400 g). Nếu V1.3 đúng thì máy bay nặng thêm ≈ 1,08 kg. Mục này không sửa khối lượng.
+**Đã xử lý theo nguyên tắc bảo thủ (21/12/2026, [LUA_CHON.md](LUA_CHON.md) mục L):** bản V1.3 mới hơn ghi khối lượng stack 3370 g và bộ điều khiển 627 g (tr. PDF 15), nặng hơn `+1,077 kg` so với V1.1 (2520 g / 400 g). Repo đã chọn mặc định bảo thủ **3,37 kg / 0,627 kg** (tổng máy bay **21,80 kg**, `k_J = 1,49`) và giữ số V1.1 (2,52 kg / 0,40 kg → 20,72 kg) làm cận dưới siêu tham số.
 
 ### 2.6 Ắc quy A123 ANR26650M1A (datasheet MD100001-02, 4/2009, 1 trang)
 
@@ -151,19 +151,19 @@ A123 2009, H-500 V1.1, NRL 2019, bài 1, 13, 38, 43, 44 đã có trong LITERATUR
 
 ## 6. Kết quả kiểm tra nhiệm vụ chuẩn
 
-Tạo bởi `python3 scripts/kiem_nhiem_vu_chuan.py` (đầy đủ ở [results/gioi_han.md](../results/gioi_han.md)): nhiệm vụ chuẩn của `sim/kich_ban.py` (20,72 kg, EMS chia tần số tạm thời, không gió), 5 lần chạy.
+Tạo bởi `python3 scripts/kiem_nhiem_vu_chuan.py` (đầy đủ ở [results/gioi_han.md](../results/gioi_han.md)): nhiệm vụ chuẩn của `sim/kich_ban.py` (cấu hình bảo thủ mới **21,80 kg, 30 A, `C_Dδe·|δe|`**, EMS chia tần số tạm thời, không gió), 5 lần chạy.
 
 | lần chạy | mất kiểm soát (s) | HỎNG | cảnh báo | i_m max (A) | Omega max (rad/s) | P_mot max (W) | i_fc max (A) | v_fc min (V) | i_b cell max/min (A) | v_b cell min/max (V) | |i_sc| max (A) | H2 (g) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| danh định | - | 0 | 2 | 32.4 | 659 | 1438 | 35.0 | 14.42 | 11.7 / -0.5 | 3.212 / 3.362 | 20.2 | 1.71 |
-| servo chậm 75 độ/s, trễ 0,07 s | - | 0 | 2 | 32.4 | 659 | 1438 | 35.0 | 14.42 | 11.7 / -0.6 | 3.212 / 3.362 | 22.0 | 1.71 |
-| servo nhanh 235 độ/s, trễ 0,03 s | - | 0 | 2 | 32.4 | 658 | 1438 | 35.0 | 14.42 | 11.7 / -0.5 | 3.212 / 3.362 | 20.2 | 1.71 |
-| tốc độ ga 0,5 /s (ESC) | - | 0 | 2 | 32.4 | 659 | 1438 | 35.0 | 14.42 | 11.7 / -0.5 | 3.212 / 3.362 | 21.9 | 1.71 |
-| danh định + giới hạn dòng động cơ 85 A bật | - | 0 | 2 | 32.4 | 659 | 1438 | 35.0 | 14.42 | 11.7 / -0.5 | 3.212 / 3.362 | 20.2 | 1.71 |
+| danh định | - | 0 | 1 | 32.5 | 659 | 1441 | 30.0 | 16.04 | 12.0 / 0.0 | 3.214 / 3.362 | 14.5 | 1.50 |
+| servo chậm 75 độ/s, trễ 0,07 s | - | 0 | 1 | 32.5 | 659 | 1441 | 30.0 | 16.04 | 12.0 / 0.0 | 3.214 / 3.362 | 15.1 | 1.50 |
+| servo nhanh 235 độ/s, trễ 0,03 s | - | 0 | 1 | 32.5 | 656 | 1441 | 30.0 | 16.04 | 12.0 / 0.0 | 3.214 / 3.362 | 14.5 | 1.50 |
+| tốc độ ga 0,5 /s (ESC) | - | 0 | 1 | 32.5 | 659 | 1441 | 30.0 | 16.04 | 12.0 / 0.0 | 3.214 / 3.362 | 14.5 | 1.50 |
+| danh định + giới hạn dòng động cơ 85 A bật | - | 0 | 1 | 32.5 | 659 | 1441 | 30.0 | 16.04 | 12.0 / 0.0 | 3.214 / 3.362 | 14.5 | 1.50 |
 
 **Kết luận:**
-- **Không lần chạy nào vượt giới hạn mức "hỏng"**: dòng động cơ lớn nhất 32,4 A (< 85 A), vòng quay 659 rad/s ≈ 6290 vòng/phút (< 7500 của APC), công suất động cơ 1438 W (< 3870 W), dòng/điện áp cell A123, dòng SC (< 50 A), lượng H2 (1,7 g / 500 g) đều trong giới hạn. Giới hạn dòng động cơ tùy chọn (85 A) không bao giờ tác động ở nhiệm vụ này (kết quả trùng lần danh định).
-- **Cảnh báo 1 (cần trưởng nhóm quyết):** pin nhiên liệu chạy ở 35 A gần như suốt nhiệm vụ (≈ 176 s liên tục). Bảng thông số sổ tay H-500 cho định mức 35 A và ngắt ở 42 A, nhưng trang xử lý sự cố (V1.3 tr. PDF 32) ghi bộ điều khiển ngắt khi > 30 A. Nếu ngưỡng 30 A là đúng, H-500 sẽ ngắt tải trong nhiệm vụ chuẩn. Cùng với nhận xét "FC luôn gần tối đa" ở MODEL.md mục 5, đây là thêm một lý do xem lại cỡ pin nhiên liệu.
-- **Cảnh báo 2:** dòng SC vượt 10 A (dòng liên tục, bài 1) tổng ≈ 3 s, đoạn dài nhất ≈ 1,6 s, đỉnh 20–22 A: trong mức xung 50 A, nhưng độ dài xung cho phép không có nguồn.
-- **Kiểm tra nhiệt độ (mô hình `sim/nhiet.py`, [results/nhiet.md](../results/nhiet.md)):** ở điều kiện danh định ($25\,^\circ\mathrm{C}$), cả 4 linh kiện đều dưới giới hạn ($T_{\text{fc},\max} = 56,4\,^\circ\mathrm{C} < 65\,^\circ\mathrm{C}$); nhưng ở đầu trên nhiệt độ môi trường ($30\,^\circ\mathrm{C}$) kèm tản nhiệt kém ($R_{\text{th,fc}} = 0,085\text{ K/W}$), stack H-500 vượt ngưỡng ngắt $65\,^\circ\mathrm{C}$ ngay tại $t = 102,7\text{ s}$ (đỉnh $72,6\,^\circ\mathrm{C}$) do phải chạy gần 35 A suốt chuyến bay. Động cơ, ESC và cell A123 còn biên nhiệt rất rộng.
+- **Không lần chạy nào vượt giới hạn mức "hỏng"**: dòng động cơ lớn nhất 32,5 A (< 85 A), vòng quay 659 rad/s ≈ 6290 vòng/phút (< 7500 của APC), công suất động cơ 1441 W (< 3870 W), dòng/điện áp cell A123, dòng SC (< 50 A), lượng H2 (1,50 g / 500 g) đều trong giới hạn. Giới hạn dòng động cơ tùy chọn (85 A) không bao giờ tác động ở nhiệm vụ này (kết quả trùng lần danh định).
+- **Cảnh báo 1 (đã xử lý bảo thủ):** sau khi hạ mặc định `fuel_cell.i_max_stack = 30 A` (theo V1.3 tr. PDF 32; siêu tham số `[30; 42] A`), cảnh báo `i_fc > 30 A` biến mất (`i_fc max = 30,0 A`, `v_fc min = 16,04 V`). Tuy vậy, ở cấu hình 21,80 kg và 30 A, một stack H-500 (tối đa 461,9 W / 438,9 W bus) không đủ duy trì bay bằng một mình ở mọi tốc độ (cần ắc quy bù liên tục).
+- **Cảnh báo 2 (duy nhất còn lại):** dòng SC vượt 10 A (dòng liên tục, bài 1) tổng `1,73–2,49 s`, đoạn dài nhất `1,73–1,88 s`, đỉnh `14,5–15,1 A`: nằm trong mức xung 50 A, nhưng độ dài xung cho phép không có nguồn.
+- **Kiểm tra nhiệt độ (mô hình `sim/nhiet.py`, [results/nhiet.md](../results/nhiet.md)):** ở điều kiện danh định ($25\,^\circ\mathrm{C}$), cả 4 linh kiện đều dưới giới hạn; ở đầu trên nhiệt độ môi trường ($30\,^\circ\mathrm{C}$) kèm tản nhiệt kém ($R_{\text{th,fc}} = 0,085\text{ K/W}$), stack H-500 có nguy cơ vượt ngưỡng ngắt $65\,^\circ\mathrm{C}$ khi chạy sát dòng tối đa kéo dài. Động cơ, ESC và cell A123 còn biên nhiệt rất rộng.
 - Còn mở (chưa mô hình hóa): mô men bản lề servo, áp suất H2, nhiệt DC/DC và siêu tụ.

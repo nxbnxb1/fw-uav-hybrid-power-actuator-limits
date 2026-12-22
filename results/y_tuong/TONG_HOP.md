@@ -4,23 +4,23 @@ Mỗi ý tưởng chạy cùng các chuỗi gió với bộ mốc (mức bm_vua,
 
 | Ý tưởng | Tên | Kết luận | Số chỉ tiêu tốt hơn rõ | Số chỉ tiêu xấu hơn rõ | Cặp hợp lệ |
 |---|---|---|---|---|---|
-| [dieu_khien_tecs](dieu_khien_tecs.md) | Điều khiển dọc: TECS tổng năng lượng (kiểu Lambregts / PX4, bài 107) | đánh đổi | 5 | 11 | 20/20 |
-| [doi_chung_wn15](doi_chung_wn15.md) | Đối chứng dương: bộ mốc cũ ωn = 15 | đánh đổi | 1 | 13 | 20/20 |
-| [ems_ac_quy_bu_fc](ems_ac_quy_bu_fc.md) | EMS: ắc quy bù phần pin nhiên liệu không cấp được | đánh đổi | 5 | 2 | 20/20 |
-| [ems_ba_vong_p1](ems_ba_vong_p1.md) | EMS: ba vòng lồng nhau P1 (bài 44, Thounthong 2009) | đánh đổi | 5 | 2 | 20/20 |
-| [ems_ecms_p3](ems_ecms_p3.md) | EMS: ECMS có phạt SOC P3 (bài 38, Guo et al. 2025) | đánh đổi | 6 | 1 | 20/20 |
-| [ems_va_re_deu](ems_va_re_deu.md) | Kết hợp: EMS ắc quy bù FC + rẽ đều χ̇ ≤ 10.8 °/s (φ_ref 30°) | đánh đổi | 7 | 2 | 20/20 |
-| [ga_loc_thong_thap](ga_loc_thong_thap.md) | Lọc thông thấp kênh ga (τ = 0.6 s, f_c ≈ 0.27 Hz) | đánh đổi | 3 | 4 | 20/20 |
-| [governor_lenh](governor_lenh.md) | Reference Governor (K4, bài 102): lọc lệnh thích nghi theo biên cánh lái & nguồn | đánh đổi | 5 | 1 | 20/20 |
-| [lap_lich_px4](lap_lich_px4.md) | Lập lịch hệ số chúc ngóc (25/V)² kiểu PX4, ωn = 9 | đánh đổi | 1 | 7 | 20/20 |
-| [lenh_toc_do_doc](lenh_toc_do_doc.md) | Lập quỹ đạo: lệnh tốc độ dốc 0.3 m/s² | đánh đổi | 3 | 1 | 20/20 |
-| [leo_theo_cong_suat](leo_theo_cong_suat.md) | Lập quỹ đạo: giới hạn tốc độ leo theo công suất nguồn khả dụng | đánh đổi | 3 | 2 | 20/20 |
+| [dieu_khien_tecs](dieu_khien_tecs.md) | Điều khiển dọc: TECS tổng năng lượng (kiểu Lambregts / PX4, bài 107) | đánh đổi | 3 | 10 | 20/20 |
+| [doi_chung_wn15](doi_chung_wn15.md) | Đối chứng dương: bộ mốc cũ ωn = 15 | xấu hơn bộ mốc | 0 | 10 | 20/20 |
+| [ems_ac_quy_bu_fc](ems_ac_quy_bu_fc.md) | EMS: ắc quy bù phần pin nhiên liệu không cấp được | đánh đổi | 8 | 3 | 20/20 |
+| [ems_ba_vong_p1](ems_ba_vong_p1.md) | EMS: ba vòng lồng nhau P1 (bài 44, Thounthong 2009) | đánh đổi | 8 | 3 | 20/20 |
+| [ems_ecms_p3](ems_ecms_p3.md) | EMS: ECMS có phạt SOC P3 (bài 38, Guo et al. 2025) | đánh đổi | 9 | 2 | 20/20 |
+| [ems_va_re_deu](ems_va_re_deu.md) | Kết hợp: EMS ắc quy bù FC + rẽ đều χ̇ ≤ 10.8 °/s (φ_ref 30°) | đánh đổi | 10 | 3 | 20/20 |
+| [ga_loc_thong_thap](ga_loc_thong_thap.md) | Lọc thông thấp kênh ga (τ = 0.6 s, f_c ≈ 0.27 Hz) | đánh đổi | 3 | 2 | 20/20 |
+| [governor_lenh](governor_lenh.md) | Reference Governor (K4, bài 102): lọc lệnh thích nghi theo biên cánh lái & nguồn | đánh đổi | 6 | 1 | 20/20 |
+| [lap_lich_px4](lap_lich_px4.md) | Lập lịch hệ số chúc ngóc (25/V)² kiểu PX4, ωn = 9 | xấu hơn bộ mốc | 0 | 3 | 20/20 |
+| [lenh_toc_do_doc](lenh_toc_do_doc.md) | Lập quỹ đạo: lệnh tốc độ dốc 0.3 m/s² | đánh đổi | 2 | 2 | 20/20 |
+| [leo_theo_cong_suat](leo_theo_cong_suat.md) | Lập quỹ đạo: giới hạn tốc độ leo theo công suất nguồn khả dụng | đánh đổi | 4 | 2 | 20/20 |
 | [re_cong_dan](re_cong_dan.md) | Lập quỹ đạo: rẽ đều χ̇ ≤ 10.8 °/s (φ_ref 30°) | tốt hơn bộ mốc | 2 | 0 | 20/20 |
 
 ## Tái lập
 
-- Code: commit [`ae9702e`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/ae9702ef83ca7c106126a01827fcc59d2c4bd3b2) <!-- tl -->
-- Chạy lúc 2026-12-21 18:31 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/50862016515) <!-- tl -->
+- Code: commit [`ae9702e`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/ae9702ef83ca7c106126a01827fcc59d2c4bd3b2) **có sửa chưa commit** <!-- tl -->
+- Chạy lúc 2026-12-22 06:41 UTC <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 - Mức gió: bm_vua, mil_vua; lệnh: lenh_doc (độ cao dốc khả thi)
-- Python 3.13.18; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)
+- Python 3.14.3; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)

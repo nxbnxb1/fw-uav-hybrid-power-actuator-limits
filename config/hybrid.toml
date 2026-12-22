@@ -20,20 +20,20 @@ soc_max = 0.9           # bài 37, cửa sổ 0.4-0.9 (cận trên)
 i_dis_max_C = 30.4      # 70 A liên tục / 2,3 Ah, datasheet A123 ANR26650M1A (2009); cell của Tremblay-Dessaint khớp datasheet này (3,3 V, 2,3 Ah, 10 mΩ)
 i_chg_max_C = 2.0       # bài 19, 21, 22 (sạc 2C)
 
-[fuel_cell]             # Horizon H-500 (sổ tay FCS-C500 V1.1); xem sim/fuel_cell.py, docs/MODEL.md 3.2
-V0 = 21.508             # V, nhóm khớp trên đường U-I số hóa từ sổ tay tr.29 (scripts/so_hoa_h500.py), RMS 0,10 V
+[fuel_cell]             # Horizon H-500 (sổ tay FCS-C500 V1.3, tr. PDF 15 & 32; đường U-I từ V1.1 tr. 29); xem sim/fuel_cell.py, docs/MODEL.md 3.2
+V0 = 21.508             # V, nhóm khớp trên đường U-I số hóa từ sổ tay V1.1 tr. 29 (scripts/so_hoa_h500.py), RMS 0,10 V
 B = 0.90716             # V, như trên
 R = 0.0                 # ohm, như trên (phép khớp chạm cận 0)
 m = 0.13112             # V, như trên
 n = 0.096665            # 1/A, như trên
-n_cell = 24             # sổ tay tr.15
-n_par = 1               # một stack 500 W: cỡ Ion Tiger (một stack ~550 W, slide NRL 2019); bay bằng 25 m/s cần ≈423 W ở bus
+n_cell = 24             # sổ tay V1.3 tr. PDF 15 (in 12)
+n_par = 1               # một stack 500 W: cỡ Ion Tiger (một stack ~550 W, slide NRL 2019); bay bằng 25 m/s ở 21,80 kg (|δe|) cần 565 W trên bus (595 W đầu ra FC)
 i_min_stack = 1.0       # A, đầu dưới của dải khớp
-i_max_stack = 35.0      # A, định mức 14,4 V @ 35 A, sổ tay tr.15 (ngắt quá dòng 42 A)
-didt_max = 5.25         # A/s, SIÊU THAM SỐ [3.5, 7] = [0,1; 0,2] x định mức /s, quy đổi từ bài 44 và bài 37; giá trị giữa khoảng
+i_max_stack = 30.0      # A, mặc định BẢO THỦ theo ngưỡng bộ điều khiển "> 30 A" ở sổ tay V1.3 tr. PDF 32 (in 29); SIÊU THAM SỐ [30.0, 42.0] A (định mức 35 A, ngắt quá dòng 42 A ở tr. PDF 15; vượt ~39,8 A tụt dưới 12 V)
+didt_max = 5.25         # A/s, SIÊU THAM SỐ [3.5, 7] = [0,1; 0,2] x định mức 35 A /s, quy đổi từ bài 44 và bài 37; giá trị giữa khoảng
 tau = 1.0               # s, thang thời gian vận chuyển khí 0,1-1 s, bài 12
 p_bop_frac = 0.04       # SIÊU THAM SỐ [0.02, 0.06] x công suất stack: quạt của stack hút khí trời 1 kW (Donateo 2026, doi:10.3390/app16125949)
-# Khối lượng: stack 2,52 kg kèm quạt và vỏ, bộ điều khiển 0,40 kg (sổ tay tr.15); đã cộng vào máy bay theo lựa chọn I2, xem [mass] bên dưới
+# Khối lượng mặc định theo sổ tay V1.3 tr. PDF 15 (stack 3,37 kg, bộ điều khiển 0,627 kg; cận dưới V1.1: 2,52 kg / 0,40 kg), xem [mass] bên dưới
 
 [supercap]              # Yunasko YEDLM-0007E25R; khớp R-C nối tiếp của bài 43 (nhánh tức thời của bài 42)
 C_mod = 8.71            # F, bài 43 tr.84 (danh định 7 F)
@@ -51,11 +51,11 @@ high_power_uV_per_h = 10.00
 k_road = 1.72
 
 [mass]
-# Lựa chọn I2: khối lượng máy bay = 11 kg của BM + khối lượng hệ nguồn. Mỗi linh kiện ghi nguồn.
-m_fc_stack = 2.52       # kg, H-500 kèm quạt và vỏ, sổ tay H-500 tr.15
-m_fc_ctrl = 0.40        # kg, bộ điều khiển H-500, sổ tay tr.15
+# Lựa chọn I2: khối lượng máy bay = 11 kg của BM + khối lượng hệ nguồn (10,795 kg theo H-500 V1.3 → 21,795 kg). Mỗi linh kiện ghi nguồn.
+m_fc_stack = 3.37       # kg, H-500 kèm quạt và vỏ theo sổ tay V1.3 tr. PDF 15 (in 12) — mặc định bảo thủ; SIÊU THAM SỐ [2.52, 3.37] kg (cận dưới 2,52 kg theo V1.1 tr. 15)
+m_fc_ctrl = 0.627       # kg, bộ điều khiển H-500 theo sổ tay V1.3 tr. PDF 15 (in 12) — mặc định bảo thủ; SIÊU THAM SỐ [0.40, 0.627] kg (cận dưới 0,40 kg theo V1.1 tr. 15)
 m_h2_tank = 3.8         # kg, bình Type III chứa 500 g H2 ở 5000 psi (đã gồm H2) của Ion Tiger, slide NRL 2019 tr.7
 m_cell = 0.070          # kg mỗi cell (nhân với n_s x n_p của [battery]), datasheet A123 ANR26650M1A; chưa tính dây và mạch bảo vệ
 m_sc_module = 0.279     # kg mỗi module Yunasko (nhân với n_s của [supercap]), bài 1 Hình 5
 m_dcdc = 0.62           # kg, bộ quản lý công suất (các DC/DC) của UAV lai chủ động EAV-2 (18,5 kg, đỉnh 1 kW), bài 13 tr.3168
-k_J = 1.44              # hệ số nhân mô men quán tính BM; SIÊU THAM SỐ [1, m/11 = 1.88]: 1 = mọi khối lượng thêm đặt tại trọng tâm; 1,88 = khối lượng thêm phân bố giống khung (quán tính tỉ lệ khối lượng); 1,44 giữa khoảng
+k_J = 1.49              # hệ số nhân mô men quán tính BM; SIÊU THAM SỐ [1.0, m/11 = 1.98]: 1 = mọi khối lượng thêm đặt tại trọng tâm; 1,98 = khối lượng thêm phân bố giống khung ở 21,80 kg; 1,49 giữa khoảng
