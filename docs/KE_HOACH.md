@@ -1,6 +1,6 @@
-# Kế hoạch và phương án (BẢN ĐỀ XUẤT, chờ trưởng nhóm duyệt)
+# Kế hoạch và phương án (đã duyệt 22/12/2026)
 
-Ngày 22/12/2026. Chưa mục nào được chốt, chưa mục nào được mô phỏng. Mục tiêu và định nghĩa: [MUC_DICH.md](MUC_DICH.md).
+Trưởng nhóm duyệt cho làm ngày 22/12/2026; chỗ còn phân vân thì chạy nhẹ các phương án rồi phân tích. Bước 1 đã chạy, kết quả ở mục 1. Mục tiêu và định nghĩa: [MUC_DICH.md](MUC_DICH.md).
 
 **Nguyên tắc tuyệt đối: chỉ dùng tài liệu đã đọc hiểu toàn văn.** Số trong ngoặc vuông là số bài ở [LITERATURE.md](LITERATURE.md), đều đã có tóm tắt. Chỗ nào không có nguồn như vậy thì ghi rõ là **giả định của nhóm**.
 
@@ -28,6 +28,27 @@ Repo hiện cộng cả hệ nguồn 9,72 kg vào 11 kg của Beard & McLain (BM
 
 Nguồn đã đọc hết: [datasheet IE-SOAR 800 W](https://www.intelligent-energy.com/wp-content/uploads/2024/02/IE-SOAR-800W-Gen2-DEC-2025.pdf), [tài liệu kỹ thuật IE-SOAR](https://www.intelligent-energy.com/wp-content/uploads/2024/02/IE-SOAR-Techical-Brochure-digital.pdf), [Aerostak](https://www.unmannedsystemstechnology.com/wp-content/uploads/2022/09/H3D_Brochure_AEROSTAK_compressed.pdf), Grob G109 [1], linh kiện còn lại theo [GIOI_HAN.md](GIOI_HAN.md).
 
+### Kết quả chạy nhẹ (22/12/2026) và lựa chọn
+
+Số liệu: [results/bo_linh_kien.md](../results/bo_linh_kien.md) (180 lần bay), [results/doi_chung_gioi_han.md](../results/doi_chung_gioi_han.md) (336 lần bay). Số mô phỏng của A hơi khác bảng tính tay ở trên (bay bằng dùng 55 % FC thay vì 52 %, leo chỉ bằng FC 2,05 m/s thay vì 2,35) vì mô phỏng tính thêm hiệu suất DC/DC 0,95 cho FC.
+
+**Chọn: bộ A, khung 11 kg (tổng 16,65 kg) làm chính; 13,65 kg chạy kèm để kiểm; bộ B để dành cho thí nghiệm nguồn yếu.**
+
+- A đạt cả ba tiêu chí đặt trước, ở cả hai khối lượng. B không đạt hai tiêu chí đầu: bay bằng đã dùng 88–93 % FC.
+- Cả hai khối lượng của A đều đạt nên phải dùng thêm lý do, **chọn sau khi đã thấy kết quả**: (1) ở 16,65 kg cánh lái độ cao có chạm giới hạn góc (tới 2,2 s trong 90 s), ở 13,65 kg không lần nào; (2) 11 kg là số của BM, còn 8 kg là giả định chưa có nguồn. Nhược điểm: 11 kg có thể đã gồm một phần hệ động lực, nên 16,65 kg là phía nặng.
+
+**Điều quan trọng hơn: ở phép thử này, giới hạn linh kiện CHƯA phải nguyên nhân chính gây thất bại.** Bộ A thất bại 13/48 lần ở hai mức khó, đều vì chậm độ cao quá 20 m, không lần nào mất kiểm soát. Bay lại và bỏ từng giới hạn:
+
+- Bỏ trần ga và nguồn: hết 2 lần (leo 4,5 m/s, 16,65 kg). Hai lần này là do trần ga; nguồn không cắt ga lần nào.
+- Bỏ giới hạn tốc độ ga, hoặc bỏ giới hạn góc và tốc độ cánh lái: không bớt lần nào.
+- Bỏ hết giới hạn linh kiện: vẫn thất bại 11/48. Nới giới hạn **lệnh góc chúc ngóc 20°** của bộ lái thì độ lệch khi vừa rẽ vừa leo giảm từ khoảng 56 m xuống 10 m (16,65 kg, không gió), nhưng góc tấn lại ra ngoài bao bay ở đa số lần bay. Vậy 11 lần này do vòng độ cao của bộ lái BM.
+
+**Hệ quả bắt buộc cho các bước sau:**
+
+1. Vòng độ cao và tốc độ dùng chung cho B1–B3 **không dùng bản BM hiện tại**; dùng TECS [107] hoặc bản đã sửa, và phải qua phép thử này khi đã bỏ hết giới hạn linh kiện (0 lần thất bại).
+2. Chỉ được nói "giới hạn gây ra thất bại" khi có đối chứng: cùng chuyến bay, bỏ giới hạn đó thì hết thất bại.
+3. Bay 90 s không cho thấy tác hại của nguồn, vì ắc quy bù phần FC thiếu (A và B thất bại ở cùng số ô). Phải thử các chuyến dài, ắc quy bắt đầu ở mức thấp, và bộ B.
+
 ## 2. Phương pháp thông thường để so sánh (thuần bám quỹ đạo)
 
 Chốt lại sau khi đọc toàn văn:
@@ -41,7 +62,7 @@ Chốt lại sau khi đọc toàn văn:
 | B4b | NMPC tới cánh lái | [98] hội nghị CCTA 2023 | **góc và tốc độ cánh lái** | bài hội nghị; phải tự thêm trễ servo |
 
 - Chỉ B4b biết giới hạn cánh lái. Không phương pháp nào trong bảng xét giới hạn nguồn. Trong các bài đã đọc, nhóm chưa có bài **tạp chí** nào về NMPC ràng buộc cánh lái cho UAV cánh bằng dùng được làm mốc.
-- Phần độ cao và tốc độ dùng chung một bộ cho B1–B3, theo sách BM hoặc TECS [107].
+- Phần độ cao và tốc độ dùng chung một bộ cho B1–B3: TECS [107] hoặc bản BM đã sửa, không dùng bản BM hiện tại (lý do ở mục 1).
 - **Phương án thay B2:** vòng ngoài của [162] (Chinese J. Aeronautics 2024), backstepping, đã mô phỏng trên Aerosonde 6 bậc tự do.
 - **Đọc xong không chọn:** [155] (đầu vào bão hòa là lệnh dẫn đường, bám theo thời gian), [123] (2D, tốc độ cố định), [160] (phẳng, phải thiết kế lại), [161] (vai trò trùng L1). [159] để dự phòng nếu cần bản 3 chiều của L1.
 - **So công bằng:** cùng mô hình, giới hạn, chuỗi gió, thông tin gió, cách chia nguồn, công sức chỉnh; B1–B3 cùng vòng trong. B4b chạy thêm bản ra lệnh góc nghiêng/góc chúc để tách lợi ích của dự đoán. Bộ giải thất bại thì tính là thất bại.
@@ -129,11 +150,11 @@ Tọa độ (Bắc, Đông, cao) [m]:
 
 | Mục | Trạng thái (22/12/2026) |
 |---|---|
-| Khối lượng | **Đã quyết:** chạy cả 13,65 và 16,65 kg, phân tích rồi mới chọn mức hợp với bài |
+| Khối lượng | **Đã chạy cả hai và chọn** 16,65 kg làm chính, 13,65 kg làm phép thử độ bền (mục 1) |
 | Lệch quỹ đạo, cắt góc, đến trễ | **Đã quyết:** được đổi tùy ý, theo phương pháp ở mục 4 |
-| Bộ linh kiện | chờ trưởng nhóm (đề xuất A, kèm B) |
-| Phương pháp so sánh | chờ trưởng nhóm (đề xuất B1, B2, B3, B4a, B4b) |
-| Cách đổi quỹ đạo | chờ trưởng nhóm (đề xuất phương án 3) |
+| Bộ linh kiện | **Đã chọn:** A làm chính, B cho thí nghiệm nguồn yếu (mục 1) |
+| Phương pháp so sánh | **Đã duyệt:** B1, B2, B3, B4a, B4b |
+| Cách đổi quỹ đạo | **Đã duyệt:** phương án 3 |
 
 **Tiêu chí chọn khối lượng** (đặt trước khi chạy để không chọn theo kết quả đẹp):
 1. bay bằng và rẽ vừa (30°) còn dư rõ cả cánh lái và công suất;

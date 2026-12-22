@@ -1,0 +1,48 @@
+# Chạy nhẹ một thí nghiệm trên nhánh thu/** mà không chạy lại toàn bộ scripts/ci.py.
+# Nhánh đặt lệnh cần chạy trong file .thu_nhe (mỗi dòng một lệnh python, ví dụ: scripts/so_sanh_bo_linh_kien.py).
+# Kết quả trong results/ được commit vào chính nhánh đó, không đụng main.
+name: Chạy nhẹ
+
+on:
+  push:
+    branches: ["thu/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: thu-nhe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  chay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CI_COMMIT: ${{ github.sha }}
+      CI_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      OPENBLAS_CORETYPE: Haswell
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Chạy các lệnh trong .thu_nhe
+        run: |
+          set -eo pipefail
+          [ -f .thu_nhe ] || { echo 'Không có file .thu_nhe, bỏ qua.'; exit 0; }
+          while IFS= read -r l; do
+            [ -z "$l" ] && continue
+            echo "::group::python $l"; python $l < /dev/null; echo "::endgroup::"
+          done < .thu_nhe
+      - name: Commit kết quả vào nhánh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results
+          git diff --cached --quiet && exit 0
+          git commit -m "Kết quả chạy nhẹ (code ${GITHUB_SHA::7})" -m "Lần chạy: ${CI_RUN_URL}"
+          git push origin HEAD:${GITHUB_REF_NAME}

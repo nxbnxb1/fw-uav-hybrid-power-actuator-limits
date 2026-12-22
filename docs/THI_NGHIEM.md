@@ -52,3 +52,8 @@ Bổ sung 13/12/2026: so sánh hệ số cố định với lập lịch kiểu 
 - **Kết quả:** 0 lần HỎNG datasheet trên toàn bộ các kịch bản chuẩn và quét tham số; H-500 là linh kiện duy nhất có nguy cơ quá nhiệt 65 °C ở đầu xấu siêu tham số nhiệt (`T_amb = 30 °C`, `R_th_fc = 0,085 K/W`, vượt ở `102,69 s`).
 
 Các bản nháp sau đã gộp vào `main` ngày 19/12/2026: T2 đường liều–đáp ứng ([results/T2.md](../results/T2.md)), T3 hàm mô tả vòng chúc ngóc ([results/T3.md](../results/T3.md)), T4 khung Monte Carlo ([results/T4.md](../results/T4.md), mới chạy thử 16 mẫu), gió P2 với σ, L của Dryden là siêu tham số ([results/gio_p2.md](../results/gio_p2.md)), dư lượng cánh lái độ cao và cỡ pin nhiên liệu ([results/du_luong_canh_lai.md](../results/du_luong_canh_lai.md)).
+
+### Vòng 22/12/2026 (chọn bộ linh kiện, nhánh `thu/bo-linh-kien`)
+- **Đã thử:** bộ A, B với hai khối lượng và bộ cũ, 3 bài bay × 3 mức khó × 4 điều kiện gió ([results/bo_linh_kien.md](../results/bo_linh_kien.md)); rồi bay lại bộ A ở hai mức khó và bỏ từng giới hạn ([results/doi_chung_gioi_han.md](../results/doi_chung_gioi_han.md)).
+- **Kết quả:** chọn bộ A, 16,65 kg. Trong 13 lần thất bại của A ở hai mức khó, bỏ hết giới hạn linh kiện chỉ hết 2 lần (do trần ga); 11 lần còn lại do vòng độ cao của bộ lái BM.
+- **Sửa tiếp:** thay hoặc sửa vòng độ cao trước khi so các phương pháp; mọi khẳng định "giới hạn gây thất bại" phải có đối chứng bỏ giới hạn; thử nguồn bằng chuyến bay dài, ắc quy vơi. Chi tiết: [KE_HOACH.md](KE_HOACH.md) mục 1.
