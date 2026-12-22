@@ -85,6 +85,13 @@ Tọa độ (Bắc, Đông, cao) [m]:
 
 **Quy tắc chọn:** (1) quỹ đạo gốc an toàn thì giữ nguyên; (2) không thì chọn cách sửa ít nhất trong các cách được đoán là an toàn; (3) chỉ đổi khi lợi rõ, để không đổi vì nhiễu gió mà đổi quỹ đạo không chữa được; (4) không cách nào an toàn thì dùng quy tắc cố định đã chỉnh và ghi nhận.
 
+**Lệch bao nhiêu là do phương pháp tính ra, không đặt sẵn một con số** (trưởng nhóm quyết 22/12/2026: được đổi quỹ đạo tùy ý nhưng phải có phương pháp và cơ sở):
+
+1. **Mức lệch bắt buộc theo vật lý.** Từ mức dư cánh lái, công suất và gió lúc đó, tính góc nghiêng lớn nhất φ còn dùng được, rồi bán kính rẽ nhỏ nhất R = V_g²/(g·tan φ), V_g là tốc độ so với mặt đất. Bo góc đổi hướng Δχ thì đường bay cách góc R·(1/cos(Δχ/2) − 1). Lệch ít hơn mức này thì chắc chắn chạm giới hạn. Tương tự với leo: tốc độ leo lớn nhất theo công suất còn dư cho mức chậm độ cao bắt buộc.
+2. **Chọn cách lệch ít nhất.** Trong các quỹ đạo được đoán là giữ đủ mức dư với mọi giới hạn, chọn quỹ đạo lệch ít nhất. Mức dư là ràng buộc, độ lệch là thứ cần giảm.
+3. **Chọn mức dư bằng đường đánh đổi.** Quét mức dư, vẽ độ lệch theo tỉ lệ thất bại, chọn ở chỗ lệch thêm mà gần như không an toàn hơn. Chỉ chọn trên tập hiệu chỉnh, không dùng tập thử.
+4. **Kiểm lại.** Báo cáo cả độ lệch thật và mức lệch bắt buộc ở bước 1. Hai số càng gần nhau thì thuật toán càng ít sửa thừa.
+
 **Đầu vào:** trạng thái bay, cánh lái, ga, nguồn, gió ước lượng, quỹ đạo 30–40 s sắp tới. Không dùng gió tương lai.
 
 **Lưu ý hình học:** rẽ 90° ở 25 m/s, không gió, phải bắt đầu trước góc 64 m nếu nghiêng 45°, 110 m nếu nghiêng 30°. Bắt đầu trước 20 m thì phải nghiêng khoảng 72°.
@@ -118,10 +125,19 @@ Tọa độ (Bắc, Đông, cao) [m]:
 | 5 | Quy tắc chọn chỉ dùng vật lý, rồi thêm AI phương án 1, rồi 3 | AI không hơn mô hình đơn giản |
 | 6 | Thử trên các chuyến bay dài, tắt từng phần để so | |
 
-## 6. Cần trưởng nhóm chốt
+## 6. Quyết định
 
-1. Bộ linh kiện (đề xuất A, kèm B).
-2. Phương pháp so sánh (đề xuất B1, B2, B3, B4a, B4b).
-3. Đường bay (đề xuất P1–P4, thêm P5).
-4. Cách đổi quỹ đạo (đề xuất phương án 3).
-5. Được lệch quỹ đạo gốc tối đa bao nhiêu mét; được cắt góc hay phải bay đúng qua điểm; được đến trễ không.
+| Mục | Trạng thái (22/12/2026) |
+|---|---|
+| Khối lượng | **Đã quyết:** chạy cả 13,65 và 16,65 kg, phân tích rồi mới chọn mức hợp với bài |
+| Lệch quỹ đạo, cắt góc, đến trễ | **Đã quyết:** được đổi tùy ý, theo phương pháp ở mục 4 |
+| Bộ linh kiện | chờ trưởng nhóm (đề xuất A, kèm B) |
+| Phương pháp so sánh | chờ trưởng nhóm (đề xuất B1, B2, B3, B4a, B4b) |
+| Cách đổi quỹ đạo | chờ trưởng nhóm (đề xuất phương án 3) |
+
+**Tiêu chí chọn khối lượng** (đặt trước khi chạy để không chọn theo kết quả đẹp):
+1. bay bằng và rẽ vừa (30°) còn dư rõ cả cánh lái và công suất;
+2. khi tăng dần độ khó thì chạm được cả giới hạn cánh lái lẫn giới hạn nguồn;
+3. khối lượng và quán tính giải thích được từ linh kiện và nguồn đã đọc.
+
+Mức không được chọn vẫn báo cáo làm phép thử độ bền.
