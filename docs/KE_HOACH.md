@@ -32,7 +32,7 @@ Nguồn: [datasheet IE-SOAR 800 W](https://www.intelligent-energy.com/wp-content
 
 | | Phương pháp | Bài | Xử lý giới hạn | Mức đọc |
 |---|---|---|---|---|
-| B1 | Dẫn đường L1 (+ TECS cho độ cao, tốc độ) | Park, Deyst, How, JGCD 30(6), 2007, doi:10.2514/1.28957 | cắt lệnh nghiêng | [C]; luật điều khiển đã đối chiếu với code ArduPilot |
+| B1 | Dẫn đường L1 (+ TECS cho độ cao, tốc độ) | Park, Deyst, How, JGCD 30(6), 2007, doi:10.2514/1.28957 (bài 156) | cắt lệnh nghiêng | [C]; luật điều khiển đã đối chiếu với code ArduPilot |
 | B2 | Bám đường tối ưu có bộ quan sát gió | Yang và cs., IEEE TCST 29(3), 2021, doi:10.1109/TCST.2020.2980727 (bài 67) | không có, phải cắt lệnh bên ngoài | [Đ] |
 | B3 | Bão hòa lồng nhau, có xét giới hạn đầu vào | Beard, Ferrin, Humpherys, IEEE TCST 22(6), 2014, doi:10.1109/TCST.2014.2303787 (bài 91) | giới hạn góc nghiêng và góc leo nằm trong chứng minh | [C]; đã đọc bản hội nghị ACC 2011 |
 | B4 | NMPC có ràng buộc góc và tốc độ cánh lái | Reinhardt, Gros, Johansen, CCTA 2023 (bài 98) | ràng buộc trực tiếp | [N]; **bài hội nghị**, cần bài tạp chí làm mốc |
@@ -42,8 +42,8 @@ Nguồn: [datasheet IE-SOAR 800 W](https://www.intelligent-energy.com/wp-content
 - **So công bằng:** cùng mô hình, giới hạn, chuỗi gió, thông tin gió, cách chia nguồn, công sức chỉnh; B1–B3 cùng vòng trong. B4 chạy thêm bản ra lệnh góc nghiêng/góc chúc để tách lợi ích của dự đoán. Bộ giải NMPC thất bại thì tính là thất bại.
 
 **Cần tải:** hai bài [C] ở trên, và
-- Zhao và cs., IEEE TAES 60(5), 2024, doi:10.1109/TAES.2024.3402656: bám quỹ đạo khi đầu vào bão hòa. **Đọc trước khi chốt**, có thể thay một phương pháp trong bảng.
-- Gavilan, Vazquez, Camacho, IEEE TAES 51(3), 2015, doi:10.1109/TAES.2015.140153 và Kang, Hedrick, IEEE TCST 17(5), 2009, doi:10.1109/TCST.2008.2004878: mốc tạp chí cho B4.
+- Zhao và cs., IEEE TAES 60(5), 2024, doi:10.1109/TAES.2024.3402656 (bài 155): bám quỹ đạo khi đầu vào bão hòa. **Đọc trước khi chốt**, có thể thay một phương pháp trong bảng.
+- Gavilan, Vazquez, Camacho, IEEE TAES 51(3), 2015, doi:10.1109/TAES.2015.140153 (bài 157) và Kang, Hedrick, IEEE TCST 17(5), 2009, doi:10.1109/TCST.2008.2004878 (bài 123): mốc tạp chí cho B4.
 
 ## 3. Đường bay để thử
 

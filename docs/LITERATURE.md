@@ -199,7 +199,7 @@ Bổ sung ngày 13/12/2026 (từ đợt đọc về kiến trúc điều khiển
 | 120 | S. Poksawat, L. Wang, A. Mohamed, "Automatic tuning of attitude control system for fixed-wing unmanned aerial vehicles", IET Control Theory Appl. 10(17) (2016) 2233–2242 | 10.1049/iet-cta.2016.0236 | cách chỉnh khi có trễ (bộ mốc) |
 | 121 | E. M. Coates, D. Reinhardt, K. Gryte, T. A. Johansen, "Toward nonlinear flight control for fixed-wing UAVs: system architecture, field experiments, and lessons learned", ICUAS 2022, 724–734 | cần kiểm (bản chấp nhận: NTNU Open hdl 11250/3052343, mở bằng trình duyệt) | phần cứng, độ trễ đo được, vì sao NMPC một tầng chưa bay (kiến trúc) |
 | 122 | M. Mammarella, E. Capello và cộng sự, bài J. Intell. Robot. Syst. (~2020) về tube MPC vòng trong UAV cánh bằng | cần kiểm (bản tác giả iris.polito.it bị chặn tự động) | giá trị thắt ràng buộc cánh lái, gió lớn (biên lùi) |
-| 123 | Y. Kang, J. K. Hedrick, "Linear tracking for a fixed-wing UAV using nonlinear model predictive control", IEEE TCST 17(5) (2009) | cần kiểm | NMPC dẫn đường cánh bằng kinh điển, có bay |
+| 123 | Y. Kang, J. K. Hedrick, "Linear tracking for a fixed-wing UAV using nonlinear model predictive control", IEEE TCST 17(5) (2009) 1202–1210 | 10.1109/TCST.2008.2004878 | NMPC dẫn đường cánh bằng kinh điển, có bay |
 | 124 | S. Gros, R. Quirynen, M. Diehl, "Aircraft control based on fast non-linear MPC & multiple-shooting", IEEE CDC 2012 | cần kiểm | NMPC một tầng giải nhanh cho máy bay |
 | 125 | M. A. Santos, A. Ferramosca, G. V. Raffo, "Energy-aware model predictive control with obstacle avoidance", ICUAS 2021, 647–655 | cần kiểm | MPC có trạng thái năng lượng (ghép nguồn) |
 | 126 | A. A. Lambregts, "Vertical flight path and speed control autopilot design using total energy principles", AIAA 83-2239 (1983) | 10.2514/6.1983-2239 | bản đầy đủ của TECS ([107] chỉ là trang chiếu) |
@@ -223,6 +223,18 @@ Bổ sung ngày 15/12/2026 (từ đợt đọc về gió; xem [GIO.md](GIO.md)):
 | 150 | Bài 45, AIAA 2018 | 10.2514/6.2018-5017 | mô hình gió giật trong HWIL |
 
 Truy cập mở nhưng máy chủ chặn truy cập tự động (thành viên mở bằng trình duyệt rồi đặt vào thư mục chung là được): I. Queinnec và cộng sự, "Anti-windup algorithms for pilot-induced-oscillation alleviation", Aerospace Lab 13 (2017), doi:10.12762/2017.AL13-07; D. H. Klyde, luận án TU Delft 2022 về PIO và giới hạn tốc độ mặt lái, doi:10.4233/uuid:5c7e535b-0110-488a-b9d5-073ee3c39059; E. Ljudén, luận văn KTH 2020, urn:nbn:se:kth:diva-276461; RCC 326-16 *UAV Mishap Taxonomy*, DTIC AD1002959; bài Sci. Rep. 2022 về suy giảm PEMFC theo bậc tải, doi:10.1038/s41598-022-25037-0.
+
+Bổ sung 22/12/2026, cho phương pháp so sánh và cách đổi quỹ đạo ([KE_HOACH.md](KE_HOACH.md)). Cần cùng đợt: **91** và **123** ở các bảng trên.
+
+| # | Tài liệu | DOI | Cần cho việc gì |
+|---|---|---|---|
+| 155 | Zhao, Zheng, Yi, Wang, Zuo, "Exponential predefined time trajectory tracking control for fixed-wing UAV with input saturation", IEEE TAES 60(5) (2024) 6406–6419 | 10.1109/TAES.2024.3402656 | **ưu tiên nhất**: bám quỹ đạo khi đầu vào bão hòa, có thể đổi danh sách phương pháp so sánh |
+| 156 | S. Park, J. Deyst, J. P. How, "Performance and Lyapunov stability of a nonlinear path following guidance method", J. Guid. Control Dyn. 30(6) (2007) 1718–1728 | 10.2514/1.28957 | dẫn đường L1 (phương pháp B1) |
+| 157 | Gavilan, Vazquez, Camacho, "An iterative model predictive control algorithm for UAV guidance", IEEE TAES 51(3) (2015) 2406–2419 | 10.1109/TAES.2015.140153 | mốc tạp chí cho NMPC (phương pháp B4) |
+| 158 | Oland và cộng sự, "Actuator desaturation for a fixed-wing UAV using speed modification", AIP Conf. Proc. 1637 (2014) 1335–1344 | 10.1063/1.4907299 | đổi tốc độ để cánh lái thoát bão hòa |
+| 159 | Cho, Kim, Park, "Three-dimensional nonlinear differential geometric path-following guidance law", J. Guid. Control Dyn. 38(12) (2015) 2366–2385 | 10.2514/1.G001060 | bám đường 3 chiều, dự phòng |
+| 160 | "Path-following control of small fixed-wing unmanned aircraft systems with H∞ type performance", Control Eng. Pract. (2017) | 10.1016/j.conengprac.2017.07.006 | bám đường bền vững, dự phòng |
+| 161 | Nelson, Barber, McLain, Beard, "Vector field path following for miniature air vehicles", IEEE T-RO 23(3) (2007) 519–529 | 10.1109/TRO.2007.898976 (có bản miễn phí ở kho BYU, mở bằng trình duyệt) | trường véc-tơ, dự phòng |
 
 ## 10. Nguồn cho phương án bộ điều khiển, bộ mốc và thí nghiệm (96–118, đã đọc toàn văn)
 
