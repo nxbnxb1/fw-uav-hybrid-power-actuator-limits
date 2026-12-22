@@ -1,0 +1,12 @@
+scripts/soat_pr23.py p5 B1
+scripts/soat_pr23.py p5 B3
+scripts/soat_pr23.py p5 B2
+scripts/soat_pr23.py p5 B4a
+scripts/soat_pr23.py p5 B4b 0,4
+scripts/soat_pr23.py p5 B4b 7,10
+scripts/soat_pr23.py kr B1,B3,B2,B4a
+scripts/soat_pr23.py kr B4b
+scripts/soat_pr23.py nguon B1,B3,B2,B4a
+scripts/soat_pr23.py nguon B4b
+scripts/soat_pr23.py lang B4b
+scripts/soat_pr23.py lang B1,B2
