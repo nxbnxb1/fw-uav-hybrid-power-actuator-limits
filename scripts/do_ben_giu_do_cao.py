@@ -3,6 +3,7 @@
     python scripts/do_ben_giu_do_cao.py sai_lech <lqi|bm> <bo_het|du>   mô hình bay khác mô hình dùng để thiết kế
     python scripts/do_ben_giu_do_cao.py toc_do <22|28|30> <bo_het|du>   đổi tốc độ khi đang bay, có cả hạ độ cao
     python scripts/do_ben_giu_do_cao.py gioi_han <lqi|bm>               10 chuỗi gió, bỏ lần lượt từng giới hạn
+    python scripts/do_ben_giu_do_cao.py gio_deu <bo_het|du>             gió đều 0, 5, 10 m/s thổi ngang khi rẽ chữ S và leo
 
 Mỗi lệnh ghi results/do_ben_giu_do_cao/<tên>.md và .json. Thất bại: như scripts/so_sanh_bo_linh_kien.py.
 """
@@ -21,7 +22,8 @@ from scripts.so_sanh_bo_linh_kien import DT, E_CHI, E_H, EMSP1, G, H0, MUC, ROOT
 from sim import kich_ban                                            # noqa: E402
 from sim.bo_linh_kien import tao_uav                                # noqa: E402
 from sim.gio import Gio                                             # noqa: E402
-from sim.giu_do_cao import DocBMRe, DocLQI, DocLQILap               # noqa: E402
+from sim.giu_do_cao import DocBMRe, DocLQI, DocLQILap, DocLQIMatDat # noqa: E402
+from sim.mav import rot_v_to_b                                      # noqa: E402
 from sim.tai_lap import dong_md                                     # noqa: E402
 from sim.trim import trim                                           # noqa: E402
 from y_tuong._chung import _thay_the                                # noqa: E402
@@ -31,6 +33,20 @@ BO_HET = {**GA_LON, **GA_NHANH, **CANH}
 BAN = {"bo_het": (BO_HET, True), "du": ({}, False)}
 LAI = {"lqi": ("LQI", DocLQI), "bm": ("BM + bù rẽ", DocBMRe), "lqi_lap": ("LQI lập lịch theo tốc độ", DocLQILap)}
 TEN_BAN = {"bo_het": "bỏ hết giới hạn linh kiện", "du": "đủ giới hạn"}
+
+
+class _LQITau2(DocLQI):
+    TAU_GIO = 2.0
+
+
+class _LQITau10(DocLQI):
+    TAU_GIO = 10.0
+
+
+# chỉ dùng cho chế độ gio_deu
+LAI_GIO = {"lqi": ("LQI (lọc gió 5 s)", DocLQI), "lqi_tau2": ("LQI, lọc gió 2 s", _LQITau2), "lqi_tau10": ("LQI, lọc gió 10 s", _LQITau10),
+           "lqi_mat_dat": ("LQI cũ (u, w theo mặt đất)", DocLQIMatDat), "bm": ("BM + bù rẽ", DocBMRe)}
+BAI_GIO = [("rẽ chữ S 30°", 30, 0.0), ("rẽ chữ S 45°", 45, 0.0), ("rẽ 30° + leo 3 m/s", 30, 3.0)]
 # Sai lệch mô hình: nhân hệ số ngẫu nhiên đều trong khoảng. GIẢ ĐỊNH của nhóm, chưa có nguồn cho độ rộng khoảng.
 SAI = {"longitudinal.C_L_alpha": 0.1, "longitudinal.C_m_alpha": 0.2, "longitudinal.C_m_delta_e": 0.2, "longitudinal.C_m_q": 0.2,
        "longitudinal.C_D_p": 0.2, "motor.C_T0": 0.05, "physical.mass": 0.05}
@@ -69,8 +85,18 @@ def bay(a):
     P0 = tao_uav("A", KHUNG, dt=DT, them=ov).P
     m = tao_uav("A", KHUNG, dt=DT, them={**ov, **sai}, gioi_han_nguon=not lon)
     c = lenh(*c[1:]) if c[0] == "chuan" else lenh_toc_do(*c[1:])
-    with _thay_the(thiet_ke_theo(LAI[lai][1], P0), EMSP1):
-        L, info = kich_ban.chay(m, lenh=c, Tend=TEND, Va0=25.0, h0=H0, gio=Gio(gio, Tend=TEND + 1, dt=DT, seed=seed, V=Vg), wn_th=9.0)
+    w = float(nhan.get("w_deu", 0.0))                                # gió đều thổi về hướng đông [m/s]
+    if w:                                                           # xuất phát ở trạng thái cân bằng TRONG gió, không có bước gió ở t = 0
+        dat_lai = m.reset
+
+        def reset_trong_gio(*a_, **k_):
+            t0 = dat_lai(*a_, **k_)
+            m.x[3:6] = m.x[3:6] + rot_v_to_b(m.x[6], m.x[7], m.x[8]) @ np.array([0.0, w, 0.0])
+            return t0
+        m.reset = reset_trong_gio
+    with _thay_the(thiet_ke_theo({**LAI, **LAI_GIO}[lai][1], P0), EMSP1):
+        L, info = kich_ban.chay(m, lenh=c, Tend=TEND, Va0=25.0, h0=H0, wn_th=9.0,
+                                gio=Gio(gio, Tend=TEND + 1, dt=DT, seed=seed, V=Vg, wind_ned=(0.0, w, 0.0)))
     C, n = info["C"], len(L["t"])
     s = lambda v: float(np.sum(v) * DT)
     e = np.array([L["chi"][k] - c(L["t"][k])["chi"] for k in range(max(n - 500, 0), n)])
@@ -122,6 +148,15 @@ def main():
         viec = [(l, ov, lon, {}, ("td", phi, leo, V), g, s, V, dict(nhom=LAI[l][0], bai=b)) for l in LAI for b, phi, leo in BAI_TD
                 for g, s in [("khong", 0), ("mil_vua", 1), ("mil_vua", 2), ("mil_vua", 3)]]
         td, mo = f"Đổi tốc độ 25 → {f(V, 0)} m/s, {TEN_BAN[ban]}", "Bài bay: " + "; ".join(b for b, _, _ in BAI_TD) + ". Mỗi bài một lần không gió, 3 chuỗi gió."
+    elif che_do == "gio_deu":
+        ban = tham[0]
+        ov, lon = BAN[ban]
+        viec = [(l, ov, lon, {}, ("chuan", phi, leo), g, s, 25.0, dict(nhom=f"{LAI_GIO[l][0]}; gió đều {f(w, 0)} m/s", bai=b, w_deu=w))
+                for l in LAI_GIO for w in (0.0, 5.0, 10.0) for b, phi, leo in BAI_GIO
+                for g, s in [("khong", 0), ("mil_vua", 1), ("mil_vua", 2), ("mil_vua", 3)]]
+        td = f"Gió đều thổi ngang hướng xuất phát, {TEN_BAN[ban]}"
+        mo = ("Bài bay: " + "; ".join(b for b, _, _ in BAI_GIO) + ". Mỗi bài một lần không gió rối, 3 chuỗi gió rối. Máy bay xuất phát ở trạng thái "
+              "cân bằng trong gió. Lệnh hướng là hướng mũi, nên rẽ 90° đổi gió ngang thành gió dọc.")
     else:
         lai = tham[0]
         viec = [(lai, ov, lon, {}, ("chuan", *MUC[kb][i]), g, s, 25.0, dict(nhom=b, bai=f"{kb}, mức {i + 1}")) for b, (ov, lon) in BO_TUNG.items()

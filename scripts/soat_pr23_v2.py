@@ -5,7 +5,7 @@ thành phần gió dọc thân đổi dấu, LQI coi đó là sai số tốc đ�
 không có giới hạn linh kiện nào. Hai bản thử (chỉ dùng trong script này, không sửa code của repo):
     khi   u, w lấy theo không khí, tính thẳng từ Va, alpha, beta
     loc   u, w theo mặt đất trừ gió trung bình ước lượng (lọc thông thấp 5 s từ gió đo tức thời)
-    goc   DocLQI hiện tại
+    goc   DocLQI trước khi sửa (nay là DocLQIMatDat); bản loc đã được đưa vào DocLQI ngày 22/12/2026
 
     python scripts/soat_pr23_v2.py lqi <pp>               P5 (k_R = 1,0 và 2,0), gió 0–10 m/s, ba bản LQI, bỏ riêng từng nhóm giới hạn
     python scripts/soat_pr23_v2.py vet                    chuỗi thời gian vài ca tiêu biểu
@@ -34,7 +34,7 @@ from scripts.soat_pr23 import BIEN_THE, TEN, f                                  
 from sim.bo_linh_kien import tao_uav                                                   # noqa: E402
 from sim.duong_bay import chay_duong_bay, tao_duong_bay                                # noqa: E402
 from sim.gio import Gio                                                                # noqa: E402
-from sim.giu_do_cao import DocLQI as DocLQIGoc                                         # noqa: E402
+from sim.giu_do_cao import DocLQIMatDat as DocLQIGoc                                   # noqa: E402  (bản LQI trước khi sửa)
 from sim.mav import rot_v_to_b                                                         # noqa: E402
 from sim.tai_lap import dong_md                                                        # noqa: E402
 
