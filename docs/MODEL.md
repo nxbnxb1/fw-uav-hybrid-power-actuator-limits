@@ -14,7 +14,7 @@ Nhãn trạng thái: **chuẩn** = lấy từ nguồn gốc đã đọc toàn v�
 | Động cơ – cánh quạt | động cơ DC + cánh quạt C_T(J), C_Q(J); V_in = V_bus·δ_t | chuẩn | BM Eq. 4.17–4.22 |
 | Dòng điện động cơ | i_m = (V_in − K_V Ω)/R | suy ra từ BM Eq. 4.19 | — |
 | Gió | gió đều + gió rối Dryden + giật rời rạc 1 − cos | chuẩn; đã có [sim/gio.py](../sim/gio.py) (phổ MIL-F-8785C, bài 113), thử ở [results/gio.md](../results/gio.md); chưa chốt mức, chưa bật trong run_check.py | BM mục 4.4, MIL-F-8785C |
-| Khối lượng, quán tính | 11 kg của BM + hệ nguồn 9,72 kg = 20,72 kg; quán tính BM × k_J | khối lượng từng linh kiện có nguồn; k_J là siêu tham số | sổ tay H-500, slide NRL 2019, datasheet A123, bài 1, 13 |
+| Khối lượng, quán tính | 11 kg của BM + hệ nguồn 10,80 kg = 21,80 kg (H-500 V1.3, bảo thủ); quán tính BM × k_J | khối lượng H-500 và k_J là siêu tham số (`LUA_CHON.md` mục L) | sổ tay H-500 V1.3/V1.1, slide NRL 2019, datasheet A123, bài 1, 13 |
 | Cơ cấu chấp hành cánh lái | giới hạn góc lệch + trễ thuần + giới hạn tốc độ lệch (B1) | giá trị đo khi bay; góc, tốc độ, trễ là siêu tham số | Simmons 2023 |
 | Ga | 0–1 + giới hạn tốc độ thay đổi 0,3 /s (C2) | tham số bộ lái (HWIL) | BM tr.55, bài 43 Phụ lục K |
 | Bao bay | góc tấn −5…16°, góc nghiêng ±45°, góc chúc ngóc ±20° (F1) | ràng buộc trạng thái | bài 37 |
@@ -30,7 +30,7 @@ Trạng thái x = (p_n, p_e, p_d, u, v, w, φ, θ, ψ, p, q, r), đầu vào (δ
 
 ### 2.2 Các lựa chọn ở chỗ bản thảo BM chưa nhất quán
 - **Dùng góc Euler, không dùng quaternion (đã chốt H1).** BM khuyên dùng quaternion khi mô phỏng. Bao bay F1 giữ |θ| ≤ 20°, rất xa 90°; code dừng nếu |θ| > 80°.
-- **Lực cản do cánh lái độ cao.** BM Eq. 4.7 viết C_Dδe·|δ_e|, còn Eq. 4.25 và Eq. 5.4–5.6 viết C_Dδe·δ_e. Cài theo Eq. 4.25 (dạng dùng trong mô hình đầy đủ).
+- **Lực cản do cánh lái độ cao.** BM Eq. 4.7 viết C_Dδe·|δ_e|, còn Eq. 4.25 và Eq. 5.4–5.6 viết C_Dδe·δ_e. Từ ngày 21/12/2026 mặc định cài theo **Eq. 4.7 (`cd_de_abs = true`)** để lực cản luôn tăng khi cánh lái lệch về cả hai phía (bảo thủ và đúng vật lý; xem [LUA_CHON.md](LUA_CHON.md) mục L2, đặt `longitudinal.cd_de_abs = false` để đối chiếu Eq. 4.25).
 - **Hệ số.** BM Bảng E.2 và code của tác giả khác nhau ở C_Yβ (−0,83 / −0,98) và C_np (−0,069 / +0,069). Dùng giá trị trong sách. Cả hai bộ đều cho dao động chu kỳ ngắn và Dutch roll ổn định, mode xoắn ốc hơi không ổn định ở 25 m/s (kiểm tra bằng tuyến tính hóa).
 - **Lỗi in trong bản thảo** có ảnh hưởng tới code (phát hiện khi đọc): Eq. 5.39 phải là −Γ₄Q_p (như Eq. 5.12); thứ tự đầu vào trong code Python ở BM Phụ lục F (δ_t, δ_e, δ_a, δ_r) khác Eq. 5.18.
 
@@ -39,36 +39,37 @@ BM Algorithm 1: V_in = V_bus δ_t → Ω_p từ cân bằng mô men (Eq. 4.21) �
 
 Trim ở 11 kg (không tính hệ nguồn): 25 m/s cần 382 W ở động cơ, 30 m/s cần 611 W. Trim ở khối lượng đã chốt: mục 2.4.
 
-### 2.4 Khối lượng và quán tính (lựa chọn I2)
-Khối lượng = 11 kg của BM + khối lượng hệ nguồn (config `[mass]` trong `hybrid.toml`):
+### 2.4 Khối lượng và quán tính (lựa chọn I2 + cập nhật bảo thủ H-500 V1.3)
+Khối lượng = 11 kg của BM + khối lượng hệ nguồn (config `[mass]` trong `hybrid.toml`; xem [LUA_CHON.md](LUA_CHON.md) mục L3):
 
-| Linh kiện | kg | Nguồn |
+| Linh kiện | kg (mặc định V1.3) | Nguồn & khoảng siêu tham số |
 |---|---|---|
-| Stack H-500 kèm quạt, vỏ | 2,52 | sổ tay H-500 tr.15 |
-| Bộ điều khiển H-500 | 0,40 | sổ tay H-500 tr.15 |
+| Stack H-500 kèm quạt, vỏ | **3,37** | sổ tay H-500 V1.3 tr. PDF 15; **SIÊU THAM SỐ `[2,52; 3,37]` kg** (V1.1 tr. 15: 2,52 kg) |
+| Bộ điều khiển H-500 | **0,627** | sổ tay H-500 V1.3 tr. PDF 15; **SIÊU THAM SỐ `[0,40; 0,627]` kg** (V1.1 tr. 15: 0,40 kg) |
 | Bình H2 Type III, 500 g H2 ở 5000 psi (đã gồm H2) | 3,80 | Ion Tiger, slide NRL 2019 tr.7 |
 | Ắc quy 13s2p, 26 cell × 70 g (chưa tính dây, mạch bảo vệ) | 1,82 | datasheet A123 ANR26650M1A |
 | Siêu tụ 2 module × 279 g | 0,56 | bài 1 Hình 5 |
 | Các bộ DC/DC (bộ quản lý công suất) | 0,62 | bài 13 (UAV lai chủ động 18,5 kg) |
-| **Tổng thêm** | **9,72** | → máy bay 20,72 kg |
+| **Tổng thêm** | **10,80** (`10,795`) | → máy bay **21,80 kg** (cận dưới V1.1: 9,72 kg → 20,72 kg) |
 
-Mô men quán tính = BM × k_J, **siêu tham số** k_J ∈ [1; 1,88]: 1 = mọi khối lượng thêm đặt đúng trọng tâm; 1,88 = khối lượng thêm phân bố giống khung (quán tính tỉ lệ khối lượng). Chạy thử dùng 1,44. Trọng tâm giữ như BM (giả thiết).
-Giả thiết: 11 kg của BM chưa gồm hệ nguồn nào (BM không ghi phân bổ khối lượng). Ion Tiger (16 kg) có 38 % khối lượng là hệ nguồn; ở đây là 47 %.
+Mô men quán tính = BM × k_J, **siêu tham số** k_J ∈ `[1,0; 1,98]` (21,80/11 = 1,98): 1 = mọi khối lượng thêm đặt đúng trọng tâm; 1,98 = khối lượng thêm phân bố giống khung. Chạy thử dùng giữa khoảng **1,49**. Trọng tâm giữ như BM (giả thiết).
+Giả thiết: 11 kg của BM chưa gồm hệ nguồn nào (BM không ghi phân bổ khối lượng). Ion Tiger (16 kg) có 38 % khối lượng là hệ nguồn; ở đây là 49,5 %.
 
-Trim ở 20,72 kg (`results/check.txt`; kiểm chứng quy chiếu công suất ở [results/kiem_tra_h500_eta.md](../results/kiem_tra_h500_eta.md), gồm 20 W thiết bị điện tử và hiệu suất DC/DC η = 0,95):
+Trim ở cấu hình mặc định bảo thủ **21,80 kg, `C_Dδe·|δe|`** (`results/check.txt`, gồm 20 W thiết bị điện tử và hiệu suất DC/DC η = 0,95; đối chiếu bản V1.1 20,72 kg không `|δe|` ở [results/kiem_tra_h500_eta.md](../results/kiem_tra_h500_eta.md)):
 
 | V_a [m/s] | góc tấn [độ] | cánh lái độ cao [độ] | ga | động cơ [W] | tải bus [W] | FC cần [W] |
 |---|---|---|---|---|---|---|
-| 20 | — | — | — | — | — | không trim được: cánh lái độ cao cần −35,6° (`sim/trim.py` dừng ở cận −34,4°), vượt ±27,5° |
-| 22 | 10,5 | −28,2 | 0,73 | 387 | 407 | 429 |
-| 25 | 7,6 | −20,2 | 0,80 | 465 | 485 | 511 |
-| 28 | 5,5 | −14,5 | 0,88 | 577 | 597 | 628 |
-| 30 | 4,5 | −11,7 | 0,94 | 671 | 691 | 727 |
+| 20 | — | — | — | — | — | không trim được: cánh lái độ cao vượt ±27,5° (`sim/trim.py` dừng ở cận −34,4°) |
+| 22 | 11,1 | −30,0 | 0,76 | 470 | 490 | 516 |
+| 23 | 10,0 | −26,8 | 0,78 | 491 | 511 | 538 |
+| 24 | 9,0 | −24,0 | 0,80 | 516 | 536 | 565 |
+| 25 | 8,1 | −21,5 | 0,83 | 545 | 565 | 595 |
+| 28 | 5,9 | −15,7 | 0,90 | 654 | 674 | 710 |
+| 30 | 4,9 | −12,7 | 0,96 | 746 | 766 | 806 |
 
-Hệ quả (đã sửa lỗi tính trùng hiệu suất η hai lần của bản trước, kiểm chứng trong [results/kiem_tra_h500_eta.md](../results/kiem_tra_h500_eta.md)):
-- Một stack H-500 cấp tối đa khoảng 484,5 W thực ở đầu ra FC (35 A, trừ 4 % phụ trợ), tương ứng 460,3 W phía bus DC: **đủ bay bằng tới 24,2 m/s** (23,8–24,5 m/s theo khoảng phụ trợ 6–2 %); nhanh hơn hoặc leo thì ắc quy phải bù.
-- **Dải bay bằng chỉ bằng FC ở trọng tâm BM hẹp: 22,2–24,2 m/s** (với giá trị danh định: góc lệch 27,5°, phụ trợ 4 %). Dưới 22,2 m/s cánh lái độ cao cần quá 27,5° để trim; trên 24,2 m/s pin nhiên liệu không cấp đủ, ắc quy phải bù. Nhóm quyết định giữ nguyên cấu hình này (2026-12-12). `HybridUAV.reset` cảnh báo khi trim vượt giới hạn.
-- Ở khối lượng này cánh lái độ cao gần hết hành trình ngay khi bay bằng (−20° ở 25 m/s, −28° ở 22 m/s, giới hạn ±27,5°): khung Aerosonde với trọng tâm của BM không còn đủ dư lượng điều khiển dọc.
+Hệ quả (sau khi sửa lỗi tính trùng hiệu suất η hai lần và áp dụng 3 tham số bảo thủ `|δe|`, V1.3 `21,80 kg`, H-500 `30 A`):
+- Một stack H-500 ở ngưỡng bảo thủ **30 A** (`LUA_CHON.md` mục L4) cấp tối đa **461,9 W** đầu ra FC (**438,8 W** trên bus DC); ngay cả ở định mức 35 A là 484,5 W FC (460,3 W bus). Với lực cản `C_Dδe·|δe|` ở 21,80 kg, bay bằng ở mọi tốc độ khả thi ($V_a \ge 22{,}8\text{ m/s}$) đều cần ít nhất ~510 W trên bus (> 535 W đầu ra FC) — **một stack H-500 đơn lẻ không còn đủ cấp trọn vẹn bay bằng**, ắc quy phải luôn bù phần thiếu (ở 25 m/s cần 565 W bus / 595 W FC, thiếu ~126 W trên bus ở 30 A).
+- **Biên tốc độ nhỏ nhất theo cánh lái độ cao (`δmax = 27,5°`):** $V_{\min} \approx 22{,}8\text{ m/s}$ (dưới đó cánh lái vượt 27,5°; ở 25 m/s chỉ còn dư lượng nâng mũi $5{,}96^\circ$). Khi quay về cận dưới V1.1 (`20,72 kg`, không `|δe|`, 35 A), dải bay bằng chỉ bằng FC là `22,2–24,2 m/s` ([results/kiem_tra_h500_eta.md](../results/kiem_tra_h500_eta.md)). `HybridUAV.reset` cảnh báo khi trim vượt giới hạn.
 
 ### 2.5 Giới hạn cơ cấu chấp hành
 - **Cánh lái (B1):** lệnh → giới hạn góc → trễ thuần → giới hạn tốc độ (`sim/actuators.py`). Simmons et al. 2023 (eSPAARO 20 kg, gần cỡ nhất) đo khi bay: 178 độ/s, trễ 0,046 s; tác giả chọn dạng này vì servo điện cho đáp ứng hình thang. Giá trị của cánh liệng dùng cho cả ba cánh lái (giả thiết). Siêu tham số: góc [25; 30]°, tốc độ [75; 235] độ/s, trễ [0,03; 0,07] s (lý do từng đầu khoảng trong `config/aerosonde.toml`).
@@ -81,7 +82,7 @@ Hệ quả (đã sửa lỗi tính trùng hiệu suất η hai lần của bản
 Chủ động hoàn toàn: FC qua DC/DC một chiều, ắc quy và SC qua DC/DC hai chiều, bus ổn áp. Chọn vì (bài 11) cấu hình này tách rời từng nguồn và cho phép bộ quản lý năng lượng đặt công suất từng nguồn; bài 13 dùng nó khi bay thật. Bộ biến đổi của SC giữ cân bằng bus. Code: [sim/powertrain.py](../sim/powertrain.py).
 
 ### 3.2 Pin nhiên liệu
-Một stack Horizon H-500 (24 cell, hút khí trời, 500 W định mức ở 14,4 V / 35 A; stack 2,52 kg, bộ điều khiển 0,40 kg), qua một bộ biến đổi. Cỡ 500 W theo UAV bay lâu Ion Tiger của NRL (16 kg, một stack khoảng 550 W, bay 26 h; slide NRL 2019 ghi máy bay chạy hết công suất hơn 20 % thời gian bay và ắc quy không bù đủ). Ở 20,72 kg, bay bằng 25 m/s cần 485 W trên bus (511 W ở đầu ra FC; ở 11 kg gốc của BM là 402 W trên bus / 423 W ở đầu ra FC). Code: [sim/fuel_cell.py](../sim/fuel_cell.py).
+Một stack Horizon H-500 (24 cell, hút khí trời, 500 W định mức ở 14,4 V / 35 A; mặc định bảo thủ theo V1.3 tr. PDF 15 & 32: stack 3,37 kg, bộ điều khiển 0,627 kg, giới hạn dòng mặc định **30 A** với siêu tham số `[30; 42] A`, xem [LUA_CHON.md](LUA_CHON.md) mục L), qua một bộ biến đổi. Cỡ 500 W theo UAV bay lâu Ion Tiger của NRL (16 kg, một stack khoảng 550 W, bay 26 h; slide NRL 2019 ghi máy bay chạy hết công suất hơn 20 % thời gian bay và ắc quy không bù đủ). Ở cấu hình bảo thủ 21,80 kg (`|δe|`), bay bằng 25 m/s cần 565 W trên bus (595 W đầu ra FC; ở 20,72 kg không `|δe|` là 485 W bus / 511 W FC; ở 11 kg gốc của BM là 402 W bus / 423 W FC). Code: [sim/fuel_cell.py](../sim/fuel_cell.py).
 - **Đường tĩnh:** V = V0 − B ln I − R I − m e^{nI} (dạng của bài 43 Eq. 4.1). Sổ tay H-500 chỉ có đồ thị (tr.29), nên nhóm số hóa đồ thị vector ([scripts/so_hoa_h500.py](../scripts/so_hoa_h500.py), dữ liệu [data/h500_iv.csv](../data/h500_iv.csv)) và khớp: V0 21,508 V, B 0,90716 V, R 0, m 0,13112 V, n 0,096665 1/A; sai số RMS 0,10 V, lớn nhất 0,19 V trên 1–40 A. Kiểm tra chéo: V·I lệch đồ thị P-I tối đa 2,4 %; lưu lượng H2 theo Faraday ở 35 A (6,39 L/min) khớp sổ tay (6,5 L/min). R = 0 vì số hạng mũ hấp thụ phần dốc ohm: các tham số chỉ là đường cong thực nghiệm. Đã cân nhắc và không dùng: bộ tham số Amphlett cho "Horizon 500 W" của Processes 2021 (36 cell, 52 cm², chỉ tới 430 W, điện áp hở mạch 29,4 V so với 22,8 V của sổ tay — một stack khác); 4 × FLY-150 của bài 43 (ghép 4 stack là giả thiết, không có hệ thật).
 - **Vì sao không dùng mô hình Amphlett (bài 39–41):** hệ số của nó khớp trên stack Ballard nén khí (3 atm; p_O2 0,6–3,1 atm). Stack UAV hút khí trời ở khoảng 1 atm, ngoài vùng đó, và chưa có hệ số Amphlett cho loại stack này. Trạng thái động duy nhất của bài 41 là nhiệt độ stack (hằng số thời gian vài chục phút): không có hằng số thời gian điện hóa, không có giới hạn tốc độ tải.
 - **Định hình dòng:** giới hạn 1–35 A (định mức, sổ tay tr.15; ngắt quá dòng 42 A). Giới hạn tốc độ tăng dòng: **siêu tham số** [3,5; 7] A/s, tức [0,1; 0,2] × dòng định mức mỗi giây, quy đổi từ bài 44 (4 A/s cho stack ~0,5 kW) và bài 37 (±40 A/s cho hệ 0–200 A); không nguồn nào đo cho stack này; chạy thử dùng giữa khoảng 5,25 A/s. Trễ 1 s (bài 12). Giới hạn tốc độ tăng dòng tránh thiếu khí phản ứng (bài 12, 44).
@@ -110,14 +111,14 @@ Toàn bộ mô hình đã chốt nằm trong một lớp: [sim/model.py](../sim/
 - Kiểm tra tự động: `python tests/test_model.py` (khối lượng, trim giữ nguyên, cảnh báo trim ngoài giới hạn, trễ và tốc độ servo, tốc độ ga, điểm 14,4 V/35 A của H-500, siêu tham số, ràng buộc).
 
 ## 5. Kiểm tra (`python scripts/run_check.py`)
-Nhiệm vụ: 25 m/s ở 100 m → leo lên 200 m (t = 20 s) → 30 m/s (t = 100 s) → rẽ 90° (t = 140 s). Mốc so sánh: các vòng điều khiển BM Ch. 6 có chống bão hòa tích phân (BM Phụ lục C) + giảm chấn hướng, vòng góc chúc ngóc ω_n = 9 rad/s (lý do: docs/THI_NGHIEM.md); quản lý năng lượng chia theo tần số (tạm thời; phương án thay ở [PHUONG_AN_EMS.md](PHUONG_AN_EMS.md)). Kết quả ở [results/check.txt](../results/check.txt) và [results/check.png](../results/check.png), ở khối lượng 20,72 kg với các lựa chọn đã chốt, không gió:
-- Cánh lái độ cao không chạm giới hạn góc (|δe| lớn nhất 25,9°), 0,03 s ở giới hạn tốc độ; góc tấn 3,0–9,1°, không ra ngoài bao bay F1; cánh liệng ở giới hạn 0,30 s khi rẽ.
-- Leo: ga bị nguồn cắt 38,26 s, ga ở giới hạn tốc độ 38,07 s; SC xuống 25,0 V. Nguyên nhân chủ yếu là bộ quản lý năng lượng tạm (ắc quy chỉ cấp theo lệnh đã lọc), xem PHUONG_AN_EMS.md mục 1.
-- FC 431–484 W (luôn gần tối đa); SOC 0,80 → 0,72; H2 1,71 g trong 200 s.
+Nhiệm vụ: 25 m/s ở 100 m → leo lên 200 m (t = 20 s) → 30 m/s (t = 100 s) → rẽ 90° (t = 140 s). Mốc so sánh: các vòng điều khiển BM Ch. 6 có chống bão hòa tích phân (BM Phụ lục C) + giảm chấn hướng, vòng góc chúc ngóc ω_n = 9 rad/s (lý do: docs/THI_NGHIEM.md); quản lý năng lượng chia theo tần số (tạm thời; phương án thay ở [PHUONG_AN_EMS.md](PHUONG_AN_EMS.md)). Kết quả ở [results/check.txt](../results/check.txt) và [results/check.png](../results/check.png), ở cấu hình mặc định bảo thủ **21,80 kg, 30 A, `C_Dδe·|δe|`** với các lựa chọn đã chốt, không gió:
+- Cánh lái độ cao chạm nhẹ giới hạn góc 0,08 s (`|δe|` lớn nhất 27,5°), 0,03 s ở giới hạn tốc độ; góc tấn 1,3–10,0°, không ra ngoài bao bay F1; cánh liệng ở giới hạn 0,30 s khi rẽ (`|φ|` lớn nhất 44,5°).
+- Leo & hành trình: ga bị nguồn cắt **103,97 s**, ga ở giới hạn tốc độ 103,21 s; SC xuống 25,0 V. Thời gian cắt ga tăng mạnh so với cấu hình cũ (`38,26 s` ở 20,72 kg / 35 A) do khối lượng tăng `+1,08 kg`, lực cản cánh lái độ cao `|δe|` tăng công suất hành trình, trần dòng FC hạ xuống 30 A bảo thủ và bộ quản lý năng lượng tạm (ắc quy chỉ cấp theo lệnh đã lọc; xem [PHUONG_AN_EMS.md](PHUONG_AN_EMS.md) mục 1).
+- FC luôn ở trần bảo thủ 462 W (30 A); ắc quy cấp tới 907 W (SOC 0,80 → 0,695); H2 1,50 g trong 200 s; **0 vi phạm mức HỎNG** datasheet, 1 cảnh báo dòng SC liên tục (`12,89 A > 10 A` trong 0,66 s).
 - Bản cũ với ω_n = 15 rad/s ([results/check_wn15.txt](../results/check_wn15.txt), **không còn dùng**): từ t ≈ 108 s có dao động tự duy trì ở kênh dọc, cánh lái độ cao ở giới hạn góc 86 s, giới hạn tốc độ 58 s, góc tấn ngoài bao bay 2 s. Nguyên nhân gốc (thí nghiệm T1, 12/12/2026): trễ servo 0,046 s làm vòng góc chúc ngóc chỉnh cho cơ cấu chấp hành lý tưởng mất ổn định tuyến tính ở 30 m/s (dự trữ pha −1°, dự trữ biên độ −0,1 dB; ở 25 m/s: 19° và 3,1 dB); giới hạn góc và tốc độ chỉ chặn biên độ. Dao động này là lỗi của bộ mốc chỉnh quá gắt, **không** dùng làm bằng chứng rằng chạm giới hạn gây hại.
 
 ## 6. Chưa làm
 - Đưa suy giảm tuổi thọ FC (bài 46) thành chi phí trong bộ điều khiển của nghiên cứu, với định nghĩa chu kỳ thay đổi tải.
 - Chốt mức gió (đã có sim/gio.py và results/gio.md; phương án ở docs/GIO.md).
-- Kiểm tra lại dư lượng cánh lái độ cao ở 20,72 kg (vị trí trọng tâm khi lắp hệ nguồn) và cỡ pin nhiên liệu so với vận tốc hành trình.
+- Kiểm tra lại dư lượng cánh lái độ cao ở 21,80 kg (vị trí trọng tâm khi lắp hệ nguồn) và cỡ pin nhiên liệu so với vận tốc hành trình (phương án ở [PHUONG_AN_QUA_TAI.md](PHUONG_AN_QUA_TAI.md)).
 - Bộ điều khiển riêng của nghiên cứu (bộ điều khiển ở trên chỉ để so sánh).

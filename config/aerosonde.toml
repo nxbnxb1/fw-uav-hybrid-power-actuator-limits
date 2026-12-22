@@ -43,6 +43,7 @@ C_D_q = 0.0
 C_m_q = -38.21
 C_L_delta_e = 0.13
 C_D_delta_e = 0.0135
+cd_de_abs = true     # dùng C_D_delta_e * |delta_e| theo BM Eq. 4.7 (lực cản luôn tăng khi cánh lái lệch về bất kỳ phía nào; đặt false để đối chiếu Eq. 4.25)
 C_m_delta_e = -0.99
 M = 50.0
 alpha0 = 0.47

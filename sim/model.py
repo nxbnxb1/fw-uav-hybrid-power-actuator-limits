@@ -36,14 +36,17 @@ except ModuleNotFoundError:
 
 CONFIG_DIR = os.path.join(os.path.dirname(__file__), "..", "config")
 
-# Siêu tham số (khóa override, khoảng, giá trị chạy thử). Lý do của từng đầu khoảng ghi trong config.
+# Siêu tham số (khóa override, khoảng, giá trị chạy thử). Lý do của từng đầu khoảng ghi trong config và docs/LUA_CHON.md.
 SIEU_THAM_SO = {
     "actuators.delta_max_deg": (25.0, 30.0, 27.5),
     "actuators.rate_max_deg_s": (75.0, 235.0, 178.0),
     "actuators.delay_servo": (0.03, 0.07, 0.046),
+    "fuel_cell.i_max_stack": (30.0, 42.0, 30.0),
     "fuel_cell.didt_max": (3.5, 7.0, 5.25),
     "fuel_cell.p_bop_frac": (0.02, 0.06, 0.04),
-    "mass.k_J": (1.0, 1.88, 1.44),
+    "mass.m_fc_stack": (2.52, 3.37, 3.37),
+    "mass.m_fc_ctrl": (0.40, 0.627, 0.627),
+    "mass.k_J": (1.0, 1.98, 1.49),
 }
 
 

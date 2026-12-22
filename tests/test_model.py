@@ -9,7 +9,9 @@ from sim.model import HybridUAV, SIEU_THAM_SO
 
 def test_khoi_luong():
     m = HybridUAV()
-    assert abs(m.m_add - 9.718) < 1e-3 and abs(m.P["mass"] - 20.718) < 1e-3      # MODEL.md 2.4
+    assert abs(m.m_add - 10.795) < 1e-3 and abs(m.P["mass"] - 21.795) < 1e-3      # H-500 V1.3 (docs/LUA_CHON.md mục L)
+    m_v11 = HybridUAV(overrides={"mass.m_fc_stack": 2.52, "mass.m_fc_ctrl": 0.40})
+    assert abs(m_v11.m_add - 9.718) < 1e-3 and abs(m_v11.P["mass"] - 20.718) < 1e-3
 
 
 def test_trim_giu_nguyen():
@@ -61,16 +63,16 @@ def test_ga_toc_do():
 
 
 def test_pin_nhien_lieu():
-    """H-500: 14,4 V ở 35 A theo sổ tay (sai số khớp < 0,2 V); dòng bị chặn tốc độ tăng và giới hạn 35 A."""
+    """H-500: 14,4 V ở 35 A theo sổ tay (sai số khớp < 0,2 V); dòng bị chặn tốc độ tăng và giới hạn mặc định bảo thủ 30 A."""
     m = HybridUAV()
     m.reset(Va=23.0)
     assert abs(m.fc.v_stack(35.0) - 14.4) < 0.2
     i0 = m.fc.i_cmd
     m.fc.step(100.0, m.dt)
-    assert abs(m.fc.i_cmd - i0 - m.fc.prm.didt_max * m.dt) < 1e-12
+    assert abs(m.fc.i_cmd - min(i0 + m.fc.prm.didt_max * m.dt, m.fc.i_max)) < 1e-12
     for _ in range(2000):
         m.fc.step(100.0, m.dt)
-    assert abs(m.fc.i - 35.0) < 1e-6
+    assert abs(m.fc.i - 30.0) < 1e-6
 
 
 def test_sieu_tham_so():
@@ -94,7 +96,22 @@ def test_rang_buoc():
     C = m.constraints()
     assert np.isclose(C["delta_surface"][1], np.radians(27.5))
     assert np.isclose(C["alpha"][1], np.radians(16)) and np.isclose(C["phi"][1], np.radians(45))
-    assert C["i_fc"] == (1.0, 35.0)
+    assert C["i_fc"] == (1.0, 30.0)
+
+
+def test_cd_de_abs():
+    """Mặc định cd_de_abs=True (BM Eq. 4.7): lệch cánh lái độ cao về cả âm lẫn dương đều làm TĂNG lực cản (giảm fx ở alpha=0)."""
+    from sim.mav import forces_moments
+    from sim.trim import state_from
+    m = HybridUAV()
+    x0 = state_from(25.0, alpha=0.0, theta=0.0, phi=0.0)
+    fx0 = forces_moments(m.P, x0, (0.0, 0.0, 0.0, 0.0), m.bus["V_bus"])[0][0]
+    fx_neg = forces_moments(m.P, x0, (-0.3, 0.0, 0.0, 0.0), m.bus["V_bus"])[0][0]
+    fx_pos = forces_moments(m.P, x0, (+0.3, 0.0, 0.0, 0.0), m.bus["V_bus"])[0][0]
+    assert fx_neg < fx0 and fx_pos < fx0 and np.isclose(fx_neg, fx_pos)
+    m_lin = HybridUAV(overrides={"longitudinal.cd_de_abs": False})
+    fx_neg_lin = forces_moments(m_lin.P, x0, (-0.3, 0.0, 0.0, 0.0), m_lin.bus["V_bus"])[0][0]
+    assert fx_neg_lin > fx0                    # dạng cũ không |δe| giảm lực cản phi vật lý khi δe < 0
 
 
 def test_reset_tinh_p_avionics():

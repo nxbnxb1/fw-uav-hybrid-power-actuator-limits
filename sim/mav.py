@@ -6,8 +6,9 @@ Trạng thái x = (pn, pe, pd, u, v, w, phi, theta, psi, p, q, r)       BM Eq. 5
 Động học/động lực học: BM Eqs. 3.13-3.16 (góc Euler). BM khuyến nghị dùng quaternion đơn vị khi mô phỏng;
 ở đây dùng góc Euler vì nghiên cứu không bao giờ tiến gần theta = +-90 độ (được kiểm tra khi chạy).
 Lực/mô-men: BM Eqs. 4.24-4.26 với C_L(alpha) từ Eqs. 4.9-4.10 và C_D(alpha) từ Eq. 4.11.
-Lực cản do cánh lái độ cao dùng C_D_delta_e * delta_e như trong BM Eq. 4.25 (Eq. 4.7 viết |delta_e|; hai
-công thức này khác nhau trong bản thảo; lựa chọn này được ghi lại trong docs/MODEL.md).
+Lực cản do cánh lái độ cao mặc định dùng C_D_delta_e * |delta_e| theo BM Eq. 4.7 (`cd_de_abs = True` trong
+config/aerosonde.toml) để lực cản luôn tăng khi cánh lái lệch về bất kỳ phía nào (bảo thủ và đúng vật lý;
+đặt `cd_de_abs = False` để đối chiếu dạng tuyến tính C_D_delta_e * delta_e ở BM Eq. 4.25; xem docs/LUA_CHON.md).
 Lực đẩy: BM Eqs. 4.17-4.22 (động cơ + cánh quạt), V_in = V_bus * delta_t.
 Dòng động cơ i_m = (V_in - K_V Omega_p)/R, suy ra từ BM Eq. 4.19 với Q_m = K_Q (i - i0).
 """
@@ -109,16 +110,19 @@ def forces_moments(P, x, delta, V_bus, wind_ned=np.zeros(3), gust_body=np.zeros(
     ca, sa = np.cos(alpha), np.sin(alpha)
     CX = -CD * ca + CL * sa                                   # BM Eq. 4.25
     CXq = -P["C_D_q"] * ca + P["C_L_q"] * sa
-    CXde = -P["C_D_delta_e"] * ca + P["C_L_delta_e"] * sa
     CZ = -CD * sa - CL * ca
     CZq = -P["C_D_q"] * sa - P["C_L_q"] * ca
-    CZde = -P["C_D_delta_e"] * sa - P["C_L_delta_e"] * ca
+    # Tách phần cản do cánh lái độ cao (mặc định |de| theo BM Eq. 4.7 để lực cản luôn dương với mọi dấu góc lệch)
+    # và phần nâng (giữ dấu của de): khi cd_de_abs=False biểu thức quy về CXde*de, CZde*de của BM Eq. 4.25.
+    de_drag = abs(de) if P.get("cd_de_abs", True) else de
+    fx_de = (-P["C_D_delta_e"] * ca) * de_drag + (P["C_L_delta_e"] * sa) * de
+    fz_de = (-P["C_D_delta_e"] * sa) * de_drag - (P["C_L_delta_e"] * ca) * de
     T, Qp, Om, i_m, V_in = propulsion(P, Va, dt, V_bus)
     cq, bp, br = c / (2 * Va), b / (2 * Va), b / (2 * Va)
-    fx = -m * g * np.sin(th) + T + qbar * S * (CX + CXq * cq * q + CXde * de)          # BM Eq. 4.24
+    fx = -m * g * np.sin(th) + T + qbar * S * (CX + CXq * cq * q + fx_de)              # BM Eq. 4.7 & 4.24
     fy = m * g * np.cos(th) * np.sin(phi) + qbar * S * (P["C_Y_0"] + P["C_Y_beta"] * beta + P["C_Y_p"] * bp * p
                                                         + P["C_Y_r"] * br * r + P["C_Y_delta_a"] * da + P["C_Y_delta_r"] * dr)
-    fz = m * g * np.cos(th) * np.cos(phi) + qbar * S * (CZ + CZq * cq * q + CZde * de)
+    fz = m * g * np.cos(th) * np.cos(phi) + qbar * S * (CZ + CZq * cq * q + fz_de)
     Mx = qbar * S * b * (P["C_ell_0"] + P["C_ell_beta"] * beta + P["C_ell_p"] * bp * p + P["C_ell_r"] * br * r
                          + P["C_ell_delta_a"] * da + P["C_ell_delta_r"] * dr) - Qp       # BM Eq. 4.26
     My = qbar * S * c * (P["C_m_0"] + P["C_m_alpha"] * alpha + P["C_m_q"] * cq * q + P["C_m_delta_e"] * de)

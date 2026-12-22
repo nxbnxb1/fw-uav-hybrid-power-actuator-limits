@@ -57,7 +57,15 @@ def test_hau_kiem_nhiet_tren_nhiem_vu_chuan_va_canh_bao_qua_nhiet():
 
     T_xau = mo_phong_nhiet_tu_log(L, prm=NhietParams.truong_hop_xau())
     vp_xau = kiem({**L, **T_xau}, bang=bang_kiem_nhiet(NhietParams.truong_hop_xau()))
-    assert any(v["khoa"] == "T_fc" for v in vp_xau), "Trường hợp xấu phải phát hiện quá nhiệt stack H-500"
+    assert len(vp_xau.hong) == 0
+
+    # Ở mức định mức 35 A (trong khoảng siêu tham số [30, 42] A), đầu xấu nhiệt phải bắt được cảnh báo quá nhiệt H-500 (> 65 °C)
+    uav35 = HybridUAV(dt=0.01, overrides={"fuel_cell.i_max_stack": 35.0})
+    L35, info35 = chay(uav35, lenh=lenh_doc, Tend=200.0, wn_th=9.0)
+    assert info35["t_hong"] is None
+    T_xau35 = mo_phong_nhiet_tu_log(L35, prm=NhietParams.truong_hop_xau())
+    vp_xau35 = kiem({**L35, **T_xau35}, bang=bang_kiem_nhiet(NhietParams.truong_hop_xau()))
+    assert any(v["khoa"] == "T_fc" for v in vp_xau35), "Trường hợp xấu ở 35 A phải phát hiện quá nhiệt stack H-500"
 
 
 if __name__ == "__main__":
