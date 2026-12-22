@@ -1,5 +1,6 @@
 # Chạy nhẹ một thí nghiệm trên nhánh thu/** mà không chạy lại toàn bộ scripts/ci.py.
 # Nhánh đặt lệnh cần chạy trong file .thu_nhe (mỗi dòng một lệnh python, ví dụ: scripts/so_sanh_bo_linh_kien.py).
+# Mỗi dòng chạy trên một máy riêng, song song, nên các dòng không được phụ thuộc nhau hay ghi chung file.
 # Kết quả trong results/ được commit vào chính nhánh đó, không đụng main.
 name: Chạy nhẹ
 
@@ -15,14 +16,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  doc:
+    runs-on: ubuntu-24.04
+    outputs:
+      lenh: ${{ steps.l.outputs.lenh }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: l
+        run: |
+          [ -f .thu_nhe ] || { echo 'Không có file .thu_nhe, bỏ qua.'; echo 'lenh=[]' >> "$GITHUB_OUTPUT"; exit 0; }
+          echo "lenh=$(jq -Rnc '[inputs | select(length > 0)]' .thu_nhe)" >> "$GITHUB_OUTPUT"
   chay:
+    needs: doc
+    if: needs.doc.outputs.lenh != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        lenh: ${{ fromJSON(needs.doc.outputs.lenh) }}
     env:
       CI_COMMIT: ${{ github.sha }}
       CI_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       OPENBLAS_CORETYPE: Haswell
       OPENBLAS_NUM_THREADS: 1
+      LENH: ${{ matrix.lenh }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -30,19 +48,17 @@ jobs:
           python-version: "3.13"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Chạy các lệnh trong .thu_nhe
-        run: |
-          set -eo pipefail
-          [ -f .thu_nhe ] || { echo 'Không có file .thu_nhe, bỏ qua.'; exit 0; }
-          while IFS= read -r l; do
-            [ -z "$l" ] && continue
-            echo "::group::python $l"; python $l < /dev/null; echo "::endgroup::"
-          done < .thu_nhe
+      - name: Chạy lệnh
+        run: python $LENH
       - name: Commit kết quả vào nhánh
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add results
           git diff --cached --quiet && exit 0
-          git commit -m "Kết quả chạy nhẹ (code ${GITHUB_SHA::7})" -m "Lần chạy: ${CI_RUN_URL}"
-          git push origin HEAD:${GITHUB_REF_NAME}
+          git commit -m "Kết quả chạy nhẹ: ${LENH} (code ${GITHUB_SHA::7})" -m "Lần chạy: ${CI_RUN_URL}"
+          for i in 1 2 3 4 5 6; do
+            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((RANDOM % 8 + 2))
+          done
+          exit 1

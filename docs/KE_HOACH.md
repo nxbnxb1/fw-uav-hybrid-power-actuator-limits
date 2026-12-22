@@ -30,12 +30,12 @@ Nguồn đã đọc hết: [datasheet IE-SOAR 800 W](https://www.intelligent-ene
 
 ### Kết quả chạy nhẹ (22/12/2026) và lựa chọn
 
-Số liệu: [results/bo_linh_kien.md](../results/bo_linh_kien.md) (180 lần bay), [results/doi_chung_gioi_han.md](../results/doi_chung_gioi_han.md) (336 lần bay). Số mô phỏng của A hơi khác bảng tính tay ở trên (bay bằng dùng 55 % FC thay vì 52 %, leo chỉ bằng FC 2,05 m/s thay vì 2,35) vì mô phỏng tính thêm hiệu suất DC/DC 0,95 cho FC.
+Số liệu: [results/bo_linh_kien.md](../results/bo_linh_kien.md) (180 lần bay), [results/doi_chung_gioi_han.md](../results/doi_chung_gioi_han.md) (336 lần bay). Số mô phỏng của A hơi khác bảng tính tay ở trên (bay bằng dùng 59 % FC thay vì 52 %, leo chỉ bằng FC 1,85 m/s thay vì 2,35) vì mô phỏng tính thêm hiệu suất DC/DC 0,95 và lực cản cánh lái mới (PR #18). Đã chạy lại trên mô hình mới, lựa chọn không đổi.
 
 **Chọn: bộ A, khung 11 kg (tổng 16,65 kg) làm chính; 13,65 kg chạy kèm để kiểm; bộ B để dành cho thí nghiệm nguồn yếu.**
 
-- A đạt cả ba tiêu chí đặt trước, ở cả hai khối lượng. B không đạt hai tiêu chí đầu: bay bằng đã dùng 88–93 % FC.
-- Cả hai khối lượng của A đều đạt nên phải dùng thêm lý do, **chọn sau khi đã thấy kết quả**: (1) ở 16,65 kg cánh lái độ cao có chạm giới hạn góc (tới 2,2 s trong 90 s), ở 13,65 kg không lần nào; (2) 11 kg là số của BM, còn 8 kg là giả định chưa có nguồn. Nhược điểm: 11 kg có thể đã gồm một phần hệ động lực, nên 16,65 kg là phía nặng.
+- A đạt cả ba tiêu chí đặt trước, ở cả hai khối lượng. B không đạt hai tiêu chí đầu: bay bằng đã dùng 95–102 % FC.
+- Cả hai khối lượng của A đều đạt nên phải dùng thêm lý do, **chọn sau khi đã thấy kết quả**: (1) ở 16,65 kg cánh lái độ cao có chạm giới hạn góc (tới 2,2 s trong 90 s), ở 13,65 kg không lần nào (với bộ lái BM hiện tại); (2) 11 kg là số của BM, còn 8 kg là giả định chưa có nguồn. Nhược điểm: 11 kg có thể đã gồm một phần hệ động lực, nên 16,65 kg là phía nặng.
 
 **Điều quan trọng hơn: ở phép thử này, giới hạn linh kiện CHƯA phải nguyên nhân chính gây thất bại.** Bộ A thất bại 13/48 lần ở hai mức khó, đều vì chậm độ cao quá 20 m, không lần nào mất kiểm soát. Bay lại và bỏ từng giới hạn:
 
@@ -45,7 +45,7 @@ Số liệu: [results/bo_linh_kien.md](../results/bo_linh_kien.md) (180 lần ba
 
 **Hệ quả bắt buộc cho các bước sau:**
 
-1. Vòng độ cao và tốc độ dùng chung cho B1–B3 **không dùng bản BM hiện tại**; dùng TECS [107] hoặc bản đã sửa, và phải qua phép thử này khi đã bỏ hết giới hạn linh kiện (0 lần thất bại).
+1. Vòng độ cao và tốc độ dùng chung cho B1–B3 **không dùng bản BM hiện tại**. Đã khảo sát và so sánh ở [GIU_DO_CAO.md](GIU_DO_CAO.md): đề xuất LQI làm chính, BM + bù khi rẽ làm phụ, **chờ trưởng nhóm duyệt**.
 2. Chỉ được nói "giới hạn gây ra thất bại" khi có đối chứng: cùng chuyến bay, bỏ giới hạn đó thì hết thất bại.
 3. Bay 90 s không cho thấy tác hại của nguồn, vì ắc quy bù phần FC thiếu (A và B thất bại ở cùng số ô). Phải thử các chuyến dài, ắc quy bắt đầu ở mức thấp, và bộ B.
 
@@ -62,7 +62,7 @@ Chốt lại sau khi đọc toàn văn:
 | B4b | NMPC tới cánh lái | [98] hội nghị CCTA 2023 | **góc và tốc độ cánh lái** | bài hội nghị; phải tự thêm trễ servo |
 
 - Chỉ B4b biết giới hạn cánh lái. Không phương pháp nào trong bảng xét giới hạn nguồn. Trong các bài đã đọc, nhóm chưa có bài **tạp chí** nào về NMPC ràng buộc cánh lái cho UAV cánh bằng dùng được làm mốc.
-- Phần độ cao và tốc độ dùng chung một bộ cho B1–B3: TECS [107] hoặc bản BM đã sửa, không dùng bản BM hiện tại (lý do ở mục 1).
+- Phần độ cao và tốc độ dùng chung một bộ cho B1–B3: theo [GIU_DO_CAO.md](GIU_DO_CAO.md), chờ duyệt; không dùng bản BM hiện tại.
 - **Phương án thay B2:** vòng ngoài của [162] (Chinese J. Aeronautics 2024), backstepping, đã mô phỏng trên Aerosonde 6 bậc tự do.
 - **Đọc xong không chọn:** [155] (đầu vào bão hòa là lệnh dẫn đường, bám theo thời gian), [123] (2D, tốc độ cố định), [160] (phẳng, phải thiết kế lại), [161] (vai trò trùng L1). [159] để dự phòng nếu cần bản 3 chiều của L1.
 - **So công bằng:** cùng mô hình, giới hạn, chuỗi gió, thông tin gió, cách chia nguồn, công sức chỉnh; B1–B3 cùng vòng trong. B4b chạy thêm bản ra lệnh góc nghiêng/góc chúc để tách lợi ích của dự đoán. Bộ giải thất bại thì tính là thất bại.

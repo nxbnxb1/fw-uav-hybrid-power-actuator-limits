@@ -62,3 +62,8 @@ Các bản nháp sau đã gộp vào `main` ngày 19/12/2026: T2 đường liề
 - **Đã thử:** bộ A, B với hai khối lượng và bộ cũ, 3 bài bay × 3 mức khó × 4 điều kiện gió ([results/bo_linh_kien.md](../results/bo_linh_kien.md)); rồi bay lại bộ A ở hai mức khó và bỏ từng giới hạn ([results/doi_chung_gioi_han.md](../results/doi_chung_gioi_han.md)).
 - **Kết quả:** chọn bộ A, 16,65 kg. Trong 13 lần thất bại của A ở hai mức khó, bỏ hết giới hạn linh kiện chỉ hết 2 lần (do trần ga); 11 lần còn lại do vòng độ cao của bộ lái BM.
 - **Sửa tiếp:** thay hoặc sửa vòng độ cao trước khi so các phương pháp; mọi khẳng định "giới hạn gây thất bại" phải có đối chứng bỏ giới hạn; thử nguồn bằng chuyến bay dài, ắc quy vơi. Chi tiết: [KE_HOACH.md](KE_HOACH.md) mục 1.
+
+### Vòng 22/12/2026 (giữ độ cao, nhánh `thu/giu-do-cao`)
+- **Đã thử:** BM hiện tại, BM + bù khi rẽ, thêm tích phân, ba bản TECS, LQI ([GIU_DO_CAO.md](GIU_DO_CAO.md), [results/giu_do_cao/](../results/giu_do_cao/)); chạy lại hai phép chọn linh kiện trên mô hình lực cản mới.
+- **Kết quả:** nguyên nhân chính làm tụt độ cao là không bù khi rẽ. LQI và BM + bù khi rẽ không thất bại lần nào khi bỏ hết giới hạn linh kiện. Bản có tích phân dao động nên loại.
+- **Sửa tiếp:** thử LQI khi mô hình sai lệch và ở tốc độ khác; tách xem giới hạn nào gây ra 5/24 lần thất bại của BM + bù khi rẽ.
