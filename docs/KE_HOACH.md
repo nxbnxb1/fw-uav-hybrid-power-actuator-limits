@@ -2,11 +2,11 @@
 
 Ngày 22/12/2026. Chưa mục nào được chốt, chưa mục nào được mô phỏng. Mục tiêu và định nghĩa: [MUC_DICH.md](MUC_DICH.md).
 
-Mức đọc nguồn: **[Đ]** đọc phần phương pháp và kết quả trong toàn văn; **[P]** đọc một phần hoặc qua trích xuất trang; **[N]** theo tóm tắt đã có của nhóm; **[C]** chưa đọc toàn văn, chỉ biết qua trích dẫn hoặc tóm tắt, **chưa được dùng làm căn cứ trong bài báo**.
+**Nguyên tắc tuyệt đối: chỉ dùng tài liệu đã đọc hiểu toàn văn.** Số trong ngoặc vuông là số bài ở [LITERATURE.md](LITERATURE.md), đều đã có tóm tắt. Chỗ nào không có nguồn như vậy thì ghi rõ là **giả định của nhóm**.
 
 ## 1. Bộ linh kiện
 
-Repo hiện cộng cả hệ nguồn 9,72 kg vào 11 kg của Beard & McLain (BM). BM không ghi 11 kg gồm những gì. Các nguồn về Aerosonde thật không thống nhất: Mk 1 rỗng 8 kg, cất cánh 13 kg (Wikipedia [P]); Mk 4.3 cất cánh 15,4 kg (NASA [P]); README của mavsim_public lại ghi 25 kg [P]. Bộ A, B, D dưới đây tính từ khung khô 8 kg, là **giả thiết của nhóm**.
+Repo hiện cộng cả hệ nguồn 9,72 kg vào 11 kg của Beard & McLain (BM), trong khi BM không ghi 11 kg gồm những gì. Bộ A, B, D dưới đây tính với phần khung (thân, servo, điện tử, động cơ) nặng **8 kg: giả định của nhóm, chưa có nguồn đạt yêu cầu**, nên để siêu tham số [8; 11] kg. Đầu 11 kg là trường hợp xấu nhất: cộng nguyên hệ nguồn vào số của BM.
 
 | | A (đề xuất) | B | C | D |
 |---|---|---|---|---|
@@ -19,31 +19,34 @@ Repo hiện cộng cả hệ nguồn 9,72 kg vào 11 kg của Beard & McLain (BM
 | Rẽ 45° ở 25 m/s: δe | −20,5° | −20,5° | chưa có | −23,1° |
 | Leo tối đa chỉ bằng FC ở 25 m/s [m/s] | 2,35 | 0,4 | chưa có | 0,2 |
 | Hệ số khí động | đủ (BM) | đủ (BM) | thiếu một phần | đủ (BM) |
-| Đã bay thật cả bộ | không | không | có (bài 1) | không |
+| Đã bay thật cả bộ | không | không | có [1] | không |
 
 - Linh kiện chung A, B, D: động cơ AXI 5345/20, cánh quạt APC 20x10E, ắc quy A123 13s1p, 2 siêu tụ Yunasko nối tiếp. Số là tính tay ở trạng thái cân bằng bằng hệ số BM, chưa mô phỏng.
 - **Đề xuất:** A làm chính, B làm trường hợp nguồn yếu, C để đối chiếu mô hình nguồn với số đo.
-- **Độ nhạy khối lượng:** nếu giữ 11 kg + hệ nguồn, bộ A nặng 16,65 kg; bay bằng dùng 55 % FC, rẽ 45° cần δe −26,2°. Chạy cả 13,65 và 16,65 kg.
+- **Phải chạy cả hai đầu khối lượng:** với khung 11 kg, bộ A nặng 16,65 kg; bay bằng dùng 55 % FC, rẽ 45° cần δe −26,2°. Kết luận của đề tài phải đúng ở cả 13,65 và 16,65 kg.
 - **Chưa kiểm được:** bình H₂ có vừa thân không; mô men bản lề và servo; quán tính, trọng tâm mới; tốc độ tăng công suất của IE-SOAR (hãng không công bố, để siêu tham số). Bộ IE 800 W nối ắc quy trực tiếp với đầu ra, khác bus nối chủ động của repo.
 
-Nguồn: [datasheet IE-SOAR 800 W](https://www.intelligent-energy.com/wp-content/uploads/2024/02/IE-SOAR-800W-Gen2-DEC-2025.pdf) [Đ], [tài liệu kỹ thuật IE-SOAR](https://www.intelligent-energy.com/wp-content/uploads/2024/02/IE-SOAR-Techical-Brochure-digital.pdf) [Đ], [Aerostak](https://www.unmannedsystemstechnology.com/wp-content/uploads/2022/09/H3D_Brochure_AEROSTAK_compressed.pdf) [Đ], [Grob G109, ICAS 2018](https://www.icas.org/icas_archive/ICAS2018/data/papers/ICAS2018_0864_paper.pdf) [P, N bài 1].
+Nguồn đã đọc hết: [datasheet IE-SOAR 800 W](https://www.intelligent-energy.com/wp-content/uploads/2024/02/IE-SOAR-800W-Gen2-DEC-2025.pdf), [tài liệu kỹ thuật IE-SOAR](https://www.intelligent-energy.com/wp-content/uploads/2024/02/IE-SOAR-Techical-Brochure-digital.pdf), [Aerostak](https://www.unmannedsystemstechnology.com/wp-content/uploads/2022/09/H3D_Brochure_AEROSTAK_compressed.pdf), Grob G109 [1], linh kiện còn lại theo [GIOI_HAN.md](GIOI_HAN.md).
 
 ## 2. Phương pháp thông thường để so sánh (thuần bám quỹ đạo)
 
-| | Phương pháp | Bài | Xử lý giới hạn | Mức đọc |
+Chốt lại sau khi đọc toàn văn:
+
+| | Phương pháp | Bài | Giới hạn được xét | Lưu ý khi cài |
 |---|---|---|---|---|
-| B1 | Dẫn đường L1 (+ TECS cho độ cao, tốc độ) | Park, Deyst, How, JGCD 30(6), 2007, doi:10.2514/1.28957 (bài 156) | cắt lệnh nghiêng | [C]; luật điều khiển đã đối chiếu với code ArduPilot |
-| B2 | Bám đường tối ưu có bộ quan sát gió | Yang và cs., IEEE TCST 29(3), 2021, doi:10.1109/TCST.2020.2980727 (bài 67) | không có, phải cắt lệnh bên ngoài | [Đ] |
-| B3 | Bão hòa lồng nhau, có xét giới hạn đầu vào | Beard, Ferrin, Humpherys, IEEE TCST 22(6), 2014, doi:10.1109/TCST.2014.2303787 (bài 91) | giới hạn góc nghiêng và góc leo nằm trong chứng minh | [C]; đã đọc bản hội nghị ACC 2011 |
-| B4 | NMPC có ràng buộc góc và tốc độ cánh lái | Reinhardt, Gros, Johansen, CCTA 2023 (bài 98) | ràng buộc trực tiếp | [N]; **bài hội nghị**, cần bài tạp chí làm mốc |
+| B1 | Dẫn đường L1 | [156] JGCD 2007 | không; chỉ phân tích bão hòa gia tốc ngang | chỉ phần ngang; bay thử thật ở khoảng 25 m/s |
+| B2 | Bám đường tối ưu có ước lượng gió | [67] IEEE TCST 2021 | không, phải cắt lệnh bên ngoài | chỉnh lại độ lợi cho 25 m/s |
+| B3 | Bão hòa lồng nhau | [91] IEEE TCST 2014 | **lệnh** góc nghiêng và góc leo, nằm trong thiết kế | luật vòng tròn khi có gió và công thức độ cao in trong bài có lỗi; dùng bản sửa của nhóm và ghi rõ |
+| B4a | MPC ở mức lệnh | [157] IEEE TAES 2015 | **lệnh** tốc độ, góc leo, độ cong | mỗi bước 1 s, nhìn trước 14 s; sửa một dấu sai ở phụ lục |
+| B4b | NMPC tới cánh lái | [98] hội nghị CCTA 2023 | **góc và tốc độ cánh lái** | bài hội nghị; phải tự thêm trễ servo |
 
-- B1 đơn giản và phổ biến; B4 là đối thủ mạnh, biết giới hạn.
-- Thay thế được cho B2: Lu và cs., Chinese J. Aeronautics 37(2), 2024, doi:10.1016/j.cja.2023.09.020 [Đ gần hết], backstepping trên chính Aerosonde 6 bậc tự do.
-- **So công bằng:** cùng mô hình, giới hạn, chuỗi gió, thông tin gió, cách chia nguồn, công sức chỉnh; B1–B3 cùng vòng trong. B4 chạy thêm bản ra lệnh góc nghiêng/góc chúc để tách lợi ích của dự đoán. Bộ giải NMPC thất bại thì tính là thất bại.
+- Chỉ B4b biết giới hạn cánh lái. Không phương pháp nào trong bảng xét giới hạn nguồn. Trong các bài đã đọc, nhóm chưa có bài **tạp chí** nào về NMPC ràng buộc cánh lái cho UAV cánh bằng dùng được làm mốc.
+- Phần độ cao và tốc độ dùng chung một bộ cho B1–B3, theo sách BM hoặc TECS [107].
+- **Phương án thay B2:** vòng ngoài của [162] (Chinese J. Aeronautics 2024), backstepping, đã mô phỏng trên Aerosonde 6 bậc tự do.
+- **Đọc xong không chọn:** [155] (đầu vào bão hòa là lệnh dẫn đường, bám theo thời gian), [123] (2D, tốc độ cố định), [160] (phẳng, phải thiết kế lại), [161] (vai trò trùng L1). [159] để dự phòng nếu cần bản 3 chiều của L1.
+- **So công bằng:** cùng mô hình, giới hạn, chuỗi gió, thông tin gió, cách chia nguồn, công sức chỉnh; B1–B3 cùng vòng trong. B4b chạy thêm bản ra lệnh góc nghiêng/góc chúc để tách lợi ích của dự đoán. Bộ giải thất bại thì tính là thất bại.
 
-**Cần tải:** hai bài [C] ở trên, và
-- Zhao và cs., IEEE TAES 60(5), 2024, doi:10.1109/TAES.2024.3402656 (bài 155): bám quỹ đạo khi đầu vào bão hòa. **Đọc trước khi chốt**, có thể thay một phương pháp trong bảng.
-- Gavilan, Vazquez, Camacho, IEEE TAES 51(3), 2015, doi:10.1109/TAES.2015.140153 (bài 157) và Kang, Hedrick, IEEE TCST 17(5), 2009, doi:10.1109/TCST.2008.2004878 (bài 123): mốc tạp chí cho B4.
+**Bằng chứng cho luận điểm "chạm giới hạn thì hại":** ở [160], khi bay thật đường số 8, đoạn rẽ gắt làm cánh lái hướng bão hòa, dẫn tới bộ điều khiển LTI thất bại ở một số đoạn (tr. 88); bài không nói máy bay rơi. Ở [91], lệnh nghiêng −45° nhưng góc thật chỉ khoảng −30 đến −35° (đọc từ hình). Mỗi bài là một trường hợp, không khái quát được.
 
 ## 3. Đường bay để thử
 
@@ -62,7 +65,11 @@ Tọa độ (Bắc, Đông, cao) [m]:
 - **P3:** (0,0,120) → (4000,0,120) → (9000,3000,300) → (15000,3000,300) → (20000,6000,120) → (24000,6000,120) → (25500,6000,80), quay 180° R = 200 m rồi về; chỉ leo/hạ trong 3 km sát đoạn 300 m.
 - **P4:** tâm (0,0); cao 120, 150, 120 m.
 
-Căn cứ thật: P1 theo khảo sát bằng ScanEagle ở 25 m/s, 10 dải × 1,8 km, cách 72 m (Hodgson và cs., PLOS ONE 2013, doi:10.1371/journal.pone.0079556 [P]). P4 phóng theo bán kính thử của bài 67 [Đ]. Độ cao P3 theo Zipline [P], chiều dài P2 theo chuyến khảo sát đường ống của Event 38 [P]. **Tọa độ, góc bẻ của P2 và địa hình của P3 là nhóm tự đặt.** Nên có thêm P5: đường bay rẽ gắt để thử tới giới hạn.
+**Phần có nguồn:**
+- P1: [163] khảo sát thật bằng ScanEagle, 10 dải × 1,8 km, cách nhau 72 m, ở 500, 750 và 1000 ft; gió trung bình 13 kt, khoảng 6–26 kt (3,1–13,4 m/s). Tốc độ hành trình 25 m/s là số trong bảng thông số máy bay, không phải tốc độ đo khi khảo sát.
+- P4: tỉ lệ bán kính 75/100/50 m theo [67], phóng to cho tốc độ cao hơn.
+
+**Phần nhóm tự đặt:** khoảng cách dải 80 m, thứ tự dải, bán kính rẽ của P1; toàn bộ P2 và P3; độ cao và số vòng của P4. Nên có thêm P5: đường bay rẽ gắt để thử tới giới hạn.
 
 ## 4. Tự đổi quỹ đạo (đóng góp chính, một model AI)
 
@@ -74,7 +81,7 @@ Căn cứ thật: P1 theo khảo sát bằng ScanEagle ở 25 m/s, 10 dải × 1
 | Ai đổi quỹ đạo | thuật toán của nhóm | AI | thuật toán của nhóm |
 | Giải thích được vì sao đổi | có | khó | rõ nhất: giới hạn nào, khi nào |
 | Rủi ro chính | thuật toán lợi dụng chỗ AI đoán sai | vẫn chạm giới hạn mà không biết trước | nhiều code hơn |
-| Mới so với các bài đã đọc | vừa | thấp | cao nhất |
+| Mới so với các bài đã đọc | ít: cách đoán rồi chọn đã có ở [165] | ít: gần với [164] | nhiều hơn, nhưng cách chọn cũng theo [165] |
 
 **Quy tắc chọn:** (1) quỹ đạo gốc an toàn thì giữ nguyên; (2) không thì chọn cách sửa ít nhất trong các cách được đoán là an toàn; (3) chỉ đổi khi lợi rõ, để không đổi vì nhiễu gió mà đổi quỹ đạo không chữa được; (4) không cách nào an toàn thì dùng quy tắc cố định đã chỉnh và ghi nhận.
 
@@ -82,11 +89,23 @@ Căn cứ thật: P1 theo khảo sát bằng ScanEagle ở 25 m/s, 10 dải × 1
 
 **Lưu ý hình học:** rẽ 90° ở 25 m/s, không gió, phải bắt đầu trước góc 64 m nếu nghiêng 45°, 110 m nếu nghiêng 30°. Bắt đầu trước 20 m thì phải nghiêng khoảng 72°.
 
-**Bài gần nhất:** Quad-LCD, arXiv:2505.10228 [Đ] (AI đoán sai số bám khi lập quỹ đạo quadrotor); Iscan, Temiz, arXiv:2606.01397 [Đ] (học cách chỉnh lệnh cho UAV cánh bằng, chọn từ 7 mức có sẵn); ORACLE, arXiv:2201.03254 [Đ] (đoán rồi chọn, để tránh vật cản); Lim và cs., doi:10.1109/SMC53992.2023.10394046 [Đ] (đoán khoảng cách tới giới hạn tốt hơn phân loại an toàn/không). Trong các bài đã đọc, chưa bài nào gộp UAV cánh bằng 6 bậc tự do, giới hạn cánh lái, nguồn lai ba thành phần, gió và đổi quỹ đạo dự đoán.
+**Cái gì đã có người làm** (không được nhận là mới):
+
+| Bài | Đã làm | Khác của nhóm |
+|---|---|---|
+| [158] | UAV cánh bằng: tăng tốc độ tham chiếu khi lệnh cánh lái vượt ngưỡng | phản ứng, không đoán trước; chỉ đổi tốc độ; chỉ khẳng định tránh được khi lực đẩy không giới hạn |
+| [164] | UAV cánh bằng 6 bậc tự do: học cách chỉnh lệnh phía trên bộ lái có sẵn, có gió và giới hạn cánh lái | chọn 1 trong 7 hành động, gồm cả không làm gì; không nhìn đoạn đường sắp tới; không có mô hình nguồn |
+| [165] | đoán rủi ro theo từng bước, thêm mức thận trọng, loại phương án nguy hiểm rồi chọn cái ít lệch nhất | quadrotor tránh vật cản; không có giới hạn cơ cấu chấp hành, không gió |
+| [154] | AI đoán mức khó bám để lập quỹ đạo tránh bão hòa động cơ | quadrotor; không gió, không giới hạn nguồn |
+| [152] | mạng đoán khoảng cách tới giới hạn để chỉnh lệnh | không phải UAV cánh bằng bay theo đường |
+
+**Phần mới có thể nhận, so với các bài đã đọc:** đoán mức dư tới **từng giới hạn cánh lái, ga và nguồn** trên đoạn đường sắp tới, rồi sửa **hình dạng đường bay, tốc độ leo và tốc độ** cho UAV cánh bằng nguồn lai trong gió. Không viết "đầu tiên" khi chưa tìm kiếm có hệ thống.
+
+**Bài học từ [165]:** đoán đúng 98 % mà vẫn va chạm 10/20 lần ở môi trường khó. Vì vậy phải chấm AI bằng kết quả bay, không chấm bằng độ chính xác. Ngưỡng an toàn phải là ngưỡng tuyệt đối, để khi mọi phương án đều xấu thì thuật toán biết điều đó.
 
 **Huấn luyện:** nhiều bối cảnh giả định dài vài chục giây, đề xuất khoảng 30 % khó, 40 % sát ranh giới, 30 % dễ; trạng thái đầu lấy từ giữa các chuyến bay. Mỗi bối cảnh bay cả quỹ đạo gốc và các cách sửa trên cùng chuỗi gió. Chia tập theo bối cảnh và chuỗi gió. Huấn luyện tới khi xác lập, có đường học.
 
-**Phải thắng được:** quỹ đạo gốc; quy tắc rẽ sớm cố định đã chỉnh; chỉ dùng phần vật lý, không AI; mô hình hồi quy đơn giản; mô phỏng rút gọn chạy trực tiếp khi bay.
+**Phải thắng được:** quỹ đạo gốc; quy tắc rẽ sớm cố định đã chỉnh; quy tắc tăng tốc của [158], chạy với lực đẩy và nguồn có hạn; chỉ dùng phần vật lý, không AI; mô hình hồi quy đơn giản; mô phỏng rút gọn chạy trực tiếp khi bay.
 
 ## 5. Thứ tự làm
 
@@ -94,7 +113,7 @@ Căn cứ thật: P1 theo khảo sát bằng ScanEagle ở 25 m/s, 10 dải × 1
 |---|---|---|
 | 1 | Đổi bộ linh kiện, cài EMS đã công bố | bay bằng hoặc rẽ vừa vẫn sát giới hạn |
 | 2 | Cài đường bay P1–P5; tính cả lần bay thất bại | |
-| 3 | Cài B1–B4, tăng dần độ khó | các phương pháp không hại gì khi gặp giới hạn: phải sửa luận điểm |
+| 3 | Cài B1–B4b, tăng dần độ khó | các phương pháp không hại gì khi gặp giới hạn: phải sửa luận điểm |
 | 4 | Thử giới hạn trên: mô phỏng hết các cách sửa quỹ đạo cho khoảng 200 tình huống | cách tốt nhất chỉ hơn quy tắc cố định chút ít: AI không giúp được |
 | 5 | Quy tắc chọn chỉ dùng vật lý, rồi thêm AI phương án 1, rồi 3 | AI không hơn mô hình đơn giản |
 | 6 | Thử trên các chuyến bay dài, tắt từng phần để so | |
@@ -102,7 +121,7 @@ Căn cứ thật: P1 theo khảo sát bằng ScanEagle ở 25 m/s, 10 dải × 1
 ## 6. Cần trưởng nhóm chốt
 
 1. Bộ linh kiện (đề xuất A, kèm B).
-2. Phương pháp so sánh (đề xuất B1–B4, chốt sau khi đọc các bài cần tải).
+2. Phương pháp so sánh (đề xuất B1, B2, B3, B4a, B4b).
 3. Đường bay (đề xuất P1–P4, thêm P5).
 4. Cách đổi quỹ đạo (đề xuất phương án 3).
 5. Được lệch quỹ đạo gốc tối đa bao nhiêu mét; được cắt góc hay phải bay đúng qua điểm; được đến trễ không.
