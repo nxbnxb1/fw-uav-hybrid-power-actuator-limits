@@ -1,9 +1,9 @@
-"""So sánh các phương án giữ độ cao và tốc độ (sim/giu_do_cao.py) trên bộ linh kiện A, khung 11 kg (16,65 kg).
+"""So sánh các phương án giữ độ cao và tốc độ (sim/giu_do_cao.py) trên bộ linh kiện A.
 
 Yêu cầu đặt trước (docs/KE_HOACH.md mục 1): khi đã bỏ hết giới hạn linh kiện thì 0 lần thất bại. Cùng bài bay, mức khó,
 chuỗi gió và định nghĩa thất bại với scripts/so_sanh_bo_linh_kien.py.
 
-    python scripts/so_sanh_giu_do_cao.py      # ghi results/giu_do_cao.md, .json
+    python scripts/so_sanh_giu_do_cao.py <phần>    # phần: khóa của PHAN; ghi results/giu_do_cao/<phần>.md, .json
 """
 import json
 import os
@@ -24,14 +24,17 @@ from sim.giu_do_cao import PHUONG_AN                                # noqa: E402
 from sim.tai_lap import dong_md                                     # noqa: E402
 from y_tuong._chung import _thay_the                                # noqa: E402
 
-KHUNG = 11.0
-BAN = {"bỏ hết giới hạn linh kiện": ({**GA_LON, **GA_NHANH, **CANH}, True), "đủ giới hạn": ({}, False)}
+BO_HET, TRE = {**GA_LON, **GA_NHANH, **CANH}, {"actuators.delay_servo": 0.07}
+# phần: (tên, khung [kg], ghi đè, ga và nguồn không giới hạn). Bộ lái luôn thiết kế theo trễ bằng 0; trễ chỉ có trong mô hình.
+PHAN = {"bo_het_11": ("bỏ hết giới hạn linh kiện, 16,65 kg", 11.0, BO_HET, True), "du_11": ("đủ giới hạn, 16,65 kg", 11.0, {}, False),
+        "tre_11": ("đủ giới hạn, 16,65 kg, trễ servo 0,07 s", 11.0, TRE, False),
+        "bo_het_8": ("bỏ hết giới hạn linh kiện, 13,65 kg", 8.0, BO_HET, True), "du_8": ("đủ giới hạn, 13,65 kg", 8.0, {}, False)}
 
 
 def mot_lan(a):
     ban, pa, kb, i, gio, seed = a
-    ov, lon = BAN[ban]
-    m = tao_uav("A", KHUNG, dt=DT, them=ov, gioi_han_nguon=not lon)
+    _, khung, ov, lon = PHAN[ban]
+    m = tao_uav("A", khung, dt=DT, them=ov, gioi_han_nguon=not lon)
     c = lenh(*MUC[kb][i])
     with _thay_the(PHUONG_AN[pa], EMSP1):
         L, info = kich_ban.chay(m, lenh=c, Tend=TEND, Va0=V, h0=H0, gio=Gio(gio, Tend=TEND + 1, dt=DT, seed=seed, V=V), wn_th=9.0)
@@ -52,15 +55,17 @@ def mot_lan(a):
 
 
 def main():
+    phan = sys.argv[1]
+    BAN = {phan: PHAN[phan]}
     viec = [(b, p, kb, i, g, s) for b in BAN for p in PHUONG_AN for kb in MUC for i in (1, 2) for g, s in GIO]
     with Pool(os.cpu_count()) as p:
         R = p.map(mot_lan, viec, chunksize=1)
     chon = lambda **k: [r for r in R if all(r[a] == b for a, b in k.items())]
     md = ["# So sánh các phương án giữ độ cao và tốc độ (tạo bởi scripts/so_sanh_giu_do_cao.py)", "",
-          f"Bộ A, khung {f(KHUNG, 0)} kg (16,65 kg), mức khó 2 và 3, 24 lần bay cho mỗi phương án và mỗi bản giới hạn. "
+          f"Bộ A, {PHAN[phan][0]}. Mức khó 2 và 3, 24 lần bay cho mỗi phương án. "
           "Kênh ngang giống nhau. Yêu cầu đặt trước: bỏ hết giới hạn linh kiện thì 0 lần thất bại.", ""]
     for b in BAN:
-        md += [f"## {b[0].upper() + b[1:]}", "",
+        md += [f"## {PHAN[b][0][0].upper() + PHAN[b][0][1:]}", "",
                "| Phương án | Thất bại / 24 | Lý do | Lệch độ cao lớn nhất: trung vị; xấu nhất (m) | RMS độ cao (m) | RMS tốc độ (m/s) "
                "| Góc tấn lớn nhất (°) | Ngoài bao bay, xấu nhất (s) | Cánh lái độ cao ở giới hạn, xấu nhất (s) | Tốc độ cánh lái trung bình (°/s) |",
                "|---|---|---|---|---|---|---|---|---|---|"]
@@ -85,9 +90,10 @@ def main():
                 md.append(f"| {kb}, {i + 1} | " + " | ".join(o) + " |")
         md.append("")
     md += dong_md([1, 2, 3], ["Gió: không gió và mil_vua", f"Mỗi lần bay {f(TEND, 0)} s, dt = {f(DT, 2)} s; tổng {len(R)} lần"])
-    with open(os.path.join(ROOT, "results", "giu_do_cao.md"), "w", encoding="utf-8") as fh:
+    os.makedirs(os.path.join(ROOT, "results", "giu_do_cao"), exist_ok=True)
+    with open(os.path.join(ROOT, "results", "giu_do_cao", phan + ".md"), "w", encoding="utf-8") as fh:
         fh.write("\n".join(md) + "\n")
-    with open(os.path.join(ROOT, "results", "giu_do_cao.json"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(ROOT, "results", "giu_do_cao", phan + ".json"), "w", encoding="utf-8") as fh:
         json.dump(R, fh, ensure_ascii=False, indent=1)
     print("\n".join(md))
 

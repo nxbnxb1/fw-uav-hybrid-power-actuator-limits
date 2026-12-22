@@ -8,6 +8,7 @@ Kênh ngang của mọi phương án giữ nguyên như bộ mốc BM. Chỉ tha
   BM_sua      : BM + bù khi rẽ + tích phân.
   TECS        : vòng ngoài theo TECS.cpp của PX4 [104], hệ số mặc định của PX4; vòng trong như BM_sua.
   TECS_chinh  : như TECS, bù đủ tốc độ leo lệnh (FW_T_HRATE_FF = 1) và hằng số thời gian độ cao 3 s.
+  TECS_bu     : như TECS_chinh nhưng vòng trong chỉ bù khi rẽ, không tích phân (như BM_re).
   LQI         : phản hồi trạng thái tối ưu cả kênh dọc (u, w, q, θ, h và tích phân sai số h, V), cùng phần bù khi rẽ.
 
 Bù khi rẽ. Rẽ đều ở góc nghiêng φ thì máy bay có sẵn tốc độ góc q_r = (g/V) sinφ tanφ cosθ và cần thêm lực nâng
@@ -172,6 +173,10 @@ class DocTECSChinh(DocTECS):
     ALT_TC, HRATE_FF = 3.0, 1.0
 
 
+class DocTECSBu(DocTECSChinh):
+    TICH_PHAN = False
+
+
 class DocLQI(DocBMSua):
     """LQI kênh dọc. Trọng số theo quy tắc Bryson: 1/(sai số chấp nhận được)². SIÊU THAM SỐ của nhóm."""
     EH = 10.0                                                       # m, chặn sai số độ cao đưa vào phản hồi
@@ -219,5 +224,7 @@ class DocLQI(DocBMSua):
         return np.array([u[0], da, dr, float(np.clip(u[1], 0.0, hi))]), dict(phi_c=phi_c, th_c=x[7])
 
 
-PHUONG_AN = {"BM (hiện tại)": DocBM, "BM + bù rẽ": DocBMRe, "BM + tích phân": DocBMTichPhan, "BM sửa (cả hai)": DocBMSua,
-             "TECS, hệ số PX4": DocTECS, "TECS, chỉnh": DocTECSChinh, "LQI": DocLQI}
+PHUONG_AN = {"BM (hiện tại)": DocBM, "BM + bù rẽ": DocBMRe, "TECS, hệ số PX4": DocTECS, "TECS, chỉnh": DocTECSChinh,
+             "TECS, chỉnh, không tích phân θ": DocTECSBu, "LQI": DocLQI}
+# Đã loại ở vòng 1 (dao động, góc tấn ra ngoài bao bay): bản có tích phân góc chúc ngóc với vòng độ cao của BM.
+DA_LOAI = {"BM + tích phân": DocBMTichPhan, "BM sửa (cả hai)": DocBMSua}
