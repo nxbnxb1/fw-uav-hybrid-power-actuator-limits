@@ -1,0 +1,12 @@
+scripts/do_ben_giu_do_cao.py sai_lech lqi bo_het
+scripts/do_ben_giu_do_cao.py sai_lech lqi du
+scripts/do_ben_giu_do_cao.py gioi_han lqi
+scripts/do_ben_giu_do_cao.py sai_lech bm bo_het
+scripts/do_ben_giu_do_cao.py sai_lech bm du
+scripts/do_ben_giu_do_cao.py gioi_han bm
+scripts/do_ben_giu_do_cao.py toc_do 22 bo_het
+scripts/do_ben_giu_do_cao.py toc_do 22 du
+scripts/do_ben_giu_do_cao.py toc_do 28 bo_het
+scripts/do_ben_giu_do_cao.py toc_do 28 du
+scripts/do_ben_giu_do_cao.py toc_do 30 bo_het
+scripts/do_ben_giu_do_cao.py toc_do 30 du
