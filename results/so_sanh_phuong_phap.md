@@ -49,7 +49,7 @@ Mỗi ô: **tỉ lệ thất bại % (`tb/tổng`)** | lệch đường max trun
 |---|---|---|---|---|---|
 | 0 m/s | **0%** (0/1; GH 0/0); max 19m; đầu: pin nhiên liệu tối đa | **0%** (0/1; GH 0/0); max 7m; đầu: pin nhiên liệu tối đa | **0%** (0/1; GH 0/0); max 6m; đầu: pin nhiên liệu tối đa | **0%** (0/1; GH 0/0); max 5m; đầu: tốc độ cánh liệng | **0%** (0/1; GH 0/0); max 4m; đầu: pin nhiên liệu tối đa |
 | 4 m/s | **0%** (0/3; GH 0/0); max 22m; đầu: pin nhiên liệu tối đa | **33%** (1/3; GH 0/1); max 22m; đầu: pin nhiên liệu tối đa | **33%** (1/3; GH 0/1); max 22m; đầu: tốc độ cánh liệng | **0%** (0/3; GH 0/0); max 54m; đầu: tốc độ ga | **100%** (3/3; GH 0/3); max 11m; đầu: tốc độ ga |
-| 7 m/s | **0%** (0/3; GH 0/0); max 24m; đầu: tốc độ ga | **33%** (1/3; GH 0/1); max 48m; đầu: tốc độ ga | **33%** (1/3; GH 0/1); max 41m; đầu: tốc độ ga | **67%** (2/3; GH 1/2); max 61m; đầu: tốc độ ga | **100%** (3/3; GH 0/3); max 18m; đầu: tốc độ ga |
+| 7 m/s | **0%** (0/3; GH 0/0); max 24m; đầu: tốc độ ga | **33%** (1/3; GH 0/1); max 48m; đầu: tốc độ ga | **33%** (1/3; GH 0/1); max 41m; đầu: góc cánh liệng | **67%** (2/3; GH 1/2); max 61m; đầu: tốc độ ga | **100%** (3/3; GH 0/3); max 18m; đầu: tốc độ ga |
 | 10 m/s | **33%** (1/3; GH 0/1); max 39m; đầu: tốc độ ga | **100%** (3/3; GH 0/3); max 83m; đầu: tốc độ ga | **100%** (3/3; GH 1/3); max 65m; đầu: góc cánh liệng | **67%** (2/3; GH 1/2); max 94m; đầu: tốc độ ga | **100%** (3/3; GH 0/3); max 14m; đầu: tốc độ ga |
 
 ### 3.2 Kiểm độ bền ở Bộ A `13,65 kg` (khung 8 kg, gió 7 & 10 m/s + mil_vua)
@@ -82,13 +82,15 @@ Mỗi ô: **tỉ lệ thất bại % (`tb/tổng`)** | lệch đường max trun
 ## 6. Tóm tắt phát hiện Bước 2–3
 
 - Trên toàn bộ nhóm quét độ khó + nguồn yếu dùng vòng dọc chính `DocLQI` (85 lượt bay), ghi nhận **47** ca thất bại, trong đó đối chứng bỏ giới hạn xác nhận **10/47** ca (**21.3 %**) hết thất bại ngay khi bỏ giới hạn linh kiện.
-- **Vai trò của `DocLQI` và đối chứng:** trên `P5` ở `24 m/s` (vừa rẽ gắt vừa leo/hạ trong gió `7 m/s`), `DocLQI` khi bỏ hết giới hạn linh kiện vẫn bám ổn (`eh < 10 m`), trong khi ở bản đủ giới hạn cánh lái độ cao và trần ga chạm giới hạn gây lệch độ cao — vì vậy các ca thất bại của `DocLQI` được đối chứng xác nhận trực tiếp là **do giới hạn linh kiện** (khớp `docs/GIU_DO_CAO.md` mục 5).
-- Trên cả 5 đường bay `P1–P5` ở gió nhẹ–vừa (`4 m/s`), cả 5 phương pháp đều bám tốt (`RMS` ngang `0,3–6,8 m`); khi tăng gió lên `7–10 m/s` trên `P5` hoặc leo dài với `SOC₀` thấp trên Bộ B (`P3_leo`), giới hạn cánh lái, tốc độ ga và cắt ga nguồn lần lượt bị chạm trước rồi dẫn tới lệch đường, lệch độ cao hoặc lỗi bộ giải (5/5 phương pháp thất bại trên Bộ B `P3_leo` và 5/5 đạt khi bỏ giới hạn nguồn).
+- Riêng P5: 42/80 chuyến thất bại, 5 chuyến hết thất bại khi bỏ mọi giới hạn. Các chuyến còn lại chưa quy được cho linh kiện.
+- Bộ B, đoạn thẳng của P3, ắc quy đầu 31,2 %: 5/5 chuyến thất bại, 5 chuyến hết khi bỏ giới hạn. `B1`, `B3`, `B2` dùng chung vòng `DocLQI` nên trên đoạn thẳng này chỉ là một thí nghiệm.
+- Mục 2 chỉ bay 150–160 s đầu của mỗi đường: trên P2 và P3 máy bay chưa rẽ lần nào.
+- **Chưa dùng các số này làm bằng chứng:** các điểm phải sửa ở [docs/SOAT_PR23.md](../docs/SOAT_PR23.md).
 
 ## Tái lập
 
-- Code: commit [`6cb1774`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/6cb1774456b5fb36c07f96797939a57a66554a6b) <!-- tl -->
-- Chạy lúc 2026-12-22 16:11 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51102466216) <!-- tl -->
+- Code: commit [`dfe8166`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/dfe816638bb60d805d99434c73f64cb5c34165c1) <!-- tl -->
+- Chạy lúc 2026-12-23 03:31 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51237075996) <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3
 - 5 phương pháp: B1, B3, B2, B4a, B4b; đường bay: P1–P5 (sim/duong_bay.py, Va = 24 m/s)
 - Máy bay: Bộ A 16,65 kg (chính), Bộ A 13,65 kg (độ bền), Bộ B 16,67 kg (nguồn yếu); EMS: CascadeEMS (bài 44)
