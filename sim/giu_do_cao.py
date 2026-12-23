@@ -10,6 +10,8 @@ Kênh ngang của mọi phương án giữ nguyên như bộ mốc BM. Chỉ tha
   TECS_chinh  : như TECS, bù đủ tốc độ leo lệnh (FW_T_HRATE_FF = 1) và hằng số thời gian độ cao 3 s.
   TECS_bu     : như TECS_chinh nhưng vòng trong chỉ bù khi rẽ, không tích phân (như BM_re).
   LQI         : phản hồi trạng thái tối ưu cả kênh dọc (u, w, q, θ, h và tích phân sai số h, V), cùng phần bù khi rẽ.
+                u, w lấy THEO KHÔNG KHÍ: vận tốc theo mặt đất trừ gió trung bình ước lượng (sửa 22/12/2026, docs/GIU_DO_CAO.md mục 6).
+  LQI_mat_dat : bản LQI cũ, u, w theo mặt đất. SAI khi có gió trung bình; chỉ giữ để tái lập kết quả cũ.
 
 Bù khi rẽ. Rẽ đều ở góc nghiêng φ thì máy bay có sẵn tốc độ góc q_r = (g/V) sinφ tanφ cosθ và cần thêm lực nâng
 n − 1 = 1/cosφ − 1. PD của BM coi q_r là dao động nên đẩy cánh lái theo chiều chúi mũi. Phần bù: (1) hãm q − q_r thay
@@ -19,7 +21,7 @@ import numpy as np
 from scipy.linalg import solve_continuous_are
 
 from .autopilot import Autopilot
-from .mav import derivatives, forces_moments
+from .mav import derivatives, forces_moments, rot_v_to_b
 from .trim import trim
 
 P_TICH_PHAN = 1.5       # rad/s, THIẾT KẾ: cực chậm do tích phân góc chúc ngóc tạo ra, thấp hơn ωn khoảng 7 lần
@@ -178,8 +180,16 @@ class DocTECSBu(DocTECSChinh):
 
 
 class DocLQI(DocBMSua):
-    """LQI kênh dọc. Trọng số theo quy tắc Bryson: 1/(sai số chấp nhận được)². SIÊU THAM SỐ của nhóm."""
+    """LQI kênh dọc. Trọng số theo quy tắc Bryson: 1/(sai số chấp nhận được)². SIÊU THAM SỐ của nhóm.
+
+    Trạng thái u, w của mô hình tuyến tính là vận tốc THEO KHÔNG KHÍ. Trạng thái x[3], x[5] của mô phỏng lại là vận tốc theo
+    mặt đất (BM Eq. 3.14). Khi có gió trung bình và máy bay đổi hướng, hai thứ lệch nhau cỡ tốc độ gió; nếu phản hồi thẳng
+    x[3], x[5] thì LQI coi gió là sai số tốc độ và đẩy sai cánh lái độ cao, ga (results/soat_pr23/: lệch độ cao hơn 200 m ở gió
+    10 m/s dù đã bỏ hết giới hạn linh kiện). Vì vậy trừ đi gió trung bình ước lượng: gió đo tức thời = vận tốc mặt đất − vận tốc
+    theo không khí (từ Va, alpha, beta), qua bộ lọc thông thấp TAU_GIO giây để gió rối không dội thẳng vào lệnh."""
     EH = 10.0                                                       # m, chặn sai số độ cao đưa vào phản hồi
+    BU_GIO = True                                                   # False: bản cũ (u, w theo mặt đất), xem DocLQIMatDat
+    TAU_GIO = 5.0                                                   # s, SIÊU THAM SỐ [2; 10] của nhóm: hằng số thời gian lọc gió ước lượng
     Q = dict(u=2.0, w=2.5, q=np.radians(20.0), th=np.radians(8.0), h=5.0, ih=10.0, iv=6.0)
     R = (np.radians(4.0), 0.25)
 
@@ -207,13 +217,27 @@ class DocLQI(DocBMSua):
         Ri = np.diag([v ** 2 for v in self.R])
         self.K = Ri @ B.T @ solve_continuous_are(A, B, Q, np.linalg.inv(Ri))
         self.ih = self.iv = 0.0
+        self.w_loc = None                                           # gió trung bình ước lượng, hệ NED [m/s]
+
+    def van_toc_khi(self, x, aux, dt):
+        """(u, w) theo không khí trong hệ thân = vận tốc theo mặt đất trừ gió trung bình ước lượng."""
+        if not self.BU_GIO:
+            return float(x[3]), float(x[5])
+        Va, al, be = float(aux["Va"]), float(aux["alpha"]), float(aux.get("beta", 0.0))
+        Rb = rot_v_to_b(float(x[6]), float(x[7]), float(x[8]))
+        v_khi = np.array([Va * np.cos(al) * np.cos(be), Va * np.sin(be), Va * np.sin(al) * np.cos(be)])
+        w_do = Rb.T @ (np.array([x[3], x[4], x[5]], dtype=float) - v_khi)          # gió đo tức thời, gồm cả gió rối
+        self.w_loc = w_do if self.w_loc is None else self.w_loc + min(dt / self.TAU_GIO, 1.0) * (w_do - self.w_loc)
+        wb = Rb @ self.w_loc
+        return float(x[3] - wb[0]), float(x[5] - wb[2])
 
     def __call__(self, x, aux, cmd, dt):
         da, dr, phi_c = self.ngang(x, cmd, dt)
         Va = float(aux["Va"])
         q_r, dal, dde = self.bu(x[6], x[7], Va)
         eh, ev = -x[2] - cmd["h"], Va - cmd["Va"]
-        z = np.array([x[3] - self.x0[3], x[5] - self.x0[5] - Va * dal, x[10] - q_r, x[7] - self.x0[7] - dal,
+        u_k, w_k = self.van_toc_khi(x, aux, dt)
+        z = np.array([u_k - self.x0[3], w_k - self.x0[5] - Va * dal, x[10] - q_r, x[7] - self.x0[7] - dal,
                       np.clip(eh, -self.EH, self.EH), self.ih, self.iv])
         u = -self.K @ z + np.array([self.u_trim[0] + dde, self.u_trim[3]])
         hi = float(self.P["throttle_max"])
@@ -223,6 +247,10 @@ class DocLQI(DocBMSua):
             self.iv += ev * dt
         return np.array([u[0], da, dr, float(np.clip(u[1], 0.0, hi))]), dict(phi_c=phi_c, th_c=x[7])
 
+
+class DocLQIMatDat(DocLQI):
+    """Bản LQI trước ngày 22/12/2026: u, w theo mặt đất. SAI khi có gió trung bình; chỉ để tái lập kết quả cũ và đối chiếu."""
+    BU_GIO = False
 
 
 class DocLQILap(DocLQI):

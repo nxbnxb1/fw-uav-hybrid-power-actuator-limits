@@ -1,6 +1,6 @@
 # Vòng giữ độ cao và tốc độ dùng chung: khảo sát và so sánh
 
-Ngày 22/12/2026. Vòng này dùng chung cho các phương pháp so sánh B1–B3 và cho thuật toán của nhóm. Code: [sim/giu_do_cao.py](../sim/giu_do_cao.py), [scripts/so_sanh_giu_do_cao.py](../scripts/so_sanh_giu_do_cao.py).
+Ngày 22/12/2026; **sửa 23/12/2026** vì bản LQI đầu tiên sai khi có gió trung bình (mục 6), mọi số của LQI dưới đây là số của bản đã sửa. Vòng này dùng chung cho các phương pháp so sánh B1–B3 và cho thuật toán của nhóm. Code: [sim/giu_do_cao.py](../sim/giu_do_cao.py), [scripts/so_sanh_giu_do_cao.py](../scripts/so_sanh_giu_do_cao.py).
 
 ## 1. Vì sao bản BM hiện tại tụt độ cao
 
@@ -34,7 +34,7 @@ Bộ A, 24 lần bay mỗi ô (hai mức khó, không gió và 3 chuỗi gió). 
 | TECS, chỉnh, không tích phân góc chúc ngóc | 2 | 0 | 5 | 5 | 0 |
 | **LQI** | **0** | **0** | **0** | **0** | **0** |
 
-Yêu cầu đặt trước là 0 lần thất bại khi bỏ hết giới hạn linh kiện. Chỉ **BM + bù khi rẽ** và **LQI** đạt ở cả hai khối lượng. Ở 16,65 kg đủ giới hạn, LQI lệch độ cao lớn nhất 13,2 m, BM + bù khi rẽ 33,8 m; tốc độ cánh lái độ cao trung bình 5 so với 21 °/s.
+Yêu cầu đặt trước là 0 lần thất bại khi bỏ hết giới hạn linh kiện. Chỉ **BM + bù khi rẽ** và **LQI** đạt ở cả hai khối lượng. Ở 16,65 kg đủ giới hạn, LQI lệch độ cao lớn nhất 17,6 m, BM + bù khi rẽ 33,8 m; tốc độ cánh lái độ cao trung bình 5 so với 21 °/s.
 
 **Bằng chứng cho luận điểm của đề tài (mới ở mức sơ bộ):** với BM + bù khi rẽ ở 16,65 kg, 5/24 lần thất bại biến mất khi bỏ hết giới hạn linh kiện. Chưa tách được do giới hạn nào.
 
@@ -50,32 +50,59 @@ Số liệu: [results/do_ben_giu_do_cao/](../results/do_ben_giu_do_cao/), script
 
 | Phép thử | LQI, bỏ hết giới hạn | LQI, đủ giới hạn | BM + bù rẽ, bỏ hết giới hạn | BM + bù rẽ, đủ giới hạn |
 |---|---|---|---|---|
-| Mô hình sai lệch ngẫu nhiên, 16 mẫu × 6 bài | **0/96** | 6/96 | 11/96 | 25/96 |
+| Mô hình sai lệch ngẫu nhiên, 16 mẫu × 6 bài | **0/96** | 7/96 | 11/96 | 25/96 |
 | Đổi tốc độ sang 22 m/s | **0/20** | 1/20 | 12/20 | 16/20 |
 | Đổi tốc độ sang 28 m/s | **0/20** | 0/20 | 0/20 | 0/20 |
 | Đổi tốc độ sang 30 m/s | **0/20** | 0/20 | 0/20 | 0/20 |
-| Hai bài khó nhất, 10 chuỗi gió và không gió | **0/22** | 6/22 | 4/22 | 16/22 |
+| Hai bài khó nhất, 10 chuỗi gió và không gió | **0/22** | 7/22 | 4/22 | 16/22 |
+| Gió đều 0, 5, 10 m/s, rẽ chữ S và rẽ kèm leo (mục 6) | **0/36** | 0/36 | 0/36 | 0/36 |
 
 - **LQI giữ được yêu cầu trong mọi phép thử:** bỏ hết giới hạn thì 0 lần thất bại. Vì vậy mọi lần thất bại của LQI ở đây đều cần có giới hạn linh kiện mới xảy ra.
 - **LQI lập lịch theo tốc độ** cho cùng số lần thất bại với LQI cố định, nên dùng bản cố định cho đơn giản.
 - **BM + bù khi rẽ không đạt yêu cầu ngoài điều kiện danh định.** Kết quả 0/24 ở mục 3 chỉ đúng với 25 m/s, đúng mô hình và 3 chuỗi gió. Vẫn chạy kèm làm vòng phụ, nhưng chỉ được tính những lần thất bại biến mất khi bỏ giới hạn.
 
-**Giới hạn nào gây thất bại (LQI, hai bài khó nhất).** 6 chuyến thất bại khi đủ giới hạn, ghép cặp cùng chuỗi gió:
+**Giới hạn nào gây thất bại (LQI, hai bài khó nhất).** 7 chuyến thất bại khi đủ giới hạn, ghép cặp cùng chuỗi gió:
 
 | Bỏ | Số chuyến hết thất bại |
 |---|---|
-| trần ga và nguồn | 6/6 |
-| giới hạn góc và tốc độ cánh lái | 2/6 |
-| giới hạn tốc độ ga | 0/6 |
-| tất cả | 6/6 |
+| trần ga và nguồn | 6/7 |
+| giới hạn góc và tốc độ cánh lái | 1/7 |
+| giới hạn tốc độ ga | 0/7 |
+| tất cả | 7/7 |
 
-Trần ga và nguồn là nguyên nhân chính; phép thử này bỏ hai thứ cùng lúc nên chưa tách được trần ga với nguồn. Ở 2 chuyến, bỏ riêng giới hạn cánh lái cũng đủ hết thất bại, tức là hai loại giới hạn cùng góp phần. Khi bỏ giới hạn cánh lái mà vẫn còn trần ga, góc tấn có lần lên 37,6°: LQI không có phần chặn góc tấn.
+Trần ga là nguyên nhân chính (đã tách khỏi nguồn ở [BANG_CHUNG.md](BANG_CHUNG.md)). Chuyến còn lại, vừa nghiêng 45° vừa leo, chỉ hết thất bại khi bỏ giới hạn cánh lái. Khi bỏ giới hạn cánh lái mà vẫn còn trần ga, góc tấn có lần lên 34°: LQI không có phần chặn góc tấn.
 
-## 6. Hạn chế
+## 6. Lỗi đã sửa: LQI bị gió trung bình đánh lừa (23/12/2026)
+
+**Lỗi.** Trạng thái u, w của mô hình tuyến tính là vận tốc theo **không khí**, nhưng bản LQI đầu tiên đưa vào u, w theo **mặt đất**. Khi có gió trung bình và máy bay đổi hướng, hai thứ lệch nhau cỡ tốc độ gió, nên LQI coi gió là sai số tốc độ và đẩy sai cánh lái độ cao, ga. Các phép thử ban đầu của nhóm không có gió trung bình nên không lộ. Lỗi chỉ lộ khi soát PR #23, nơi lần đầu có gió trung bình 4–10 m/s.
+
+**Cỡ ảnh hưởng.** Đường P5 với bán kính gấp đôi, gió 10 m/s, 3 chuỗi gió, **đã bỏ hết giới hạn linh kiện** ([results/soat_pr23/](../results/soat_pr23/)):
+
+| Luật ngang | Lệch độ cao lớn nhất, bản cũ (m) | Bản đã sửa (m) |
+|---|---|---|
+| B1 | 221 | 8 |
+| B3 | 203 | 8 |
+| B2 | 217 | 8 |
+| B4a | 48 | 12 |
+
+**Cách sửa.** Trừ gió trung bình ước lượng khỏi u, w. Gió đo tức thời = vận tốc theo mặt đất − vận tốc theo không khí (từ tốc độ khí, góc tấn, góc trượt cạnh), qua bộ lọc thông thấp 5 s. Đã thử hai cách:
+
+| | Bỏ hết giới hạn, chuyến ngắn | Chỉ bỏ giới hạn nguồn, chuyến dài |
+|---|---|---|
+| Dùng thẳng dữ liệu khí, không lọc | thất bại 10/100 | 4/16 |
+| **Trừ gió đã lọc 5 s (chọn)** | **0/100** | **0/16** |
+
+Hằng số lọc 2, 5, 10 s đều đạt 0/72 ở phép thử gió đều, nên 5 s không phải lựa chọn nhạy.
+
+**Kiểm.** [tests/test_giu_do_cao.py](../tests/test_giu_do_cao.py) bắt buộc lệnh không đổi khi thêm gió đều, kể cả sau khi đổi hướng. Chế độ `gio_deu` của [do_ben_giu_do_cao.py](../scripts/do_ben_giu_do_cao.py): bản đã sửa cho kết quả y hệt nhau ở gió đều 0, 5, 10 m/s; bản cũ thất bại 2/12 ở 10 m/s dù bỏ hết giới hạn.
+
+**Hệ quả.** Mọi phép thử của mục 3, 5 và của [BANG_CHUNG.md](BANG_CHUNG.md) đã chạy lại với bản sửa. Các kết luận giữ nguyên, số từng ô đổi ít. Kết quả nào dùng bản cũ **kèm gió trung bình** thì không dùng được nữa. Bản cũ còn giữ dưới tên `DocLQIMatDat` để đối chiếu. Góc tấn và góc trượt cạnh ở đây lấy chính xác từ mô phỏng, chưa có nhiễu cảm biến.
+
+## 7. Hạn chế
 
 - Độ rộng các khoảng sai lệch mô hình (5–20 %) và trọng số LQI do nhóm đặt.
-- Mới 6 chuyến thất bại của LQI ở phép đối chứng, từ 2 bài bay và 10 chuỗi gió; chưa đủ để ước lượng tỉ lệ.
+- Mới 7 chuyến thất bại của LQI ở phép đối chứng, từ 2 bài bay và 10 chuỗi gió; chưa đủ để ước lượng tỉ lệ.
 - Hai bài gây thất bại đều leo 4,5 m/s, cao hơn khả năng leo tối đa khi bay thẳng ở ga = 1 (3,75 m/s). Thất bại vì vậy có phần do nhiệm vụ đòi quá sức máy bay, đúng tình huống đề tài muốn đoán trước, nhưng phải nói rõ khi viết bài.
 - LQI chưa có phần chặn góc tấn.
 - Bằng chứng tài liệu cho LQR kênh dọc còn yếu; cần đọc thêm bài có bay thật (số 172 ở [LITERATURE.md](LITERATURE.md) mục 9).
-- Mới một mức gió.
+- Mục 3 và 5 mới dùng một mức gió rối; gió đều mới thử tới 10 m/s, thổi ngang hướng xuất phát.

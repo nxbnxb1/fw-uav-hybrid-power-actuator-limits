@@ -4,17 +4,17 @@ Khung 11 kg. Ba lần leo và hạ 180 m với 3 m/s. Một lần không gió, 3
 
 | | Thất bại | Lý do | Lệch độ cao lớn nhất: trung vị; xấu nhất (m) | Góc tấn lớn nhất (°) | Tốc độ nhỏ nhất (m/s) | Cánh lái độ cao ở giới hạn, xấu nhất (s) | Ga tối đa, xấu nhất (s) | Ga bị nguồn cắt, xấu nhất (s) | SOC nhỏ nhất (%) |
 |---|---|---|---|---|---|---|---|---|---|
-| đủ giới hạn | **1/4** | độ cao 1 | 8,3; 53,5 | 16,3 | 14,7 | 51,8 | 149,2 | 69,1 | 30,0 |
-| bỏ giới hạn nguồn | **0/4** | — | 8,3; 12,7 | 17,1 | 18,0 | 7,4 | 105,1 | 0,0 | 30,0 |
-| bỏ hết | **0/4** | — | 7,6; 8,4 | 11,7 | 20,6 | 0,0 | 75,0 | 0,0 | 30,0 |
+| đủ giới hạn | **1/4** | độ cao 1 | 8,6; 66,1 | 16,7 | 14,6 | 63,7 | 154,9 | 76,4 | 30,0 |
+| bỏ giới hạn nguồn | **0/4** | — | 8,6; 16,5 | 16,4 | 17,1 | 8,6 | 107,4 | 0,0 | 30,0 |
+| bỏ hết | **0/4** | — | 7,6; 9,0 | 11,8 | 20,6 | 0,0 | 72,3 | 0,0 | 30,0 |
 
 Ghép cặp: 1 chuyến thất bại khi đủ giới hạn. Số chuyến hết thất bại khi: bỏ giới hạn nguồn 1; bỏ hết 1.
 
 
 ## Tái lập
 
-- Code: commit [`c2cdf6f`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/c2cdf6f0c37784b9092d83987fc8675a38d1150a) <!-- tl -->
-- Chạy lúc 2026-12-22 07:25 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/50999402206) <!-- tl -->
+- Code: commit [`6cb1774`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/6cb1774456b5fb36c07f96797939a57a66554a6b) <!-- tl -->
+- Chạy lúc 2026-12-22 15:59 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51102466216) <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3
 - Mỗi lần bay 600 s, dt = 0,01 s; tổng 12 lần
 - Python 3.13.18; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)
