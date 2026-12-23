@@ -25,6 +25,12 @@ def test_bang_doc_duoc_va_co_nguon():
         assert g["nguon"] and g["muc"] in ("hong", "canh_bao") and ("tren" in g or "duoi" in g)
 
 
+def test_dung_bang_gioi_han_khong_tinh_la_vuot():
+    """Dòng siêu tụ bị mô hình chặn đúng 50 A, lệch cỡ sai số làm tròn, không phải là vượt; lệch thật thì phải bắt."""
+    assert not [v for v in kiem(_log(i_sc=np.full(1000, 50.0 * (1 + 3e-16)))) if v["khoa"] == "i_sc" and v["muc"] == "hong"]
+    assert [v for v in kiem(_log(i_sc=np.full(1000, 50.1))) if v["khoa"] == "i_sc" and v["muc"] == "hong"]
+
+
 def test_log_hop_le_khong_vi_pham():
     ok, vp = kiem_tra(_log())
     assert ok and len(vp) == 0 and not vp.bo_qua

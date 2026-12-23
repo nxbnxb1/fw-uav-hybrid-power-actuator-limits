@@ -125,14 +125,14 @@ Bộ B 16,67 kg (Aerostak 500 W) bay dài 100 s (leo 75 m ở 1,5 m/s + hành tr
 
 ## 5. Kết luận định lượng (sau đối chứng bỏ giới hạn)
 
-- Trên **336** lượt mô phỏng bản đủ giới hạn trên **bộ A `16,65 kg`** (và bộ B `16,67 kg` ở trục nguồn yếu), có **94** ca HỎNG; khi chạy đối chứng bỏ hết giới hạn linh kiện trên đúng chuỗi gió đó, **68/94** ca (**72.3 %**) chuyển từ HỎNG sang ĐẠT — **chứng minh trực tiếp các ca này hỏng do giới hạn cơ cấu chấp hành / nguồn**, không phải do lỗi thiết kế bộ lái.
-- Còn **26/94** ca vẫn HỎNG kể cả khi bỏ giới hạn linh kiện (chủ yếu ở gió quá cực đoan `≥ 3× mil_vua` hoặc cung rẽ rất hẹp `R = 50 m` vượt giới hạn góc nghiêng lệnh 45° / biên độ gió vượt sức giữ góc tấn của bộ lái tuyến tính) — được tách riêng rõ ràng, **không** quy oan cho giới hạn linh kiện.
-- **Kiểm tra giới hạn datasheet (`sim/kiem_gioi_han.py`):** 0/336 ca vượt mức `hong` phần cứng.
+- Trên **336** lượt mô phỏng bản đủ giới hạn trên **bộ A `16,65 kg`** (và bộ B `16,67 kg` ở trục nguồn yếu), có **94** ca HỎNG; khi chạy đối chứng bỏ hết giới hạn linh kiện trên đúng chuỗi gió đó, **68/94** ca (**72.3 %**) chuyển từ HỎNG sang ĐẠT. **Không dùng tỉ lệ gộp này làm bằng chứng:** đối chứng bỏ mọi giới hạn cùng lúc, và ở trục trễ servo, trục nguồn còn bỏ luôn điều kiện đang thử ([docs/SOAT_PR23.md](../docs/SOAT_PR23.md)).
+- Còn **26/94** ca vẫn HỎNG khi bỏ giới hạn linh kiện; chưa xác định nguyên nhân.
+- **Kiểm tra giới hạn datasheet (`sim/kiem_gioi_han.py`):** 0/336 ca vượt mức `hong`. Bảng ngưỡng mới có pin nhiên liệu H-500, chưa kiểm được pin nhiên liệu của bộ A và B.
 
 ## Tái lập
 
-- Code: commit [`6cb1774`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/6cb1774456b5fb36c07f96797939a57a66554a6b) <!-- tl -->
-- Chạy lúc 2026-12-22 16:11 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51102466216) <!-- tl -->
+- Code: commit [`dfe8166`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/dfe816638bb60d805d99434c73f64cb5c34165c1) <!-- tl -->
+- Chạy lúc 2026-12-23 03:35 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51237075996) <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3
 - Máy bay: Bộ A 16,65 kg (tao_uav('A', 11.0)) cho trục 1–5; Bộ B 16,67 kg cho trục 6; EMS: CascadeEMS (bài 44)
 - 3 bộ điều khiển dùng vòng dọc LQI (#7941062084): BM, PX4, MPC_khong_rb; đường rẽ cung tròn C¹ bán kính R ∈ [50; 200] m

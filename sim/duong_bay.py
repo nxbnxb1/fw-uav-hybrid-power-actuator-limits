@@ -19,7 +19,7 @@ import warnings
 import numpy as np
 
 from .ems_moi import CascadeEMS
-from .kiem_gioi_han import kiem
+from .kiem_gioi_han import kiem, tom_tat_hong
 from .mav import CL_CD
 
 V_CHUAN = 24.0
@@ -601,6 +601,7 @@ def chay_duong_bay(
     vb_arr = np.full(N, np.nan)
     isc_arr = np.zeros(N)
     mh2_arr = np.zeros(N)
+    vsc_arr = np.full(N, np.nan)
 
     t_sat_e = t_sat_a = t_rate_e = t_rate_a = t_rate_t = t_pwr = t_fc_max = 0.0
     t_cham_dau = None
@@ -660,6 +661,7 @@ def chay_duong_bay(
         vb_arr[k] = uav.bat.voltage(o["i_b"]) / nb["n_s"]
         isc_arr[k] = o["i_sc"]
         mh2_arr[k] = o["m_h2"]
+        vsc_arr[k] = o["v_sc"]
 
         se, sa = bool(o["sat_pos"][0]), bool(o["sat_pos"][1])
         re, ra = bool(o["sat_rate"][0]), bool(o["sat_rate"][1])
@@ -715,9 +717,10 @@ def chay_duong_bay(
     soc_min = float(np.nanmin(soc_arr[sl]))
 
     L_ds = dict(t=t_arr, i_m=im_arr[sl], Omega=om_arr[sl], P_mot=pmot_arr[sl], i_fc=ifc_arr[sl],
-                v_fc=vfc_arr[sl], i_b_cell=ib_arr[sl], v_b_cell=vb_arr[sl], i_sc=isc_arr[sl], m_h2=mh2_arr[sl])
+                v_fc=vfc_arr[sl], i_b_cell=ib_arr[sl], v_b_cell=vb_arr[sl], i_sc=isc_arr[sl], v_sc=vsc_arr[sl], m_h2=mh2_arr[sl])
     vp = kiem(L_ds)
     n_ds_hong = len(vp.hong)
+    ds_hong = tom_tat_hong(vp)
 
     ly_do = []
     if t_mks is not None or float(np.nanmin(h_arr)) <= 0.0 or phi_max > 75.0:
@@ -764,7 +767,7 @@ def chay_duong_bay(
         t_sat_e=t_sat_e, t_sat_a=t_sat_a, t_rate_e=t_rate_e, t_rate_a=t_rate_a,
         t_rate_t=t_rate_t, t_pwr_lim=t_pwr, t_fc_max=t_fc_max, t_short=t_short,
         soc_min=soc_min, h2_g=float(mh2_arr[n - 1] * 1e3),
-        n_ds_hong=n_ds_hong, n_bo_giai_loi=n_solver_fail,
+        n_ds_hong=n_ds_hong, ds_hong=ds_hong, n_bo_giai_loi=n_solver_fail,
         gioi_han_cham_truoc=gioi_han_dau, t_cham_dau=t_cham_dau,
         e_ngang_sau_cham_m=e_ngang_sau, eh_sau_cham_m=eh_sau,
     )

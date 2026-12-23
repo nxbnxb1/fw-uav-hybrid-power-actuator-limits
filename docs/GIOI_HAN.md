@@ -93,7 +93,7 @@ Kết luận: tốc độ 200 °/s ở mô men định mức nằm trong khoản
 |---|---|---|
 | Dòng xả liên tục | 70 A | `battery.i_dis_max_C = 30.4` (đã có) + `gioi_han.toml` |
 | Dòng xả xung 10 s | 120 A | `gioi_han.toml` |
-| Dòng sạc | chuẩn 3 A (CCCV đến 3,6 V, 45 phút); nhanh 10 A (15 phút) | `battery.i_chg_max_C = 2.0` (= 4,6 A, từ bài 19, 21, 22; nằm giữa 3 A và 10 A) + `gioi_han.toml` ≥ −10 A |
+| Dòng sạc | chuẩn 3 A (CCCV đến 3,6 V, 45 phút); nhanh 10 A (15 phút) | `battery.i_chg_max_C = 2.0` (= 4,6 A, từ bài 19, 21, 22; nằm giữa 3 A và 10 A) và `battery.v_chg_max_cell = 3.6` (sạc giữ áp: gần đầy thì giảm dòng; thêm 23/12/2026) + `gioi_han.toml` ≥ −10 A |
 | Điện áp cắt xung | 3,8 V (sạc) đến 1,6 V (xả) | `gioi_han.toml` kiểm `v_b_cell` |
 | Nhiệt độ làm việc | −30 … +60 °C | `gioi_han.toml` cảnh báo `T_bat` ∈ [−30; +60] °C (`sim/nhiet.py`, `R_th`, `C_th` là SIÊU THAM SỐ) |
 | Khối lượng | 70 g | `mass.m_cell` (đã có) |

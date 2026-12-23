@@ -7,7 +7,7 @@
 
 **Mục đích, câu hỏi nghiên cứu, giả thuyết, phạm vi và cách chứng minh: [docs/MUC_DICH.md](docs/MUC_DICH.md).** Tóm gọn: lập kế hoạch và dự đoán để không chạm giới hạn cơ cấu chấp hành mà vẫn đạt hiệu suất bay; chứng minh bằng (A) thí nghiệm cho thấy chạm giới hạn gây hại và (B) so sánh, ablation bộ điều khiển của nhóm.
 
-Tiến độ: đã chốt mô hình và bộ linh kiện (Bộ A `16,65 kg` làm chính, `13,65 kg` kiểm độ bền, Bộ B `16,67 kg` thử nguồn yếu; [docs/KE_HOACH.md](docs/KE_HOACH.md)); đã khảo sát vòng giữ độ cao ([docs/GIU_DO_CAO.md](docs/GIU_DO_CAO.md)); đã hoàn thành Bước 2–3: 5 đường bay 3D có tọa độ `P1–P5` ([sim/duong_bay.py](sim/duong_bay.py)), thống kê không loại ca thất bại, chứng minh Luận điểm A có đối chứng bỏ giới hạn ([results/chung_minh_hong.md](results/chung_minh_hong.md)) và so sánh 5 phương pháp `B1, B3, B2, B4a, B4b` ([sim/phuong_phap_so_sanh.py](sim/phuong_phap_so_sanh.py), [results/so_sanh_phuong_phap.md](results/so_sanh_phuong_phap.md)); chờ duyệt Bước 3 trước khi triển khai Bước 4–6 (AI tự đổi quỹ đạo).
+Tiến độ: đã chốt mô hình và bộ linh kiện (Bộ A `16,65 kg` làm chính, `13,65 kg` kiểm độ bền, Bộ B `16,67 kg` thử nguồn yếu; [docs/KE_HOACH.md](docs/KE_HOACH.md)); đã khảo sát vòng giữ độ cao ([docs/GIU_DO_CAO.md](docs/GIU_DO_CAO.md)); đã có bằng chứng có đối chứng rằng trần ga và nguồn làm máy bay không giữ được độ cao ([docs/BANG_CHUNG.md](docs/BANG_CHUNG.md)); đã cài và chạy thử Bước 2–3, còn phải sửa trước khi dùng số liệu ([docs/SOAT_PR23.md](docs/SOAT_PR23.md)): 5 đường bay 3D có tọa độ `P1–P5` ([sim/duong_bay.py](sim/duong_bay.py)), thống kê không loại ca thất bại, thử 6 trục điều kiện khó ([results/chung_minh_hong.md](results/chung_minh_hong.md)) và so sánh 5 phương pháp `B1, B3, B2, B4a, B4b` ([sim/phuong_phap_so_sanh.py](sim/phuong_phap_so_sanh.py), [results/so_sanh_phuong_phap.md](results/so_sanh_phuong_phap.md)). Chưa bắt đầu Bước 4–6 (đoán trước giới hạn và đổi quỹ đạo).
 
 ## Nội dung repo
 | Đường dẫn | Nội dung |
@@ -15,6 +15,7 @@ Tiến độ: đã chốt mô hình và bộ linh kiện (Bộ A `16,65 kg` làm
 | [docs/MUC_DICH.md](docs/MUC_DICH.md) | Mục đích, câu hỏi nghiên cứu, giả thuyết, phạm vi, cách chứng minh |
 | [docs/KE_HOACH.md](docs/KE_HOACH.md) | Kế hoạch và phương án linh kiện, 5 phương pháp so sánh, đường bay `P1–P5`, đổi quỹ đạo (đã duyệt 22/12/2026) |
 | [docs/BANG_CHUNG.md](docs/BANG_CHUNG.md) | Bằng chứng có đối chứng: giới hạn nào làm phương pháp thông thường thất bại |
+| [docs/SOAT_PR23.md](docs/SOAT_PR23.md) | Kết quả soát code đường bay và 5 phương pháp so sánh: phần dùng được, phần phải sửa |
 | [docs/GIU_DO_CAO.md](docs/GIU_DO_CAO.md) | Khảo sát, so sánh và độ bền của vòng giữ độ cao, tốc độ dùng chung (`LQI` chính, `BM + bù rẽ` phụ) |
 | [docs/PHUONG_AN_DIEU_KHIEN.md](docs/PHUONG_AN_DIEU_KHIEN.md) | Phương án kiến trúc bộ điều khiển, bộ mốc, thí nghiệm và ablation (chờ chọn) |
 | [docs/PHUONG_AN_EMS.md](docs/PHUONG_AN_EMS.md) | Phương án bộ quản lý năng lượng (EMS) mốc có nguồn (chờ chốt) |
@@ -33,7 +34,7 @@ Tiến độ: đã chốt mô hình và bộ linh kiện (Bộ A `16,65 kg` làm
 | [config/](config) | Tham số Aerosonde (BM Phụ lục E) và tham số hệ nguồn lai, mỗi giá trị ghi nguồn |
 | [sim/](sim) | Máy bay 6 bậc tự do, hệ nguồn lai & EMS, bộ linh kiện (`bo_linh_kien.py`), vòng dọc (`giu_do_cao.py`), đường bay 3D `P1–P5` (`duong_bay.py`), 5 phương pháp so sánh `B1–B4b` (`phuong_phap_so_sanh.py`), gió (`gio.py`), kiểm giới hạn datasheet (`kiem_gioi_han.py`), thống kê ghép cặp (`so_sanh.py`, `monte_carlo.py`) |
 | [scripts/run_check.py](scripts/run_check.py) | Bảng trim và nhiệm vụ bay kiểm tra vòng kín |
-| [scripts/chung_minh_hong.py](scripts/chung_minh_hong.py), [scripts/so_sanh_phuong_phap.py](scripts/so_sanh_phuong_phap.py) | Chứng minh Luận điểm A có đối chứng bỏ giới hạn và so sánh 5 phương pháp `B1–B4b` trên `P1–P5` |
+| [scripts/chung_minh_hong.py](scripts/chung_minh_hong.py), [scripts/so_sanh_phuong_phap.py](scripts/so_sanh_phuong_phap.py) | Thử 6 trục điều kiện khó và so sánh 5 phương pháp `B1–B4b` trên `P1–P5` |
 | [scripts/thi_nghiem_T1.py](scripts/thi_nghiem_T1.py), [scripts/kha_nang_leo.py](scripts/kha_nang_leo.py), [scripts/thu_gio.py](scripts/thu_gio.py) | Thí nghiệm T1 (lệnh bậc và dốc), khả năng leo (căn cứ tốc độ leo của lệnh dốc), thử gió |
 | [results/](results) | Kết quả do scripts/ tạo; bản chính dùng bộ mốc ω_n = 9 rad/s, file hậu tố `_wn15` là bản cũ ω_n = 15 (không còn dùng) |
 
@@ -42,7 +43,7 @@ Tiến độ: đã chốt mô hình và bộ linh kiện (Bộ A `16,65 kg` làm
 pip install -r requirements.txt  # phiên bản ghim, giống GitHub Actions
 python scripts/run_check.py      # nhiệm vụ mẫu, ghi results/
 python -m pytest -q tests        # kiểm tra tự động
-python scripts/ci.py             # kiểm tra + mọi thí nghiệm, như GitHub Actions
+python scripts/ci.py             # kiểm tra + mọi thí nghiệm, dồn trên một máy (xem docs/CI.md)
 ```
 GitHub Actions chạy `scripts/ci.py` ở mỗi lần đẩy lên `main` và mỗi pull request, tự commit `results/` khi số liệu đổi (kèm commit, seed, phiên bản thư viện ở `results/CI.md`). Mỗi ý tưởng mới đặt vào [y_tuong/](y_tuong/README.md) được tự động so với bộ mốc trên cùng chuỗi gió. Chi tiết: [docs/CI.md](docs/CI.md).
 Dùng mô hình trong code của bộ điều khiển: `from sim.model import HybridUAV` (xem [docs/MODEL.md](docs/MODEL.md) mục 4).

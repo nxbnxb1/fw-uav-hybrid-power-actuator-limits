@@ -25,6 +25,7 @@ from sim import kich_ban                                            # noqa: E402
 from sim.bo_linh_kien import tao_uav                                # noqa: E402
 from sim.gio import Gio                                             # noqa: E402
 from sim.giu_do_cao import DocLQI                                   # noqa: E402
+from sim.kiem_gioi_han import gop_hong, kiem, tom_tat_hong           # noqa: E402
 from sim.tai_lap import dong_md                                     # noqa: E402
 from y_tuong._chung import _thay_the                                # noqa: E402
 from y_tuong.ems_ba_vong_p1 import EMSBaVongP1                      # noqa: E402
@@ -70,7 +71,8 @@ def bay(a):
              echi=float(np.degrees(np.max(np.abs(np.arctan2(np.sin(e), np.cos(e)))))),
              t_alpha=s((L["alpha"] > C["alpha"][1]) | (L["alpha"] < C["alpha"][0])), alpha_max=float(np.degrees(np.max(L["alpha"]))),
              va_min=float(np.min(L["Va"])), t_de=s(L["sat_e"]), t_ga_max=s(L["dt_cmd"] >= 0.999), t_ga_cat=s(L["pwr_lim"]),
-             soc_min=float(np.min(L["soc"])), soc_cuoi=float(L["soc"][-1]))
+             soc_min=float(np.min(L["soc"])), soc_cuoi=float(L["soc"][-1]),
+             hong_datasheet=tom_tat_hong(kiem(L)))
     r["ly_do"] = [t for t, b in (("mất kiểm soát", r["mat_ks"]), ("độ cao", r["eh"] > E_H), ("hướng", r["echi"] > E_CHI),
                                  ("góc tấn", r["t_alpha"] > T_ALPHA)) if b]
     r["that_bai"] = bool(r["ly_do"])
@@ -137,6 +139,8 @@ def main():
         goc = [k for k, v in X["đủ giới hạn"].items() if v]
         md += ["", f"Ghép cặp: {len(goc)} chuyến thất bại khi đủ giới hạn. Số chuyến hết thất bại khi: "
                + ("; ".join(f"{b} {sum(not X[b][k] for k in goc)}" for b in list(bans)[1:]) if goc else "—") + ".", ""]
+        md += ["Vượt mức hỏng theo datasheet khi đủ giới hạn (sim/kiem_gioi_han.py): "
+               + gop_hong([r["hong_datasheet"] for r in R if r["ban"] == "đủ giới hạn"]) + ".", ""]
         md += dong_md(sorted({r["seed"] for r in R if r["seed"]}), [f"Mỗi lần bay {f(T, 0)} s, dt = {f(DT, 2)} s; tổng {len(R)} lần"])
     d = os.path.join(ROOT, "results", "bang_chung")
     os.makedirs(d, exist_ok=True)

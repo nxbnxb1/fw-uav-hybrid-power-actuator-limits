@@ -67,11 +67,10 @@ def kiem(L, bang=None):
             v = np.abs(v)
         ok = np.isfinite(v)
         tren, duoi = g.get("tren"), g.get("duoi")
-        vuot = np.zeros(v.shape, bool)
-        if tren is not None:
-            vuot |= ok & (v > tren)
-        if duoi is not None:
-            vuot |= ok & (v < duoi)
+        dung_sai = lambda gh: 1e-9 * max(abs(gh), 1.0)       # đại lượng bị mô hình chặn đúng ở giới hạn thì không tính là vượt
+        tren_hon = ok & (v > tren + dung_sai(tren)) if tren is not None else np.zeros(v.shape, bool)
+        duoi_hon = ok & (v < duoi - dung_sai(duoi)) if duoi is not None else np.zeros(v.shape, bool)
+        vuot = tren_hon | duoi_hon
         if not vuot.any():
             continue
         chuoi = _chuoi_dai_nhat(vuot, dt)
@@ -79,9 +78,9 @@ def kiem(L, bang=None):
         if chuoi <= cho_phep + 1e-12 and cho_phep > 0:
             continue                                   # vượt nhưng trong thời gian hãng cho phép
         xau = []
-        if tren is not None and (ok & (v > tren)).any():
+        if tren_hon.any():
             xau.append(("tren", float(np.max(v[ok])), tren))
-        if duoi is not None and (ok & (v < duoi)).any():
+        if duoi_hon.any():
             xau.append(("duoi", float(np.min(v[ok])), duoi))
         for phia, gt, gh in xau:
             out.append(dict(ten=g["ten"], khoa=k, muc=g.get("muc", "hong"), phia=phia, gioi_han=gh,
@@ -103,6 +102,24 @@ class DanhSachViPham(list):
     @property
     def canh_bao(self):
         return [v for v in self if v["muc"] != "hong"]
+
+
+def tom_tat_hong(vi_pham):
+    """Các vi phạm mức "hong" của một lần chạy, dạng gọn để ghi JSON (dùng với gop_hong)."""
+    return [dict(ten=v["ten"], phia=v["phia"], don_vi=v["don_vi"], xau_nhat=float(v["gia_tri_xau_nhat"]),
+                 giay=float(v["thoi_gian_vuot_s"])) for v in vi_pham.hong]
+
+
+def gop_hong(cac_lan):
+    """Một dòng chữ gộp tom_tat_hong của nhiều lần chạy: mỗi loại vượt bao nhiêu lần, xấu nhất, lâu nhất."""
+    so = lambda x, n: f"{x:.{n}f}".replace(".", ",")
+    g = {}
+    for lan in cac_lan:
+        for v in lan:
+            g.setdefault((v["ten"], v["phia"], v["don_vi"]), []).append(v)
+    return "; ".join(f"{ten} ({'quá mức trên' if phia == 'tren' else 'dưới mức tối thiểu'}): {len(q)}/{len(cac_lan)} chuyến, xấu nhất "
+                     f"{so((max if phia == 'tren' else min)(v['xau_nhat'] for v in q), 2)} {dv}, lâu nhất {so(max(v['giay'] for v in q), 1)} s"
+                     for (ten, phia, dv), q in g.items()) or "không chuyến nào"
 
 
 def bao_cao(vi_pham):

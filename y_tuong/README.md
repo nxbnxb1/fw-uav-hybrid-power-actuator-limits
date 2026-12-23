@@ -18,7 +18,7 @@ Yêu cầu (Issue #1 mục 4): mỗi ý tưởng mới đều phải có thí ng
 - **Bộ mốc** (`y_tuong.bo_moc`): mô hình đầy đủ, lái tự động BM Ch. 6 với ωn = 9 rad/s, EMS tạm chia theo tần số, giống [scripts/thu_gio.py](../scripts/thu_gio.py).
 - **Cùng chuỗi gió**: mức BM vừa và MIL vừa × 10 seed (mức gió chưa chốt nên dùng cả hai), thêm một lần không gió. Cùng (mức, seed) thì bộ mốc và ý tưởng gặp đúng một chuỗi gió ([sim/gio.py](../sim/gio.py)).
 - **Thống kê ghép cặp** ([sim/so_sanh.py](../sim/so_sanh.py)): chênh lệch ý tưởng − mốc trên từng cặp, kiểm định dấu-hạng Wilcoxon, hiệu chỉnh Holm cho nhiều chỉ tiêu. "Tốt hơn" / "xấu hơn" chỉ khi p (Holm) < 0,05.
-- **Cặp không hợp lệ** bị loại và đếm riêng: mất kiểm soát, hoặc HỎNG vì vượt giới hạn datasheet (khi đã có `sim/kiem_gioi_han.py`, Issue #1 mục 1).
+- **Lần chạy thất bại** (mất kiểm soát, hoặc vượt mức hỏng theo datasheet) được tính vào tỉ lệ thất bại; chỉ tiêu liên tục chỉ so trên các cặp cùng hoàn thành.
 - **`KY_VONG`** (tùy chọn): kết quả kỳ vọng của vài chỉ tiêu. Khác kỳ vọng thì Actions báo đỏ. Dùng cho đối chứng.
 
 ## Các file hiện có

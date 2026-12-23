@@ -1,10 +1,13 @@
 # Kiểm tra tự động và thí nghiệm chạy liên tục (Issue #1 mục 4). Giải thích đầy đủ: docs/CI.md.
 #
-# - Mỗi lần đẩy lên main và mỗi pull request: cài thư viện bản ghim (requirements.txt), chạy python scripts/ci.py
-#   (kiểm tra tự động + mọi thí nghiệm + so mọi ý tưởng trong y_tuong/ với bộ mốc trên cùng chuỗi gió).
-# - Kết quả, nhật ký: tải ở mục Artifacts của lần chạy; tóm tắt hiện ngay trên trang lần chạy.
+# - Mỗi lần đẩy lên main và mỗi pull request: cài thư viện bản ghim (requirements.txt), chạy các mục của scripts/ci.py
+#   (kiểm tra tự động + mọi thí nghiệm + so mọi ý tưởng trong y_tuong/ với bộ mốc trên cùng chuỗi gió). Mỗi mục một
+#   máy, chạy song song, rồi job "gop" gộp kết quả.
+# - Kết quả, nhật ký: tải ở mục Artifacts của lần chạy (ket-qua-<số>); tóm tắt hiện ngay trên trang lần chạy.
 # - Trên main: nếu số liệu trong results/ đổi so với bản đã commit thì tự commit results/ (kèm results/CI.md ghi
-#   commit code, seed, phiên bản thư viện). Pull request không bao giờ được commit tự động.
+#   commit code, seed, phiên bản thư viện), trừ khi main đã có code, dữ liệu hoặc kết quả mới hơn:
+#   khi đó để lần chạy sau commit.
+#   Pull request không bao giờ được commit tự động.
 # - Chạy tay: tab Actions -> "Kiểm tra và thí nghiệm" -> Run workflow.
 name: Kiểm tra và thí nghiệm
 
@@ -23,15 +26,32 @@ concurrency:
   group: thi-nghiem-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  CI_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+  CI_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+  # Cùng nhân tính toán OpenBLAS trên mọi máy chạy (Intel hay AMD) để kết quả tái lập giữa các lần chạy.
+  OPENBLAS_CORETYPE: Haswell
+
 jobs:
-  chay:
+  liet_ke:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    env:
-      CI_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-      CI_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-      # Cùng nhân tính toán OpenBLAS trên mọi máy chạy (Intel hay AMD) để kết quả tái lập giữa các lần chạy.
-      OPENBLAS_CORETYPE: Haswell
+    outputs:
+      muc: ${{ steps.l.outputs.muc }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: l
+        run: |
+          muc=$(python3 scripts/ci.py --liet-ke)
+          echo "muc=$muc" >> "$GITHUB_OUTPUT"
+
+  chay:
+    needs: liet_ke
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        muc: ${{ fromJSON(needs.liet_ke.outputs.muc) }}
     steps:
       - uses: actions/checkout@v6
 
@@ -43,8 +63,36 @@ jobs:
       - name: Cài thư viện (bản ghim ở requirements.txt)
         run: pip install -r requirements.txt
 
-      - name: Kiểm tra tự động và thí nghiệm (scripts/ci.py)
-        run: python scripts/ci.py --hoan-lai
+      - name: Chạy một mục (scripts/ci.py)
+        run: python scripts/ci.py ${{ matrix.muc }} --dong-goi
+
+      - name: Chuyển kết quả và nhật ký cho job gộp
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: phan-${{ matrix.muc }}-${{ github.run_number }}
+          path: .ci_log/
+          include-hidden-files: true
+          retention-days: 7
+
+  gop:
+    needs: chay
+    if: ${{ !cancelled() }}        # vẫn chạy khi một mục lỗi, không chạy khi cả lần chạy bị hủy
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: phan-*
+          path: .ci_manh
+
+      - name: Gộp kết quả các máy (scripts/ci.py --gop)
+        run: python scripts/ci.py --gop .ci_manh --hoan-lai
 
       - name: Lưu kết quả và nhật ký (Artifacts)
         if: always()
@@ -65,13 +113,22 @@ jobs:
             echo "Số liệu khớp bản đã commit: không commit."
             exit 0
           fi
+          main_moi_hon() {              # mọi thứ trừ paths-ignore ở đầu file
+            git fetch -q origin main
+            git diff --name-only "$GITHUB_SHA" origin/main -- . ':!docs' ':!refs' ':!tools' ':!README.md'
+          }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add results
           git commit -m "Kết quả thí nghiệm từ GitHub Actions (code ${CI_COMMIT::7}, lần chạy #${{ github.run_number }})" \
                      -m "Tạo bởi scripts/ci.py. Chi tiết: results/CI.md; lần chạy: ${CI_RUN_URL}"
           for i in 1 2 3; do
-            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            if [ -n "$(main_moi_hon)" ]; then
+              echo "main đã có code, dữ liệu hoặc kết quả mới hơn: không commit số liệu của lần chạy này."
+              exit 0
+            fi
+            git rebase origin/main && git push origin HEAD:main && exit 0
+            git rebase --abort || true
             sleep 10
           done
           exit 1

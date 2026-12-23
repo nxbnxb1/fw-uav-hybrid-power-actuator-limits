@@ -113,7 +113,8 @@ class HybridUAV:
         self.pt = Powertrain(PowertrainParams(V_bus=self.bus["V_bus"], eta_conv=self.bus["eta_conv"],
                                               p_avionics=self.bus["p_avionics"], i_bat_dis_max_C=b["i_dis_max_C"],
                                               i_bat_chg_max_C=b["i_chg_max_C"], soc_min=b["soc_min"],
-                                              soc_max=b["soc_max"]), self.fc, self.bat, self.sc)
+                                              soc_max=b["soc_max"], v_bat_chg_max=b["v_chg_max_cell"] * b["n_s"]),
+                             self.fc, self.bat, self.sc)
         t0 = trim(P, Va)
         dmax = np.radians(P["delta_max_deg"])
         t0["within_limits"] = bool(np.all(np.abs(t0["u"][:3]) <= dmax) and P["throttle_min"] <= t0["u"][3] <= P["throttle_max"])

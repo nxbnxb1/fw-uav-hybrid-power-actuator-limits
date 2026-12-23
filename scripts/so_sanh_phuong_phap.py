@@ -9,8 +9,8 @@ Bốn phần thí nghiệm:
        (`δ_max=80°`, `r_max=5000°/s`, `delay=0`, `throttle_slew=100`, `throttle_max=2,0`, `gioi_han_nguon=False`).
      - Không loại lần bay thất bại khỏi thống kê; báo cáo rõ: bay ổn / bay kém / thất bại, giới hạn nào chạm trước,
        chuyện gì xảy ra sau khi chạm, và tỉ lệ thất bại xác nhận do giới hạn.
-  3. **Bay dài thử giới hạn nguồn (Bộ B `16,67 kg` Aerostak 500 W, `SOC₀ = 0,33`, đường bay P3 leo 120→300 m, `220 s`):**
-     so sánh đủ giới hạn vs đối chứng bỏ giới hạn nguồn.
+  3. **Bay dài thử giới hạn nguồn (Bộ B `16,67 kg` Aerostak 500 W, `SOC₀ = 0,312`, đường bay P3 leo 120→300 m, `200 s`):**
+     so sánh đủ giới hạn vs đối chứng bỏ mọi giới hạn và đặt ắc quy đầu 80 %.
   4. **Kiểm độ bền vòng dọc (`LQI` vs `BM + bù rẽ`)** cho B1–B3 trên `P5` gió `7 m/s` (theo `docs/GIU_DO_CAO.md` mục 4).
 
 Ghi:
@@ -172,7 +172,7 @@ def _ve_hinh(rows, path_png):
     ax.set_title("(c) Vết bay 2D trên P5 (Bộ A 16,65 kg, gió 7 m/s + mil_vua, seed 1)", fontsize=9.8, fontweight="bold")
     ax.axis("equal"); ax.grid(True, color="#e6e6e6"); ax.legend(fontsize=7.6)
 
-    # (d) Bay dài Bộ B 16,67 kg (SOC₀ = 0,315) trên đoạn leo 120->300 m của P3 (200 s): đủ GH vs bỏ GH nguồn
+    # (d) Bay dài Bộ B 16,67 kg (SOC₀ = 0,312) trên đoạn leo 120->300 m của P3 (200 s): đủ GH vs bỏ GH nguồn
     ax = axs[1, 1]
     p3_full = tao_duong_bay("P3", Va=VA)
     for pp in ("B1", "B3", "B2"):
@@ -289,7 +289,7 @@ def _ghi_md(rows, path_md):
         "",
         "## 4. Bay dài thử giới hạn nguồn trên Bộ B `16,67 kg` (Aerostak 500 W, `SOC₀ = 0,312`, đoạn leo P3 `120 → 300 m`, `200 s`)",
         "",
-        "| Phương pháp | Đủ giới hạn (Bộ B, SOC₀=0,312) | Lệch h max (m) | Cắt ga nguồn (s) | SOC min | Giới hạn chạm đầu | Đối chứng bỏ giới hạn nguồn | Kết luận nguyên nhân |",
+        "| Phương pháp | Đủ giới hạn (Bộ B, SOC₀=0,312) | Lệch h max (m) | Cắt ga nguồn (s) | SOC min | Giới hạn chạm đầu | Đối chứng bỏ mọi giới hạn, ắc quy đầu 80 % | Kết luận |",
         "|---|---|---|---|---|---|---|---|",
     ]
     p3_b = [r for r in rows if r["nhom"] == "nguon_B_P3"]
@@ -300,7 +300,7 @@ def _ghi_md(rows, path_md):
         r = sub[0]
         if r["that_bai"]:
             dc_s = "**đạt** (eh={:.1f} m)".format(r["dc_eh_max"]) if not r["dc_that_bai"] else f"vẫn thất bại ({','.join(r['dc_ly_do'])})"
-            kl = "**do giới hạn nguồn**" if r["do_gioi_han"] else "cần xem thêm bộ lái"
+            kl = "**hết khi bỏ mọi giới hạn**" if r["do_gioi_han"] else "cần xem thêm bộ lái"
         else:
             dc_s = "không cần (đủ GH đã đạt)"
             kl = "đạt (cắt ga {:.1f} s)".format(r["t_pwr_lim"])
@@ -327,6 +327,7 @@ def _ghi_md(rows, path_md):
         md.append(f"| `{pp}` | {f_lqi} | {f_bm} |")
 
     tong_quet = p2_11 + p2_8 + p3_b
+    p5 = p2_11 + p2_8
     n_tb_all = sum(r["that_bai"] for r in tong_quet)
     n_gh_all = sum(r["do_gioi_han"] for r in tong_quet)
     md += [
@@ -335,15 +336,16 @@ def _ghi_md(rows, path_md):
         "",
         "## 6. Tóm tắt phát hiện Bước 2–3",
         "",
-        f"- Trên toàn bộ nhóm quét độ khó + nguồn yếu dùng vòng dọc chính `DocLQI` ({len(tong_quet)} lượt bay), ghi nhận **{n_tb_all}** ca thất bại, "
+        f"- Quét độ khó trên P5 và nguồn yếu trên bộ B: {len(tong_quet)} lượt bay ({sum(r['pp'] != 'B4b' for r in tong_quet)} lượt dùng vòng dọc `DocLQI`, "
+        f"{sum(r['pp'] == 'B4b' for r in tong_quet)} lượt của `B4b` có vòng dọc riêng), ghi nhận **{n_tb_all}** ca thất bại, "
         f"trong đó đối chứng bỏ giới hạn xác nhận **{n_gh_all}/{n_tb_all}** ca (**{100.0 * n_gh_all / max(n_tb_all, 1):.1f} %**) "
         "hết thất bại ngay khi bỏ giới hạn linh kiện.",
-        "- **Vai trò của `DocLQI` và đối chứng:** trên `P5` ở `24 m/s` (vừa rẽ gắt vừa leo/hạ trong gió `7 m/s`), `DocLQI` khi bỏ hết "
-        "giới hạn linh kiện vẫn bám ổn (`eh < 10 m`), trong khi ở bản đủ giới hạn cánh lái độ cao và trần ga chạm giới hạn gây lệch độ cao — "
-        "vì vậy các ca thất bại của `DocLQI` được đối chứng xác nhận trực tiếp là **do giới hạn linh kiện** (khớp `docs/GIU_DO_CAO.md` mục 5).",
-        "- Trên cả 5 đường bay `P1–P5` ở gió nhẹ–vừa (`4 m/s`), cả 5 phương pháp đều bám tốt (`RMS` ngang `0,3–6,8 m`); "
-        "khi tăng gió lên `7–10 m/s` trên `P5` hoặc leo dài với `SOC₀` thấp trên Bộ B (`P3_leo`), giới hạn cánh lái, tốc độ ga và cắt ga nguồn "
-        "lần lượt bị chạm trước rồi dẫn tới lệch đường, lệch độ cao hoặc lỗi bộ giải (5/5 phương pháp thất bại trên Bộ B `P3_leo` và 5/5 đạt khi bỏ giới hạn nguồn).",
+        f"- Riêng P5: {sum(r['that_bai'] for r in p5)}/{len(p5)} chuyến thất bại, {sum(r['do_gioi_han'] for r in p5)} chuyến hết thất bại khi bỏ mọi giới hạn. "
+        "Các chuyến còn lại chưa quy được cho linh kiện.",
+        f"- Bộ B, đoạn thẳng của P3, ắc quy đầu 31,2 %: {sum(r['that_bai'] for r in p3_b)}/{len(p3_b)} chuyến thất bại, {sum(r['do_gioi_han'] for r in p3_b)} chuyến hết khi bỏ mọi giới hạn. Phép thử tách riêng ở [soat_pr23/](soat_pr23/) cho thấy chỉ cần bỏ giới hạn nguồn. "
+        "`B1`, `B3`, `B2` dùng chung vòng `DocLQI` nên trên đoạn thẳng này chỉ là một thí nghiệm.",
+        "- Mục 2 chỉ bay 150–160 s đầu của mỗi đường: trên P2 và P3 máy bay chưa rẽ lần nào.",
+        "- **Chưa dùng các số này làm bằng chứng:** các điểm phải sửa ở [docs/SOAT_PR23.md](../docs/SOAT_PR23.md).",
     ]
     md += dong_md(
         seeds=SEEDS,
