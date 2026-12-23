@@ -21,7 +21,7 @@ Mỗi mục trong danh sách `THI_NGHIEM` của [`scripts/ci.py`](../scripts/ci.
 | `chung_minh_hong` | `scripts/chung_minh_hong.py` | `results/chung_minh_hong*` (thử 6 trục điều kiện khó, có đối chứng bỏ giới hạn) |
 | `ai` | `scripts/ai_chay.py` | `results/ai/`, `results/ai/v2/` (huấn luyện mô hình AI dự đoán khó khi rẽ, vòng 1 và vòng 2, so sánh có/không AI; Issue #1 mục 6) |
 
-Một lần chạy mất khoảng 30 phút, bằng mục lâu nhất. Mỗi mục bị ngắt sau 60 phút. Repo công khai nên Actions không tính phí.
+Một lần chạy mất khoảng 20–30 phút, bằng mục lâu nhất. Mỗi mục bị ngắt sau 60 phút. Repo công khai nên Actions không tính phí.
 
 ## Kết quả nằm ở đâu
 
@@ -70,7 +70,7 @@ Actions chia mỗi mục một máy. Dồn 9 mục vào một máy 4 nhân mất
 
 ## Nhật ký
 
-**23/12/2026, tách mỗi mục ra một máy:** trước đó 9 mục chạy chung một máy 4 nhân. Lần chạy trên `main` ngày 23/12 (#35) đỏ vì `y_tuong` bị ngắt ở giới hạn 60 phút; 8 mục kia đạt và khớp bản đã commit. Không mất số liệu nào: lần chạy của PR #24 (#34, cùng code) đạt 9/9 mục. Sau khi tách, cả lần chạy mất khoảng 30 phút, bằng mục lâu nhất (`y_tuong`); kiểm tra tự động từ 21 phút còn 2 phút.
+**23/12/2026, tách mỗi mục ra một máy:** trước đó 9 mục chạy chung một máy 4 nhân. Lần chạy trên `main` ngày 23/12 (#35) đỏ vì `y_tuong` bị ngắt ở giới hạn 60 phút; 8 mục kia đạt và khớp bản đã commit. Không mất số liệu nào: lần chạy của PR #24 (#34, cùng code) đạt 9/9 mục. Sau khi tách, cả lần chạy mất 18 phút (#38) đến 30 phút (#36), bằng mục lâu nhất (`y_tuong`); kiểm tra tự động từ 21 phút còn khoảng 1–2 phút.
 
 **17/12/2026, kiểm tái lập trước khi đưa lên** (môi trường ghim, máy Linux 2 nhân):
 - Cùng máy chạy hai lần: số liệu và hình giống hệt từng bit.
