@@ -492,7 +492,7 @@ def ve_vet_bay_doi_chung(path_png):
     for ax in axs.flat:
         ax.spines["top"].set_visible(False)
         ax.spines["right"].set_visible(False)
-    fig.suptitle("Đối chứng trực tiếp 4 ca HỎNG: đủ giới hạn (nét liền) vs bỏ giới hạn linh kiện (nét chấm)",
+    fig.suptitle("So sánh 4 ca: đủ giới hạn (nét liền) và bỏ giới hạn linh kiện (nét chấm)",
                  fontsize=11.8, fontweight="bold", y=0.985)
     fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.96))
     fig.savefig(path_png, dpi=135)
@@ -614,9 +614,9 @@ def ghi_bao_cao_md(rows, ca_mau, path_md):
         "",
         f"- Trên **{tong_ca}** lượt mô phỏng bản đủ giới hạn trên **bộ A `16,65 kg`** (và bộ B `16,67 kg` ở trục nguồn yếu), có **{tong_hong}** ca HỎNG; "
         f"khi chạy đối chứng bỏ hết giới hạn linh kiện trên đúng chuỗi gió đó, **{tong_do_gh}/{tong_hong}** ca (**{100.0 * tong_do_gh / max(tong_hong, 1):.1f} %**) "
-        f"chuyển từ HỎNG sang ĐẠT — **chứng minh trực tiếp các ca này hỏng do giới hạn cơ cấu chấp hành / nguồn**, không phải do lỗi thiết kế bộ lái.",
-        f"- Còn **{tong_khong_do_gh}/{tong_hong}** ca vẫn HỎNG kể cả khi bỏ giới hạn linh kiện (chủ yếu ở gió quá cực đoan `≥ 3× mil_vua` hoặc cung rẽ rất hẹp `R = 50 m` vượt giới hạn góc nghiêng lệnh 45° / biên độ gió vượt sức giữ góc tấn của bộ lái tuyến tính) — được tách riêng rõ ràng, **không** quy oan cho giới hạn linh kiện.",
-        f"- **Kiểm tra giới hạn datasheet (`sim/kiem_gioi_han.py`):** {tong_ds}/{tong_ca} ca vượt mức `hong` phần cứng.",
+        f"chuyển từ HỎNG sang ĐẠT. **Không dùng tỉ lệ gộp này làm bằng chứng:** đối chứng bỏ mọi giới hạn cùng lúc, và ở trục trễ servo, trục nguồn còn bỏ luôn điều kiện đang thử ([docs/SOAT_PR23.md](../docs/SOAT_PR23.md)).",
+        f"- Còn **{tong_khong_do_gh}/{tong_hong}** ca vẫn HỎNG khi bỏ giới hạn linh kiện; chưa xác định nguyên nhân.",
+        f"- **Kiểm tra giới hạn datasheet (`sim/kiem_gioi_han.py`):** {tong_ds}/{tong_ca} ca vượt mức `hong`. Bảng ngưỡng mới có pin nhiên liệu H-500, chưa kiểm được pin nhiên liệu của bộ A và B.",
     ]
     md += dong_md(
         seeds=SEEDS,

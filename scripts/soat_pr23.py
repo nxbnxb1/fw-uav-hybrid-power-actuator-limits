@@ -6,6 +6,7 @@ Mỗi lệnh ghi results/soat_pr23/<tên>.json (mọi lần bay, không loại l
     python scripts/soat_pr23.py kr <pp>           P5 với bán kính rẽ rộng hơn (k_R = 1,5 và 2,0)
     python scripts/soat_pr23.py nguon <pp>        bộ B, đoạn leo của P3, ắc quy 31,2 %: tách SOC đầu với giới hạn nguồn
     python scripts/soat_pr23.py lang <pp>         P5 không gió rối, gió trung bình 0–6 m/s và 4 hướng gió
+    python scripts/soat_pr23.py datasheet <pp>    P5, đủ giới hạn: chuyến nào vượt mức hỏng theo datasheet, có và không có giới hạn điện áp sạc
 
 <pp>: một hoặc nhiều mã cách nhau bằng dấu phẩy trong B1, B3, B2, B4a, B4b. [gió]: ví dụ 0,4 (mặc định 0,4,7,10 m/s).
 
@@ -48,10 +49,11 @@ BIEN_THE = {
     "nghieng60": dict(ov={"envelope.phi_max_deg": 60.0}, nguon=True),
     # riêng cho chế độ nguon (bộ B, SOC đầu 0,312 trừ khi ghi khác)
     "chi_nguon": dict(ov={}, nguon=False),
+    "khong_cv": dict(ov={"battery.v_chg_max_cell": 99.0}, nguon=True),
     "du_soc80": dict(ov={}, nguon=True, soc0=0.80),
 }
 TEN = {"du": "đủ giới hạn", "pr": "đối chứng kiểu PR", "ga_nguon": "bỏ ga + nguồn", "canh": "bỏ góc + tốc độ cánh lái", "tre0": "trễ servo = 0",
-       "het_giu_tre": "bỏ hết, giữ trễ và SOC", "nghieng60": "nghiêng tới 60°", "chi_nguon": "chỉ bỏ giới hạn nguồn", "du_soc80": "đủ giới hạn, SOC đầu 0,80"}
+       "het_giu_tre": "bỏ hết, giữ trễ và SOC", "nghieng60": "nghiêng tới 60°", "chi_nguon": "chỉ bỏ giới hạn nguồn", "khong_cv": "đủ giới hạn, không giới hạn điện áp sạc", "du_soc80": "đủ giới hạn, SOC đầu 0,80"}
 
 
 def mot(a):
@@ -124,6 +126,12 @@ def main():
             for hg in (0.0, 180.0, 270.0):
                 for bt in ("du", "het_giu_tre", "pr"):
                     viec.append((pp, "P5", 1.0, "A", 11.0, 4.0, hg, "khong", 0, 140.0, None, bt))
+    elif che_do == "datasheet":
+        for pp in pps:
+            for w in (0.0, 4.0, 7.0, 10.0):
+                for s in ([0] if w == 0.0 else [1, 2, 3]):
+                    for bt in ("du", "khong_cv"):
+                        viec.append((pp, "P5", 1.0, "A", 11.0, w, 90.0, "khong" if w == 0.0 else "mil_vua", s, 140.0, None, bt))
     else:
         raise SystemExit("chế độ không hợp lệ")
     with Pool(os.cpu_count()) as p:
@@ -143,6 +151,15 @@ def main():
         md.append(f"| {k[0]} | {f(k[1])} | {f(k[2], 0)} | {f(k[3], 0)} | {k[4]} | {TEN[k[5]]} | **{sum(r['that_bai'] for r in q)}/{len(q)}** | "
                   f"{', '.join(f'{a} {b}' for a, b in ld.items()) or '—'} | {g('lech_duong_max_m')} | {g('lech_h_max_m')} | {g('t_phi44')} | {g('t_ga_tran')} | "
                   f"{g('n_bo_giai_loi')} | {g('hoan_thanh_pct', np.min)} | {g('giay')} |")
+    if che_do == "datasheet":
+        for bt in ("khong_cv", "du"):
+            q, ds = [r for r in R if r["bien_the"] == bt], {}
+            for r in q:
+                for v in r.get("ds_hong", []):
+                    ds.setdefault(v["ten"], []).append((v["xau_nhat"], v["giay"]))
+            md += ["", f"**{TEN[bt]}:** {sum(bool(r.get('ds_hong')) for r in q)}/{len(q)} chuyến vượt mức hỏng theo datasheet. "
+                   + ("; ".join(f"{t}: {len(v)} chuyến, xấu nhất {f(max(a for a, _ in v), 2)}, lâu nhất {f(max(b for _, b in v))} s" for t, v in ds.items()) or "—")]
+        md.append("")
     md += dong_md(sorted({r["seed"] for r in R if r["seed"]}), [f"dt = {f(DT, 2)} s; tổng {len(R)} lần bay"])
     d = os.path.join(ROOT, "results", "soat_pr23")
     os.makedirs(d, exist_ok=True)

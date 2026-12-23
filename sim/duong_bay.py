@@ -718,6 +718,7 @@ def chay_duong_bay(
                 v_fc=vfc_arr[sl], i_b_cell=ib_arr[sl], v_b_cell=vb_arr[sl], i_sc=isc_arr[sl], m_h2=mh2_arr[sl])
     vp = kiem(L_ds)
     n_ds_hong = len(vp.hong)
+    ds_hong = [dict(ten=v["ten"], xau_nhat=float(v["gia_tri_xau_nhat"]), giay=float(v["thoi_gian_vuot_s"])) for v in vp.hong]
 
     ly_do = []
     if t_mks is not None or float(np.nanmin(h_arr)) <= 0.0 or phi_max > 75.0:
@@ -764,7 +765,7 @@ def chay_duong_bay(
         t_sat_e=t_sat_e, t_sat_a=t_sat_a, t_rate_e=t_rate_e, t_rate_a=t_rate_a,
         t_rate_t=t_rate_t, t_pwr_lim=t_pwr, t_fc_max=t_fc_max, t_short=t_short,
         soc_min=soc_min, h2_g=float(mh2_arr[n - 1] * 1e3),
-        n_ds_hong=n_ds_hong, n_bo_giai_loi=n_solver_fail,
+        n_ds_hong=n_ds_hong, ds_hong=ds_hong, n_bo_giai_loi=n_solver_fail,
         gioi_han_cham_truoc=gioi_han_dau, t_cham_dau=t_cham_dau,
         e_ngang_sau_cham_m=e_ngang_sau, eh_sau_cham_m=eh_sau,
     )

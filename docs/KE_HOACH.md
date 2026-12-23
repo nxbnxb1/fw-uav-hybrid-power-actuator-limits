@@ -146,11 +146,11 @@ Tọa độ (Bắc, Đông, cao) [m]:
 | 5 | Quy tắc chọn chỉ dùng vật lý, rồi thêm AI phương án 1, rồi 3 | AI không hơn mô hình đơn giản |
 | 6 | Thử trên các chuyến bay dài, tắt từng phần để so | |
 
-**Tiến độ cập nhật (22/12/2026):**
+**Tiến độ cập nhật (23/12/2026):**
 - **Bước 1:** đã xong (`sim/bo_linh_kien.py`, [results/bo_linh_kien.md](../results/bo_linh_kien.md), [GIU_DO_CAO.md](GIU_DO_CAO.md)).
-- **Bước 2:** đã xong — 5 đường bay có tọa độ `P1–P5` ở [sim/duong_bay.py](../sim/duong_bay.py) (tỉ lệ bán kính `(V/24)²`, đo lệch đường ngang `[m]`, nhận máy bay bất kỳ từ `tao_uav(...)`), thống kê không loại lần bay thất bại ở `sim/so_sanh.py`, `sim/monte_carlo.py`, `scripts/so_sanh_y_tuong.py`, `scripts/thi_nghiem_T4.py`.
-- **Bước 3:** đã xong — 5 phương pháp `B1, B3, B2, B4a, B4b` ở [sim/phuong_phap_so_sanh.py](../sim/phuong_phap_so_sanh.py) ghép lên vòng dọc chính **`DocLQI`** (vòng phụ `DocBMRe` chạy đối chứng kèm theo chốt `#7941062084`), chạy thử nhẹ trên `P1–P5`, quét độ khó `0–10 m/s` trên `P5` (Bộ A `16,65 kg` + độ bền `13,65 kg`) và bay dài nguồn yếu Bộ B `P3_leo` (`SOC₀ = 0,312`, 5/5 thất bại và 5/5 đạt khi bỏ giới hạn nguồn) tại [results/so_sanh_phuong_phap.md](../results/so_sanh_phuong_phap.md).
-- **Bước 4–6 (AI):** chưa bắt đầu, chờ trưởng nhóm duyệt kết quả Bước 3.
+- **Bước 2:** đã cài, còn phải chọn lại bán kính P5 theo gió và sửa tâm, mối nối của P4 ([SOAT_PR23.md](SOAT_PR23.md)) — 5 đường bay có tọa độ `P1–P5` ở [sim/duong_bay.py](../sim/duong_bay.py) (tỉ lệ bán kính `(V/24)²`, đo lệch đường ngang `[m]`, nhận máy bay bất kỳ từ `tao_uav(...)`), thống kê không loại lần bay thất bại ở `sim/so_sanh.py`, `sim/monte_carlo.py`, `scripts/so_sanh_y_tuong.py`, `scripts/thi_nghiem_T4.py`.
+- **Bước 3:** đã cài và chạy thử, **phải sửa trước khi dùng số liệu** ([SOAT_PR23.md](SOAT_PR23.md)) — 5 phương pháp `B1, B3, B2, B4a, B4b` ở [sim/phuong_phap_so_sanh.py](../sim/phuong_phap_so_sanh.py) ghép lên vòng dọc chính **`DocLQI`** (vòng phụ `DocBMRe` chạy đối chứng kèm theo chốt `#7941062084`), chạy thử nhẹ trên `P1–P5`, quét độ khó `0–10 m/s` trên `P5` (Bộ A `16,65 kg` + độ bền `13,65 kg`) và bay dài nguồn yếu Bộ B `P3_leo` (`SOC₀ = 0,312`, 5/5 thất bại và 5/5 đạt khi bỏ giới hạn nguồn) tại [results/so_sanh_phuong_phap.md](../results/so_sanh_phuong_phap.md).
+- **Bước 4–6 (AI):** chưa bắt đầu; phần nghiên cứu cách đoán trước và đổi quỹ đạo ở [issue 22](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/issues/22).
 
 ## 6. Quyết định
 

@@ -2,6 +2,8 @@
 
 Mỗi ý tưởng một file trong [y_tuong/](../y_tuong/README.md), đổi đúng một thứ so với bộ mốc (BM Ch. 6, ωn = 9, EMS tạm chia theo tần số), chạy trên **cùng** các chuỗi gió (BM vừa, MIL vừa × 10 seed + không gió), so sánh ghép cặp Wilcoxon, hiệu chỉnh Holm (khung của Issue #1 mục 4). GitHub Actions chạy lại mọi ý tưởng ở mỗi lần đẩy. Kết quả chi tiết: [results/y_tuong/](../results/y_tuong/TONG_HOP.md). Ý tưởng không hiệu quả vẫn giữ file và kết quả.
 
+**Các ý tưởng ở trang này chạy trên cấu hình mặc định cũ (H-500, 21,80 kg), chưa phải bộ A 16,65 kg đã chọn.** Máy bay cũ thiếu công suất nên lợi ích về nguồn có thể nhỏ hơn trên bộ A; phải chạy lại trước khi dùng kết luận ([SOAT_PR23.md](SOAT_PR23.md)). Cột tỉ lệ thất bại chưa xét ngưỡng lệch độ cao 20 m.
+
 Lệnh của nhiệm vụ: lệnh dốc `lenh_doc` (từ khi gộp PR #7 ngày 19/12/2026; trước đó là lệnh bậc `lenh_chuan`). Ý tưởng nắn lệnh (lập quỹ đạo) vẫn được chấm theo lệnh gốc của nhiệm vụ (`y_tuong/_chung.danh_gia_theo_nhiem_vu`), để không ý tưởng nào tự đổi đề. Khung có thêm 5 chỉ tiêu cho cánh liệng và đoạn rẽ (`sim/so_sanh.chi_tieu_them`).
 
 ## Vòng 1 (17/12/2026)

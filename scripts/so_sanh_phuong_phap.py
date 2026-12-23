@@ -327,6 +327,7 @@ def _ghi_md(rows, path_md):
         md.append(f"| `{pp}` | {f_lqi} | {f_bm} |")
 
     tong_quet = p2_11 + p2_8 + p3_b
+    p5 = p2_11 + p2_8
     n_tb_all = sum(r["that_bai"] for r in tong_quet)
     n_gh_all = sum(r["do_gioi_han"] for r in tong_quet)
     md += [
@@ -338,12 +339,12 @@ def _ghi_md(rows, path_md):
         f"- Trên toàn bộ nhóm quét độ khó + nguồn yếu dùng vòng dọc chính `DocLQI` ({len(tong_quet)} lượt bay), ghi nhận **{n_tb_all}** ca thất bại, "
         f"trong đó đối chứng bỏ giới hạn xác nhận **{n_gh_all}/{n_tb_all}** ca (**{100.0 * n_gh_all / max(n_tb_all, 1):.1f} %**) "
         "hết thất bại ngay khi bỏ giới hạn linh kiện.",
-        "- **Vai trò của `DocLQI` và đối chứng:** trên `P5` ở `24 m/s` (vừa rẽ gắt vừa leo/hạ trong gió `7 m/s`), `DocLQI` khi bỏ hết "
-        "giới hạn linh kiện vẫn bám ổn (`eh < 10 m`), trong khi ở bản đủ giới hạn cánh lái độ cao và trần ga chạm giới hạn gây lệch độ cao — "
-        "vì vậy các ca thất bại của `DocLQI` được đối chứng xác nhận trực tiếp là **do giới hạn linh kiện** (khớp `docs/GIU_DO_CAO.md` mục 5).",
-        "- Trên cả 5 đường bay `P1–P5` ở gió nhẹ–vừa (`4 m/s`), cả 5 phương pháp đều bám tốt (`RMS` ngang `0,3–6,8 m`); "
-        "khi tăng gió lên `7–10 m/s` trên `P5` hoặc leo dài với `SOC₀` thấp trên Bộ B (`P3_leo`), giới hạn cánh lái, tốc độ ga và cắt ga nguồn "
-        "lần lượt bị chạm trước rồi dẫn tới lệch đường, lệch độ cao hoặc lỗi bộ giải (5/5 phương pháp thất bại trên Bộ B `P3_leo` và 5/5 đạt khi bỏ giới hạn nguồn).",
+        f"- Riêng P5: {sum(r['that_bai'] for r in p5)}/{len(p5)} chuyến thất bại, {sum(r['do_gioi_han'] for r in p5)} chuyến hết thất bại khi bỏ mọi giới hạn. "
+        "Các chuyến còn lại chưa quy được cho linh kiện.",
+        f"- Bộ B, đoạn thẳng của P3, ắc quy đầu 31,2 %: {sum(r['that_bai'] for r in p3_b)}/{len(p3_b)} chuyến thất bại, {sum(r['do_gioi_han'] for r in p3_b)} chuyến hết khi bỏ giới hạn. "
+        "`B1`, `B3`, `B2` dùng chung vòng `DocLQI` nên trên đoạn thẳng này chỉ là một thí nghiệm.",
+        "- Mục 2 chỉ bay 150–160 s đầu của mỗi đường: trên P2 và P3 máy bay chưa rẽ lần nào.",
+        "- **Chưa dùng các số này làm bằng chứng:** các điểm phải sửa ở [docs/SOAT_PR23.md](../docs/SOAT_PR23.md).",
     ]
     md += dong_md(
         seeds=SEEDS,

@@ -1,28 +1,3 @@
--m pytest -q tests
-scripts/bang_chung_gioi_han.py ngan 0 mil_vua
-scripts/bang_chung_gioi_han.py ngan 1 mil_vua
-scripts/bang_chung_gioi_han.py ngan 2 mil_vua
-scripts/bang_chung_gioi_han.py ngan 3 mil_vua
-scripts/bang_chung_gioi_han.py ngan 4 mil_vua
-scripts/bang_chung_gioi_han.py ngan 5 mil_vua
-scripts/bang_chung_gioi_han.py ngan 0 mil_manh
-scripts/bang_chung_gioi_han.py ngan 1 mil_manh
-scripts/bang_chung_gioi_han.py ngan 2 mil_manh
-scripts/bang_chung_gioi_han.py ngan 3 mil_manh
-scripts/bang_chung_gioi_han.py dai A 80
-scripts/bang_chung_gioi_han.py dai A 80 khong_cv
-scripts/bang_chung_gioi_han.py dai A 50
-scripts/bang_chung_gioi_han.py dai A 50 khong_cv
-scripts/bang_chung_gioi_han.py dai A 40
-scripts/bang_chung_gioi_han.py dai A 40 khong_cv
-scripts/bang_chung_gioi_han.py dai A 33
-scripts/bang_chung_gioi_han.py dai A 33 khong_cv
-scripts/bang_chung_gioi_han.py dai B 80
-scripts/bang_chung_gioi_han.py dai B 80 khong_cv
-scripts/bang_chung_gioi_han.py dai B 50
-scripts/bang_chung_gioi_han.py dai B 50 khong_cv
-scripts/bang_chung_gioi_han.py dai B 40
-scripts/bang_chung_gioi_han.py dai B 40 khong_cv
-scripts/bang_chung_gioi_han.py dai B 33
-scripts/bang_chung_gioi_han.py dai B 33 khong_cv
 scripts/so_sanh_phuong_phap.py
+scripts/chung_minh_hong.py
+-m pytest -q tests
