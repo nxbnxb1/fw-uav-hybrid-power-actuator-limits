@@ -15,6 +15,7 @@
   "t_ga_cat": 69.44,
   "soc_min": 0.29998909381475614,
   "soc_cuoi": 0.379035906194377,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -36,6 +37,7 @@
   "t_ga_cat": 82.23,
   "soc_min": 0.2999860272491113,
   "soc_cuoi": 0.34705748994137087,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -57,6 +59,7 @@
   "t_ga_cat": 138.76,
   "soc_min": 0.29998884024110384,
   "soc_cuoi": 0.2999941101631801,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -78,6 +81,7 @@
   "t_ga_cat": 102.09,
   "soc_min": 0.2999955582609606,
   "soc_cuoi": 0.34907022244965946,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -99,6 +103,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.29998909381475614,
   "soc_cuoi": 0.3890261878832626,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -118,6 +123,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.2999860272491113,
   "soc_cuoi": 0.3496564083104362,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -137,6 +143,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.299980296820624,
   "soc_cuoi": 0.34960357480458804,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -156,6 +163,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.2999963808625741,
   "soc_cuoi": 0.35665165687345646,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -175,6 +183,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.29998909381475614,
   "soc_cuoi": 0.3890261878832626,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -194,6 +203,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.29998117242450284,
   "soc_cuoi": 0.34852338982070086,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -213,6 +223,18 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.2999855541812658,
   "soc_cuoi": 0.3481074977122042,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 791.0335300212581,
+    "giay": 0.19
+   },
+   {
+    "ten": "Dòng siêu tụ (xung)",
+    "xau_nhat": 50.00000000000001,
+    "giay": 0.02
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -232,6 +254,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.2999596406071847,
   "soc_cuoi": 0.3561985768233116,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  }
