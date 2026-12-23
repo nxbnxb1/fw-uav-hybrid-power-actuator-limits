@@ -15,6 +15,7 @@
   "t_ga_cat": 349.15000000000003,
   "soc_min": 0.2999772729439315,
   "soc_cuoi": 0.311549289146121,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -36,6 +37,7 @@
   "t_ga_cat": 337.06,
   "soc_min": 0.29998665197582475,
   "soc_cuoi": 0.3103892293135312,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao",
    "góc tấn"
@@ -58,6 +60,7 @@
   "t_ga_cat": 360.26,
   "soc_min": 0.2999667495007349,
   "soc_cuoi": 0.2999667495007349,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao",
    "góc tấn"
@@ -80,6 +83,7 @@
   "t_ga_cat": 379.13,
   "soc_min": 0.2999777361094783,
   "soc_cuoi": 0.3081688812210128,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -101,6 +105,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.2999961410195041,
   "soc_cuoi": 0.3283727794802591,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -120,6 +125,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.29998466199688434,
   "soc_cuoi": 0.3094277786234564,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -139,6 +145,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.2999796448778922,
   "soc_cuoi": 0.3160993471065443,
+  "hong_datasheet": [
+   {
+    "ten": "Dòng siêu tụ (xung)",
+    "xau_nhat": 50.00000000000001,
+    "giay": 0.01
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -158,6 +171,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.2999874992288606,
   "soc_cuoi": 0.32248737994353227,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -177,6 +191,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.2999961410195041,
   "soc_cuoi": 0.3283727794802591,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -196,6 +211,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.29996802315373694,
   "soc_cuoi": 0.3087105673222347,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -215,6 +231,18 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.29996232675664214,
   "soc_cuoi": 0.316072128782545,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 791.2611645350464,
+    "giay": 0.2
+   },
+   {
+    "ten": "Dòng siêu tụ (xung)",
+    "xau_nhat": 50.000000000000014,
+    "giay": 0.06
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -234,6 +262,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.29998552483478746,
   "soc_cuoi": 0.3221702908788725,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  }
