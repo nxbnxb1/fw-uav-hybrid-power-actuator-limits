@@ -19,6 +19,7 @@ soc_min = 0.3           # THIẾT KẾ (bài 13 giữ dự trữ 30 %)
 soc_max = 0.9           # bài 37, cửa sổ 0.4-0.9 (cận trên)
 i_dis_max_C = 30.4      # 70 A liên tục / 2,3 Ah, datasheet A123 ANR26650M1A (2009); cell của Tremblay-Dessaint khớp datasheet này (3,3 V, 2,3 Ah, 10 mΩ)
 i_chg_max_C = 2.0       # bài 19, 21, 22 (sạc 2C)
+v_chg_max_cell = 3.6    # V mỗi cell, datasheet A123 MD100001-02 tr. 1: sạc CCCV tới 3,6 V. Thiếu giới hạn này thì EMS sạc ở 2C làm cell vượt 3,8 V khi SOC > 0,8 (docs/SOAT_PR23.md)
 
 [fuel_cell]             # Horizon H-500 (sổ tay FCS-C500 V1.3, tr. PDF 15 & 32; đường U-I từ V1.1 tr. 29); xem sim/fuel_cell.py, docs/MODEL.md 3.2
 V0 = 21.508             # V, nhóm khớp trên đường U-I số hóa từ sổ tay V1.1 tr. 29 (scripts/so_hoa_h500.py), RMS 0,10 V

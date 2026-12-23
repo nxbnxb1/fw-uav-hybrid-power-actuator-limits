@@ -30,6 +30,7 @@ class PowertrainParams:
     i_bat_chg_max_C: float = 2.0    # tốc độ C, bài 19, 21, 22 (sạc 2C)
     soc_min: float = 0.3         # THIẾT KẾ (bài 13 giữ dự trữ 30 %)
     soc_max: float = 0.9         # THIẾT KẾ (bài 37: 0.4-0.9)
+    v_bat_chg_max: float | None = None   # V cả khối, điện áp sạc lớn nhất (sạc giữ áp, CV); None = không giới hạn
 
 
 class Powertrain:
@@ -42,6 +43,8 @@ class Powertrain:
         i_chg = self.prm.i_bat_chg_max_C * Q if self.bat.soc < self.prm.soc_max else 0.0
         v0 = self.bat.voltage(0.0)
         R = self.bat.c["R"]
+        if self.prm.v_bat_chg_max is not None:       # sạc CCCV: gần đầy thì giảm dòng để v0 + R i không vượt điện áp sạc của hãng
+            i_chg = min(i_chg, max(self.prm.v_bat_chg_max - v0, 0.0) / R)
         return -(v0 + R * i_chg) * i_chg, (v0 - R * i_dis) * i_dis
 
     def bus_power_available(self, dt, p_bat_cmd):
