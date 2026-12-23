@@ -66,7 +66,7 @@ Vì vậy cần các nguồn gốc ở mục 2 và 3.
 | Mã | Tài liệu | Truy cập mở | Trạng thái |
 |---|---|---|---|
 | BM | R. W. Beard, T. W. McLain, *Small Unmanned Aircraft: Theory and Practice*, Princeton University Press 2012; bản thảo cập nhật của tác giả `uavbook.pdf` (link từ github.com/byu-magicc/mavsim_public) | bản thảo miễn phí từ tác giả | Đã đọc toàn văn Ch. 1–6, 9, Phụ lục A, C, E, F, I |
-| TD | O. Tremblay, L.-A. Dessaint, "Experimental validation of a battery dynamic model for EV applications", World Electric Vehicle Journal 3 (2009) 289–298, doi:10.3390/wevj3020289 | có (MDPI) | Đã đọc toàn văn |
+| TD | O. Tremblay, L.-A. Dessaint, "Experimental validation of a battery dynamic model for EV applications", World Electric Vehicle Journal 3 (2009) 289–298, doi:10.3390/wevj3020289 | có (MDPI) | Đã đọc toàn văn. Eq. 4 in sai dấu của 0,1Q; xem [MODEL.md](MODEL.md) mục 3.3 |
 
 ## 4. Nguồn về mô hình servo cánh lái (truy cập mở, đã đọc toàn văn)
 

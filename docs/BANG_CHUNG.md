@@ -1,6 +1,6 @@
 # Bằng chứng: giới hạn linh kiện làm phương pháp thông thường thất bại
 
-Ngày 22/12/2026; chạy lại 23/12/2026 với bản LQI đã sửa lỗi gió ([GIU_DO_CAO.md](GIU_DO_CAO.md) mục 6), kết luận không đổi. Cùng ngày thêm giới hạn điện áp sạc ắc quy và bộ kiểm datasheet: số liệu không đổi, **không chuyến nào vượt mức hỏng theo datasheet** ở động cơ, cánh quạt, ắc quy và siêu tụ; pin nhiên liệu được mô hình chặn ở dòng định mức. Script [bang_chung_gioi_han.py](../scripts/bang_chung_gioi_han.py), số liệu [results/bang_chung/](../results/bang_chung/). Bộ lái: LQI ([GIU_DO_CAO.md](GIU_DO_CAO.md)), 16,65 kg, 25 m/s. Mỗi chuyến bay lại trên **đúng chuỗi gió đó** khi bỏ từng giới hạn.
+Ngày 22/12/2026; chạy lại 23/12/2026 với bản LQI đã sửa lỗi gió ([GIU_DO_CAO.md](GIU_DO_CAO.md) mục 6), kết luận không đổi. Cùng ngày sửa công thức sạc ắc quy và cân bằng bus ([SOAT_PR23.md](SOAT_PR23.md) mục 2) rồi chạy lại lần nữa: số chuyến thất bại không đổi, độ lệch từng chuyến đổi không quá 0,3 m. **Khi đủ giới hạn, không chuyến nào trong 132 chuyến vượt mức hỏng theo datasheet** ở động cơ, cánh quạt, ắc quy và siêu tụ; pin nhiên liệu được mô hình chặn ở dòng định mức. Các chuyến đối chứng bỏ trần ga thì có vượt, chủ yếu tốc độ cánh quạt, vì đã giả định linh kiện mạnh hơn. Script [bang_chung_gioi_han.py](../scripts/bang_chung_gioi_han.py), số liệu [results/bang_chung/](../results/bang_chung/). Bộ lái: LQI ([GIU_DO_CAO.md](GIU_DO_CAO.md)), 16,65 kg, 25 m/s. Mỗi chuyến bay lại trên **đúng chuỗi gió đó** khi bỏ từng giới hạn.
 
 Thất bại (đặt trước): lệch độ cao quá 20 m, sai hướng quá 15° ở 5 s cuối, góc tấn ngoài bao bay quá 0,5 s, hoặc mất kiểm soát.
 
@@ -17,7 +17,7 @@ Bộ A, 10 chuỗi gió mỗi ô. Khả năng leo ổn định ở ga tối đa:
 | Leo 4,5 m/s | không | 2/10 | — |
 | Nghiêng 45° + leo 4,5 m/s | không | 5/10 | — |
 
-21 chuyến thất bại, trong đó 14/80 ở nhiệm vụ vừa sức. Số chuyến hết thất bại khi bỏ:
+21 chuyến thất bại, trong đó 14/80 ở nhiệm vụ vừa sức. Mười chuỗi gió được dùng lại ở mọi ô và 2 chuỗi gây 16/21 chuyến, nên không coi tỉ lệ này là xác suất thất bại. Số chuyến hết thất bại khi bỏ:
 
 | Bỏ giới hạn | Nhiệm vụ vừa sức (14) | Nhiệm vụ quá sức (7) |
 |---|---|---|

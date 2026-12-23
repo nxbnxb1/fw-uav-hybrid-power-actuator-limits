@@ -76,7 +76,7 @@ Trần ga là nguyên nhân chính (đã tách khỏi nguồn ở [BANG_CHUNG.md
 
 **Lỗi.** Trạng thái u, w của mô hình tuyến tính là vận tốc theo **không khí**, nhưng bản LQI đầu tiên đưa vào u, w theo **mặt đất**. Khi có gió trung bình và máy bay đổi hướng, hai thứ lệch nhau cỡ tốc độ gió, nên LQI coi gió là sai số tốc độ và đẩy sai cánh lái độ cao, ga. Các phép thử ban đầu của nhóm không có gió trung bình nên không lộ. Lỗi chỉ lộ khi soát PR #23, nơi lần đầu có gió trung bình 4–10 m/s.
 
-**Cỡ ảnh hưởng.** Đường P5 với bán kính gấp đôi, gió 10 m/s, 3 chuỗi gió, **đã bỏ hết giới hạn linh kiện** ([results/soat_pr23/](../results/soat_pr23/)):
+**Cỡ ảnh hưởng.** Đường P5 đặt hệ số bán kính 2 (hàm dựng đường tự thu nhỏ 4 trong 6 cung; hai góc 120° thật ra rộng 119 và 126 m, gấp 1,4–1,6 lần bản gốc), gió 10 m/s, 3 chuỗi gió, **đã bỏ hết giới hạn linh kiện** ([results/soat_pr23/](../results/soat_pr23/)):
 
 | Luật ngang | Lệch độ cao lớn nhất, bản cũ (m) | Bản đã sửa (m) |
 |---|---|---|

@@ -92,6 +92,8 @@ Một stack Horizon H-500 (24 cell, hút khí trời, 500 W định mức ở 14
 
 ### 3.3 Ắc quy (chuẩn)
 Tremblay–Dessaint với cell Li-ion trong bài (Bảng 1), cấu hình 13s2p. Hợp lệ với SOC 100–20 % (TD). Code: [sim/battery.py](../sim/battery.py).
+- **Công thức sạc:** dùng `it + 0,1Q` ở mẫu số của điện trở phân cực. Bản in của TD (Eq. 4) ghi `it − 0,1Q`, làm điện trở vô hạn ở SOC 90 %, trái với lời giải thích trong chính bài (mục 2.2.1). Tài liệu khối Battery của MathWorks R2023b, nơi tác giả đưa mô hình này vào, ghi dấu cộng. Sạc chuẩn của A123 (3 A tới 3,6 V trong 45 phút) cho SOC 98 % với dấu cộng, 88 % với dấu trừ. Sửa ngày 23/12/2026.
+- **Giới hạn:** xả 30,4C; sạc 2C và tối đa 3,6 V mỗi cell (datasheet A123, sạc CCCV); SOC 0,3–0,9.
 
 ### 3.4 Siêu tụ
 Hai module Yunasko 7 F / 25 V nối tiếp, qua bộ biến đổi hai chiều. Code: [sim/supercap.py](../sim/supercap.py).

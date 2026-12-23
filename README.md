@@ -43,7 +43,7 @@ Tiến độ: đã chốt mô hình và bộ linh kiện (Bộ A `16,65 kg` làm
 pip install -r requirements.txt  # phiên bản ghim, giống GitHub Actions
 python scripts/run_check.py      # nhiệm vụ mẫu, ghi results/
 python -m pytest -q tests        # kiểm tra tự động
-python scripts/ci.py             # kiểm tra + mọi thí nghiệm, như GitHub Actions
+python scripts/ci.py             # kiểm tra + mọi thí nghiệm, dồn trên một máy (xem docs/CI.md)
 ```
 GitHub Actions chạy `scripts/ci.py` ở mỗi lần đẩy lên `main` và mỗi pull request, tự commit `results/` khi số liệu đổi (kèm commit, seed, phiên bản thư viện ở `results/CI.md`). Mỗi ý tưởng mới đặt vào [y_tuong/](y_tuong/README.md) được tự động so với bộ mốc trên cùng chuỗi gió. Chi tiết: [docs/CI.md](docs/CI.md).
 Dùng mô hình trong code của bộ điều khiển: `from sim.model import HybridUAV` (xem [docs/MODEL.md](docs/MODEL.md) mục 4).

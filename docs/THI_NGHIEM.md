@@ -54,7 +54,7 @@ Bổ sung 13/12/2026: so sánh hệ số cố định với lập lịch kiểu 
 ### Vòng 22/12/2026 (bổ sung Issue #1 ngày 21/12: tham số bảo thủ & chứng minh bộ thông thường HỎNG, nhánh `huy/tham-so-bao-thu-va-chung-minh-hong`)
 - **Tham số bảo thủ ([LUA_CHON.md](LUA_CHON.md) mục L):** sửa dấu lực cản `C_Dδe·|δe|` (`cd_de_abs = true`, BM Eq. 4.7), cập nhật khối lượng H-500 theo sổ tay V1.3 mới hơn (`3,37 kg` stack + `0,627 kg` bộ điều khiển → máy bay `21,80 kg`, `k_J = 1,49`; V1.1 làm cận dưới siêu tham số), hạ giới hạn dòng H-500 mặc định xuống `30 A` (tr. PDF 32; siêu tham số `[30; 42] A`).
 - **Chứng minh Luận điểm A ([scripts/chung_minh_hong.py](../scripts/chung_minh_hong.py), [results/chung_minh_hong.md](../results/chung_minh_hong.md)):** xây dựng 3 bộ điều khiển thông thường chuẩn hóa trong [sim/bo_dieu_khien_chuan.py](../sim/bo_dieu_khien_chuan.py) (`BM Ch. 6 ωn = 9`, `kiểu PX4 TECS + L1 + lập lịch (25/V)²`, và `MPC tuyến tính chân trời hữu hạn không ràng buộc`), quét độc lập 6 trục điều kiện khó (gió mạnh + giật `1 − cos`, rẽ chữ Z liên tiếp, leo gắt, trễ servo lớn, tăng khối lượng, nguồn sát trần) trên 5 seed gió (588 lượt mô phỏng), chấm theo 5 tiêu chí HỎNG định nghĩa trước (không loại lần bay hỏng khỏi thống kê).
-- **Kết quả:** cả 3 bộ điều khiển đều đạt 0 % hỏng ở điều kiện nhẹ/danh định nhưng **đều hỏng tới 100 % trên cả 6/6 trục** khi đẩy điều kiện khó lên: gió mạnh (`1,5–2,0× mil_vua`), rẽ chữ Z (`60°` cho BM/MPC, `90°` cho PX4 L1), leo gắt (`2,0–2,5 m/s`), trễ servo (`0,16 s` BM, `0,22 s` PX4, `0,22–0,30 s` MPC), tải nặng (`+4…+6 kg` BM, `+6…+8 kg` PX4/MPC), nguồn sát trần (`15 A / SOC₀ 0,315` cho cả 3 bộ). Đã đăng ký `chung_minh_hong` vào [scripts/ci.py](../scripts/ci.py) để chạy tự động trên GitHub Actions.
+- **Kết quả:** cả 3 bộ điều khiển đều đạt 0 % hỏng ở điều kiện nhẹ/danh định nhưng **đều hỏng tới 100 % trên cả 6/6 trục** khi đẩy điều kiện khó lên: gió mạnh (`1,5–2,0× mil_vua`), rẽ chữ Z (`60°` cho BM/MPC, `90°` cho PX4 L1), leo gắt (`2,0–2,5 m/s`), trễ servo (`0,16 s` BM, `0,22 s` PX4, `0,22–0,30 s` MPC), tải nặng (`+4…+6 kg` BM, `+6…+8 kg` PX4/MPC), nguồn sát trần (`15 A / SOC₀ 0,315` cho cả 3 bộ). Đã đăng ký `chung_minh_hong` vào [scripts/ci.py](../scripts/ci.py) để chạy tự động trên GitHub Actions. (Kết quả này thuộc bản cũ H-500, 21,80 kg, đã được thay bằng bản 336 lượt trên bộ A 16,65 kg; file kết quả hiện tại không còn các số này.)
 
 Các bản nháp sau đã gộp vào `main` ngày 19/12/2026: T2 đường liều–đáp ứng ([results/T2.md](../results/T2.md)), T3 hàm mô tả vòng chúc ngóc ([results/T3.md](../results/T3.md)), T4 khung Monte Carlo ([results/T4.md](../results/T4.md), mới chạy thử 16 mẫu), gió P2 với σ, L của Dryden là siêu tham số ([results/gio_p2.md](../results/gio_p2.md)), dư lượng cánh lái độ cao và cỡ pin nhiên liệu ([results/du_luong_canh_lai.md](../results/du_luong_canh_lai.md)).
 
@@ -75,7 +75,7 @@ Các bản nháp sau đã gộp vào `main` ngày 19/12/2026: T2 đường liề
 
 ### Vòng 22/12/2026 (bằng chứng có đối chứng, nhánh `thu/bang-chung`)
 - **Đã thử:** nhiệm vụ vừa sức và quá sức, hai mức gió, tách trần ga với nguồn; bay dài 600 s với ắc quy bắt đầu ở 80/50/40/33 %, bộ A và B ([BANG_CHUNG.md](BANG_CHUNG.md)).
-- **Kết quả:** chuyến ngắn 18 lần thất bại, đều hết khi bỏ trần ga; chuyến dài 17 lần, đều hết khi bỏ giới hạn nguồn. Bỏ hết giới hạn: 0 lần.
+- **Kết quả:** chuyến ngắn 18 lần thất bại, đều hết khi bỏ trần ga; chuyến dài 17 lần, đều hết khi bỏ giới hạn nguồn. Bỏ hết giới hạn: 0 lần. (Số của vòng LQI cũ; số mới ở vòng 23/12.)
 - **Sửa tiếp:** lặp lại với các phương pháp B1–B4; thêm bảo vệ tốc độ và góc tấn cho vòng dùng chung rồi thử lại.
 
 ### Vòng 22/12/2026 (sửa 3 điểm chứng minh hỏng + Bước 2–3 đường bay 3D P1–P5 & so sánh 5 phương pháp với vòng dọc chính `DocLQI`, nhánh `huy/buoc-2-3-duong-bay-va-so-sanh`)
@@ -90,7 +90,7 @@ Các bản nháp sau đã gộp vào `main` ngày 19/12/2026: T2 đường liề
 - **Kết quả:** bản sửa trừ gió đã lọc 5 s đạt mọi yêu cầu; bỏ hết giới hạn vẫn 0 lần thất bại. Kết luận về trần ga và nguồn giữ nguyên, số từng ô đổi ít. [results/so_sanh_phuong_phap.md](../results/so_sanh_phuong_phap.md) và [results/chung_minh_hong.md](../results/chung_minh_hong.md) cũng đã chạy lại: trên P5, B1 thất bại từ 2/3 còn 0/3 ở gió 7 m/s, từ 3/3 còn 1/3 ở 10 m/s.
 - **Sửa tiếp:** dùng đường bay có bán kính tính cả gió; thêm bảo vệ góc tấn và tốc độ cho vòng dùng chung.
 
-### Vòng 23/12/2026 (soát code PR #23, giới hạn điện áp sạc ắc quy, nhánh `thu/sac-ac-quy`)
-- **Đã thử:** đọc đối chiếu code với bài gốc theo 9 mảng, chạy lại các chỗ nghi ngờ; kiểm datasheet cho mọi chuyến của [BANG_CHUNG.md](BANG_CHUNG.md) và cho đường P5.
-- **Kết quả:** danh sách phải sửa ở [SOAT_PR23.md](SOAT_PR23.md). Phát hiện mô hình cho sạc ắc quy tới 3,95 V mỗi cell (datasheet A123: tối đa 3,8 V) ở 20/50 chuyến trên P5; đã thêm giới hạn 3,6 V, chạy lại còn 0/50, số chuyến thất bại không đổi.
-- **Sửa tiếp:** theo thứ tự ở mục 3 của [SOAT_PR23.md](SOAT_PR23.md); chạy lại các ý tưởng ở [Y_TUONG.md](Y_TUONG.md) trên bộ A 16,65 kg.
+### Vòng 23/12/2026 (soát code PR #23, sửa mô hình ắc quy, nhánh `thu/sac-ac-quy`)
+- **Đã thử:** đọc code theo 9 mảng, trong đó 5 mảng phương pháp đối chiếu với toàn văn bài gốc; chạy lại các chỗ nghi ngờ; kiểm datasheet cho mọi chuyến của [BANG_CHUNG.md](BANG_CHUNG.md) và cho đường P5; soát chéo chính báo cáo soát.
+- **Kết quả:** danh sách phải sửa ở [SOAT_PR23.md](SOAT_PR23.md). Tìm ra công thức sạc ắc quy sai dấu (bản in của bài gốc in sai): điện áp sạc tính ra tới 3,95 V mỗi cell, trên mức 3,8 V của datasheet, ở 20/50 chuyến trên P5. Đã sửa công thức và cân bằng bus khi siêu tụ đầy, chạy lại: số chuyến thất bại không đổi, độ lệch từng chuyến đổi không quá 0,3 m.
+- **Sửa tiếp:** theo ba đợt ở mục 3 của [SOAT_PR23.md](SOAT_PR23.md); chạy lại các ý tưởng ở [Y_TUONG.md](Y_TUONG.md) trên bộ A 16,65 kg.
