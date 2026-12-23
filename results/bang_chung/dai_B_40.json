@@ -15,6 +15,7 @@
   "t_ga_cat": 284.33,
   "soc_min": 0.2999783745943846,
   "soc_cuoi": 0.311932607939983,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -36,6 +37,7 @@
   "t_ga_cat": 281.19,
   "soc_min": 0.2999674114152664,
   "soc_cuoi": 0.299995914061585,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao",
    "góc tấn"
@@ -58,6 +60,7 @@
   "t_ga_cat": 358.74,
   "soc_min": 0.2999676353547359,
   "soc_cuoi": 0.29999002366268823,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -79,6 +82,7 @@
   "t_ga_cat": 341.51,
   "soc_min": 0.29998095033161065,
   "soc_cuoi": 0.29999970630551365,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -100,6 +104,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.299982213645998,
   "soc_cuoi": 0.32835885106868434,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -119,6 +124,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.2999674114152664,
   "soc_cuoi": 0.3094281664417379,
+  "hong_datasheet": [
+   {
+    "ten": "Dòng siêu tụ (xung)",
+    "xau_nhat": 50.00000000000001,
+    "giay": 0.01
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -138,6 +150,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.2999770166790492,
   "soc_cuoi": 0.3160966704912628,
+  "hong_datasheet": [
+   {
+    "ten": "Dòng siêu tụ (xung)",
+    "xau_nhat": 50.00000000000001,
+    "giay": 0.02
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -157,6 +176,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.29999111666107614,
   "soc_cuoi": 0.32248600830806473,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -176,6 +196,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.299982213645998,
   "soc_cuoi": 0.32835885106868434,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -195,6 +216,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.29998058479401835,
   "soc_cuoi": 0.30871073277137195,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -214,6 +236,18 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.29995634426347395,
   "soc_cuoi": 0.3160852303013342,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 791.2611645350453,
+    "giay": 0.2
+   },
+   {
+    "ten": "Dòng siêu tụ (xung)",
+    "xau_nhat": 50.000000000000014,
+    "giay": 0.12
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -233,6 +267,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.29998724725373693,
   "soc_cuoi": 0.3221702587746781,
+  "hong_datasheet": [
+   {
+    "ten": "Dòng siêu tụ (xung)",
+    "xau_nhat": 50.000000000000014,
+    "giay": 0.05
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  }
