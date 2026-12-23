@@ -15,6 +15,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7441038871491625,
   "soc_cuoi": 0.7591085432159198,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -34,6 +35,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7331779374494738,
   "soc_cuoi": 0.7570806900120697,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -53,6 +55,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.75617380436328,
   "soc_cuoi": 0.7682696822182515,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -72,6 +75,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7381202911408378,
   "soc_cuoi": 0.7621763480671445,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -93,6 +97,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7406700488643726,
   "soc_cuoi": 0.7615262759509682,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -112,6 +117,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7509075379979845,
   "soc_cuoi": 0.7739361976062296,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -133,6 +139,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7425278640529507,
   "soc_cuoi": 0.7716450049896361,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -154,6 +161,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7115650151865099,
   "soc_cuoi": 0.7307803692242275,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -175,6 +183,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7228637092651293,
   "soc_cuoi": 0.7497853326038824,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -194,6 +203,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7146973672003702,
   "soc_cuoi": 0.7360949023711911,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -215,6 +225,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7441038871491625,
   "soc_cuoi": 0.7591085432159198,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -234,6 +245,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7331779374494738,
   "soc_cuoi": 0.7570806900120697,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -253,6 +265,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.75617380436328,
   "soc_cuoi": 0.7682696822182515,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -272,6 +285,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7381202911408378,
   "soc_cuoi": 0.7621763480671445,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -293,6 +307,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7406700488643726,
   "soc_cuoi": 0.7615262759509682,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -312,6 +327,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7509075379979845,
   "soc_cuoi": 0.7739361976062296,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -333,6 +349,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7425278640529507,
   "soc_cuoi": 0.7716450049896361,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -354,6 +371,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7115650151865099,
   "soc_cuoi": 0.7307803692242275,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -375,6 +393,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7228637092651293,
   "soc_cuoi": 0.7497853326038824,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -394,6 +413,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7146973672003702,
   "soc_cuoi": 0.7360949023711911,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -415,6 +435,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7257957583611249,
   "soc_cuoi": 0.7416526648176749,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 842.4228918826196,
+    "giay": 2.41
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -434,6 +461,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7226016032619178,
   "soc_cuoi": 0.7485249669137327,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 800.755398198544,
+    "giay": 0.84
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -453,6 +487,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7543086843572172,
   "soc_cuoi": 0.7666262821708925,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -472,6 +507,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7382707030274387,
   "soc_cuoi": 0.766214717868307,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -491,6 +527,13 @@
   "t_ga_cat": 0.2,
   "soc_min": 0.7326598649343184,
   "soc_cuoi": 0.7541692269621183,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 819.9090976422744,
+    "giay": 0.54
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -510,6 +553,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7421408268748533,
   "soc_cuoi": 0.7689085939291295,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -531,6 +575,13 @@
   "t_ga_cat": 0.26,
   "soc_min": 0.7190943178557043,
   "soc_cuoi": 0.7499447385345508,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 871.1652876850997,
+    "giay": 1.17
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -550,6 +601,13 @@
   "t_ga_cat": 13.85,
   "soc_min": 0.6457292247853289,
   "soc_cuoi": 0.6696645454491397,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 852.2966976380565,
+    "giay": 6.95
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -569,6 +627,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7146672848626822,
   "soc_cuoi": 0.7442351742610934,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 791.4424860429044,
+    "giay": 0.31
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -588,6 +653,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.6824181630884775,
   "soc_cuoi": 0.7090639498183335,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 819.4852130675654,
+    "giay": 1.0
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -607,6 +679,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7334829049092056,
   "soc_cuoi": 0.750265549958878,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -628,6 +701,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7299951950466617,
   "soc_cuoi": 0.7538106341841235,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -647,6 +721,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7562028249023443,
   "soc_cuoi": 0.7683093918229944,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -666,6 +741,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.736448967604252,
   "soc_cuoi": 0.7580808044877942,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -687,6 +763,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7393040813934063,
   "soc_cuoi": 0.7606219384825792,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -706,6 +783,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7462076281889414,
   "soc_cuoi": 0.7745602392045484,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -725,6 +803,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7377894922793929,
   "soc_cuoi": 0.7672671572026792,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -746,6 +825,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.6975695183111137,
   "soc_cuoi": 0.715688418280553,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao",
    "góc tấn"
@@ -768,6 +848,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7067187797544208,
   "soc_cuoi": 0.7333421520090326,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -787,6 +868,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.6431548368658178,
   "soc_cuoi": 0.6431548368658178,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao",
    "góc tấn"
@@ -809,6 +891,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7258199490342422,
   "soc_cuoi": 0.7416768363299456,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 841.9549949161426,
+    "giay": 2.39
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -828,6 +917,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7228023403477825,
   "soc_cuoi": 0.7486737723536727,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 800.7827590776432,
+    "giay": 0.84
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -847,6 +943,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7543095008381222,
   "soc_cuoi": 0.7666270775227749,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -866,6 +963,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7382699823137073,
   "soc_cuoi": 0.766214032928966,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -885,6 +983,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7330129607576221,
   "soc_cuoi": 0.7545222367191936,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 830.355893204566,
+    "giay": 0.46
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -904,6 +1009,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7421660264121832,
   "soc_cuoi": 0.76893694948697,
+  "hong_datasheet": [],
   "ly_do": [
    "độ cao"
   ],
@@ -925,6 +1031,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7193093881031082,
   "soc_cuoi": 0.7501524016498298,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 865.6704170279094,
+    "giay": 1.12
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -944,6 +1057,23 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.6699539955324222,
   "soc_cuoi": 0.6936553521421367,
+  "hong_datasheet": [
+   {
+    "ten": "Công suất động cơ AXI 5345/20",
+    "xau_nhat": 4370.5880136391315,
+    "giay": 0.99
+   },
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 902.6076306506068,
+    "giay": 6.83
+   },
+   {
+    "ten": "Dòng siêu tụ (xung)",
+    "xau_nhat": 50.000000000000014,
+    "giay": 0.06
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -963,6 +1093,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.714667568044917,
   "soc_cuoi": 0.7442353922116539,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 791.4422847046421,
+    "giay": 0.31
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -982,6 +1119,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.6825556525339616,
   "soc_cuoi": 0.7092020155423449,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 815.1848743572046,
+    "giay": 1.01
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -1001,6 +1145,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7256804615178343,
   "soc_cuoi": 0.7415513528322958,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 823.9196984207149,
+    "giay": 1.86
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -1020,6 +1171,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7230238917454936,
   "soc_cuoi": 0.7489003101042082,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 800.4186097858307,
+    "giay": 0.8200000000000001
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -1039,6 +1197,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7543970599730223,
   "soc_cuoi": 0.7667204808371264,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -1058,6 +1217,7 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7379118176769784,
   "soc_cuoi": 0.7658803336379403,
+  "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
  },
@@ -1077,6 +1237,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.731439747445632,
   "soc_cuoi": 0.7529672424773881,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 839.9745340211913,
+    "giay": 0.8300000000000001
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -1096,6 +1263,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.7364214124282977,
   "soc_cuoi": 0.7651446126822531,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 817.2488485906779,
+    "giay": 0.7000000000000001
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -1115,6 +1289,23 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.716409336554852,
   "soc_cuoi": 0.7472193130842355,
+  "hong_datasheet": [
+   {
+    "ten": "Công suất động cơ AXI 5345/20",
+    "xau_nhat": 3999.8075374731834,
+    "giay": 0.44
+   },
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 880.6951110236942,
+    "giay": 1.73
+   },
+   {
+    "ten": "Dòng siêu tụ (xung)",
+    "xau_nhat": 50.000000000000014,
+    "giay": 0.03
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -1134,6 +1325,23 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.6705371563151332,
   "soc_cuoi": 0.6942315743328153,
+  "hong_datasheet": [
+   {
+    "ten": "Công suất động cơ AXI 5345/20",
+    "xau_nhat": 4614.323258268442,
+    "giay": 1.17
+   },
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 916.7447564029981,
+    "giay": 6.72
+   },
+   {
+    "ten": "Dòng siêu tụ (xung)",
+    "xau_nhat": 50.000000000000014,
+    "giay": 0.02
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -1153,6 +1361,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.713681743249289,
   "soc_cuoi": 0.7432708356604987,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 792.2552737889796,
+    "giay": 0.35000000000000003
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  },
@@ -1172,6 +1387,13 @@
   "t_ga_cat": 0.0,
   "soc_min": 0.6798977894517462,
   "soc_cuoi": 0.7065403830074203,
+  "hong_datasheet": [
+   {
+    "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "xau_nhat": 838.034284692403,
+    "giay": 1.59
+   }
+  ],
   "ly_do": [],
   "that_bai": false
  }
