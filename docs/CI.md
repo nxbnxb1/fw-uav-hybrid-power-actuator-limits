@@ -7,7 +7,7 @@ Workflow [`.github/workflows/thi_nghiem.yml`](../.github/workflows/thi_nghiem.ym
 - mở hoặc cập nhật một pull request;
 - chạy tay: tab **Actions** → **Kiểm tra và thí nghiệm** → **Run workflow**.
 
-Các bước: cài đúng phiên bản thư viện ghim ở [`requirements.txt`](../requirements.txt) (Python 3.13), rồi chạy [`scripts/ci.py`](../scripts/ci.py). Bộ chạy này chạy song song các mục trong danh sách `THI_NGHIEM`:
+Mỗi mục trong danh sách `THI_NGHIEM` của [`scripts/ci.py`](../scripts/ci.py) chạy song song ở **một máy riêng**, cài đúng phiên bản thư viện ghim ở [`requirements.txt`](../requirements.txt) (Python 3.13). Job `gop` gộp kết quả các máy, so với bản đã commit và ghi `results/CI.md`:
 
 | Mục | Lệnh | Ghi ra |
 |---|---|---|
@@ -18,9 +18,10 @@ Các bước: cài đúng phiên bản thư viện ghim ở [`requirements.txt`]
 | `thu_gio` | `scripts/thu_gio.py` | `results/gio.*` |
 | `gio_do` | `scripts/thu_gio_do.py` | `results/gio_do*` (gió đo thật so với Dryden, Issue #1 mục 3) |
 | `y_tuong` | `scripts/so_sanh_y_tuong.py` | `results/y_tuong/` (mọi ý tưởng so với bộ mốc, xem dưới) |
+| `chung_minh_hong` | `scripts/chung_minh_hong.py` | `results/chung_minh_hong*` (thử 6 trục điều kiện khó, có đối chứng bỏ giới hạn) |
 | `ai` | `scripts/ai_chay.py` | `results/ai/`, `results/ai/v2/` (huấn luyện mô hình AI dự đoán khó khi rẽ, vòng 1 và vòng 2, so sánh có/không AI; Issue #1 mục 6) |
 
-Một lần chạy mất khoảng 5 phút (máy 2 nhân); mỗi ý tưởng thêm khoảng 2–3 phút CPU. Repo công khai nên Actions không tính phí.
+Mỗi mục bị ngắt sau 60 phút. Repo công khai nên Actions không tính phí.
 
 ## Kết quả nằm ở đâu
 
@@ -48,7 +49,7 @@ Tự động theo các PR khác khi được gộp:
 ## Thêm một thí nghiệm (không phải ý tưởng)
 
 1. Viết `scripts/<tên>.py`, ghi kết quả vào `results/` như các script hiện có. Dùng gió ngẫu nhiên thì khai báo `SEEDS = [...]` (danh sách số viết thẳng) ở đầu file: `ci.py` đọc biến này để ghi seed vào `results/CI.md`.
-2. Thêm một dòng `("tên", ["scripts/<tên>.py"])` vào `THI_NGHIEM` trong `scripts/ci.py`.
+2. Thêm một dòng `("tên", ["scripts/<tên>.py"])` vào `THI_NGHIEM` trong `scripts/ci.py`; workflow tự thêm một máy cho mục này.
 3. Thí nghiệm rất lâu (Monte Carlo lớn, hàng giờ) thì không đưa vào danh sách chạy mỗi lần đẩy; tách workflow riêng chạy tay.
 
 ## Chạy ở máy
@@ -61,6 +62,8 @@ python scripts/ci.py thu_gio       # chỉ một mục
 ```
 
 ## Nhật ký
+
+**23/12/2026, tách mỗi mục ra một máy:** trước đó 9 mục chạy chung một máy 4 nhân. Lần chạy trên `main` ngày 23/12 đạt mọi mục trừ `y_tuong` bị ngắt ở giới hạn 60 phút, nên kết quả không được commit. Đồng thời bước commit không còn ghi số liệu của code cũ khi `main` đã có code mới hơn.
 
 **17/12/2026, kiểm tái lập trước khi đưa lên** (môi trường ghim, máy Linux 2 nhân):
 - Cùng máy chạy hai lần: số liệu và hình giống hệt từng bit.

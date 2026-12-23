@@ -18,7 +18,7 @@ Bằng chứng chính của đề tài ở [BANG_CHUNG.md](BANG_CHUNG.md) không
 ## 2. Hai lỗi thuộc phần dùng chung, đã sửa
 
 1. **Vòng LQI phản hồi vận tốc theo mặt đất.** Có gió trung bình và đổi hướng thì lệch độ cao 200–300 m. Đã sửa ở PR #24, chạy lại mọi bằng chứng; xem [GIU_DO_CAO.md](GIU_DO_CAO.md) mục 6. Các số trong báo cáo này là số sau khi sửa.
-2. **Ắc quy bị sạc quá điện áp của hãng.** Mô hình chỉ giới hạn dòng sạc, không giới hạn điện áp. Khi ắc quy còn khoảng 80 % trở lên mà EMS vẫn sạc, điện áp cell lên tới 3,95 V, quá mức 3,8 V của datasheet A123, có chuyến kéo dài 30 s. Lỗi có ở 20/50 chuyến thử trên P5 và 1/32 chuyến dài của [BANG_CHUNG.md](BANG_CHUNG.md). Đã thêm giới hạn 3,6 V mỗi cell theo cách sạc của hãng (`v_chg_max_cell` trong `config/hybrid.toml`). Chạy lại: không chuyến nào vượt datasheet, số chuyến thất bại không đổi.
+2. **Ắc quy bị sạc quá điện áp của hãng.** Mô hình chỉ giới hạn dòng sạc, không giới hạn điện áp. Khi ắc quy còn khoảng 80 % trở lên mà EMS vẫn sạc, điện áp cell lên tới 3,95 V, quá mức 3,8 V của datasheet A123, có chuyến kéo dài 30 s. Lỗi có ở 20/50 chuyến thử trên P5 và 1/32 chuyến dài của [BANG_CHUNG.md](BANG_CHUNG.md). Đã thêm giới hạn 3,6 V mỗi cell theo cách sạc của hãng (`v_chg_max_cell` trong `config/hybrid.toml`). Chạy lại: không chuyến nào vượt datasheet, số chuyến thất bại không đổi. Còn một điểm chưa sửa: khi ắc quy gần đầy mà pin nhiên liệu vẫn chạy cao, mô hình bỏ phần công suất thừa nên lượng H₂ tính ra hơi cao; BANG_CHUNG.md không dùng số H₂.
 
 ## 3. Phải sửa trước khi dùng số liệu
 

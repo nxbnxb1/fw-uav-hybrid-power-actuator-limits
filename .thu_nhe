@@ -1,3 +1,0 @@
-scripts/so_sanh_phuong_phap.py
-scripts/chung_minh_hong.py
--m pytest -q tests

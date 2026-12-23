@@ -4,6 +4,12 @@ GitHub Actions chạy file này ở mỗi lần đẩy (.github/workflows/thi_ng
     python scripts/ci.py                       # mọi mục trong THI_NGHIEM
     python scripts/ci.py kiem_tra thu_gio      # chỉ một số mục
 
+Trên Actions mỗi mục chạy ở một máy riêng rồi gộp lại, để mục nặng không bị các mục khác chiếm máy:
+
+    python scripts/ci.py --liet-ke             # in tên các mục dạng JSON (workflow dùng để chia máy)
+    python scripts/ci.py y_tuong --dong-goi    # chạy một mục, chép file kết quả đổi vào .ci_log/ket_qua/
+    python scripts/ci.py --gop .ci_manh        # không chạy gì, gộp .ci_log của các máy rồi làm bước 2–4 dưới đây
+
 Làm gì:
 1. Chạy song song các mục trong THI_NGHIEM. Mỗi script ghi kết quả vào results/ như khi chạy tay; nhật ký từng
    mục ở .ci_log/<tên>.log (không commit).
@@ -20,6 +26,7 @@ import argparse
 import ast
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -108,26 +115,75 @@ def so_voi_git():
     return out
 
 
+def dong_goi(file):
+    """Chép các file trong results/ khác bản đã commit vào .ci_log/ket_qua/ để máy gộp lấy lại."""
+    for p, s in file.items():
+        if s != "bị xóa":
+            dich = os.path.join(LOG, "ket_qua", p)
+            os.makedirs(os.path.dirname(dich), exist_ok=True)
+            shutil.copyfile(os.path.join(ROOT, p), dich)
+
+
+def gop(thu_muc):
+    """Gộp .ci_log của các máy (mỗi máy một thư mục con có ci.json): chép kết quả vào results/, nhật ký vào .ci_log/.
+    Trả về (kết quả các mục theo thứ tự THI_NGHIEM, thông tin tái lập, pip freeze). Mục không có kết quả tính là lỗi."""
+    theo_ten, tt, pip = {}, None, []
+    for goc, _, ten_file in sorted(os.walk(thu_muc)):
+        if "ci.json" not in ten_file or "ket_qua" in os.path.relpath(goc, thu_muc).split(os.sep):
+            continue
+        d = json.load(open(os.path.join(goc, "ci.json"), encoding="utf-8"))
+        tt, pip = tt or d["thong_tin"], pip or d["pip_freeze"]
+        for r in d["thi_nghiem"]:
+            theo_ten[r["ten"]] = r
+            log = os.path.join(goc, f"{r['ten']}.log")
+            if os.path.exists(log):
+                shutil.copyfile(log, os.path.join(LOG, f"{r['ten']}.log"))
+        for p, s in d["file"].items():
+            dich = os.path.join(ROOT, p)
+            if s == "bị xóa":
+                if os.path.exists(dich):
+                    os.remove(dich)
+            else:
+                os.makedirs(os.path.dirname(dich), exist_ok=True)
+                shutil.copyfile(os.path.join(goc, "ket_qua", p), dich)
+    thieu = lambda ten, lenh: dict(ten=ten, lenh=" ".join(["python", *lenh]), seed=_seed(lenh), giay=0.0, ma_thoat="không có kết quả")
+    return [theo_ten.get(t) or thieu(t, l) for t, l in THI_NGHIEM], tt or thong_tin(), pip
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("muc", nargs="*", help="tên mục trong THI_NGHIEM; mặc định tất cả")
     ap.add_argument("--hoan-lai", action="store_true",
                     help="không có số liệu đổi thì hoàn lại results/ về bản đã commit (dùng trong Actions)")
+    ap.add_argument("--liet-ke", action="store_true", help="in tên các mục dạng JSON rồi thoát")
+    ap.add_argument("--dong-goi", action="store_true", help="chép file kết quả đổi vào .ci_log/ket_qua/ để gộp ở máy khác")
+    ap.add_argument("--gop", metavar="THU_MUC", help="không chạy; gộp kết quả các máy đã tải về THU_MUC")
     a = ap.parse_args()
+    if a.liet_ke:
+        print(json.dumps([t for t, _ in THI_NGHIEM]))
+        return 0
+    la = [m for m in a.muc if m not in {t for t, _ in THI_NGHIEM}]
+    if la:
+        ap.error("không có mục: " + ", ".join(la))
     ds = [x for x in THI_NGHIEM if not a.muc or x[0] in a.muc]
     os.makedirs(LOG, exist_ok=True)
     mt = dict(os.environ, PYTHONHASHSEED="0", MPLBACKEND="Agg", OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1",
               MKL_NUM_THREADS="1")
-    tt = thong_tin()
-    with ThreadPoolExecutor(max_workers=len(ds)) as ex:
-        kq = list(ex.map(lambda x: _chay(x[0], x[1], mt), ds))
+    if a.gop:
+        kq, tt, pip = gop(a.gop)
+    else:
+        tt = thong_tin()
+        with ThreadPoolExecutor(max_workers=len(ds)) as ex:
+            kq = list(ex.map(lambda x: _chay(x[0], x[1], mt), ds))
+        pip = subprocess.run([sys.executable, "-m", "pip", "freeze"], capture_output=True, text=True).stdout.split()
     for r in kq:
         print(f"{r['ten']}: mã thoát {r['ma_thoat']}, {r['giay']} s")
 
     file = so_voi_git()
     doi = sorted(p for p, s in file.items() if s in ("đổi", "mới", "bị xóa"))
     loi = [r for r in kq if r["ma_thoat"] != 0]
-    pip = subprocess.run([sys.executable, "-m", "pip", "freeze"], capture_output=True, text=True).stdout.split()
+    if a.dong_goi:
+        dong_goi(file)
 
     md = ["# Kiểm tra và thí nghiệm tự động (tạo bởi scripts/ci.py)", "",
           f"Lần chạy: commit {link_commit(tt['commit'])}" + (" (có sửa chưa commit)" if tt["co_sua"] else "")
@@ -155,7 +211,7 @@ def main():
     ci = dict(thong_tin=tt, thi_nghiem=kq, file=file, so_lieu_doi=bool(doi), file_doi=doi, pip_freeze=pip)
     open(os.path.join(LOG, "CI.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
     json.dump(ci, open(os.path.join(LOG, "ci.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    if os.environ.get("GITHUB_STEP_SUMMARY"):
+    if os.environ.get("GITHUB_STEP_SUMMARY") and not a.dong_goi:       # máy chạy một mục thì để máy gộp viết tóm tắt
         open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8").write("\n".join(md) + "\n")
     print("\n".join(md))
 
