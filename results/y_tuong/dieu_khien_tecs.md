@@ -34,7 +34,7 @@ Tạo bởi scripts/so_sanh_y_tuong.py. Code ý tưởng: [y_tuong/dieu_khien_te
 | |theta| lớn nhất (độ) | — | 20.1 | 11 | -9.25 [-11.3 – -5.65] | — | — | không xếp hạng |
 | thời gian nguồn không cấp đủ tải (s) | nhỏ hơn | 0 | 0 | 0 [0 – 0] | 0 / 0 / 20 | 1 | chưa khác rõ |
 | H2 đã dùng (g) | nhỏ hơn | 1.5 | 0.213 | -1.28 [-1.33 – -1.17] | 20 / 0 / 0 | 3.62e-05 | **tốt hơn** |
-| SOC cuối | lớn hơn | 0.704 | 0.804 | 0.104 [0.0877 – 0.119] | 20 / 0 / 0 | 3.62e-05 | **tốt hơn** |
+| SOC cuối | lớn hơn | 0.704 | 0.804 | 0.104 [0.0878 – 0.119] | 20 / 0 / 0 | 3.62e-05 | **tốt hơn** |
 | thời gian ở giới hạn góc cánh liệng (s) | nhỏ hơn | 0.31 | 0.34 | 0.025 [-0.01 – 0.08] | 1 / 18 / 1 | 0.0025 | **xấu hơn** |
 | thời gian ở giới hạn tốc độ cánh liệng (s) | nhỏ hơn | 0.26 | 0.24 | -0.025 [-0.06 – 0.09] | 14 / 4 / 2 | 1 | chưa khác rõ |
 | |phi| lớn nhất (độ) | — | 44.4 | 44.2 | -0.0733 [-2.82 – 0.763] | — | — | không xếp hạng |
@@ -72,8 +72,8 @@ Hình: [dieu_khien_tecs.png](dieu_khien_tecs.png) (chuỗi gió mil_vua, seed 1)
 
 ## Tái lập
 
-- Code: commit [`d6a9f65`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/d6a9f652964766392de5f129552c822b23e5c7bc) <!-- tl -->
-- Chạy lúc 2026-12-22 11:58 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51042599427) <!-- tl -->
+- Code: commit [`de38a75`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/de38a75f64caf291d6777ead5ddb4b5ad9b7975f) <!-- tl -->
+- Chạy lúc 2026-12-23 07:09 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51269957510) <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 - Mức gió: bm_vua, mil_vua (sim/gio.py, V = 25 m/s, h_ref = 100 m) và một lần không gió
 - Lệnh: lenh_doc (độ cao dốc khả thi); Tend = 200 s; dt = 0.01 s

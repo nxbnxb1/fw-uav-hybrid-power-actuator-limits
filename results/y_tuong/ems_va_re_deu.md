@@ -33,7 +33,7 @@ Tạo bởi scripts/so_sanh_y_tuong.py. Code ý tưởng: [y_tuong/ems_va_re_deu
 | thời gian góc tấn ngoài bao bay (s) | nhỏ hơn | 0 | 0 | 0 [0 – 0] | 0 / 0 / 20 | 1 | chưa khác rõ |
 | |theta| lớn nhất (độ) | — | 20.1 | 19.6 | -0.721 [-2.13 – 1.1] | — | — | không xếp hạng |
 | thời gian nguồn không cấp đủ tải (s) | nhỏ hơn | 0 | 0 | 0 [0 – 0] | 0 / 0 / 20 | 1 | chưa khác rõ |
-| H2 đã dùng (g) | nhỏ hơn | 1.5 | 1.5 | 6.86e-05 [0 – 2.00e-04] | 0 / 15 / 5 | 0.0052 | **xấu hơn** |
+| H2 đã dùng (g) | nhỏ hơn | 1.5 | 1.5 | 6.88e-05 [0 – 2.02e-04] | 0 / 15 / 5 | 0.0052 | **xấu hơn** |
 | SOC cuối | lớn hơn | 0.704 | 0.686 | -0.0147 [-0.0386 – -0.0038] | 0 / 20 / 0 | 3.62e-05 | **xấu hơn** |
 | thời gian ở giới hạn góc cánh liệng (s) | nhỏ hơn | 0.31 | 0 | -0.31 [-0.41 – -0.25] | 20 / 0 / 0 | 0.001 | **tốt hơn** |
 | thời gian ở giới hạn tốc độ cánh liệng (s) | nhỏ hơn | 0.26 | 0 | -0.26 [-0.3 – -0.14] | 20 / 0 / 0 | 0.001 | **tốt hơn** |
@@ -72,8 +72,8 @@ Hình: [ems_va_re_deu.png](ems_va_re_deu.png) (chuỗi gió mil_vua, seed 1).
 
 ## Tái lập
 
-- Code: commit [`d6a9f65`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/d6a9f652964766392de5f129552c822b23e5c7bc) <!-- tl -->
-- Chạy lúc 2026-12-22 11:58 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51042599427) <!-- tl -->
+- Code: commit [`de38a75`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/de38a75f64caf291d6777ead5ddb4b5ad9b7975f) <!-- tl -->
+- Chạy lúc 2026-12-23 07:09 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51269957510) <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 - Mức gió: bm_vua, mil_vua (sim/gio.py, V = 25 m/s, h_ref = 100 m) và một lần không gió
 - Lệnh: lenh_doc (độ cao dốc khả thi); Tend = 200 s; dt = 0.01 s

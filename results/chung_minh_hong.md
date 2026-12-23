@@ -1,4 +1,4 @@
-# Chứng minh Luận điểm A (có đối chứng bỏ giới hạn linh kiện trên bộ A 16,65 kg)
+# Thử 6 trục điều kiện khó (có đối chứng bỏ mọi giới hạn linh kiện, bộ A 16,65 kg)
 
 Tạo bởi `scripts/chung_minh_hong.py` (chạy tự động trong GitHub Actions qua `scripts/ci.py`; cập nhật 22/12/2026 theo nhận xét Issue #1 `#7940828900` và chốt vòng dọc LQI `#7941062084`).
 
@@ -11,13 +11,13 @@ Tạo bởi `scripts/chung_minh_hong.py` (chạy tự động trong GitHub Actio
   3. `MPC_khong_rb`: MPC tuyến tính chân trời hữu hạn (`N_p = 40` × 0,05 s = 2,0 s) có bù khi rẽ, **không** xét giới hạn cánh lái/trễ/nguồn.
 - **Đường bay rẽ gắt:** đường chữ Z trơn C¹ gồm 2 cung tròn 90° ngược chiều có bán kính hữu hạn `R ∈ [50; 200] m` (`DuongCungZ`), không dùng góc nhọn `R = 0`.
 - **5 tiêu chí HỎNG định nghĩa trước (không loại ca hỏng khỏi thống kê):** (1) mất kiểm soát `|φ| > 75°` / `h ≤ 0` / `|θ| > 80°`; (2) ngoài bao bay `α` ngoài F1 quá `0.5 s` / `α > 20°` / `Va < V_stall`; (3) lệch độ cao `|h − h_c| > 30 m` hoặc lệch đường ngang `> 50 m`; (4) thiếu công suất bus `short > 1e−3 W` quá `0.05 s` hoặc chạm đáy `SOC ≤ 0.302` kèm cắt ga `> 10 s`; (5) vượt giới hạn datasheet mức `hong` (`sim/kiem_gioi_han.py`).
-- **Quy tắc đối chứng bắt buộc (`scripts/doi_chung_gioi_han.py`):** mọi ca HỎNG ở bản đủ giới hạn đều được bay lại trên **đúng chuỗi gió đó** nhưng **bỏ hết giới hạn linh kiện** (`δ_max = 80°`, `r_max = 5000 °/s`, `delay_servo = 0 s`, `throttle_slew = 100 /s`, `throttle_max = 2,0`, `gioi_han_nguon = False`, `SOC₀ = 0,80`). Chỉ ca nào **bỏ giới hạn mà hết hỏng** mới được tính là **HỎNG do giới hạn linh kiện**.
+- **Quy tắc đối chứng bắt buộc (`scripts/doi_chung_gioi_han.py`):** mọi ca HỎNG ở bản đủ giới hạn đều được bay lại trên **đúng chuỗi gió đó** nhưng **bỏ hết giới hạn linh kiện** (`δ_max = 80°`, `r_max = 5000 °/s`, `delay_servo = 0 s`, `throttle_slew = 100 /s`, `throttle_max = 2,0`, `gioi_han_nguon = False`, `SOC₀ = 0,80`). Ca nào hết hỏng khi bỏ mọi giới hạn thì được đếm là `do GH`; phép này chưa chỉ ra giới hạn nào.
 
-## 2. Tổng hợp ngưỡng HỎNG và tỉ lệ đối chứng xác nhận do giới hạn
+## 2. Tổng hợp ngưỡng HỎNG và số ca hết hỏng khi bỏ mọi giới hạn
 
-Mỗi ô ghi: **mức đầu HỎNG (>0 %) / mức hỏng đa số (≥50 %)**; trong ngoặc: **số ca HỎNG do giới hạn / tổng số ca HỎNG** (đối chứng bỏ giới hạn).
+Mỗi ô ghi: **mức đầu HỎNG (>0 %) / mức hỏng đa số (≥50 %)**; trong ngoặc: **số ca hết hỏng khi bỏ mọi giới hạn, viết tắt `do GH` / tổng số ca HỎNG**.
 
-| Trục điều kiện khó | Đơn vị | BM ngang + LQI dọc | PX4 L1 + LQI dọc | MPC không ràng buộc | Đối chứng do giới hạn (cả 3 bộ) |
+| Trục điều kiện khó | Đơn vị | BM ngang + LQI dọc | PX4 L1 + LQI dọc | MPC không ràng buộc | Hết hỏng khi bỏ mọi giới hạn (cả 3 bộ) |
 |---|---|---|---|---|---|
 | 1. Gió mạnh và giật (1 − cos) | × mil_vua | **2,0** / 2,5 (2/9 do GH) | **2,0** / 3,0 (0/7 do GH) | **2,0** / 2,5 (1/9 do GH) | **3/25** (12 %) |
 | 2. Rẽ cung tròn chữ Z liên tiếp (90°) | m | **R=80** / R=50 (0/4 do GH) | **không** / chưa ≥50 % (0/0 do GH) | **không** / chưa ≥50 % (0/0 do GH) | **0/4** (0 %) |
@@ -26,11 +26,11 @@ Mỗi ô ghi: **mức đầu HỎNG (>0 %) / mức hỏng đa số (≥50 %)**; 
 | 5. Máy bay nặng hơn (Δm tải trên bộ A) | kg | **+12 (28,7)** / +12 (28,7) (3/3 do GH) | **+12 (28,7)** / +12 (28,7) (3/3 do GH) | **+12 (28,7)** / chưa ≥50 % (1/1 do GH) | **7/7** (100 %) |
 | 6. Nguồn sát trần (Bộ B 500 W + SOC thấp) | mức | **20A/0,32** / 20A/0,32 (12/12 do GH) | **20A/0,32** / 20A/0,32 (12/12 do GH) | **20A/0,32** / 20A/0,32 (12/12 do GH) | **36/36** (100 %) |
 
-![Tỉ lệ HỎNG và tỉ lệ HỎNG do giới hạn đã đối chứng](chung_minh_hong.png)
+![Tỉ lệ HỎNG và tỉ lệ hết hỏng khi bỏ mọi giới hạn](chung_minh_hong.png)
 
 ## 3. Chi tiết tỉ lệ HỎNG (%) và đối chứng theo từng mức trên 6 trục
 
-Mỗi ô ghi: **tỉ lệ HỎNG % (`hỏng/tổng`: mã lỗi; `do GH: x/hỏng`)**. Nếu `do GH < hỏng`, phần chênh là ca vẫn hỏng kể cả khi bỏ giới hạn (do bộ lái hoặc gió vượt khả năng khí động).
+Mỗi ô ghi: **tỉ lệ HỎNG % (`hỏng/tổng`: mã lỗi; `do GH: x/hỏng`)**. Nếu `do GH < hỏng`, phần chênh là ca vẫn hỏng kể cả khi bỏ giới hạn (chưa xác định nguyên nhân).
 
 ### 1. Gió mạnh và giật (1 − cos)
 
@@ -60,7 +60,7 @@ Bộ A 16,65 kg bám đường chữ Z trơn C¹ gồm 2 cung tròn 90° ngượ
 
 ### 3. Leo gắt (tốc độ leo lệnh)
 
-Bộ A 16,65 kg leo dốc liên tục từ t = 6 s tới t = 46 s với `ḣ_c` tăng dần (`1,5 → 5,0 m/s`, vượt giới hạn ga = 1 là `3,95 m/s`) dưới gió `mil_nhe`.
+Bộ A 16,65 kg leo dốc liên tục từ t = 6 s tới t = 46 s với `ḣ_c` tăng dần (`1,5 → 5,0 m/s`; khả năng leo ổn định khi giữ 25 m/s ở ga = 1 là `3,76 m/s`) dưới gió `mil_nhe`.
 
 | Mức khó | BM ngang + LQI dọc | PX4 L1 + LQI dọc | MPC không ràng buộc |
 |---|---|---|---|
@@ -131,8 +131,8 @@ Bộ B 16,67 kg (Aerostak 500 W) bay dài 100 s (leo 75 m ở 1,5 m/s + hành tr
 
 ## Tái lập
 
-- Code: commit [`dfe8166`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/dfe816638bb60d805d99434c73f64cb5c34165c1) <!-- tl -->
-- Chạy lúc 2026-12-23 03:35 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51237075996) <!-- tl -->
+- Code: commit [`de38a75`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/de38a75f64caf291d6777ead5ddb4b5ad9b7975f) <!-- tl -->
+- Chạy lúc 2026-12-23 06:59 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51269957510) <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3
 - Máy bay: Bộ A 16,65 kg (tao_uav('A', 11.0)) cho trục 1–5; Bộ B 16,67 kg cho trục 6; EMS: CascadeEMS (bài 44)
 - 3 bộ điều khiển dùng vòng dọc LQI (#7941062084): BM, PX4, MPC_khong_rb; đường rẽ cung tròn C¹ bán kính R ∈ [50; 200] m
