@@ -1,0 +1,28 @@
+-m pytest -q tests
+scripts/soat_pr23.py nguon B1,B3,B2,B4a
+scripts/soat_pr23.py nguon B4b
+scripts/soat_pr23.py datasheet B1
+scripts/soat_pr23.py datasheet B3
+scripts/soat_pr23.py datasheet B2
+scripts/soat_pr23.py datasheet B4a
+scripts/soat_pr23.py datasheet B4b
+scripts/bang_chung_gioi_han.py dai A 80
+scripts/bang_chung_gioi_han.py dai A 50
+scripts/bang_chung_gioi_han.py dai A 40
+scripts/bang_chung_gioi_han.py dai A 33
+scripts/bang_chung_gioi_han.py dai B 80
+scripts/bang_chung_gioi_han.py dai B 50
+scripts/bang_chung_gioi_han.py dai B 40
+scripts/bang_chung_gioi_han.py dai B 33
+scripts/bang_chung_gioi_han.py ngan 0 mil_vua
+scripts/bang_chung_gioi_han.py ngan 1 mil_vua
+scripts/bang_chung_gioi_han.py ngan 2 mil_vua
+scripts/bang_chung_gioi_han.py ngan 3 mil_vua
+scripts/bang_chung_gioi_han.py ngan 4 mil_vua
+scripts/bang_chung_gioi_han.py ngan 5 mil_vua
+scripts/bang_chung_gioi_han.py ngan 0 mil_manh
+scripts/bang_chung_gioi_han.py ngan 1 mil_manh
+scripts/bang_chung_gioi_han.py ngan 2 mil_manh
+scripts/bang_chung_gioi_han.py ngan 3 mil_manh
+scripts/so_sanh_phuong_phap.py
+scripts/so_sanh_giu_do_cao.py du_11

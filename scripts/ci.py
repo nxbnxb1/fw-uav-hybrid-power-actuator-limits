@@ -127,12 +127,13 @@ def dong_goi(file):
 def gop(thu_muc):
     """Gộp .ci_log của các máy (mỗi máy một thư mục con có ci.json): chép kết quả vào results/, nhật ký vào .ci_log/.
     Trả về (kết quả các mục theo thứ tự THI_NGHIEM, thông tin tái lập, pip freeze). Mục không có kết quả tính là lỗi."""
-    theo_ten, tt, pip = {}, None, []
+    theo_ten, tt, pip, may = {}, None, [], set()
     for goc, _, ten_file in sorted(os.walk(thu_muc)):
         if "ci.json" not in ten_file or "ket_qua" in os.path.relpath(goc, thu_muc).split(os.sep):
             continue
         d = json.load(open(os.path.join(goc, "ci.json"), encoding="utf-8"))
         tt, pip = tt or d["thong_tin"], pip or d["pip_freeze"]
+        may.add(d["thong_tin"]["he_dieu_hanh"])
         for r in d["thi_nghiem"]:
             theo_ten[r["ten"]] = r
             log = os.path.join(goc, f"{r['ten']}.log")
@@ -146,6 +147,8 @@ def gop(thu_muc):
             else:
                 os.makedirs(os.path.dirname(dich), exist_ok=True)
                 shutil.copyfile(os.path.join(goc, "ket_qua", p), dich)
+    if tt:
+        tt = dict(tt, he_dieu_hanh="; ".join(sorted(may)))                     # các máy có thể khác bản hệ điều hành
     thieu = lambda ten, lenh: dict(ten=ten, lenh=" ".join(["python", *lenh]), seed=_seed(lenh), giay=0.0, ma_thoat="không có kết quả")
     return [theo_ten.get(t) or thieu(t, l) for t, l in THI_NGHIEM], tt or thong_tin(), pip
 

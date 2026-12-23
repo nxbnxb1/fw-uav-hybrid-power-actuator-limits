@@ -607,8 +607,8 @@ class ECMSEMS:
             hop_le &= p_bat <= 1e-6
 
         if not np.any(hop_le):
-            # Trường hợp tải vượt cả FC + ắc quy hoặc chạm biên SOC: chọn hướng an toàn nhất
-            if soc >= self.pt.prm.soc_max:
+            # Thiếu công suất thì chạy tối đa; thừa công suất (ắc quy không nhận thêm được) hoặc ắc quy đầy thì chạy tối thiểu
+            if soc >= self.pt.prm.soc_max or np.all(p_bat < pb_lo):
                 return float(self.pt.fc.i_min)
             return float(self.pt.fc.i_max)
 

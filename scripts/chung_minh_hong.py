@@ -15,7 +15,7 @@ Ba sửa đổi theo nhận xét 22/12 (`#7940828900`):
 Quét độc lập trên 6 trục điều kiện khó tăng dần (mỗi mức chạy 3 seed gió `SEEDS = [1, 2, 3]` + 1 lần không gió ở mức đầu):
     1. `gio_manh`   — gió mạnh Dryden (`k × mil_vua`) + xung giật `1 − cos`
     2. `re_gat`     — 2 cung rẽ chữ Z ngược chiều liên tiếp 90° với bán kính `R` giảm dần (`200 → 50 m`)
-    3. `leo_gat`    — leo dốc liên tục với tốc độ leo tăng dần (`1,5 → 5,0 m/s`, vượt trần `3,95 m/s` của bộ A)
+    3. `leo_gat`    — leo dốc liên tục với tốc độ leo tăng dần (`1,5 → 5,0 m/s`; bộ A leo ổn định được `3,76 m/s` khi giữ 25 m/s)
     4. `tre_servo`  — trễ servo tăng dần từ `0,046 s` tới `0,40 s`
     5. `khoi_luong` — tăng khối lượng tải (`+0 → +12 kg` trên bộ A `16,65 kg`)
     6. `nguon_yeu`  — bộ B (`16,67 kg`, Aerostak 500 W) bay dài `110 s`, hạ dòng FC và SOC ban đầu tới gần đáy `0,30`
@@ -98,7 +98,7 @@ CAC_TRUC = [
         muc=[1.5, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0],
         nhan=["1,5", "2,5", "3,0", "3,5", "4,0", "4,5", "5,0"],
         tend=50.0,
-        mo_ta="Bộ A 16,65 kg leo dốc liên tục từ t = 6 s tới t = 46 s với `ḣ_c` tăng dần (`1,5 → 5,0 m/s`, vượt giới hạn ga = 1 là `3,95 m/s`) dưới gió `mil_nhe`.",
+        mo_ta="Bộ A 16,65 kg leo dốc liên tục từ t = 6 s tới t = 46 s với `ḣ_c` tăng dần (`1,5 → 5,0 m/s`; khả năng leo ổn định khi giữ 25 m/s ở ga = 1 là `3,76 m/s`) dưới gió `mil_nhe`.",
     ),
     dict(
         ma="tre_servo",
@@ -393,7 +393,7 @@ def ve_ti_le_hong(rows, path_png):
             ax.plot(x, r_tong, ls=KDL_BO[bo], color=MAU_BO[bo], marker=MKR_BO[bo], lw=2.0, ms=6.0,
                     label=f"{TEN_BO_DIEU_KHIEN[bo]} (tổng)")
             ax.plot(x, r_gh, ls=":", color=MAU_BO[bo], marker=MKR_BO[bo], lw=1.3, ms=4.5, alpha=0.65,
-                    mfc="white", label=f"{TEN_BO_DIEU_KHIEN[bo]} (do giới hạn)")
+                    mfc="white", label=f"{TEN_BO_DIEU_KHIEN[bo]} (hết hỏng khi bỏ mọi giới hạn)")
         ax.axhline(50.0, color="#888888", ls=":", lw=0.8, alpha=0.8)
         ax.set_title(spec["ten"], fontsize=9.8, fontweight="bold", pad=6)
         ax.set_xticks(x)
@@ -409,7 +409,7 @@ def ve_ti_le_hong(rows, path_png):
     axs[1, 0].set_ylabel("Tỉ lệ HỎNG qua các seed [%]", fontsize=9.5)
     handles, labels = axs[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=3, fontsize=8.5, frameon=False, bbox_to_anchor=(0.5, 0.005))
-    fig.suptitle("Chứng minh Luận điểm A trên bộ A 16,65 kg (kèm đối chứng bỏ giới hạn linh kiện)",
+    fig.suptitle("Thử 6 trục điều kiện khó trên bộ A 16,65 kg (kèm đối chứng bỏ mọi giới hạn linh kiện)",
                  fontsize=11.8, fontweight="bold", y=0.985)
     fig.tight_layout(rect=(0.0, 0.08, 1.0, 0.955))
     fig.savefig(path_png, dpi=135)
@@ -510,7 +510,7 @@ def ghi_bao_cao_md(rows, ca_mau, path_md):
     tong_ds = sum(r["tc"]["vuot_datasheet"] for r in rows)
 
     md = [
-        "# Chứng minh Luận điểm A (có đối chứng bỏ giới hạn linh kiện trên bộ A 16,65 kg)",
+        "# Thử 6 trục điều kiện khó (có đối chứng bỏ mọi giới hạn linh kiện, bộ A 16,65 kg)",
         "",
         "Tạo bởi `scripts/chung_minh_hong.py` (chạy tự động trong GitHub Actions qua `scripts/ci.py`; cập nhật 22/12/2026 "
         "theo nhận xét Issue #1 `#7940828900` và chốt vòng dọc LQI `#7941062084`).",
@@ -532,13 +532,13 @@ def ghi_bao_cao_md(rows, ca_mau, path_md):
         "(5) vượt giới hạn datasheet mức `hong` (`sim/kiem_gioi_han.py`).",
         "- **Quy tắc đối chứng bắt buộc (`scripts/doi_chung_gioi_han.py`):** mọi ca HỎNG ở bản đủ giới hạn đều được bay lại trên **đúng chuỗi gió đó** "
         "nhưng **bỏ hết giới hạn linh kiện** (`δ_max = 80°`, `r_max = 5000 °/s`, `delay_servo = 0 s`, `throttle_slew = 100 /s`, `throttle_max = 2,0`, "
-        "`gioi_han_nguon = False`, `SOC₀ = 0,80`). Chỉ ca nào **bỏ giới hạn mà hết hỏng** mới được tính là **HỎNG do giới hạn linh kiện**.",
+        "`gioi_han_nguon = False`, `SOC₀ = 0,80`). Ca nào hết hỏng khi bỏ mọi giới hạn thì được đếm là `do GH`; phép này chưa chỉ ra giới hạn nào.",
         "",
-        "## 2. Tổng hợp ngưỡng HỎNG và tỉ lệ đối chứng xác nhận do giới hạn",
+        "## 2. Tổng hợp ngưỡng HỎNG và số ca hết hỏng khi bỏ mọi giới hạn",
         "",
-        "Mỗi ô ghi: **mức đầu HỎNG (>0 %) / mức hỏng đa số (≥50 %)**; trong ngoặc: **số ca HỎNG do giới hạn / tổng số ca HỎNG** (đối chứng bỏ giới hạn).",
+        "Mỗi ô ghi: **mức đầu HỎNG (>0 %) / mức hỏng đa số (≥50 %)**; trong ngoặc: **số ca hết hỏng khi bỏ mọi giới hạn, viết tắt `do GH` / tổng số ca HỎNG**.",
         "",
-        "| Trục điều kiện khó | Đơn vị | BM ngang + LQI dọc | PX4 L1 + LQI dọc | MPC không ràng buộc | Đối chứng do giới hạn (cả 3 bộ) |",
+        "| Trục điều kiện khó | Đơn vị | BM ngang + LQI dọc | PX4 L1 + LQI dọc | MPC không ràng buộc | Hết hỏng khi bỏ mọi giới hạn (cả 3 bộ) |",
         "|---|---|---|---|---|---|",
     ]
     for spec in CAC_TRUC:
@@ -557,11 +557,11 @@ def ghi_bao_cao_md(rows, ca_mau, path_md):
 
     md += [
         "",
-        "![Tỉ lệ HỎNG và tỉ lệ HỎNG do giới hạn đã đối chứng](chung_minh_hong.png)",
+        "![Tỉ lệ HỎNG và tỉ lệ hết hỏng khi bỏ mọi giới hạn](chung_minh_hong.png)",
         "",
         "## 3. Chi tiết tỉ lệ HỎNG (%) và đối chứng theo từng mức trên 6 trục",
         "",
-        "Mỗi ô ghi: **tỉ lệ HỎNG % (`hỏng/tổng`: mã lỗi; `do GH: x/hỏng`)**. Nếu `do GH < hỏng`, phần chênh là ca vẫn hỏng kể cả khi bỏ giới hạn (do bộ lái hoặc gió vượt khả năng khí động).",
+        "Mỗi ô ghi: **tỉ lệ HỎNG % (`hỏng/tổng`: mã lỗi; `do GH: x/hỏng`)**. Nếu `do GH < hỏng`, phần chênh là ca vẫn hỏng kể cả khi bỏ giới hạn (chưa xác định nguyên nhân).",
         "",
     ]
     for spec in CAC_TRUC:

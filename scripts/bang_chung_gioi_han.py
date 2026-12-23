@@ -2,7 +2,6 @@
 
     python scripts/bang_chung_gioi_han.py ngan <bài 0..5> <mil_vua|mil_manh>   90 s, bộ A, 10 chuỗi gió
     python scripts/bang_chung_gioi_han.py dai <A|B> <SOC đầu, %>               600 s, leo hạ lặp lại, ắc quy vơi dần
-    (thêm khong_cv ở cuối hai lệnh trên: tắt giới hạn điện áp sạc, để so với kết quả trước ngày 23/12/2026)
     python scripts/bang_chung_gioi_han.py kha_nang                             khả năng leo ổn định theo góc nghiêng (tính tĩnh)
 
 Mỗi chuyến bay được bay lại trên đúng chuỗi gió đó khi bỏ từng giới hạn. Thất bại: lệch độ cao > 20 m, sai hướng > 15° ở
@@ -26,7 +25,7 @@ from sim import kich_ban                                            # noqa: E402
 from sim.bo_linh_kien import tao_uav                                # noqa: E402
 from sim.gio import Gio                                             # noqa: E402
 from sim.giu_do_cao import DocLQI                                   # noqa: E402
-from sim.kiem_gioi_han import kiem                                  # noqa: E402
+from sim.kiem_gioi_han import gop_hong, kiem, tom_tat_hong           # noqa: E402
 from sim.tai_lap import dong_md                                     # noqa: E402
 from y_tuong._chung import _thay_the                                # noqa: E402
 from y_tuong.ems_ba_vong_p1 import EMSBaVongP1                      # noqa: E402
@@ -59,8 +58,6 @@ def lenh_dai(t):
 def bay(a):
     bo, ban, bans, c, T, ems, soc0, gio, seed, nhan = a
     ov, bo_nguon = bans[ban]
-    if nhan.get("khong_cv"):
-        ov = {**ov, "battery.v_chg_max_cell": 99.0}
     m = tao_uav(bo, KHUNG, dt=DT, them={**ov, **({"battery.soc0": soc0} if soc0 else {})}, gioi_han_nguon=not bo_nguon)
     c = lenh_dai if c is None else lenh(*c)
     with _thay_the(DocLQI, ems):
@@ -75,7 +72,7 @@ def bay(a):
              t_alpha=s((L["alpha"] > C["alpha"][1]) | (L["alpha"] < C["alpha"][0])), alpha_max=float(np.degrees(np.max(L["alpha"]))),
              va_min=float(np.min(L["Va"])), t_de=s(L["sat_e"]), t_ga_max=s(L["dt_cmd"] >= 0.999), t_ga_cat=s(L["pwr_lim"]),
              soc_min=float(np.min(L["soc"])), soc_cuoi=float(L["soc"][-1]),
-             hong_datasheet=[dict(ten=v["ten"], xau_nhat=float(v["gia_tri_xau_nhat"]), giay=float(v["thoi_gian_vuot_s"])) for v in kiem(L).hong])
+             hong_datasheet=tom_tat_hong(kiem(L)))
     r["ly_do"] = [t for t, b in (("mất kiểm soát", r["mat_ks"]), ("độ cao", r["eh"] > E_H), ("hướng", r["echi"] > E_CHI),
                                  ("góc tấn", r["t_alpha"] > T_ALPHA)) if b]
     r["that_bai"] = bool(r["ly_do"])
@@ -107,8 +104,6 @@ def kha_nang():
 
 def main():
     che_do, tham = sys.argv[1], sys.argv[2:]
-    khong_cv = "khong_cv" in tham
-    nhan = dict(khong_cv=True) if khong_cv else {}
     if che_do == "kha_nang":
         md, R = kha_nang()
     else:
@@ -116,13 +111,13 @@ def main():
             i, gio = int(tham[0]), tham[1]
             phi, leo = BAI[i]
             bans, T = NGAN, 90.0
-            viec = [("A", b, bans, (phi, leo), T, EMSP1, None, gio, s, nhan) for b in bans for s in range(1, 11)]
+            viec = [("A", b, bans, (phi, leo), T, EMSP1, None, gio, s, {}) for b in bans for s in range(1, 11)]
             td = f"Nghiêng {phi}°, leo {f(leo)} m/s, gió {gio}"
             mo = "Bộ A, 16,65 kg, 10 chuỗi gió."
         else:
             bo, soc = tham[0], float(tham[1]) / 100
             bans, T = DAI, 600.0
-            viec = [(bo, b, bans, None, T, EMSDai, soc, g, s, nhan) for b in bans for g, s in [("khong", 0)] + [("mil_vua", s) for s in (1, 2, 3)]]
+            viec = [(bo, b, bans, None, T, EMSDai, soc, g, s, {}) for b in bans for g, s in [("khong", 0)] + [("mil_vua", s) for s in (1, 2, 3)]]
             td = f"Bay dài 600 s, bộ {bo}, ắc quy bắt đầu ở {tham[1]} %"
             mo = "Khung 11 kg. Ba lần leo và hạ 180 m với 3 m/s. Một lần không gió, 3 chuỗi gió. Ắc quy không được xả dưới 30 %."
         with Pool(os.cpu_count()) as p:
@@ -144,14 +139,8 @@ def main():
         goc = [k for k, v in X["đủ giới hạn"].items() if v]
         md += ["", f"Ghép cặp: {len(goc)} chuyến thất bại khi đủ giới hạn. Số chuyến hết thất bại khi: "
                + ("; ".join(f"{b} {sum(not X[b][k] for k in goc)}" for b in list(bans)[1:]) if goc else "—") + ".", ""]
-        q = [r for r in R if r["ban"] == "đủ giới hạn"]
-        ds = {}
-        for r in q:
-            for v in r["hong_datasheet"]:
-                ds.setdefault(v["ten"], []).append((v["xau_nhat"], v["giay"]))
         md += ["Vượt mức hỏng theo datasheet khi đủ giới hạn (sim/kiem_gioi_han.py): "
-               + ("; ".join(f"{t}: {len(v)}/{len(q)} chuyến, xấu nhất {f(max(a for a, _ in v), 2)}, lâu nhất {f(max(b for _, b in v))} s" for t, v in ds.items())
-                  if ds else "không chuyến nào") + ".", ""]
+               + gop_hong([r["hong_datasheet"] for r in R if r["ban"] == "đủ giới hạn"]) + ".", ""]
         md += dong_md(sorted({r["seed"] for r in R if r["seed"]}), [f"Mỗi lần bay {f(T, 0)} s, dt = {f(DT, 2)} s; tổng {len(R)} lần"])
     d = os.path.join(ROOT, "results", "bang_chung")
     os.makedirs(d, exist_ok=True)

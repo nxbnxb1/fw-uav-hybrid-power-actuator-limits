@@ -58,8 +58,9 @@ class Powertrain:
         return e * p_fc + p_b_bus + e * p_sc_hi, p_b
 
     def step(self, p_load, i_fc_req, p_bat_cmd, dt):
-        """Tiến một bước. p_load = tải phía bus (W). Trả về dict công suất các nguồn và phần thiếu hụt của SC
-        (> 0 nghĩa là không đáp ứng được tải; bên gọi phải giới hạn ga từ trước)."""
+        """Tiến một bước. p_load = tải phía bus (W). Trả về dict công suất các nguồn, phần thiếu hụt của SC
+        (short > 0 nghĩa là không đáp ứng được tải; bên gọi phải giới hạn ga từ trước) và công suất thừa phía bus
+        không nguồn nào nhận được (p_du ≥ 0: pin nhiên liệu vẫn tiêu H2 cho phần này)."""
         e = self.prm.eta_conv
         pb_lo, pb_hi = self.bat_power_limits()
         p_b = float(np.clip(p_bat_cmd, pb_lo, pb_hi))
@@ -68,19 +69,20 @@ class Powertrain:
         p_sc_bus = p_load - e * p_fc - p_b_bus                    # SC giữ bus
         p_sc = p_sc_bus / e if p_sc_bus >= 0 else p_sc_bus * e    # công suất đầu cực của SC
         p_chg, p_dis = self.sc.power_limits(dt)
-        short = 0.0
+        short = p_du = 0.0
         if p_sc > p_dis:
             short, p_sc = p_sc - p_dis, p_dis
-        if p_sc < p_chg:                                         # SC đầy: xả phần dư bằng cách giảm công suất ắc quy
-            p_b += (p_sc - p_chg) * (e if p_b >= 0 else 1 / e) / e
-            p_b = max(p_b, pb_lo)
+        if p_sc < p_chg:                                         # SC đầy: ắc quy nhận phần dư tới giới hạn sạc, còn lại là p_du
+            pb_bus = p_b_bus + (p_sc - p_chg) / e
+            p_b = max(pb_bus / e if pb_bus >= 0 else pb_bus * e, pb_lo)
             p_sc = p_chg
+            p_du = e * p_fc + (e * p_b if p_b >= 0 else p_b / e) + p_chg / e - p_load
         i_b = self.bat.current_for_power(p_b) or 0.0
         i_sc = self.sc.current_for_power(p_sc) or 0.0
         self.bat.step(i_b, dt)
         self.sc.step(i_sc, dt)
         self.fc.step(i_fc_req, dt)
-        return dict(p_fc=p_fc, p_b=p_b, p_sc=p_sc, i_fc=self.fc.i, i_b=i_b, i_sc=i_sc, short=short,
+        return dict(p_fc=p_fc, p_b=p_b, p_sc=p_sc, i_fc=self.fc.i, i_b=i_b, i_sc=i_sc, short=short, p_du=p_du,
                     soc=self.bat.soc, v_sc=self.sc.v, m_h2=self.fc.m_h2)
 
 

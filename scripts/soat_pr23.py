@@ -35,6 +35,7 @@ from scripts.so_sanh_phuong_phap import BO_HET_GIOI_HAN, DT, VA, _tao_bo_dieu_kh
 from sim.bo_linh_kien import tao_uav                                                   # noqa: E402
 from sim.duong_bay import DuongBay, chay_duong_bay, tao_duong_bay                      # noqa: E402
 from sim.gio import Gio                                                                # noqa: E402
+from sim.kiem_gioi_han import gop_hong                                                 # noqa: E402
 from sim.tai_lap import dong_md                                                        # noqa: E402
 
 GA = {"actuators.throttle_max": 2.0, "actuators.throttle_slew": 100.0}
@@ -153,12 +154,7 @@ def main():
                   f"{g('n_bo_giai_loi')} | {g('hoan_thanh_pct', np.min)} | {g('giay')} |")
     if che_do == "datasheet":
         for bt in ("khong_cv", "du"):
-            q, ds = [r for r in R if r["bien_the"] == bt], {}
-            for r in q:
-                for v in r.get("ds_hong", []):
-                    ds.setdefault(v["ten"], []).append((v["xau_nhat"], v["giay"]))
-            md += ["", f"**{TEN[bt]}:** {sum(bool(r.get('ds_hong')) for r in q)}/{len(q)} chuyến vượt mức hỏng theo datasheet. "
-                   + ("; ".join(f"{t}: {len(v)} chuyến, xấu nhất {f(max(a for a, _ in v), 2)}, lâu nhất {f(max(b for _, b in v))} s" for t, v in ds.items()) or "—")]
+            md += ["", f"**{TEN[bt]}:** vượt mức hỏng theo datasheet: " + gop_hong([r.get("ds_hong", []) for r in R if r["bien_the"] == bt]) + "."]
         md.append("")
     md += dong_md(sorted({r["seed"] for r in R if r["seed"]}), [f"dt = {f(DT, 2)} s; tổng {len(R)} lần bay"])
     d = os.path.join(ROOT, "results", "soat_pr23")

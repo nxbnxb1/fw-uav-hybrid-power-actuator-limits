@@ -1,7 +1,12 @@
 """Ắc quy Li-ion: mô hình động của Tremblay & Dessaint (2009) [TD], trường hợp Li-Ion (Sec. 2.3.2).
 
     xả  (i* >= 0): V = E0 - R i - K Q/(Q - it) (it + i*) + A exp(-B it)
-    sạc (i* <  0): V = E0 - R i - K Q/(it - 0.1 Q) i* - K Q/(Q - it) it + A exp(-B it)
+    sạc (i* <  0): V = E0 - R i - K Q/(it + 0.1 Q) i* - K Q/(Q - it) it + A exp(-B it)
+
+Dấu của 0.1 Q: bản in của [TD] (Eq. 4) ghi trừ, code dùng cộng. Dấu trừ làm điện trở phân cực vô hạn ở SOC 0,9 và âm khi
+đầy hơn, trái với lời giải thích ngay trong [TD] mục 2.2.1 (điện trở tăng dần tới khi đầy, it = 0, và khi đó không vô hạn).
+Tài liệu khối Battery của MathWorks (R2023b), nơi chính tác giả đưa mô hình này vào, ghi it + 0.1 Q. Kiểm với datasheet A123
+(sạc 3 A tới 3,6 V trong 45 phút): dấu cộng cho SOC 0,98, dấu trừ chỉ 0,88 (tests/test_sac_ac_quy.py).
 
 it = tích phân của i dt [Ah] (điện tích đã lấy ra), i > 0 = xả, i* = dòng qua bộ lọc bậc nhất
 (hằng số thời gian khoảng 30 s, TD Sec. 3). Giới hạn mô hình theo TD Sec. 2.3.5:
@@ -56,8 +61,7 @@ class Battery:
         if i_star >= 0.0:
             v = c["E0"] - c["R"] * i - c["K"] * Q / (Q - it_c) * (it_c + i_star) + expz
         else:
-            den = max(it_c - 0.1 * Q, 1e-3 * Q)   # dịch theo TD Eq. 4; có bảo vệ khi gần đầy
-            v = c["E0"] - c["R"] * i - c["K"] * Q / den * i_star - c["K"] * Q / (Q - it_c) * it_c + expz
+            v = c["E0"] - c["R"] * i - c["K"] * Q / (it_c + 0.1 * Q) * i_star - c["K"] * Q / (Q - it_c) * it_c + expz
         return float(np.clip(v, 0.0, 2.0 * c["E0"]))
 
     def current_for_power(self, p_term):
