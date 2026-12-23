@@ -15,8 +15,8 @@ Vượt mức hỏng theo datasheet khi đủ giới hạn (sim/kiem_gioi_han.py
 
 ## Tái lập
 
-- Code: commit [`8e3a4f1`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/8e3a4f14acd99e1ee7172c5b9259f3395da666d2) <!-- tl -->
-- Chạy lúc 2026-12-23 03:18 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51235813194) <!-- tl -->
+- Code: commit [`c428375`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/c42837508768f50db25fddf71010768cb3da2a6f) <!-- tl -->
+- Chạy lúc 2026-12-23 06:32 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51266550534) <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3
 - Mỗi lần bay 600 s, dt = 0,01 s; tổng 12 lần
 - Python 3.13.18; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)
