@@ -13,8 +13,8 @@
   "t_de": 0.0,
   "t_ga_max": 5.8,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7601548517088255,
-  "soc_cuoi": 0.7711708638301994,
+  "soc_min": 0.7601573773053908,
+  "soc_cuoi": 0.7711727768837711,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -33,8 +33,8 @@
   "t_de": 0.0,
   "t_ga_max": 9.17,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7476977887905626,
-  "soc_cuoi": 0.7698938744398227,
+  "soc_min": 0.7476977887867085,
+  "soc_cuoi": 0.7698963531790028,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -73,8 +73,8 @@
   "t_de": 0.0,
   "t_ga_max": 8.35,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7494214476040396,
-  "soc_cuoi": 0.7719919999424361,
+  "soc_min": 0.7494217488005276,
+  "soc_cuoi": 0.7719996191900751,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -93,8 +93,8 @@
   "t_de": 0.0,
   "t_ga_max": 11.16,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7427059386710021,
-  "soc_cuoi": 0.7625415265698398,
+  "soc_min": 0.7427059701995768,
+  "soc_cuoi": 0.7625427918028854,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -113,8 +113,8 @@
   "t_de": 0.0,
   "t_ga_max": 9.86,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7499511358444968,
-  "soc_cuoi": 0.7736101014968841,
+  "soc_min": 0.7499518144502242,
+  "soc_cuoi": 0.7736305934997867,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -133,8 +133,8 @@
   "t_de": 0.0,
   "t_ga_max": 10.3,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7519241084927992,
-  "soc_cuoi": 0.7787231481524245,
+  "soc_min": 0.751932767076551,
+  "soc_cuoi": 0.7787653325500232,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -153,8 +153,8 @@
   "t_de": 5.21,
   "t_ga_max": 31.35,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7086043189881437,
-  "soc_cuoi": 0.72783826078807,
+  "soc_min": 0.7086067869876191,
+  "soc_cuoi": 0.7278407261024762,
   "hong_datasheet": [],
   "ly_do": [
    "độ cao"
@@ -175,8 +175,8 @@
   "t_de": 0.0,
   "t_ga_max": 19.6,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7285486212346529,
-  "soc_cuoi": 0.7537800561475616,
+  "soc_min": 0.7285490393774288,
+  "soc_cuoi": 0.753785265006387,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -195,8 +195,8 @@
   "t_de": 7.79,
   "t_ga_max": 30.37,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7077130189453658,
-  "soc_cuoi": 0.7107744564731807,
+  "soc_min": 0.707713513761646,
+  "soc_cuoi": 0.7107749511845891,
   "hong_datasheet": [],
   "ly_do": [
    "độ cao"
@@ -217,8 +217,8 @@
   "t_de": 0.0,
   "t_ga_max": 5.8,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7601548517088255,
-  "soc_cuoi": 0.7711708638301994,
+  "soc_min": 0.7601573773053908,
+  "soc_cuoi": 0.7711727768837711,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -237,8 +237,8 @@
   "t_de": 0.0,
   "t_ga_max": 9.17,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7476977887905626,
-  "soc_cuoi": 0.7698938744398227,
+  "soc_min": 0.7476977887867085,
+  "soc_cuoi": 0.7698963531790028,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -277,8 +277,8 @@
   "t_de": 0.0,
   "t_ga_max": 8.35,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7494214476040396,
-  "soc_cuoi": 0.7719919999424361,
+  "soc_min": 0.7494217488005276,
+  "soc_cuoi": 0.7719996191900751,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -297,8 +297,8 @@
   "t_de": 0.0,
   "t_ga_max": 11.16,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7427059386710021,
-  "soc_cuoi": 0.7625415265698398,
+  "soc_min": 0.7427059701995768,
+  "soc_cuoi": 0.7625427918028854,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -317,8 +317,8 @@
   "t_de": 0.0,
   "t_ga_max": 9.86,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7499511358444968,
-  "soc_cuoi": 0.7736101014968841,
+  "soc_min": 0.7499518144502242,
+  "soc_cuoi": 0.7736305934997867,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -337,8 +337,8 @@
   "t_de": 0.0,
   "t_ga_max": 10.3,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7519241084927992,
-  "soc_cuoi": 0.7787231481524245,
+  "soc_min": 0.751932767076551,
+  "soc_cuoi": 0.7787653325500232,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -357,8 +357,8 @@
   "t_de": 5.21,
   "t_ga_max": 31.35,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7086043189881437,
-  "soc_cuoi": 0.72783826078807,
+  "soc_min": 0.7086067869876191,
+  "soc_cuoi": 0.7278407261024762,
   "hong_datasheet": [],
   "ly_do": [
    "độ cao"
@@ -379,8 +379,8 @@
   "t_de": 0.0,
   "t_ga_max": 19.6,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7285486212346529,
-  "soc_cuoi": 0.7537800561475616,
+  "soc_min": 0.7285490393774288,
+  "soc_cuoi": 0.753785265006387,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -399,8 +399,8 @@
   "t_de": 7.79,
   "t_ga_max": 30.37,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7077130189453658,
-  "soc_cuoi": 0.7107744564731807,
+  "soc_min": 0.707713513761646,
+  "soc_cuoi": 0.7107749511845891,
   "hong_datasheet": [],
   "ly_do": [
    "độ cao"
@@ -421,8 +421,8 @@
   "t_de": 0.0,
   "t_ga_max": 4.84,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7570309169903724,
-  "soc_cuoi": 0.7693819787910471,
+  "soc_min": 0.7570334817668232,
+  "soc_cuoi": 0.7693842784866933,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -441,8 +441,8 @@
   "t_de": 0.0,
   "t_ga_max": 5.5600000000000005,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7432033525339563,
-  "soc_cuoi": 0.7655810524511262,
+  "soc_min": 0.743203352529975,
+  "soc_cuoi": 0.7655827106438944,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -481,8 +481,8 @@
   "t_de": 0.0,
   "t_ga_max": 7.62,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7468333636310371,
-  "soc_cuoi": 0.7696914136601306,
+  "soc_min": 0.7468336597281255,
+  "soc_cuoi": 0.7696975778141473,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -501,8 +501,8 @@
   "t_de": 0.0,
   "t_ga_max": 8.41,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7374181691824211,
-  "soc_cuoi": 0.7579540656195155,
+  "soc_min": 0.7374182016118213,
+  "soc_cuoi": 0.7579547535345297,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -521,8 +521,8 @@
   "t_de": 0.0,
   "t_ga_max": 8.16,
   "t_ga_cat": 0.0,
-  "soc_min": 0.748275496973074,
-  "soc_cuoi": 0.7716534172542546,
+  "soc_min": 0.7482763506701561,
+  "soc_cuoi": 0.7716703553757744,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -541,8 +541,8 @@
   "t_de": 0.0,
   "t_ga_max": 7.01,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7499857858220811,
-  "soc_cuoi": 0.7771327226540712,
+  "soc_min": 0.7499947515015095,
+  "soc_cuoi": 0.7771726188099897,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -561,11 +561,13 @@
   "t_de": 0.0,
   "t_ga_max": 16.55,
   "t_ga_cat": 0.0,
-  "soc_min": 0.6936398329767387,
-  "soc_cuoi": 0.7134777500291434,
+  "soc_min": 0.6936426005570206,
+  "soc_cuoi": 0.7134805158373276,
   "hong_datasheet": [
    {
     "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "phia": "tren",
+    "don_vi": "rad/s",
     "xau_nhat": 804.4979793616784,
     "giay": 2.17
    }
@@ -587,8 +589,8 @@
   "t_de": 0.0,
   "t_ga_max": 15.19,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7243602055026853,
-  "soc_cuoi": 0.7499723562443953,
+  "soc_min": 0.7243606470325443,
+  "soc_cuoi": 0.7499768436064698,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -607,8 +609,8 @@
   "t_de": 0.0,
   "t_ga_max": 21.61,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7133278680914803,
-  "soc_cuoi": 0.7362965413492897,
+  "soc_min": 0.7133284287781922,
+  "soc_cuoi": 0.7362985425282924,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -627,8 +629,8 @@
   "t_de": 0.0,
   "t_ga_max": 5.8,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7601548517088255,
-  "soc_cuoi": 0.7711708638301994,
+  "soc_min": 0.7601573773053908,
+  "soc_cuoi": 0.7711727768837711,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -647,8 +649,8 @@
   "t_de": 0.0,
   "t_ga_max": 9.17,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7476977887905626,
-  "soc_cuoi": 0.7698938744398227,
+  "soc_min": 0.7476977887867085,
+  "soc_cuoi": 0.7698963531790028,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -687,8 +689,8 @@
   "t_de": 0.0,
   "t_ga_max": 8.35,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7494214476040396,
-  "soc_cuoi": 0.7719919999424361,
+  "soc_min": 0.7494217488005276,
+  "soc_cuoi": 0.7719996191900751,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -707,8 +709,8 @@
   "t_de": 0.0,
   "t_ga_max": 11.16,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7427059386710021,
-  "soc_cuoi": 0.7625415265698398,
+  "soc_min": 0.7427059701995768,
+  "soc_cuoi": 0.7625427918028854,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -727,8 +729,8 @@
   "t_de": 0.0,
   "t_ga_max": 9.86,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7499511358444968,
-  "soc_cuoi": 0.7736101014968841,
+  "soc_min": 0.7499518144502242,
+  "soc_cuoi": 0.7736305934997867,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -747,8 +749,8 @@
   "t_de": 0.0,
   "t_ga_max": 10.3,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7519241084927992,
-  "soc_cuoi": 0.7787231481524245,
+  "soc_min": 0.751932767076551,
+  "soc_cuoi": 0.7787653325500232,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -767,8 +769,8 @@
   "t_de": 0.0,
   "t_ga_max": 31.69,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7071066393987722,
-  "soc_cuoi": 0.7261254380267292,
+  "soc_min": 0.7071091108410906,
+  "soc_cuoi": 0.7261279066921215,
   "hong_datasheet": [],
   "ly_do": [
    "độ cao"
@@ -789,8 +791,8 @@
   "t_de": 0.0,
   "t_ga_max": 19.6,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7285486212346529,
-  "soc_cuoi": 0.7537800561475616,
+  "soc_min": 0.7285490393774288,
+  "soc_cuoi": 0.753785265006387,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -809,8 +811,8 @@
   "t_de": 0.0,
   "t_ga_max": 50.36,
   "t_ga_cat": 0.0,
-  "soc_min": 0.642977785016718,
-  "soc_cuoi": 0.642977785016718,
+  "soc_min": 0.6429782548473773,
+  "soc_cuoi": 0.6429782548473773,
   "hong_datasheet": [],
   "ly_do": [
    "độ cao",
@@ -832,8 +834,8 @@
   "t_de": 0.0,
   "t_ga_max": 4.84,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7570309169903724,
-  "soc_cuoi": 0.7693819787910471,
+  "soc_min": 0.7570334817668232,
+  "soc_cuoi": 0.7693842784866933,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -852,8 +854,8 @@
   "t_de": 0.0,
   "t_ga_max": 5.5600000000000005,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7432033525339563,
-  "soc_cuoi": 0.7655810524511262,
+  "soc_min": 0.743203352529975,
+  "soc_cuoi": 0.7655827106438944,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -892,8 +894,8 @@
   "t_de": 0.0,
   "t_ga_max": 7.62,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7468333636310371,
-  "soc_cuoi": 0.7696914136601306,
+  "soc_min": 0.7468336597281255,
+  "soc_cuoi": 0.7696975778141473,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -912,8 +914,8 @@
   "t_de": 0.0,
   "t_ga_max": 8.4,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7374491618691679,
-  "soc_cuoi": 0.7579849520381601,
+  "soc_min": 0.7374491942828023,
+  "soc_cuoi": 0.7579856407209261,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -932,8 +934,8 @@
   "t_de": 0.0,
   "t_ga_max": 8.16,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7482755411587267,
-  "soc_cuoi": 0.7716534578102857,
+  "soc_min": 0.7482763943740007,
+  "soc_cuoi": 0.7716703955394548,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -952,8 +954,8 @@
   "t_de": 0.0,
   "t_ga_max": 7.01,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7499882184770026,
-  "soc_cuoi": 0.7771348862444705,
+  "soc_min": 0.7499971883061162,
+  "soc_cuoi": 0.7771748030601475,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -972,11 +974,13 @@
   "t_de": 0.0,
   "t_ga_max": 16.55,
   "t_ga_cat": 0.0,
-  "soc_min": 0.693639834429059,
-  "soc_cuoi": 0.7134777514809694,
+  "soc_min": 0.693642602004596,
+  "soc_cuoi": 0.713480517284413,
   "hong_datasheet": [
    {
     "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "phia": "tren",
+    "don_vi": "rad/s",
     "xau_nhat": 804.4979755745492,
     "giay": 2.17
    }
@@ -998,8 +1002,8 @@
   "t_de": 0.0,
   "t_ga_max": 15.19,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7243602055026853,
-  "soc_cuoi": 0.7499723562443953,
+  "soc_min": 0.7243606470325443,
+  "soc_cuoi": 0.7499768436064698,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -1018,8 +1022,8 @@
   "t_de": 0.0,
   "t_ga_max": 21.61,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7133278680914803,
-  "soc_cuoi": 0.7362976483901951,
+  "soc_min": 0.7133284287781922,
+  "soc_cuoi": 0.7362996502982455,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -1038,8 +1042,8 @@
   "t_de": 0.0,
   "t_ga_max": 4.84,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7570309169903724,
-  "soc_cuoi": 0.7693819787910471,
+  "soc_min": 0.7570334817668232,
+  "soc_cuoi": 0.7693842784866933,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -1058,8 +1062,8 @@
   "t_de": 0.0,
   "t_ga_max": 5.5600000000000005,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7432033525339563,
-  "soc_cuoi": 0.7655810524511262,
+  "soc_min": 0.743203352529975,
+  "soc_cuoi": 0.7655827106438944,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -1098,8 +1102,8 @@
   "t_de": 0.0,
   "t_ga_max": 7.62,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7468333636310371,
-  "soc_cuoi": 0.7696914136601306,
+  "soc_min": 0.7468336597281255,
+  "soc_cuoi": 0.7696975778141473,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -1118,8 +1122,8 @@
   "t_de": 0.0,
   "t_ga_max": 8.4,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7374491618691679,
-  "soc_cuoi": 0.7579849520381601,
+  "soc_min": 0.7374491942828023,
+  "soc_cuoi": 0.7579856407209261,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -1138,8 +1142,8 @@
   "t_de": 0.0,
   "t_ga_max": 8.16,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7482755411587267,
-  "soc_cuoi": 0.7716534578102857,
+  "soc_min": 0.7482763943740007,
+  "soc_cuoi": 0.7716703955394548,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -1158,8 +1162,8 @@
   "t_de": 0.0,
   "t_ga_max": 7.01,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7499882184770026,
-  "soc_cuoi": 0.7771348862444705,
+  "soc_min": 0.7499971883061162,
+  "soc_cuoi": 0.7771748030601475,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -1178,11 +1182,13 @@
   "t_de": 0.0,
   "t_ga_max": 16.55,
   "t_ga_cat": 0.0,
-  "soc_min": 0.693639834429059,
-  "soc_cuoi": 0.7134777514809694,
+  "soc_min": 0.693642602004596,
+  "soc_cuoi": 0.713480517284413,
   "hong_datasheet": [
    {
     "ten": "Tốc độ quay cánh quạt APC 20x10E",
+    "phia": "tren",
+    "don_vi": "rad/s",
     "xau_nhat": 804.4979755745492,
     "giay": 2.17
    }
@@ -1204,8 +1210,8 @@
   "t_de": 0.0,
   "t_ga_max": 15.19,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7243602055026853,
-  "soc_cuoi": 0.7499723562443953,
+  "soc_min": 0.7243606470325443,
+  "soc_cuoi": 0.7499768436064698,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
@@ -1224,8 +1230,8 @@
   "t_de": 0.0,
   "t_ga_max": 21.61,
   "t_ga_cat": 0.0,
-  "soc_min": 0.7133278680914803,
-  "soc_cuoi": 0.7362976483901951,
+  "soc_min": 0.7133284287781922,
+  "soc_cuoi": 0.7362996502982455,
   "hong_datasheet": [],
   "ly_do": [],
   "that_bai": false
