@@ -13,11 +13,13 @@ Bộ A, 16,65 kg, 10 chuỗi gió.
 
 Ghép cặp: 2 chuyến thất bại khi đủ giới hạn. Số chuyến hết thất bại khi: bỏ giới hạn nguồn 0; bỏ trần ga 2; bỏ giới hạn cánh lái 0; bỏ ga, tốc độ ga, nguồn 2; bỏ hết 2.
 
+Vượt mức hỏng theo datasheet khi đủ giới hạn (sim/kiem_gioi_han.py): không chuyến nào.
+
 
 ## Tái lập
 
-- Code: commit [`6cb1774`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/6cb1774456b5fb36c07f96797939a57a66554a6b) <!-- tl -->
-- Chạy lúc 2026-12-22 16:00 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51102466216) <!-- tl -->
+- Code: commit [`8e3a4f1`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/8e3a4f14acd99e1ee7172c5b9259f3395da666d2) <!-- tl -->
+- Chạy lúc 2026-12-23 03:17 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51235813194) <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 - Mỗi lần bay 90 s, dt = 0,01 s; tổng 60 lần
 - Python 3.13.18; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2 (ghim ở requirements.txt)
