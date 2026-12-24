@@ -251,8 +251,7 @@ class BoLaiPX4(DocLQI):
         self.duong = duong
 
     def __call__(self, x, aux, cmd, dt):
-        phi, th, chi = float(x[6]), float(x[7]), float(x[8])
-        p, r = float(x[9]), float(x[11])
+        phi, th, chi, p = float(x[6]), float(x[7]), float(x[8]), float(x[9])
         Va = max(float(aux["Va"]), 5.0)
 
         v_ned = rot_v_to_b(phi, th, chi).T @ np.array([x[3], x[4], x[5]], dtype=float)
@@ -271,12 +270,10 @@ class BoLaiPX4(DocLQI):
             phi_c = float(np.clip(np.arctan(a_s / self.g), -self.phi_max, self.phi_max))
 
         da = self.u_trim[1] + scale * (self.kp_phi * (phi_c - phi) - self.kd_phi * p)
-        self.xw += (-self.p_wo * self.xw + r) * dt
-        dr = self.u_trim[2] + self.k_r * (r - self.p_wo * self.xw)
 
-        # --- Kênh dọc: vòng giữ độ cao và tốc độ dùng chung DocLQI (chốt #7941062084) ---
+        # --- Kênh dọc và giảm chấn hướng: vòng dùng chung DocLQI (chốt #7941062084) ---
         u_lqi, info = super().__call__(x, aux, cmd, dt)
-        return np.array([u_lqi[0], da, dr, u_lqi[3]], dtype=float), dict(phi_c=phi_c, th_c=info["th_c"])
+        return np.array([u_lqi[0], da, u_lqi[2], u_lqi[3]], dtype=float), dict(phi_c=phi_c, th_c=info["th_c"])
 
 
 # ======================================================================================================================

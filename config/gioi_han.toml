@@ -3,6 +3,7 @@
 #
 # Mỗi mục [[kiem]]:
 #   khoa      = khóa trong log L của sim/kich_ban.chay
+#   bo        = các bộ linh kiện có linh kiện này ("goc", "A", "B" ở config/bo_linh_kien.toml); không ghi = mọi bộ
 #   tren/duoi = giới hạn trên/dưới (bỏ trống nếu không có)
 #   tri_tuyet_doi = so |giá trị| thay vì giá trị
 #   cho_phep_s = thời gian được vượt LIÊN TỤC (s); 0 = giới hạn cứng
@@ -61,6 +62,7 @@ nguon = "SIÊU THAM SỐ [90, 125] A: sổ tay SPIN pro (CZ/EN/DE) tr. PDF 19, b
 # ---------------- Pin nhiên liệu Horizon H-500 ----------------
 [[kiem]]
 ten = "Dòng stack H-500 (định mức)"
+bo = ["goc"]
 khoa = "i_fc"
 tren = 35.0
 don_vi = "A"
@@ -70,6 +72,7 @@ nguon = "Sổ tay H-500 FCS-C500 V1.3, tr. PDF 15 (in 12): 14,4 V @ 35 A; ngắt
 
 [[kiem]]
 ten = "Dòng stack H-500 so với ngưỡng 30 A của bộ điều khiển"
+bo = ["goc"]
 khoa = "i_fc"
 tren = 30.0
 don_vi = "A"
@@ -79,12 +82,55 @@ nguon = "Sổ tay H-500 V1.3, tr. PDF 32 (in 29): bảo vệ quá dòng H-500 đ
 
 [[kiem]]
 ten = "Điện áp stack H-500"
+bo = ["goc"]
 khoa = "v_fc"
 duoi = 12.0
 don_vi = "V"
 cho_phep_s = 0.0
 muc = "hong"
 nguon = "Sổ tay H-500 V1.3, tr. PDF 15: Low voltage shut down 12 V; tr. PDF 32: điện áp trung bình mỗi cell < 0,5 V (24 cell = 12 V)"
+
+# ---------------- Pin nhiên liệu của bộ A: IE-SOAR 800 W ----------------
+[[kiem]]
+ten = "Công suất đầu ra IE-SOAR 800 W (đổi ra dòng ở 44,4 V)"
+bo = ["A"]
+khoa = "i_fc"
+tren = 18.019            # 800 / 44,4 = 18,018 A
+don_vi = "A"
+cho_phep_s = 0.0
+muc = "hong"
+nguon = "Intelligent Energy, datasheet IE-SOAR 800 W Gen2 (12/2025): 800 W; hãng cho công suất đã ổn áp, mô hình đặt 44,4 V (config/bo_linh_kien.toml)"
+
+# ---------------- Pin nhiên liệu của bộ B: Aerostak 500 ----------------
+[[kiem]]
+ten = "Công suất đầu ra Aerostak 500 (đổi ra dòng ở 28 V)"
+bo = ["B"]
+khoa = "i_fc"
+tren = 17.858            # 500 / 28 = 17,857 A; brochure cho dải dòng 0-20 A
+don_vi = "A"
+cho_phep_s = 0.0
+muc = "hong"
+nguon = "H3 Dynamics, brochure Aerostak (2022): 500 W, 0-20 A, 28,0-42,8 V"
+
+[[kiem]]
+ten = "Điện áp đầu ra Aerostak 500"
+bo = ["B"]
+khoa = "v_fc"
+duoi = 27.99             # brochure 28,0 V; trừ sai số làm tròn của đường U-I trong mô hình
+don_vi = "V"
+cho_phep_s = 0.0
+muc = "hong"
+nguon = "H3 Dynamics, brochure Aerostak (2022): 28,0-42,8 V"
+
+[[kiem]]
+ten = "H2 đã dùng so với bình 3 L / 300 bar"
+bo = ["A", "B"]
+khoa = "m_h2"
+tren = 0.060
+don_vi = "kg"
+cho_phep_s = 0.0
+muc = "canh_bao"
+nguon = "Nhóm tính: 3 L x khoảng 20 g/L ở 300 bar. Chỉ cảnh báo vì số cell dùng để đếm H2 của hai bộ này là giả định"
 
 # ---------------- Ắc quy A123 ANR26650M1A (mỗi cell) ----------------
 [[kiem]]
@@ -157,6 +203,7 @@ nguon = "bài 1, 43, 45: 25 V mỗi module; 2 module nối tiếp (hybrid.toml [
 # ---------------- Bình H2 ----------------
 [[kiem]]
 ten = "H2 đã dùng so với dung tích bình"
+bo = ["goc"]
 khoa = "m_h2"
 tren = 0.5
 don_vi = "kg"
@@ -167,6 +214,7 @@ nguon = "slide NRL 2019 tr.7 (Ion Tiger): bình Type III 500 g H2 ở 5000 psi"
 # ---------------- Giới hạn nhiệt độ linh kiện (mô hình nhiệt bậc nhất sim/nhiet.py) ----------------
 [[kiem]]
 ten = "Nhiệt độ stack pin nhiên liệu H-500"
+bo = ["goc"]
 khoa = "T_fc"
 tren = 65.0
 don_vi = "°C"

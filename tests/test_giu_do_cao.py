@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 
 from sim.bo_linh_kien import tao_uav
-from sim.giu_do_cao import DocLQI, DocLQIMatDat
+from sim.giu_do_cao import DocBMRe, DocLQI, DocLQIMatDat
 from sim.mav import rot_v_to_b
 
 
@@ -55,3 +55,14 @@ def test_loc_gio_bam_gio_deu():
     for _ in range(10):
         ap(y, aux, dict(h=-x[2], Va=25.0, chi=x[8]), 0.01)
     assert np.allclose(ap.w_loc, gio, atol=1e-6)
+
+
+@pytest.mark.parametrize("lop", [DocLQI, DocBMRe])
+def test_khong_co_toc_do_leo_thi_nhu_cu(lop):
+    """Lệnh không kèm "leo" phải trùng tuyệt đối với leo = 0; kèm tốc độ leo thì ga tăng khi leo, giảm khi hạ."""
+    ra = {}
+    for leo in (None, 0.0, 2.0, -2.0):
+        ap, x, aux = _dung(lop)
+        cmd = dict(h=-x[2], Va=25.0, chi=x[8], **({} if leo is None else dict(leo=leo)))
+        ra[leo] = ap(x, aux, cmd, 0.01)[0]
+    assert np.array_equal(ra[None], ra[0.0]) and ra[-2.0][3] < ra[0.0][3] - 0.05 and ra[2.0][3] > ra[0.0][3] + 0.05, ra

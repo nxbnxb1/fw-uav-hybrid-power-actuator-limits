@@ -30,7 +30,7 @@ jobs:
     needs: doc
     if: needs.doc.outputs.lenh != '[]'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -49,15 +49,17 @@ jobs:
           cache: pip
       - run: pip install -r requirements.txt
       - name: Chạy lệnh
+        timeout-minutes: 150
         run: python $LENH
       - name: Commit kết quả vào nhánh
+        if: ${{ !cancelled() }}      # lệnh hỏng hay quá giờ thì vẫn lưu phần đã ghi; lượt bị hủy vì có bản mới thì không
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add results
           git diff --cached --quiet && exit 0
           git commit -m "Kết quả chạy nhẹ: ${LENH} (code ${GITHUB_SHA::7})" -m "Lần chạy: ${CI_RUN_URL}"
-          for i in 1 2 3 4 5 6; do
+          for i in $(seq 20); do          # nhiều máy xong cùng lúc thì phải thử lại nhiều lần
             git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
             sleep $((RANDOM % 8 + 2))
           done

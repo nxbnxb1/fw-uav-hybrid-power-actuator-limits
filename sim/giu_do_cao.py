@@ -13,6 +13,10 @@ Kênh ngang của mọi phương án giữ nguyên như bộ mốc BM. Chỉ tha
                 u, w lấy THEO KHÔNG KHÍ: vận tốc theo mặt đất trừ gió trung bình ước lượng (sửa 22/12/2026, docs/GIU_DO_CAO.md mục 6).
   LQI_mat_dat : bản LQI cũ, u, w theo mặt đất. SAI khi có gió trung bình; chỉ giữ để tái lập kết quả cũ.
 
+Bù độ dốc (24/12/2026). Lệnh có thêm khóa "leo" [m/s], tốc độ leo mà đường bay đòi hỏi, thì BM + bù khi rẽ và LQI cộng trước góc chúc ngóc, cánh lái và ga
+của trạng thái leo đều; không có khóa này thì giống hệt bản cũ. Thiếu phần bù, máy bay chỉ đổi góc sau khi đã lệch độ cao: đường P5 leo × 2 trong gió 4 m/s
+lệch quá 20 m dù đã bỏ hết giới hạn linh kiện.
+
 Bù khi rẽ. Rẽ đều ở góc nghiêng φ thì máy bay có sẵn tốc độ góc q_r = (g/V) sinφ tanφ cosθ và cần thêm lực nâng
 n − 1 = 1/cosφ − 1. PD của BM coi q_r là dao động nên đẩy cánh lái theo chiều chúi mũi. Phần bù: (1) hãm q − q_r thay
 vì q; (2) cộng trước Δα = C_L,bằng (n − 1)/C_Lα vào θ_c và phần cánh lái cân bằng mô men tương ứng. Suy ra từ BM Eq. 4.24–4.26.
@@ -43,6 +47,9 @@ class DocBM(Autopilot):
         self.ki_th = P_TICH_PHAN * (self.kp_th * a3 + a2) / a3 if self.TICH_PHAN else 0.0
         self.I_th = 0.0
         self.dmax = np.radians(P["delta_max_deg"])
+        g = 0.05                                             # rad; leo đều và hạ đều quanh bay bằng, lấy đạo hàm theo góc leo
+        tp, tm = trim(P, self.V0, g), trim(P, self.V0, -g)
+        self.dx_leo, self.du_leo = (tp["x"] - tm["x"]) / (2 * g), (tp["u"] - tm["u"]) / (2 * g)
         if self.TICH_PHAN:                                   # tích phân đưa hệ số tĩnh góc chúc ngóc về 1
             k = self.kp_th * a3 / (self.kp_th * a3 + a2)
             self.h.kp, self.h.ki = self.h.kp * k, self.h.ki * k
@@ -58,6 +65,10 @@ class DocBM(Autopilot):
         da = CL * (1.0 / np.cos(ph) - 1.0) / P["C_L_alpha"]
         dde = -(P["C_m_alpha"] * da + P["C_m_q"] * P["c"] / (2 * V) * q_r) / P["C_m_delta_e"]
         return float(q_r), float(da), float(dde)
+
+    def goc_leo(self, cmd, Va):
+        """Góc leo [rad] ứng với tốc độ leo mà lệnh đòi hỏi; 0 nếu lệnh không ghi."""
+        return float(np.arcsin(np.clip(cmd.get("leo", 0.0) / max(Va, 0.6 * self.V0), -0.35, 0.35)))
 
     def ngang(self, x, cmd, dt):
         phi, chi, p, r = x[6], x[8], x[9], x[11]
@@ -76,8 +87,9 @@ class DocBM(Autopilot):
         return u
 
     def ngoai(self, x, aux, cmd, dt):
-        th_c = self.h(cmd["h"] + x[2], dt, ff=self.th_trim)
-        return th_c, self.V(cmd["Va"] - aux["Va"], dt, ff=self.u_trim[3])
+        gam = self.goc_leo(cmd, float(aux["Va"]))
+        th_c = self.h(cmd["h"] + x[2], dt, ff=self.th_trim + self.dx_leo[7] * gam)
+        return th_c, self.V(cmd["Va"] - aux["Va"], dt, ff=self.u_trim[3] + self.du_leo[3] * gam)
 
     def __call__(self, x, aux, cmd, dt):
         da, dr, phi_c = self.ngang(x, cmd, dt)
@@ -239,7 +251,9 @@ class DocLQI(DocBMSua):
         u_k, w_k = self.van_toc_khi(x, aux, dt)
         z = np.array([u_k - self.x0[3], w_k - self.x0[5] - Va * dal, x[10] - q_r, x[7] - self.x0[7] - dal,
                       np.clip(eh, -self.EH, self.EH), self.ih, self.iv])
-        u = -self.K @ z + np.array([self.u_trim[0] + dde, self.u_trim[3]])
+        gam = self.goc_leo(cmd, Va)
+        z[:4] -= self.dx_leo[[3, 5, 10, 7]] * gam                   # sai số so với trạng thái leo đều, không phải so với bay bằng
+        u = -self.K @ z + np.array([self.u_trim[0] + dde, self.u_trim[3]]) + self.du_leo[[0, 3]] * gam
         hi = float(self.P["throttle_max"])
         if abs(u[0]) < self.dmax and abs(eh) < self.EH:
             self.ih += eh * dt

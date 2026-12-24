@@ -19,6 +19,7 @@ Mỗi mục trong danh sách `THI_NGHIEM` của [`scripts/ci.py`](../scripts/ci.
 | `gio_do` | `scripts/thu_gio_do.py` | `results/gio_do*` (gió đo thật so với Dryden, Issue #1 mục 3) |
 | `y_tuong` | `scripts/so_sanh_y_tuong.py` | `results/y_tuong/` (mọi ý tưởng so với bộ mốc, xem dưới) |
 | `chung_minh_hong` | `scripts/chung_minh_hong.py` | `results/chung_minh_hong*` (thử 6 trục điều kiện khó, có đối chứng bỏ giới hạn) |
+| `so_sanh` | `scripts/so_sanh_phuong_phap.py tong_hop` | `results/so_sanh_phuong_phap.md` và bốn hình: viết lại báo cáo từ các chuyến bay đã lưu ở `results/so_sanh/`. Bản thân các chuyến bay (khoảng 160 máy) quá nặng để bay lại mỗi lần đẩy, nên chạy qua `.thu_nhe`; `tests/test_so_sanh_tong_hop.py` bay lại ba chuyến để kiểm số đã lưu còn khớp code |
 | `ai` | `scripts/ai_chay.py` | `results/ai/`, `results/ai/v2/` (huấn luyện mô hình AI dự đoán khó khi rẽ, vòng 1 và vòng 2, so sánh có/không AI; Issue #1 mục 6) |
 
 Một lần chạy mất khoảng 20–30 phút, bằng mục lâu nhất. Mỗi mục bị ngắt sau 60 phút. Repo công khai nên Actions không tính phí.
@@ -62,11 +63,11 @@ python scripts/ci.py               # mọi mục cùng lúc trên một máy; ch
 python scripts/ci.py thu_gio       # chỉ một mục
 ```
 
-Actions chia mỗi mục một máy. Dồn 9 mục vào một máy 4 nhân mất khoảng 40–60 phút và `y_tuong` có thể quá giới hạn 60 phút, nên chạy từng mục.
+Actions chia mỗi mục một máy. Dồn cả 10 mục vào một máy 4 nhân thì rất lâu (đo lúc còn 9 mục: khoảng 40–60 phút) và `y_tuong` có thể quá giới hạn 60 phút, nên chạy từng mục.
 
 ## Chạy nhanh một thí nghiệm trên nhánh
 
-Đẩy nhánh `thu/<tên>` có file `.thu_nhe`, mỗi dòng một lệnh python, ví dụ `scripts/bang_chung_gioi_han.py dai A 33`. Workflow [`thu_nhe.yml`](../.github/workflows/thu_nhe.yml) chạy mỗi dòng ở một máy, tối đa 60 phút, rồi commit `results/` vào chính nhánh đó. Các dòng không được ghi chung file. Xóa `.thu_nhe` trước khi mở pull request.
+Đẩy nhánh `thu/<tên>` có file `.thu_nhe`, mỗi dòng một lệnh python, ví dụ `scripts/bang_chung_gioi_han.py dai A 33`. Workflow [`thu_nhe.yml`](../.github/workflows/thu_nhe.yml) chạy mỗi dòng ở một máy, tối đa 150 phút, rồi commit `results/` vào chính nhánh đó. Các dòng không được ghi chung file. Xóa `.thu_nhe` trước khi mở pull request.
 
 ## Nhật ký
 

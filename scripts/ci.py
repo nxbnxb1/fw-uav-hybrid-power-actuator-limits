@@ -51,6 +51,7 @@ THI_NGHIEM = [
     ("T1", ["scripts/thi_nghiem_T1.py"]),
     ("du_tru_on_dinh", ["scripts/du_tru_on_dinh.py"]),
     ("run_check", ["scripts/run_check.py"]),
+    ("so_sanh", ["scripts/so_sanh_phuong_phap.py", "tong_hop"]),      # chỉ viết lại báo cáo từ results/so_sanh/; các chuyến bay chạy qua .thu_nhe
     ("kiem_tra", ["-m", "pytest", "-q", "tests"]),
 ]
 

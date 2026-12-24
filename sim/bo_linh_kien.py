@@ -32,4 +32,6 @@ def tao_uav(bo="A", khung=8.0, dt=0.01, them=None, **kw):
     ov = ghi_de(bo, khung)
     m_tong = HybridUAV(dt=dt, overrides=ov).P["mass"]
     ov["mass.k_J"] = 0.5 * (1.0 + max(m_tong / M_BM, 1.0))      # giữa khoảng [1; m/11], quy tắc của hybrid.toml
-    return HybridUAV(dt=dt, overrides={**ov, **(them or {})}, **kw)
+    m = HybridUAV(dt=dt, overrides={**ov, **(them or {})}, **kw)
+    m.bo = bo
+    return m

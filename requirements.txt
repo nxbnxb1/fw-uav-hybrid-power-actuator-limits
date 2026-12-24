@@ -25,3 +25,6 @@ threadpoolctl==3.8.0
 pluggy==1.7.0
 Pygments==2.21.0
 tzdata==2026.6
+
+# bộ giải bài toán tối ưu của B4b (sim/nmpc_98.py)
+daqp==0.12.1

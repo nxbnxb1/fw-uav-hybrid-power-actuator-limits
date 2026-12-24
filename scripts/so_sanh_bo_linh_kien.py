@@ -18,6 +18,7 @@ warnings.simplefilter("ignore")
 from scripts.phuong_an_qua_tai import can_bang                      # noqa: E402  trim rẽ đều, cận rộng
 from sim import kich_ban                                            # noqa: E402
 from sim.autopilot import Autopilot                                 # noqa: E402
+from sim.cham_that_bai import E_CHI, E_H, T_ALPHA                    # noqa: E402  (một bộ ngưỡng cho mọi thí nghiệm)
 from sim.bo_linh_kien import tao_uav                                # noqa: E402
 from sim.gio import Gio                                             # noqa: E402
 from sim.kiem_gioi_han import kiem                                  # noqa: E402
@@ -36,7 +37,6 @@ MUC = {"Rẽ hình chữ S": [(20, 0.0), (30, 0.0), (45, 0.0)], "Leo 90 m": [(0,
        "Vừa rẽ vừa leo": [(20, 1.5), (30, 3.0), (45, 4.5)]}
 GIO = [("khong", 0), ("mil_vua", 1), ("mil_vua", 2), ("mil_vua", 3)]
 # Thất bại (nhóm đặt trước khi chạy): một trong các điều sau.
-E_H, E_CHI, T_ALPHA = 20.0, 15.0, 0.5       # m; độ (sai số hướng ở 5 s cuối); s (góc tấn ngoài bao bay liên tục cộng dồn)
 TIEU_CHI = dict(cao_de=0.8, cao_fc=0.8)     # bay bằng và rẽ 30° dùng không quá 80 % cánh lái độ cao và 80 % pin nhiên liệu
 
 
@@ -89,7 +89,7 @@ def mot_lan(a):
              t_de=s(L["sat_e"]), t_da=s(L["sat_a"]), t_toc_de=s(L["rate_e"]), t_toc_da=s(L["rate_a"]), t_toc_ga=s(L["rate_t"]),
              t_ga_cat=s(L["pwr_lim"]), t_ga_max=s(L["dt_cmd"] >= 0.999), t_fc_max=s(L["i_fc"] >= 0.995 * C["i_fc"][1]),
              t_thieu=s(L["short"] > 1e-6), soc_cuoi=float(L["soc"][-1]), v_sc_min=float(np.min(L["v_sc"])),
-             p_mot_max=float(np.max(L["P_mot"])), hong_datasheet=[v["ten"] for v in kiem(L).hong])
+             p_mot_max=float(np.max(L["P_mot"])), hong_datasheet=[v["ten"] for v in kiem(L, bo=bo).hong])
     r["that_bai"] = bool(r["mat_ks"] or r["eh"] > E_H or r["echi"] > E_CHI or r["t_alpha"] > T_ALPHA or r["t_thieu"] > 0)
     # chạm giới hạn đáng kể: cộng dồn quá 0,1 s (cùng ngưỡng T_GH của sim/re_goc.py)
     r["cham_canh"] = r["t_de"] + r["t_da"] + r["t_toc_de"] + r["t_toc_da"] > 0.1

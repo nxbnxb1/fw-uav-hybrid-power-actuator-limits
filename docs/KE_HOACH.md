@@ -56,16 +56,16 @@ Chốt lại sau khi đọc toàn văn:
 | | Phương pháp | Bài | Giới hạn được xét | Lưu ý khi cài |
 |---|---|---|---|---|
 | B1 | Dẫn đường L1 | [156] JGCD 2007 | không; chỉ phân tích bão hòa gia tốc ngang | chỉ phần ngang; bay thử thật ở khoảng 25 m/s |
-| B2 | Bám đường tối ưu có ước lượng gió | [67] IEEE TCST 2021 | không, phải cắt lệnh bên ngoài | chỉnh lại độ lợi cho 25 m/s |
+| B2 | Bám đường tối ưu có ước lượng gió | [67] IEEE TCST 2021 | không, phải cắt lệnh bên ngoài | công thức ở phụ lục in ngược dấu, dùng (24); sửa một số mũ của bộ quan sát gió |
 | B3 | Bão hòa lồng nhau | [91] IEEE TCST 2014 | **lệnh** góc nghiêng và góc leo, nằm trong thiết kế | luật vòng tròn khi có gió và công thức độ cao in trong bài có lỗi; dùng bản sửa của nhóm và ghi rõ |
-| B4a | MPC ở mức lệnh | [157] IEEE TAES 2015 | **lệnh** tốc độ, góc leo, độ cong | mỗi bước 1 s, nhìn trước 14 s; sửa một dấu sai ở phụ lục |
-| B4b | NMPC tới cánh lái | [98] hội nghị CCTA 2023 | **góc và tốc độ cánh lái** | bài hội nghị; phải tự thêm trễ servo |
+| B4a | MPC ở mức lệnh | [157] IEEE TAES 2015 | **lệnh** tốc độ, độ cong | mỗi bước 1 s, nhìn trước 14 s; độ cao do vòng dùng chung giữ nên bỏ lệnh góc leo |
+| B4b | NMPC tới cánh lái | [98] hội nghị CCTA 2023 | **góc và tốc độ cánh lái** | bài hội nghị; tự thêm bù trễ servo và gió ước lượng; cánh lái hướng chạy theo bộ giảm chấn dùng chung vì máy bay trong bài không có |
 
 - Chỉ B4b biết giới hạn cánh lái. Không phương pháp nào trong bảng xét giới hạn nguồn. Trong các bài đã đọc, nhóm chưa có bài **tạp chí** nào về NMPC ràng buộc cánh lái cho UAV cánh bằng dùng được làm mốc.
 - Phần độ cao và tốc độ dùng chung một bộ cho B1–B3: LQI làm chính, BM + bù khi rẽ làm phụ ([GIU_DO_CAO.md](GIU_DO_CAO.md), đã duyệt); không dùng bản BM hiện tại.
 - **Phương án thay B2:** vòng ngoài của [162] (Chinese J. Aeronautics 2024), backstepping, đã mô phỏng trên Aerosonde 6 bậc tự do.
 - **Đọc xong không chọn:** [155] (đầu vào bão hòa là lệnh dẫn đường, bám theo thời gian), [123] (2D, tốc độ cố định), [160] (phẳng, phải thiết kế lại), [161] (vai trò trùng L1). [159] để dự phòng nếu cần bản 3 chiều của L1.
-- **So công bằng:** cùng mô hình, giới hạn, chuỗi gió, thông tin gió, cách chia nguồn, công sức chỉnh; B1–B3 cùng vòng trong. B4b chạy thêm bản ra lệnh góc nghiêng/góc chúc để tách lợi ích của dự đoán. Bộ giải thất bại thì tính là thất bại.
+- **So công bằng:** cùng mô hình, giới hạn, chuỗi gió, thông tin gió, cách chia nguồn, công sức chỉnh; B1–B3 và B4a cùng vòng trong. Lợi ích của dự đoán tách bằng cách so B4a (dự đoán, chỉ ra lệnh góc nghiêng và tốc độ, không biết giới hạn cánh lái) với B4b, nên không làm thêm bản B4b ra lệnh góc. B4b dừng sau 10 lần giải liên tiếp không ra nghiệm như [98] và tính là thất bại; B4a dùng chuỗi lệnh gần nhất như [157].
 
 **Bằng chứng cho luận điểm "chạm giới hạn thì hại":** ở [160], khi bay thật đường số 8, đoạn rẽ gắt làm cánh lái hướng bão hòa, dẫn tới bộ điều khiển LTI thất bại ở một số đoạn (tr. 88); bài không nói máy bay rơi. Ở [91], lệnh nghiêng −45° nhưng góc thật chỉ khoảng −30 đến −35° (đọc từ hình). Mỗi bài là một trường hợp, không khái quát được.
 
@@ -75,22 +75,26 @@ Tính cho 24 m/s; đổi tốc độ V thì nhân bán kính với (V/24)². M�
 
 | Đường bay | Nội dung | Dài | Chỗ khó |
 |---|---|---|---|
-| P1 Khảo sát | 10 dải × 1,8 km, cách 80 m, bay ở 150 m rồi 230 m; thứ tự dải 1, 6, 2, 7, 3, 8, 4, 9, 5, 10; rẽ R 200/160 m | ≈ 46 km, 33 phút | 9 lần quay đầu 180° mỗi lượt, có gió ngang dải |
+| P1 Khảo sát | 10 dải × 1,8 km, cách 80 m, bay ở 150 m rồi 230 m; thứ tự dải 1, 6, 2, 7, 3, 8, 4, 9, 5, 10; rẽ R 200/160 m | ≈ 47 km, 33 phút | 9 lần quay đầu 180° mỗi lượt, có gió ngang dải |
 | P2 Dọc tuyến | 12 điểm, bẻ góc 30–60°, cao 80–130 m | ≈ 40,5 km, 28 phút | rẽ hai hướng liên tiếp, vừa rẽ vừa đổi độ cao |
-| P3 Giao hàng khứ hồi | 120 m → 300 m → 120 m → thả ở 80 m rồi quay về | ≈ 54 km, 38 phút | leo 180 m với khoảng 1,4 m/s, quay đầu ở độ cao thấp |
-| P4 Bay vòng quan sát | R 245, 325, 165 m, mỗi bán kính 15 vòng | ≈ 69 km, 51 phút | đổi R 325 → 165 m; góc nghiêng dao động theo gió |
+| P3 Giao hàng khứ hồi | 120 m → 300 m → 120 m → thả ở 80 m rồi quay về | ≈ 55 km, 38 phút | leo 180 m với khoảng 1,4 m/s, quay đầu ở độ cao thấp |
+| P4 Bay vòng quan sát | một tâm; R 245, 325, 165 m, mỗi bán kính 15 vòng, nối bằng hai nửa vòng tròn | ≈ 71 km, 49 phút | đổi R 325 → 165 m; góc nghiêng dao động theo gió |
+| P5 Rẽ gắt | 6 góc 90° và 120° liên tiếp, vừa rẽ vừa leo hoặc hạ | ≈ 4,2 km, 3 phút | khó dần theo bán kính (140, 112, 84, 70 m) và độ cao phải leo (× 1; 2; 2,5; 3) |
+
+![Năm đường bay thử: nhìn từ trên xuống và độ cao theo quãng đường](../results/so_sanh_duong_bay.png)
 
 Tọa độ (Bắc, Đông, cao) [m]:
 - **P1:** dải k = 1…10 ở Đông = 80(k − 1), Bắc 0 → 1800.
 - **P2:** (0,0,80) → (5000,0,80) → (8000,1700,80) → (12000,1700,120) → (13500,3200,120) → (16500,3200,80) → (18000,5800,80) → (18000,9800,80) → (20500,12300,130) → (24500,12300,130) → (27500,14000,80) → (32500,14000,80); R = 200 m.
 - **P3:** (0,0,120) → (4000,0,120) → (9000,3000,300) → (15000,3000,300) → (20000,6000,120) → (24000,6000,120) → (25500,6000,80), quay 180° R = 200 m rồi về; chỉ leo/hạ trong 3 km sát đoạn 300 m.
-- **P4:** tâm (0,0); cao 120, 150, 120 m.
+- **P4:** tâm (0,0); cao 120, 150, 120 m. Nối 245 → 325 m bằng nửa vòng R 285 m tâm (0, 40); 325 → 165 m bằng nửa vòng R 245 m tâm (0, 80); đổi độ cao trên hai nửa vòng này.
+- **P5:** (0,0) → (500,0) → (500,650) → (1150,650) → (800,1250) → (1450,1250) → (1450,400) → (2300,400); độ cao trên 120 m lần lượt 0, 0, 35, 70, 90, 55, 15, 0 m nhân hệ số leo; mọi cung cùng bán kính. Đoạn hạ không dốc hơn đoạn leo: bản trước hạ 9,5 %, nhân hệ số leo 2 trong gió xuôi thì quá khả năng hạ của máy bay, nên không còn thử đúng trần ga. Bản này tới hệ số leo 2,5 thì hạ kịp ở mọi mức gió; ở hệ số 3 khi có gió từ 4 m/s, một cung hạ quá khả năng 4–19 % trong 2–3 s, tính ra lệch cao không quá 2 m.
 
 **Phần có nguồn:**
 - P1: [163] khảo sát thật bằng ScanEagle, 10 dải × 1,8 km, cách nhau 72 m, ở 500, 750 và 1000 ft; gió trung bình 13 kt, khoảng 6–26 kt (3,1–13,4 m/s). Tốc độ hành trình 25 m/s là số trong bảng thông số máy bay, không phải tốc độ đo khi khảo sát.
 - P4: tỉ lệ bán kính 75/100/50 m theo [67], phóng to cho tốc độ cao hơn.
 
-**Phần nhóm tự đặt:** khoảng cách dải 80 m, thứ tự dải, bán kính rẽ của P1; toàn bộ P2 và P3; độ cao và số vòng của P4. Nên có thêm P5: đường bay rẽ gắt để thử tới giới hạn.
+**Phần nhóm tự đặt:** khoảng cách dải 80 m, thứ tự dải, bán kính rẽ của P1; toàn bộ P2, P3 và P5; độ cao và số vòng của P4. P5 không phải nhiệm vụ thực tế, chỉ để thử tới giới hạn: bán kính 140 m chọn để khi xuôi gió 10 m/s còn vừa sức (cần nghiêng 40°, lệnh bị chặn ở 45°).
 
 ## 4. Tự đổi quỹ đạo (đóng góp chính, một model AI)
 
@@ -146,10 +150,10 @@ Tọa độ (Bắc, Đông, cao) [m]:
 | 5 | Quy tắc chọn chỉ dùng vật lý, rồi thêm AI phương án 1, rồi 3 | AI không hơn mô hình đơn giản |
 | 6 | Thử trên các chuyến bay dài, tắt từng phần để so | |
 
-**Tiến độ cập nhật (23/12/2026):**
+**Tiến độ cập nhật (24/12/2026):**
 - **Bước 1:** đã xong (`sim/bo_linh_kien.py`, [results/bo_linh_kien.md](../results/bo_linh_kien.md), [GIU_DO_CAO.md](GIU_DO_CAO.md)).
-- **Bước 2:** đã cài, còn phải chọn lại bán kính P5 theo gió và sửa tâm, mối nối của P4 ([SOAT_PR23.md](SOAT_PR23.md)) — 5 đường bay có tọa độ `P1–P5` ở [sim/duong_bay.py](../sim/duong_bay.py) (tỉ lệ bán kính `(V/24)²`, đo lệch đường ngang `[m]`, nhận máy bay bất kỳ từ `tao_uav(...)`), thống kê không loại lần bay thất bại ở `sim/so_sanh.py`, `sim/monte_carlo.py`, `scripts/so_sanh_y_tuong.py`, `scripts/thi_nghiem_T4.py`.
-- **Bước 3:** đã cài và chạy thử, **phải sửa trước khi dùng số liệu** ([SOAT_PR23.md](SOAT_PR23.md)) — 5 phương pháp `B1, B3, B2, B4a, B4b` ở [sim/phuong_phap_so_sanh.py](../sim/phuong_phap_so_sanh.py) ghép lên vòng dọc chính **`DocLQI`** (vòng phụ `DocBMRe` chạy đối chứng kèm theo chốt `#7941062084`), chạy thử nhẹ trên `P1–P5`, quét độ khó `0–10 m/s` trên `P5` (Bộ A `16,65 kg` + độ bền `13,65 kg`) và bay dài nguồn yếu Bộ B `P3_leo` (`SOC₀ = 0,312`, cả 5 phương pháp thất bại và đều hết khi bỏ mọi giới hạn; ở đoạn này B1, B3, B2 là cùng một thí nghiệm) tại [results/so_sanh_phuong_phap.md](../results/so_sanh_phuong_phap.md).
+- **Bước 2:** đã xong. Năm đường bay P1–P5 ở [sim/duong_bay.py](../sim/duong_bay.py), đúng tọa độ và bán kính ở mục 3; P5 khó dần theo bán kính, độ cao phải leo và gió. Mọi chuyến bay thất bại đều được đếm, chấm bằng một cách chung ([sim/cham_that_bai.py](../sim/cham_that_bai.py)).
+- **Bước 3:** đã xong. Năm phương pháp cài lại theo bài gốc ([sim/phuong_phap_so_sanh.py](../sim/phuong_phap_so_sanh.py)), soát chéo ([danh sách phát hiện](../results/soat_buoc_3/PHAT_HIEN.md)), chỉnh cùng một cách, bay trọn P1–P4 và 28 mức khó của P5, có đối chứng bỏ từng giới hạn. Số liệu ở [results/so_sanh_phuong_phap.md](../results/so_sanh_phuong_phap.md), nhận xét và trả lời điều kiện dừng ở [SO_SANH.md](SO_SANH.md): **không phải dừng.** Leo quá dốc thì phương pháp nào cũng có chuyến hỏng (48–78 trên 240 chuyến) và 90 % số chuyến hỏng hết hỏng khi chỉ bỏ trần ga; máy bay 13,65 kg khi leo phải dốc hơn mới hỏng, ở đó chỉ bỏ trần ga thì 188/189 chuyến hết lệch độ cao nhưng chỉ 122/212 chuyến hết hỏng; nguồn yếu với ắc quy đầu 40 % thì 6/60 chuyến hỏng, đều do nguồn. Nhưng trên bốn đường bay kiểu nhiệm vụ thực tế với bộ A, ắc quy đầu 80 %, không chuyến nào hỏng (0/240). Rẽ quá gắt thì, gộp cả năm phương pháp, cách bám và trần góc nghiêng ảnh hưởng nhiều hơn từng giới hạn linh kiện (trừ B4a): trong 121 điều kiện có chuyến hỏng, 83 điều kiện có phương pháp khác bay đạt; nâng trần góc nghiêng từ 45° lên 55° thì số chuyến hỏng ở 10 mức khó có chuyến hỏng giảm từ 387 còn 223 trên 1000, dù cánh lái độ cao đã hết góc từ khoảng 43°. Luận điểm phải nói đúng phạm vi đó. Bước 4 phải so thêm với hai cách không đụng tới đường bay: chỉ đổi sang phương pháp bám tốt nhất, và (khi rẽ) nâng trần góc nghiêng; bước 5 phải so với phép tính tĩnh "leo cần / leo được": phép này tách được nhóm an toàn khi leo dốc của máy bay 16,65 kg (R = 140 m, dưới 1,1 không chuyến nào hỏng), nhưng ở vùng khó nhất vẫn có 152/400 chuyến đạt, ranh giới không dùng chung cho 13,65 kg, và không dùng được cho rẽ gắt (387/1600 chuyến hỏng dù tỉ số dưới 1,1) hay cho nguồn.
 - **Bước 4–6 (AI):** chưa bắt đầu; phần nghiên cứu cách đoán trước và đổi quỹ đạo ở [issue 22](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/issues/22).
 
 ## 6. Quyết định

@@ -89,6 +89,7 @@ class HybridUAV:
                       + Mm["m_sc_module"] * s["n_s"] + Mm["m_dcdc"])
         self.P = with_mass(P, self.m_add, Mm["k_J"])                       # lựa chọn I2
         self.H, self.dt = H, dt
+        self.bo = "goc"                            # tên bộ linh kiện, để kiem_gioi_han xét đúng datasheet; tao_uav đặt lại
         self.bus = H["bus"]
         mh = {}
         f_gh = os.path.join(CONFIG_DIR, "gioi_han.toml")

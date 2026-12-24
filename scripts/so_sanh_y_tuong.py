@@ -10,9 +10,8 @@ Thiết kế thí nghiệm:
     - Mức gió MUC_GIO × seed SEEDS; cùng (mức, seed) thì bộ mốc và ý tưởng gặp đúng cùng một chuỗi gió (sim/gio.py).
       Cả hai mức BM vừa và MIL vừa vì mức gió chưa chốt (LUA_CHON.md mục G); thêm một lần không gió.
     - Thống kê ghép cặp trên các cặp có gió: sim/so_sanh.py (Wilcoxon, hiệu chỉnh Holm). Lần không gió báo riêng.
-    - Nếu repo có sim/kiem_gioi_han.py (Issue #1 mục 1): lần chạy mất kiểm soát hoặc vượt giới hạn datasheet mức "hong"
-      KHÔNG bị loại bỏ khỏi thống kê mà được tính trực tiếp vào **tỉ lệ thất bại** (`thong_ke_that_bai`) trên toàn bộ
-      các cặp gió; các chỉ tiêu liên tục bổ sung được tính trên các cặp cùng hoàn thành.
+    - Tỉ lệ thất bại chấm bằng sim/cham_that_bai.py như mọi thí nghiệm khác, trên toàn bộ các cặp gió. Các chỉ tiêu liên tục tính trên
+      các cặp có số liệu trọn chuyến và hợp lệ ở cả hai bên: không mất kiểm soát, không vượt giới hạn datasheet mức "hong".
 Ghi: results/y_tuong/<ten>.md, <ten>.png (chuỗi gió MIL vừa, seed đầu), results/y_tuong/TONG_HOP.md.
 Mã thoát 1 nếu một ý tưởng có KY_VONG mà kết quả khác kỳ vọng, hoặc một ý tưởng chạy lỗi.
 """
@@ -21,22 +20,21 @@ import os
 import sys
 import traceback
 import warnings
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
+from sim.cham_that_bai import cham
 from sim.gio import Gio
 from sim.kich_ban import chi_tieu
+from sim.model import HybridUAV
+from sim.kiem_gioi_han import kiem
 from sim.so_sanh import ghep_cap, ket_luan_chung, chi_tieu_them, thong_ke_that_bai, ALPHA
 from sim.tai_lap import dong_md
 import y_tuong
-
-try:
-    from sim.kiem_gioi_han import kiem as _kiem_gioi_han      # có sau khi gộp Issue #1 mục 1 (PR #9)
-except ImportError:
-    _kiem_gioi_han = None
 
 MUC_GIO = ["bm_vua", "mil_vua"]
 SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
@@ -59,10 +57,12 @@ def _mot_lan(viec):
     except Exception:
         return dict(viec=viec, loi=traceback.format_exc())
     ct = chi_tieu(L, info) | chi_tieu_them(L, y_tuong.LENH)
-    hong = []
-    if _kiem_gioi_han is not None:
-        hong = [f"{v['ten']} ({v['gia_tri_xau_nhat']:.4g} {v['don_vi']})" for v in _kiem_gioi_han(L).hong]
-    ra = dict(viec=viec, ct=ct, mat_kiem_soat=info["t_hong"] is not None, hong=hong, loi=None)
+    hong = [f"{v['ten']} ({v['gia_tri_xau_nhat']:.4g} {v['don_vi']})" for v in kiem(L).hong]
+    n = len(L["t"])
+    e = np.array([L["chi"][k] - y_tuong.LENH(L["t"][k])["chi"] for k in range(max(n - int(round(5.0 / DT)), 0), n)])
+    c = cham(L["t"], L["h"], np.array([y_tuong.LENH(t)["h"] for t in L["t"]]), L["alpha"], info["C"]["alpha"], phi=L["phi"],
+             mat_ks=info["t_hong"] is not None, sai_huong_cuoi=float(np.degrees(np.max(np.abs(np.arctan2(np.sin(e), np.cos(e)))))))
+    ra = dict(viec=viec, ct=ct, mat_kiem_soat=info["t_hong"] is not None, hong=hong, that_bai=c["that_bai"], ly_do=c["ly_do"], loi=None)
     if giu_log:
         ra["log"] = {k: L[k] for k in ("t", "h", "h_c", "Va", "Va_c", "de", "dt_app", "q")}
     return ra
@@ -149,10 +149,9 @@ def main():
         cap_gio = [c for c in cap if c[0] != "khong"]
         moc = [kq[(None, *c)] for c in cap_gio]
         bt = [kq[(t, *c)] for c in cap_gio]
-        tb_moc = [bool(x["mat_kiem_soat"] or x["hong"]) for x in moc]
-        tb_bt = [bool(y["mat_kiem_soat"] or y["hong"]) for y in bt]
-        tb = thong_ke_that_bai(tb_moc, tb_bt)
-        hop_le = [not (a or b) for a, b in zip(tb_moc, tb_bt)]
+        tb = thong_ke_that_bai([x["that_bai"] for x in moc], [y["that_bai"] for y in bt])
+        hop_le = [not (x["mat_kiem_soat"] or x["hong"] or y["mat_kiem_soat"] or y["hong"]) for x, y in zip(moc, bt)]
+        ly_do = ["; ".join(f"{k} {n}" for k, n in Counter(z for x in q for z in x["ly_do"]).items()) or "—" for q in (moc, bt)]
         hang = ghep_cap([x["ct"] for x in moc], [y["ct"] for y in bt], hop_le)
         kl, tot, xau = ket_luan_chung(hang, tb=tb)
         n_mk = (sum(x["mat_kiem_soat"] for x in moc), sum(y["mat_kiem_soat"] for y in bt))
@@ -178,14 +177,14 @@ def main():
             md.append("- Xấu hơn rõ: " + "; ".join(xau))
         md += [f"- **Tỉ lệ thất bại (toàn bộ {tb['n']} cặp gió, không loại lần hỏng):** bộ mốc **{tb['ti_le_moc_pct']:.1f} %** "
                f"({tb['n_tb_moc']}/{tb['n']}), ý tưởng **{tb['ti_le_bt_pct']:.1f} %** ({tb['n_tb_bt']}/{tb['n']}); "
-               f"cặp ý tưởng cứu được / làm hỏng thêm: {tb['tot']} / {tb['xau']} (McNemar p = {tb['p_mcnemar']:.2g}, {tb['ket_luan']}).",
-               f"- Cặp cùng hoàn thành (dùng cho chỉ tiêu liên tục bên dưới): {sum(hop_le)}/{len(hop_le)} (mức gió {', '.join(MUC_GIO)} × {len(seeds)} seed). "
+               f"cặp ý tưởng cứu được / làm hỏng thêm: {tb['tot']} / {tb['xau']} (McNemar p = {tb['p_mcnemar']:.2g}, {tb['ket_luan']}). "
+               f"Lý do thất bại: bộ mốc {ly_do[0]}; ý tưởng {ly_do[1]}.",
+               f"- Cặp có số liệu trọn chuyến (dùng cho chỉ tiêu liên tục bên dưới): {sum(hop_le)}/{len(hop_le)} (mức gió {', '.join(MUC_GIO)} × {len(seeds)} seed). "
                f"Mất kiểm soát: bộ mốc {n_mk[0]}, ý tưởng {n_mk[1]} lần. "
-               + (f"Vượt datasheet mức HỎNG: bộ mốc {n_hong[0]}, ý tưởng {n_hong[1]} lần."
-                  if _kiem_gioi_han is not None else "Chưa kiểm giới hạn datasheet (chưa có sim/kiem_gioi_han.py).")]
+               + f"Vượt datasheet mức HỎNG: bộ mốc {n_hong[0]}, ý tưởng {n_hong[1]} lần."]
         if ky_vong:
             md.append("- Kỳ vọng (KY_VONG): " + ("**đạt**" if not lech else "**KHÔNG ĐẠT** — " + "; ".join(lech)))
-        md += ["", f"## So sánh ghép cặp trên các chuỗi gió (chỉ tiêu liên tục trên cặp cùng hoàn thành, p < {ALPHA} sau Holm)", ""] + _bang_md(hang)
+        md += ["", f"## So sánh ghép cặp trên các chuỗi gió (chỉ tiêu liên tục trên cặp có số liệu trọn chuyến, p < {ALPHA} sau Holm)", ""] + _bang_md(hang)
         md += ["", "## Không gió (một lần, tất định)", "", "| Chỉ tiêu | Bộ mốc | Ý tưởng |", "|---|---|---|"]
         md += [f"| {k} | {_fmt(km['ct'][k])} | {_fmt(kb['ct'][k])} |" for k in km["ct"]]
         md += ["", f"Hình: [{t}.png]({t}.png) (chuỗi gió {HINH[0]}, seed {HINH[1]})."]
@@ -202,8 +201,9 @@ def main():
         md = ["# Tổng hợp các ý tưởng so với bộ mốc (tạo bởi scripts/so_sanh_y_tuong.py)", "",
               f"Mỗi ý tưởng chạy cùng các chuỗi gió với bộ mốc (mức {', '.join(MUC_GIO)} × {len(seeds)} seed); "
               f"kết luận theo kiểm định ghép cặp, p < {ALPHA} sau hiệu chỉnh Holm (sim/so_sanh.py). "
+              f"Máy bay là cấu hình mặc định {HybridUAV().P['mass']:.2f} kg (H-500), chưa phải bộ A 16,65 kg của kế hoạch. Hai mức gió dùng chung seed nên 20 cặp không độc lập hoàn toàn. "
               "Cách thêm ý tưởng: [y_tuong/README.md](../../y_tuong/README.md).", "",
-              "| Ý tưởng | Tên | Kết luận | Tỉ lệ thất bại (mốc / ý tưởng) | Số chỉ tiêu tốt hơn rõ | Số chỉ tiêu xấu hơn rõ | Cặp cùng hoàn thành |",
+              "| Ý tưởng | Tên | Kết luận | Tỉ lệ thất bại (mốc / ý tưởng) | Số chỉ tiêu tốt hơn rõ | Số chỉ tiêu xấu hơn rõ | Cặp có số liệu trọn chuyến |",
               "|---|---|---|---|---|---|---|"]
         for t, m, kl, nt, nx, hl, n, tb in tong:
             s_tb = f"{tb['ti_le_moc_pct']:.0f} % / {tb['ti_le_bt_pct']:.0f} %" if tb is not None else "—"
