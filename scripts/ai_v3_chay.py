@@ -34,6 +34,7 @@ from sklearn.metrics import brier_score_loss, log_loss, roc_auc_score
 from sklearn.neural_network import MLPClassifier
 from sklearn.preprocessing import PolynomialFeatures, StandardScaler
 
+from scripts import kieu_hinh
 from sim.ai_du_doan import MoHinh, P_SAO, luu
 from sim.gio import Gio
 from sim.re_goc import CUA_SO, E_MAX, H_MAX, T_GH, R_tu_phi
@@ -407,24 +408,21 @@ def huan_luyen():
     with open(os.path.join(OUT_V3, "huan_luyen.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(md) + "\n")
 
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    fig, ax = plt.subplots(figsize=(8.0, 4.5))
-    ax.plot(hist[:, 0], hist[:, 1], lw=1.4, label="huấn luyện")
-    ax.plot(hist[:, 0], hist[:, 2], lw=1.4, label="kiểm định")
-    ax.axvline(vong_tot, c="k", ls="--", lw=0.9, label=f"tốt nhất (vòng {vong_tot}, loss {tot:.3f})")
-    ax.axvline(hist[-1, 0], c="0.5", ls=":", lw=0.9, label=f"dừng sớm (vòng {int(hist[-1, 0])})")
-    ax.set_xlabel("Vòng huấn luyện (epoch)")
-    ax.set_ylabel("Log-loss")
+    plt = kieu_hinh.ap_dung()
+    cuoi = int(hist[-1, 0])
+    fig, ax = plt.subplots(figsize=(kieu_hinh.COT1, 2.1))               # cùng bố cục với đường học vòng 1, 2 (ai_huan_luyen.py)
+    ax.plot(hist[:, 0], hist[:, 1], color=kieu_hinh.MAU[0], ls=kieu_hinh.NET[0], zorder=3, label="huấn luyện")
+    ax.plot(hist[:, 0], hist[:, 2], color=kieu_hinh.MAU[1], ls=kieu_hinh.NET[1], zorder=3, label="kiểm định")
+    ax.axvline(vong_tot, color=kieu_hinh.DEN, ls=(0, (4, 2)), lw=0.8, label=f"tốt nhất (vòng {vong_tot})")
+    ax.axvline(cuoi, color=kieu_hinh.XAM, ls=(0, (1, 1.5)), lw=1.0, label=f"dừng sớm (vòng {cuoi})")
     ax.set_xscale("log")
-    ax.grid(True, alpha=0.3)
-    ax.legend()
-    ax.set_title("Đường học mô hình AI Vòng 3 (đa cơ động: leo/hạ + đổi tốc + 2 góc)")
-    fig.tight_layout()
-    fig.savefig(os.path.join(OUT_V3, "duong_hoc.png"), dpi=120)
-    plt.close(fig)
+    ax.set_xticks([v for v in (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000) if v <= cuoi])
+    ax.set_xlim(1, 1.15 * cuoi)
+    ax.set_xlabel("Vòng huấn luyện")
+    ax.set_ylabel("Log-loss")
+    kieu_hinh.dau_phay(ax.xaxis, ax.yaxis)
+    kieu_hinh.khung(fig.legend(*ax.get_legend_handles_labels(), ncol=2, loc="lower center", bbox_to_anchor=(0.512, 0.9)))
+    kieu_hinh.luu(fig, os.path.join(OUT_V3, "duong_hoc.png"))
     print(f"Huấn luyện xong: dừng vòng {int(hist[-1, 0])}, tốt nhất vòng {vong_tot}, "
           f"MLP test AUC={kq['MLP 32×32 (mô hình AI Vòng 3)']['auc']:.3f}, "
           f"log-loss={kq['MLP 32×32 (mô hình AI Vòng 3)']['log_loss']:.3f}.", flush=True)
@@ -710,10 +708,9 @@ def so_sanh():
     with open(os.path.join(OUT_V3, "so_sanh.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(md) + "\n")
 
-    # --- Vẽ vet_bay.png (2×2: quỹ đạo 2 góc trên mặt phẳng ngang + độ cao & vùng cắt nguồn) ---------------------------
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    # --- Vẽ vet_bay.png (hàng trên: vết bay 2 góc nhìn từ trên xuống; hàng dưới: độ cao và các đoạn nguồn cắt ga) -----
+    plt = kieu_hinh.ap_dung()
+    from matplotlib.ticker import MultipleLocator
 
     # Chọn 2 kịch bản tương phản: (1) hạ + giảm tốc không gió (dư nguồn, AI chọn cung gắt) và
     # (2) leo 50 m + tăng tốc 2 m/s, gió bm_nhe (tải nguồn cao, kiểm chứng giới hạn nguồn)
@@ -721,54 +718,67 @@ def so_sanh():
         next(kb for kb in KICH_BAN_THU if kb[0] == "ha_giam_toc" and kb[7] == "khong" and kb[8] == SEEDS_THU[0]),
         next(kb for kb in KICH_BAN_THU if kb[0] == "leo_tang_toc" and kb[7] == "bm_nhe" and kb[8] == SEEDS_THU[0]),
     ]
-    mau = {"gap": "#d62728", "hang_so": "#1f77b4", "ai_v3": "#2ca02c"}
-    net = {"gap": "--", "hang_so": "-.", "ai_v3": "-"}
+    # Tên cách bay ở chú giải chung phía trên; φ_eq, kết quả và hai số đo của từng chuyến ở chú giải trong ô.
+    phay = lambda x, dang="g": f"{x:{dang}}".replace(".", ",")
+    ten_gio = {"khong": "không gió", "bm_nhe": "gió BM nhẹ", "mil_vua": "gió MIL vừa"}
+    yeu_cau = dict(color=kieu_hinh.XAM, lw=1.6, zorder=1)
+    to_dam = dict(lw=4.5, alpha=0.35, solid_capstyle="butt")           # các đoạn bị nguồn cắt ga (pwr_lim)
 
-    fig, axs = plt.subplots(2, 2, figsize=(13.5, 9.5), gridspec_kw={"height_ratios": [1.35, 1.0]})
+    fig, axs = plt.subplots(2, 2, figsize=(kieu_hinh.COT2, 4.7), height_ratios=[2.0, 1.1])
+    fig.subplots_adjust(wspace=0.16, hspace=0.32)
     for col, kb in enumerate(kb_ve):
         ax_xy = axs[0, col]
         ax_h = axs[1, col]
         _, mo_ta, V0, dV, dh, c1, c2, muc, seed, _, _ = kb
         W = kq[kb]["gap"]["waypoints"]
-        ax_xy.plot(W[:, 1], W[:, 0], "k:", lw=1.0, label="đường gấp khúc w0→w1→w2→w3")
-        ax_xy.scatter(W[:3, 1], W[:3, 0], c="k", s=22, zorder=5)
-        for idx_w, lbl in enumerate(("w0", "w1", "w2")):
-            ax_xy.annotate(lbl, (W[idx_w, 1], W[idx_w, 0]), xytext=(5, 4), textcoords="offset points", fontsize=8)
-
-        # Lệnh độ cao dốc dùng chung
         ref = kq[kb]["ai_v3"]
-        ax_h.plot(ref["t"], ref["h_c"], "k:", lw=1.1, label="lệnh độ cao dốc (±1,5 m/s)")
-
-        for c in CACH:
+        duong, ket_qua = [], []
+        for i, c in enumerate(CACH):
             kq_c = kq[kb][c]
             phi = chon[kb][c][0]
             ct_c = kq_c["ct"]
-            nhan = TEN_CACH[c] + ("" if phi is None else f", φ={phi:g}°")
-            nhan += " [KHÓ]" if ct_c["khó Vòng 3 (0/1)"] else " [đạt]"
-            ax_xy.plot(kq_c["vet"][:, 1], kq_c["vet"][:, 0], color=mau[c], ls=net[c], lw=1.6, label=nhan)
-
-            nhan_h = f"{c}: t_pwr={ct_c['ga bị nguồn cắt (s)']:.1f}s, Δh_max={ct_c['lệch độ cao so với lệnh dốc (m)']:.1f}m"
-            ax_h.plot(kq_c["t"], kq_c["h"], color=mau[c], ls=net[c], lw=1.4, label=nhan_h)
+            kieu = dict(color=kieu_hinh.MAU[i], ls=kieu_hinh.NET[i])
+            duong += ax_xy.plot(kq_c["vet"][:, 1], kq_c["vet"][:, 0], **kieu, label=TEN_CACH[c])
+            ket_qua.append(
+                ("góc gấp" if phi is None else f"{phay(phi)}°") + (": khó; " if ct_c["khó Vòng 3 (0/1)"] else ": đạt; ")
+                + phay(ct_c["ga bị nguồn cắt (s)"], ".1f") + " s; "
+                + phay(ct_c["lệch độ cao so với lệnh dốc (m)"], ".1f") + " m"
+            )
+            ax_h.plot(kq_c["t"], kq_c["h"], **kieu)
             if np.any(kq_c["pwr"]):
-                ax_h.scatter(kq_c["t"][kq_c["pwr"]], kq_c["h"][kq_c["pwr"]], color=mau[c], s=14, alpha=0.75,
-                             marker="x", zorder=6)
+                cat = kq_c["pwr"].copy()
+                cat[1:] |= kq_c["pwr"][:-1]        # kéo thêm một điểm để bước bị cắt đứng lẻ vẫn thành một đoạn
+                ax_h.plot(kq_c["t"], np.where(cat, kq_c["h"], np.nan), color=kieu["color"], zorder=1.5, **to_dam)
+
+        # Đường yêu cầu: đường gấp khúc w0→w1→w2→w3 và lệnh độ cao dốc dùng chung cho cả ba cách
+        ax_xy.plot(W[:, 1], W[:, 0], **yeu_cau, label="yêu cầu (đường gấp khúc, lệnh độ cao)")
+        ax_xy.plot(W[:3, 1], W[:3, 0], ls="none", marker="o", ms=2.6, color=kieu_hinh.DEN, zorder=3)
+        for idx_w, (dx, dy, ha, va) in enumerate([(4, 0, "left", "center")] * 2 + [(0, -4, "center", "top")]):
+            ax_xy.annotate(f"$w_{idx_w}$", (W[idx_w, 1], W[idx_w, 0]), xytext=(dx, dy), textcoords="offset points",
+                           ha=ha, va=va)
+        ax_h.plot(ref["t"], ref["h_c"], **yeu_cau)
 
         ax_xy.set_aspect("equal", adjustable="datalim")
-        ax_xy.set_xlabel("Đông [m]")
-        ax_xy.set_ylabel("Bắc [m]")
-        ax_xy.grid(True, alpha=0.3)
-        ax_xy.legend(fontsize=7.5, loc="best")
-        ax_xy.set_title(f"{mo_ta}\nV0={V0:g} m/s, gió {muc}, seed {seed}")
+        ax_xy.xaxis.set_major_locator(MultipleLocator(250))
+        ax_xy.yaxis.set_major_locator(MultipleLocator(250))
+        ax_xy.set_xlabel("Đông (m)")
+        ax_xy.text(0.97, 0.96, f"$V_0$ = {phay(V0)} m/s\n{ten_gio[muc]}" + ("" if muc == "khong" else f", seed {seed}"),
+                   transform=ax_xy.transAxes, ha="right", va="top")
+        kieu_hinh.khung(ax_xy.legend(
+            duong, ket_qua, loc="lower left", fontsize=7.0, title_fontsize=7.0, handlelength=1.9, alignment="left",
+            title=r"$\varphi_{\mathrm{eq}}$: kết quả; nguồn cắt ga;" + "\nlệch độ cao lớn nhất"))
+        kieu_hinh.nhan_tren(ax_xy, f"({'ab'[col]}) {mo_ta}")
 
-        ax_h.set_xlabel("Thời gian [s]")
-        ax_h.set_ylabel("Độ cao h [m]")
-        ax_h.grid(True, alpha=0.3)
-        ax_h.legend(fontsize=7.5, loc="best")
-        ax_h.set_title("Bám độ cao lệnh dốc (dấu ×: bước bị nguồn cắt ga pwr_lim)")
+        ax_h.margins(x=0)
+        ax_h.set_xlabel(r"Thời gian $t$ (s)")
+        kieu_hinh.nhan_tren(ax_h, f"({'cd'[col]}) Độ cao, chuyến ở ({'ab'[col]})")
 
-    fig.tight_layout()
-    fig.savefig(os.path.join(OUT_V3, "vet_bay.png"), dpi=120)
-    plt.close(fig)
+    axs[0, 0].set_ylabel("Bắc (m)")
+    axs[1, 0].set_ylabel("Độ cao (m)")
+    tay, ten = axs[0, 0].get_legend_handles_labels()
+    kieu_hinh.khung(fig.legend(tay + [plt.Line2D([], [], color=kieu_hinh.XAM, **to_dam)], ten + ["tô đậm: nguồn cắt ga"],
+                               ncol=3, loc="lower center", bbox_to_anchor=(0.512, 0.918)))
+    kieu_hinh.luu(fig, os.path.join(OUT_V3, "vet_bay.png"))
     print(f"Ablation xong: lưu {os.path.join(OUT_V3, 'so_sanh.md')} và vet_bay.png "
           f"(HỎNG datasheet: {tong_hong}/{tong_lan_chay}).", flush=True)
 

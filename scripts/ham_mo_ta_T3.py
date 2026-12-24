@@ -39,6 +39,7 @@ from scipy.signal import butter, filtfilt, ss2tf
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(__file__))
 import du_tru_on_dinh as D                       # tái dùng mô hình vòng chúc ngóc (he_so, he_so_theo_cach, du_tru)
+from scripts import kieu_hinh
 from sim.actuators import Surfaces
 from sim.autopilot import Autopilot
 from sim.mav import derivatives, forces_moments
@@ -622,58 +623,85 @@ def main():
 
 
 def ve_hinh(du, S, LOG_VD):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    MAU = ["#257de0", "#f47230", "#00b894"]                     # 3 ô đầu của bảng màu đã kiểm (dataviz)
-    CHU, CHU2, LUOI = "#191919", "#666666", "#e6e6e6"
-    plt.rcParams.update({"font.size": 9, "axes.edgecolor": CHU2, "axes.labelcolor": CHU, "xtick.color": CHU2,
-                         "ytick.color": CHU2, "axes.grid": True, "grid.color": LUOI, "grid.linewidth": 0.6,
-                         "axes.spines.top": False, "axes.spines.right": False, "lines.linewidth": 2})
-    fig, ax = plt.subplots(4, 2, figsize=(12, 20), gridspec_kw=dict(height_ratios=[1, 1.9, 1.2, 1]))
-    ax = ax.ravel()
+    """(a), (b) hàm mô tả; (c), (d) Nyquist; (e), (f) dự đoán so với mô phỏng; (g), (h) diễn biến của một trường hợp. Bốn loại mô phỏng S1–S4
+    giữ nguyên màu, nét, ký hiệu ở các ô (e)–(h)."""
+    plt = kieu_hinh.ap_dung()
+    MAU, NET, KY_HIEU, DEN, XAM = kieu_hinh.MAU, kieu_hinh.NET, kieu_hinh.KY_HIEU, kieu_hinh.DEN, kieu_hinh.XAM
+    rong, cao = kieu_hinh.COT2, 6.35
+    fig = plt.figure(figsize=(rong, cao))
+
+    def luoi(hang, cot, x0, x1, y0, y1, **kw):
+        """Các ô đều nhau lấp khung [x0; x1] × [y0; y1] inch của hình."""
+        g = fig.add_gridspec(hang, cot, left=x0 / rong, right=x1 / rong, bottom=y0 / cao, top=y1 / cao, **kw)
+        return [fig.add_subplot(g[i]) for i in range(hang * cot)]
+
+    o_n, o_nyquist = luoi(2, 1, 0.45, 3.3, 3.0, 5.75, hspace=0.08), luoi(1, 2, 3.72, 7.08, 3.0, 5.75, wspace=0.06)
+    o_so_sanh, o_t = luoi(1, 2, 0.45, 4.1, 0.38, 2.18, wspace=0.27), luoi(2, 1, 4.68, 7.08, 0.38, 2.18, hspace=0.1)
+    chu_giai = lambda tay, ten, y: kieu_hinh.khung(fig.legend(tay, ten, loc="lower center", bbox_to_anchor=(0.5 * (0.45 + 7.08) / rong, y / cao), ncol=4))
+
+    # (a), (b): hàm mô tả của khâu giới hạn tốc độ
     xx = np.logspace(0, 2, 400)
     k = (XS >= 1) & (XS <= 100)
-    ax[0].semilogx(XS[k], np.abs(NS[k]), color=MAU[0], label="số (script)")
     x59 = xx[xx >= X_B]
-    ax[0].semilogx(x59, np.abs(ham_mo_ta_59(x59)), "--", color=CHU, lw=1.2, label="công thức [59], x ≥ 1,862")
-    ax[0].set_xlabel("x = A·ω/R"); ax[0].set_ylabel("|N|"); ax[0].legend(frameon=False)
-    ax[0].set_title("(a) Độ lợi hàm mô tả khâu giới hạn tốc độ", loc="left", color=CHU)
-    ax[1].semilogx(XS[k], np.degrees(np.angle(NS[k])), color=MAU[0], label="số (script)")
-    ax[1].semilogx(x59, np.degrees(np.angle(ham_mo_ta_59(x59))), "--", color=CHU, lw=1.2, label="công thức [59]")
-    ax[1].set_xlabel("x = A·ω/R"); ax[1].set_ylabel("pha của N (°)"); ax[1].legend(frameon=False)
-    ax[1].set_title("(b) Pha hàm mô tả", loc="left", color=CHU)
+    net_so, net_59 = dict(color=XAM, lw=1.6), dict(color=DEN, lw=0.9, ls=(0, (4, 2)))
+    for a, do in zip(o_n, (np.abs, lambda z: np.degrees(np.angle(z)))):
+        a.semilogx(XS[k], do(NS[k]), **net_so)
+        a.semilogx(x59, do(ham_mo_ta_59(x59)), **net_59)
+        a.set_xlim(1, 100)
+    a, b = o_n
+    a.set_ylim(0, 1.25)
+    a.set_yticks((0, 0.25, 0.5, 0.75, 1))
+    a.set_ylabel("Độ lợi $|N|$")
+    a.tick_params(which="both", labelbottom=False)
+    b.set_ylim(-95, 24)
+    b.set_yticks((-90, -60, -30, 0))
+    b.set_ylabel("Pha của $N$ (°)")
+    b.set_xlabel(r"$x=A\omega/R$")
+    kieu_hinh.nhan_trong(a, "(a) Độ lợi hàm mô tả", x=0.02)
+    kieu_hinh.nhan_trong(b, "(b) Pha hàm mô tả", x=0.02)
+    kieu_hinh.dau_phay(a.yaxis, b.yaxis, b.xaxis)
+    fig.align_ylabels(o_n)
 
+    # (c), (d): L(jω) và quỹ tích −1/N
     w = np.linspace(2, 200, 6000)
     xl = np.concatenate([np.linspace(1, 3, 200), np.logspace(np.log10(3), np.log10(300), 300)])
     loc = -1 / N_cua(xl)
-    for j, V in enumerate([25.0, 30.0]):
-        a = ax[2 + j]
+    net_loc = dict(color=DEN, lw=1.2)
+    diem = lambda on_dinh, mau: dict(ls="none", marker="o" if on_dinh else "s", ms=4.6, mfc=mau if on_dinh else "white", mec=mau, mew=0.9)
+    for j, (a, V) in enumerate(zip(o_nyquist, (25.0, 30.0))):
+        a.plot(loc.real, loc.imag, zorder=2, **net_loc)
+        a.plot(-1, 0, "+", color=DEN, ms=6, mew=0.8, zorder=4)
+        for xv in (1.5, 2, 3, 5):                                    # vạch chia biên độ x trên quỹ tích, giống nhau ở hai ô nên chỉ ghi số ở (c)
+            p = -1 / N_cua(xv)
+            a.plot(p.real, p.imag, "_", color=DEN, ms=5, mew=0.7, zorder=4)
+            if j == 0:
+                a.annotate(f"$x$ = {xv:g}".replace(".", ","), (p.real, p.imag), xytext=(-3.08, p.imag), va="center", fontsize=7,
+                           bbox=dict(facecolor="white", edgecolor="none", pad=0.6), arrowprops=dict(arrowstyle="-", color=XAM, lw=0.4, shrinkA=1.0, shrinkB=0.0))
         for i, wn in enumerate(WN_LUOI):
             Lw = Vong("bm", V, wn, 0.046).L(w)
-            a.plot(Lw.real, Lw.imag, color=MAU[i], label=f"L(jω), ωn {wn:.0f}")
+            a.plot(Lw.real, Lw.imag, color=MAU[i], ls=NET[i], zorder=3)
             for r in du["bm", wn, V, 0.046]["ng"]:
                 p = -1 / N_cua(r["x"])
-                a.plot(p.real, p.imag, "o" if r["on_dinh"] else "s", ms=8, mfc=MAU[i] if r["on_dinh"] else "white",
-                       mec=MAU[i], mew=2, zorder=5)
-        a.plot(loc.real, loc.imag, color=CHU, lw=2, label="−1/N (mọi A, ω)")
-        for xv in [1.5, 2, 3, 5, 10]:
-            p = -1 / N_cua(xv)
-            a.plot(p.real, p.imag, "|", color=CHU, ms=8)
-            a.annotate(f"x={xv:g}", (p.real, p.imag), xytext=(-34, -3), textcoords="offset points", color=CHU2, fontsize=8)
-        a.plot(-1, 0, "+", color=CHU, ms=10)
-        a.plot([], [], "o", ms=8, mfc=CHU2, mec=CHU2, label="chu kỳ ổn định")
-        a.plot([], [], "s", ms=8, mfc="white", mec=CHU2, mew=2, label="chu kỳ không ổn định (ngưỡng)")
-        a.set_xlim(-3, 1); a.set_ylim(-7, 1.5); a.set_aspect("equal")
-        a.set_xlabel("Re"); a.set_ylabel("Im")
-        a.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.07), ncol=3)
-        a.set_title(f"({'cd'[j]}) Nyquist L(jω), mô hình bm, V {so(V)} m/s, τ 0,046 s", loc="left", color=CHU)
+                a.plot(p.real, p.imag, zorder=5, **diem(r["on_dinh"], MAU[i]))
+        a.set_xlim(-3.2, 1.8)
+        a.set_ylim(-7, 1.5)
+        a.set_aspect("equal")
+        a.set_xlabel("Phần thực")
+        kieu_hinh.nhan_tren(a, rf"({'cd'[j]}) BM, $V$ = {so(V, 0)} m/s, $\tau$ = 0,046 s")
+    o_nyquist[0].set_ylabel("Phần ảo")
+    o_nyquist[1].tick_params(labelleft=False)
+    net_L = [plt.Line2D([], [], color=MAU[i], ls=NET[i]) for i in range(len(WN_LUOI))]
+    ten_L = [rf"$L(j\omega)$, $\omega_n$ = {wn:.0f} rad/s" for wn in WN_LUOI]
+    chu_giai([plt.Line2D([], [], **net_so), plt.Line2D([], [], **net_59), *net_L, plt.Line2D([], [], **net_loc),
+              plt.Line2D([], [], **diem(True, DEN)), plt.Line2D([], [], **diem(False, DEN))],
+             ["$N$ tính bằng số", f"$N$ theo [59], $x$ ≥ {so(X_B, 3)}", *ten_L, "quỹ tích $-1/N$", "chu kỳ ổn định", "chu kỳ không ổn định (ngưỡng)"], 5.95)
 
-    nhom = [("S1", "bm", "cô lập, chỉ tốc độ + trễ (S1)", MAU[0], "o", True),
-            ("S2", "bm", "cô lập, + giới hạn góc (S2)", MAU[1], "o", True),
-            ("S4", "6dof", "đầy đủ, bỏ góc (S4)", MAU[2], "o", True),
-            ("S3", "6dof", "đầy đủ, servo đủ (S3)", MAU[2], "o", False)]
-    for ten, mh, nhan, mau, mk, dac in nhom:
+    # (e), (f): dự đoán so với mô phỏng, chỉ các ô ωn × V × τ mà cả hai cùng có chu kỳ giới hạn
+    nhom = [("S1", "bm", "S1: vòng cô lập, giới hạn tốc độ + trễ"), ("S2", "bm", "S2: S1 thêm giới hạn góc"),
+            ("S3", "6dof", "S3: mô hình đầy đủ"), ("S4", "6dof", "S4: S3 bỏ giới hạn góc")]
+    ky_hieu = [dict(color=MAU[i], marker=KY_HIEU[i], mfc="white", mew=0.9, ms=4.4) for i in range(len(nhom))]
+    dem = []
+    for i, (ten, mh, _) in enumerate(nhom):
         pw, sw, pa, sa = [], [], [], []
         for wn in WN_LUOI:
             for V in V_LUOI:
@@ -682,30 +710,40 @@ def ve_hinh(du, S, LOG_VD):
                     on = mo_ta_nghiem(du[mh, wn, V, t]["ng"])[0]
                     if r is not None and r.get("co") and on is not None:
                         pw.append(on["w"]); sw.append(r["w"]); pa.append(np.degrees(on["A"])); sa.append(r["A"])
-        kw = dict(ms=8, mew=2, mec=mau, mfc=mau if dac else "white", ls="none", label=f"{nhan}: {len(pw)} ô")
-        ax[4].plot(pw, sw, mk, **kw)
-        ax[5].plot(pa, sa, mk, **kw)
-    for a, lim, ten in [(ax[4], (5, 25), "tần số ω (rad/s)"), (ax[5], (0, 180), "biên độ lệnh δe A (độ)")]:
-        a.plot(lim, lim, color=CHU2, lw=1)
-        a.set_xlim(lim); a.set_ylim(lim); a.set_xlabel(f"dự đoán: {ten}"); a.set_ylabel(f"mô phỏng: {ten}")
-        a.legend(frameon=False, fontsize=8, loc="upper left")
-    ax[4].set_title("(e) Tần số chu kỳ giới hạn (ô cả hai cùng có)", loc="left", color=CHU)
-    ax[5].set_title("(f) Biên độ lệnh δe (ô cả hai cùng có)", loc="left", color=CHU)
+        o_so_sanh[0].plot(pw, sw, ls="none", zorder=3, **ky_hieu[i])
+        o_so_sanh[1].plot(pa, sa, ls="none", zorder=3, **ky_hieu[i])
+        dem.append(f"{ten}: {len(pw)}")
+    for a, lim, buoc, ten, dv in ((o_so_sanh[0], (6, 18), 3, r"(e) Tần số $\omega$", "rad/s"), (o_so_sanh[1], (0, 180), 60, r"(f) Biên độ lệnh $\delta_e$", "°")):
+        a.plot(lim, lim, color=DEN, lw=0.8, ls=(0, (4, 2)), zorder=1)
+        a.set_xlim(lim)
+        a.set_ylim(lim)
+        a.set_xticks(range(lim[0], lim[1] + 1, buoc))
+        a.set_yticks(range(lim[0], lim[1] + 1, buoc))
+        a.set_xlabel(f"Dự đoán ({dv})")
+        a.set_ylabel(f"Mô phỏng ({dv})")
+        kieu_hinh.nhan_tren(a, ten)
+    o_so_sanh[0].text(0.96, 0.05, "số ô cùng có chu kỳ\n" + ", ".join(dem[:2]) + "\n" + ", ".join(dem[2:]), transform=o_so_sanh[0].transAxes,
+                      ha="right", va="bottom", fontsize=7)
 
-    for j, (cot, nhan) in enumerate([(3, "q (°/s)"), (2, "δe − δe_trim (độ)")]):
-        a = ax[6 + j]
-        for i, (ten, mau, nh) in enumerate([("S1", MAU[0], "cô lập, chỉ tốc độ + trễ (S1)"),
-                                            ("S2", MAU[1], "cô lập, + giới hạn góc (S2)"),
-                                            ("S3", MAU[2], "mô hình đầy đủ (S3)")]):
-            L = LOG_VD[ten]
+    # (g), (h): 3 s cuối của một trường hợp, kích lớn
+    for a, cot, nhan, ten in ((o_t[0], 3, "$q$ (°/s)", r"(g) $\omega_n$ = 15 rad/s, $V$ = 30 m/s, $\tau$ = 0,046 s"),
+                              (o_t[1], 2, r"$\delta_e-\delta_{e,\mathrm{trim}}$ (°)", "(h) Cùng điều kiện với (g)")):
+        for i, (loai, _, _) in enumerate(nhom[:3]):
+            L = LOG_VD[loai]
             s = (L[:, 0] >= L[-1, 0] - 3)
-            a.plot(L[s, 0] - L[s, 0][0], np.degrees(L[s, cot]), color=mau, lw=1.5, label=nh)
-        a.set_xlabel("t (s), 3 s cuối"); a.set_ylabel(nhan)
-        a.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3)
-    ax[6].set_title("(g) q ở ωn 15, V 30 m/s, τ 0,046 s (kích lớn)", loc="left", color=CHU)
-    ax[7].set_title("(h) δe ở cùng trường hợp", loc="left", color=CHU)
-    fig.tight_layout()
-    fig.savefig(os.path.join(ROOT, "results", "T3.png"), dpi=110)
+            a.plot(L[s, 0] - L[s, 0][0], np.degrees(L[s, cot]), color=MAU[i], ls=NET[i], lw=0.9)
+        a.margins(y=0.0)
+        duoi, tren = a.get_ylim()
+        a.set_ylim(duoi - 0.06 * (tren - duoi), tren + 0.34 * (tren - duoi))      # chừa chỗ phía trên cho nhãn ô
+        a.set_xlim(0, 3)
+        a.set_ylabel(nhan)
+        kieu_hinh.nhan_trong(a, ten, x=0.02)
+    o_t[0].tick_params(labelbottom=False)
+    o_t[1].set_xlabel("Thời gian $t$ trong 3 s cuối (s)")
+    kieu_hinh.dau_phay(o_t[1].xaxis, o_t[0].yaxis, o_t[1].yaxis)
+    fig.align_ylabels(o_t)
+    chu_giai([plt.Line2D([], [], ls=NET[i] if i < 3 else "none", **ky_hieu[i]) for i in range(len(nhom))], [ten for _, _, ten in nhom], 2.38)
+    kieu_hinh.luu(fig, os.path.join(ROOT, "results", "T3.png"))
 
 
 if __name__ == "__main__":

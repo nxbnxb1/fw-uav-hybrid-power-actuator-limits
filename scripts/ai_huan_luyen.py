@@ -28,6 +28,7 @@ from sklearn.metrics import brier_score_loss, log_loss, roc_auc_score
 from sklearn.neural_network import MLPClassifier
 from sklearn.preprocessing import PolynomialFeatures, StandardScaler
 
+from scripts import kieu_hinh
 from sim.ai_du_doan import MoHinh, luu
 from sim.tai_lap import dong_md
 
@@ -49,6 +50,57 @@ def danh_gia(y, p):
     p = np.clip(p, 1e-7, 1 - 1e-7)
     return dict(log_loss=log_loss(y, p, labels=[0, 1]), brier=brier_score_loss(y, p), auc=roc_auc_score(y, p),
                 dung=float(np.mean((p > 0.5) == y)))
+
+
+def hinh_duong_hoc(hist, vong_tot, vong2, path):
+    """Log-loss trên tập huấn luyện và tập kiểm định theo vòng học (mỗi hàng của hist: vòng, huấn luyện, kiểm định), kèm vòng
+    tốt nhất và vòng dừng."""
+    plt = kieu_hinh.ap_dung()
+    cuoi = int(hist[-1, 0])
+    fig, ax = plt.subplots(figsize=(kieu_hinh.COT1, 2.1))
+    for i, nhan in enumerate(("huấn luyện", "kiểm định")):
+        ax.plot(hist[:, 0], hist[:, 1 + i], color=kieu_hinh.MAU[i], ls=kieu_hinh.NET[i], zorder=3, label=nhan)
+    ax.axvline(vong_tot, color=kieu_hinh.DEN, ls=(0, (4, 2)), lw=0.8, label=f"tốt nhất (vòng {vong_tot})")
+    ax.axvline(cuoi, color=kieu_hinh.XAM, ls=(0, (1, 1.5)), lw=1.0, label=f"dừng (vòng {cuoi})")
+    ax.set_xscale("log")
+    ax.set_xticks([v for v in (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000) if v <= cuoi])
+    ax.set_xlim(1, 1.15 * cuoi)
+    ax.set_xlabel("Vòng huấn luyện")
+    ax.set_ylabel("Log-loss" + (", nhãn tương đối" if vong2 else ""))
+    kieu_hinh.dau_phay(ax.xaxis, ax.yaxis)
+    kieu_hinh.khung(fig.legend(*ax.get_legend_handles_labels(), ncol=2, loc="lower center", bbox_to_anchor=(0.512, 0.9)))
+    kieu_hinh.luu(fig, path)
+
+
+def hinh_ban_do(mh, vong2, path):
+    """Xác suất khó mà mô hình dự đoán theo góc nghiêng của cung bo và góc đổi hướng, ở V = 26,5 m/s và ba mức gió."""
+    from sim.gio import Gio
+    plt = kieu_hinh.ap_dung()
+    fig, axs = plt.subplots(1, 3, figsize=(kieu_hinh.COT2, 2.1), sharey=True)
+    fig.subplots_adjust(wspace=0.08)
+    # Một màu từ sáng tới đậm, mỗi 0,1 xác suất một bậc; bỏ phần đậm nhất để vạch chia và nét đen còn thấy rõ
+    mau = [tuple(c) for c in plt.get_cmap("Blues")(np.linspace(0.0, 0.8, 10))]
+    phi = np.linspace(10, 45, 71); dchi = np.linspace(30, 120, 61)
+    P, D = np.meshgrid(phi, dchi)
+    for i, (ax, muc, ten) in enumerate(zip(axs, ["khong", "bm_vua", "mil_vua"], ["Không gió", "Gió BM vừa", "Gió MIL vừa"])):
+        g = Gio(muc, Tend=1.0)
+        Xg = np.column_stack([np.full(P.size, 26.5), D.ravel(), P.ravel(), np.full(P.size, g.sigma[0]), np.full(P.size, g.sigma[2])])
+        p = mh.p_kho(Xg).reshape(P.shape)
+        cs = ax.contourf(P, D, p, levels=np.linspace(0, 1, 11), colors=mau)
+        ax.contour(P, D, p, levels=[0.2], colors=kieu_hinh.DEN, linewidths=1.0)
+        ax.set_axisbelow(False)                                    # vạch chia nằm trên nền màu; lưới thì bỏ
+        ax.grid(False)
+        ax.set_xticks(range(10, 46, 10))
+        ax.set_yticks(range(30, 121, 30))
+        ax.set_xlabel(r"Góc nghiêng $\varphi_{\mathrm{eq}}$ của cung bo (°)")
+        kieu_hinh.nhan_tren(ax, f"({'abc'[i]}) {ten}, $V$ = 26,5 m/s")
+    axs[0].set_ylabel(r"Góc đổi hướng $\Delta\chi$ (°)")
+    cb = fig.colorbar(cs, ax=axs, fraction=0.03, pad=0.02, aspect=18, ticks=np.linspace(0, 1, 6))
+    cb.set_label(("Xác suất khó do rẽ" if vong2 else "Xác suất khó") + " (nét đen: 0,2)")
+    cb.ax.axhline(0.2, color=kieu_hinh.DEN, lw=1.0)
+    cb.ax.tick_params(direction="out")
+    kieu_hinh.dau_phay(cb.ax.yaxis)
+    kieu_hinh.luu(fig, path)
 
 
 def main(vong2=False):
@@ -120,31 +172,8 @@ def main(vong2=False):
     open(os.path.join(OUT_, "huan_luyen.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
     print("\n".join(md))
 
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    fig, ax = plt.subplots(figsize=(8, 4.5))
-    ax.plot(hist[:, 0], hist[:, 1], lw=1, label="huấn luyện")
-    ax.plot(hist[:, 0], hist[:, 2], lw=1, label="kiểm định")
-    ax.axvline(vong_tot, c="k", ls="--", lw=.8, label=f"tốt nhất (vòng {vong_tot})")
-    ax.axvline(hist[-1, 0], c="0.5", ls=":", lw=.8, label=f"dừng (vòng {int(hist[-1, 0])})")
-    ax.set_xlabel("vòng (epoch)"); ax.set_ylabel("log-loss"); ax.set_xscale("log"); ax.legend()
-    ax.set_title("Đường học mô hình AI dự đoán khó khi rẽ" + (" (vòng 2, nhãn tương đối)" if vong2 else ""))
-    fig.tight_layout(); fig.savefig(os.path.join(OUT_, "duong_hoc.png"), dpi=100); plt.close(fig)
-
-    from sim.gio import Gio
-    fig, axs = plt.subplots(1, 3, figsize=(12, 4), sharey=True)
-    phi = np.linspace(10, 45, 71); dchi = np.linspace(30, 120, 61)
-    P, D = np.meshgrid(phi, dchi)
-    for ax, muc in zip(axs, ["khong", "bm_vua", "mil_vua"]):
-        g = Gio(muc, Tend=1.0)
-        Xg = np.column_stack([np.full(P.size, 26.5), D.ravel(), P.ravel(), np.full(P.size, g.sigma[0]), np.full(P.size, g.sigma[2])])
-        cs = ax.contourf(P, D, mh.p_kho(Xg).reshape(P.shape), levels=np.linspace(0, 1, 11), cmap="RdYlGn_r")
-        ax.contour(P, D, mh.p_kho(Xg).reshape(P.shape), levels=[0.2], colors="k", linewidths=1)
-        ax.set_title(f"V = 26,5 m/s, gió {muc}"); ax.set_xlabel("φ_eq của cung bo [độ]")
-    axs[0].set_ylabel("góc đổi hướng Δχ [độ]")
-    fig.colorbar(cs, ax=axs, label=("xác suất khó DO RẼ" if vong2 else "xác suất khó") + " (đường đen: 0,2)")
-    fig.savefig(os.path.join(OUT_, "ban_do.png"), dpi=100, bbox_inches="tight"); plt.close(fig)
+    hinh_duong_hoc(hist, vong_tot, vong2, os.path.join(OUT_, "duong_hoc.png"))
+    hinh_ban_do(mh, vong2, os.path.join(OUT_, "ban_do.png"))
 
 
 if __name__ == "__main__":

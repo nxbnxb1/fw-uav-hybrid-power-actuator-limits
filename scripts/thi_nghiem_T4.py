@@ -23,6 +23,7 @@ import warnings
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from scripts import kieu_hinh
 from sim.monte_carlo import (bien_mac_dinh, thiet_ke, CauHinh, chay_ghep_cap, so_sanh_ghep_cap, CHI_TIEU_SO_SANH,
                              NGUON_KHOANG, iqm, phan_vi, so_lan_cho_do_rong, sd_can_tren, so_lan_theo_bootstrap,
                              so_lan_phat_hien, chan_doan_bo_moc)
@@ -359,54 +360,67 @@ if __name__ == "__main__":
     open(a.ra + ".md", "w", encoding="utf-8").write("\n".join(md))
     print("\n".join(md))
 
-    # ---- hình
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    XAM, XANH, CAM, CHU = "#666666", "#257de0", "#f47230", "#191919"
-    fig, ax = plt.subplots(2, 3, figsize=(13.5, 8.2))
+    # ---- hình: ô (a) từng cặp A, B; các ô sau là chênh lệch d = A − B kèm IQM. Nét gạch là A = B, phía trên là A kém hơn B.
+    plt = kieu_hinh.ap_dung()
+    fig, ax = plt.subplots(2, 3, figsize=(kieu_hinh.COT2, 4.5))
+    fig.subplots_adjust(wspace=0.36, hspace=0.38)
     ax = ax.ravel()
+    ten_dv = lambda k: k[:-1].rsplit(" (", 1)                     # "tên (đơn vị)" → [tên, đơn vị]
+    diem = [dict(color=kieu_hinh.MAU[i], marker=kieu_hinh.KY_HIEU[i], ls="none", mfc="white", mew=0.8) for i in (0, 1)]
+    bang_nhau = dict(color=kieu_hinh.DEN, lw=0.7, ls=(0, (4, 2)), zorder=1)
+
     xa, xb = col(RA, CHI_TIEU_CHINH), col(RB, CHI_TIEU_CHINH)
-    ax[0].scatter(xb[hop_le], xa[hop_le], s=42, color=XANH, edgecolors="white", linewidths=1.5,
-                  label=f"ωn > √a_θ2 ({int(hop_le.sum())})")
-    ax[0].scatter(xb[~hop_le], xa[~hop_le], s=48, color=CAM, marker="X", edgecolors="white", linewidths=1.0,
-                  label=f"ωn ≤ √a_θ2, bộ mốc sai dấu ({int((~hop_le).sum())})")
+    tay = ax[0].plot(xb[hop_le], xa[hop_le], **diem[0],
+                     label=rf"$\omega_n > \sqrt{{a_{{\theta 2}}}}$ ({int(hop_le.sum())} mẫu)")
+    tay += ax[0].plot(xb[~hop_le], xa[~hop_le], **diem[1],
+                      label=rf"$\omega_n \leq \sqrt{{a_{{\theta 2}}}}$, bộ mốc sai dấu ({int((~hop_le).sum())} mẫu)")
     if (hong_a | hong_b).any():
         m_ = hong_a | hong_b
-        ax[0].scatter(xb[m_], xa[m_], s=150, facecolors="none", edgecolors=CHU, linewidths=1.0, label="có lần mất kiểm soát")
+        tay += ax[0].plot(xb[m_], xa[m_], ls="none", marker="o", ms=8.0, mfc="none", mew=0.7, color=kieu_hinh.DEN,
+                          label="có lần mất kiểm soát, bỏ khỏi (b)–(f)")
     if hong_ds_a.any():
-        ax[0].scatter(xb[hong_ds_a], xa[hong_ds_a], s=180, marker="s", facecolors="none", edgecolors="#cc0000",
-                      linewidths=1.4, label=f"HỎNG datasheet ở A ({n_hong_ds_a})")
+        tay += ax[0].plot(xb[hong_ds_a], xa[hong_ds_a], ls="none", marker="s", ms=9.0, mfc="none", mew=0.8,
+                          color=kieu_hinh.DO_GH, label=f"HỎNG datasheet ở A ({n_hong_ds_a})")
     lo_, hi_ = min(xa.min(), xb.min()), max(xa.max(), xb.max())
-    ax[0].plot([lo_, hi_], [lo_, hi_], color=XAM, lw=0.8, ls="--")
-    ax[0].text(0.03, 0.97, "trên đường chéo: A kém hơn B", transform=ax[0].transAxes, fontsize=8, va="top", color=CHU)
+    gh = (lo_ / 1.2, hi_ * 1.2)
+    tay += ax[0].plot(gh, gh, **bang_nhau, label="A = B, phía trên: A kém hơn B")
     ax[0].set_xscale("log"); ax[0].set_yscale("log")
-    ax[0].set_xlabel(f"B \"{TEN_B}\"", fontsize=9)
-    ax[0].set_ylabel(f"A \"{TEN_A}\"", fontsize=9)
-    ax[0].set_title(f"{CHI_TIEU_CHINH}, từng cặp", fontsize=9)
-    ax[0].legend(fontsize=7, loc="lower right")
+    moc = [m for m in (1, 2, 5, 10, 20, 50, 100, 200, 500, 1000) if gh[0] <= m <= gh[1]]
+    ax[0].set_xticks(moc); ax[0].set_yticks(moc)
+    ax[0].set_xlim(gh); ax[0].set_ylim(gh)
+    ax[0].tick_params(which="minor", labelbottom=False, labelleft=False)
+    kieu_hinh.dau_phay(ax[0].xaxis, ax[0].yaxis)
+    ten, dv = ten_dv(CHI_TIEU_CHINH)
+    ax[0].set_xlabel(f"B: {TEN_B} ({dv})")
+    ax[0].set_ylabel(f"A: {TEN_A} ({dv})")
+    kieu_hinh.nhan_tren(ax[0], f"(a) {ten}, từng cặp")
+
     rng = np.random.default_rng(0)
     for j, k in enumerate(CHI_TIEU_SO_SANH):
         A_ = ax[j + 1]
         if KQ:
             r = KQ[k]
             d, hl = r["d"], hop_le[r["cap_dung"]]
-            jit = rng.uniform(-0.15, 0.15, len(d))
-            A_.scatter(jit[hl], d[hl], s=22, color=XANH, edgecolors="white", linewidths=0.8)
-            A_.scatter(jit[~hl], d[~hl], s=26, color=CAM, marker="X", edgecolors="white", linewidths=0.6)
-            for x0, rr, ten in ((0.45, r, "mọi mẫu"), (0.75, KQ_hl[k] if KQ_hl else None, "ωn > √a_θ2")):
+            jit = 2.0 * rng.uniform(-0.15, 0.15, len(d))
+            A_.plot(jit[hl], d[hl], **diem[0])
+            A_.plot(jit[~hl], d[~hl], **diem[1])
+            for x0, rr, nen in ((1, r, kieu_hinh.DEN), (2, KQ_hl[k] if KQ_hl else None, "white")):
                 if rr is None:
                     continue
                 e, l, h = rr["iqm_d"]
-                A_.errorbar([x0], [e], yerr=[[e - l], [h - e]], fmt="o", color=CHU, ms=6, capsize=4, lw=1.5,
-                            mfc=CHU if ten == "mọi mẫu" else "white")
-        A_.axhline(0, color=XAM, lw=0.8)
-        A_.set_xlim(-0.4, 1.0)
-        A_.set_xticks([0, 0.45, 0.75])
-        A_.set_xticklabels(["từng cặp", "IQM, CI 95 %\nhợp lệ", "IQM, CI 95 %\nωn > √a_θ2"], fontsize=7)
-        A_.set_title(k, fontsize=9)
-        A_.set_ylabel("d = A − B", fontsize=8)
-    fig.suptitle(f"T4 (BẢN NHÁP, chạy thử n = {n}): chênh lệch ghép cặp \"{TEN_A}\" − \"{TEN_B}\"; "
-                 "d > 0: giới hạn làm xấu đi", fontsize=10)
-    fig.tight_layout()
-    fig.savefig(a.ra + ".png", dpi=110)
+                thanh = A_.errorbar([x0], [e], yerr=[[e - l], [h - e]], fmt="o", color=kieu_hinh.DEN, ms=4.0, capsize=2.5,
+                                    lw=1.0, mfc=nen, label="IQM, khoảng tin cậy 95 %")
+                if j == 0 and x0 == 1:
+                    tay.append(thanh)
+        A_.axhline(0, **bang_nhau)
+        A_.set_xlim(-0.55, 2.5)
+        A_.set_xticks([0, 1, 2], ["từng\ncặp", f"IQM,\n{len(KQ[k]['d'])} cặp" if KQ else "IQM", "IQM,\n" + r"$\omega_n > \sqrt{a_{\theta 2}}$"])
+        A_.tick_params(axis="x", length=0)
+        A_.xaxis.grid(False)
+        kieu_hinh.dau_phay(A_.yaxis)
+        ten, dv = ten_dv(k)
+        ten = ten.replace(" đỉnh-đỉnh,", ",")                     # "dao động q đỉnh-đỉnh, đoạn ổn định" quá dài cho một ô
+        A_.set_ylabel(rf"$d = A - B$ ({dv})")
+        kieu_hinh.nhan_tren(A_, f"({'bcdef'[j]}) " + (ten[0].upper() + ten[1:]).replace("|theta|", r"$|\theta|$"))
+    kieu_hinh.khung(fig.legend(handles=tay, ncol=3, loc="lower center", bbox_to_anchor=(0.512, 0.92), handlelength=1.9))
+    kieu_hinh.luu(fig, a.ra + ".png")

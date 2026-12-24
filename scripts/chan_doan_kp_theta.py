@@ -26,6 +26,7 @@ import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
+from scripts import kieu_hinh
 from sim.autopilot import Autopilot
 from sim.gio import Gio
 from sim.kich_ban import chay, chi_tieu, lenh_doc
@@ -300,37 +301,62 @@ def main():
     os.makedirs(os.path.dirname(out_md), exist_ok=True)
     open(out_md, "w", encoding="utf-8").write("\n".join(md) + "\n")
 
-    # 5. Vẽ hình
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    # 5. Vẽ hình (kiểu chung: scripts/kieu_hinh.py)
+    plt = kieu_hinh.ap_dung()
+    fig = plt.figure(figsize=(kieu_hinh.COT2, 2.95))
+    luoi = fig.add_gridspec(2, 2, width_ratios=[1.0, 1.8], left=0.06, right=0.985, bottom=0.13, top=0.925, wspace=0.43, hspace=0.42)
 
-    fig, axs = plt.subplots(1, 3, figsize=(15, 4.6))
+    # (a) K_θDC trên miền (V, k_J): càng đậm càng nhỏ, dưới 0 là kp_θ đổi dấu
+    ax = fig.add_subplot(luoi[:, 0])
     VV, KK = np.meshgrid(V_LUOI, KJ_LUOI)
-    cs = axs[0].contourf(VV, KK, np.clip(kdc_A, -0.6, 0.6), levels=np.linspace(-0.6, 0.6, 13), cmap="RdBu")
-    axs[0].contour(VV, KK, can_a2 - WN_BASE, levels=[0.0], colors="k", linewidths=2.0)
-    axs[0].contour(VV, KK, kdc_A - 0.15, levels=[0.0], colors="gold", linestyles="--", linewidths=1.5)
-    axs[0].plot(25.0, 1.44, "ko", ms=6, label="danh định (25 m/s, 1,44)")
-    axs[0].set_xlabel("V [m/s]"); axs[0].set_ylabel("k_J [-]")
-    axs[0].set_title("K_θDC của bộ mốc ωn=9 (đen: kp_θ=0)")
-    axs[0].legend(fontsize=8, loc="upper left")
-    fig.colorbar(cs, ax=axs[0], label="K_θDC")
+    cs = ax.contourf(VV, KK, np.clip(kdc_A, -0.6, 0.6), levels=np.linspace(-0.6, 0.6, 13), cmap="Blues_r")
+    ax.set_xlim(V_LUOI[0], V_LUOI[-1])
+    ax.set_ylim(KJ_LUOI[0], KJ_LUOI[-1])
+    ax.grid(False)
+    ax.set_axisbelow(False)                             # vạch chia quay vào trong phải nằm trên nền màu
+    for z, net, chu, cho in ((can_a2 - WN_BASE, "solid", r"$k_{p\theta}=0$", (24.7, 1.20)),
+                             (kdc_A - 0.15, "dashed", r"$K_{\theta\mathrm{DC}}=0{,}15$", (27.1, 1.70))):
+        duong = ax.contour(VV, KK, z, levels=[0.0], colors="k", linestyles=net, linewidths=1.0)
+        ax.clabel(duong, fmt=lambda _, chu=chu: chu, manual=[cho])
+    ax.plot(25.0, 1.44, "o", color=kieu_hinh.DEN, mfc="white", mew=0.9, zorder=5)
+    ax.annotate("danh định", (25.0, 1.44), xytext=(-4, 3), textcoords="offset points", ha="right")
+    ax.text(29.9, 1.13, r"$k_{p\theta}$ đổi dấu", color="white", ha="center", va="center")
+    ax.set_xlabel("Tốc độ $V$ (m/s)")
+    ax.set_ylabel("Hệ số quán tính $k_J$")
+    kieu_hinh.dau_phay(ax.yaxis)
+    kieu_hinh.nhan_tren(ax, rf"(a) $K_{{\theta\mathrm{{DC}}}}$ của bộ mốc, $\omega_n={WN_BASE:g}$ rad/s")
+    cax = ax.inset_axes((1.04, 0.0, 0.045, 1.0))
+    thanh_mau = fig.colorbar(cs, cax=cax)
+    thanh_mau.set_ticks([-0.6, -0.3, 0.0, 0.3, 0.6])
+    thanh_mau.set_ticklabels(["≤ −0,6", "−0,3", "0", "0,3", "0,6"])
+    thanh_mau.set_label(r"$K_{\theta\mathrm{DC}}$")
+    cax.grid(False)
+    cax.set_axisbelow(False)
 
-    mau = {"A_goc": "#d63031", "B_co_dinh_25": "#e17055", "C_can_duoi": "#0984e3", "D_can_duoi_px4": "#00b894"}
-    for idx_ax, ten_kb in enumerate((KICH_BAN[0][0], KICH_BAN[3][0]), start=1):
-        ax = axs[idx_ax]
-        for ma, ten_c in CACH_DS:
-            t, h, hc = logs_hinh[(ten_kb, ma)]
-            ax.plot(t, h, lw=1.4, color=mau[ma], label=ten_c)
+    # (b), (c) Độ cao vòng kín của bốn cách thiết kế
+    gam = f"{GAMMA_AN_TOAN:g}".replace(".", "{,}")
+    ten_ve = {"A_goc": rf"A: gốc, $\omega_n={WN_BASE:g}$ rad/s",
+              "B_co_dinh_25": f"B: hệ số cố định ở {V_REF:g} m/s",
+              "C_can_duoi": rf"C: $\omega_n\geq {gam}\sqrt{{a_{{\theta 2}}}}$",
+              "D_can_duoi_px4": rf"D: cận dưới ở {V_REF:g} m/s, lập lịch $({V_REF:g}/V)^2$"}
+    truc = []
+    for hang, (ten_kb, _, _, _, _, Tend) in enumerate((KICH_BAN[0], KICH_BAN[3])):
+        ax = fig.add_subplot(luoi[hang, 1])
+        for i, (ma, _) in enumerate(CACH_DS):
+            t, h, _ = logs_hinh[(ten_kb, ma)]
+            ax.plot(t, h, color=kieu_hinh.MAU[i], ls=kieu_hinh.NET[i], label=ten_ve[ma])
         t, _, hc = logs_hinh[(ten_kb, "C_can_duoi")]
-        ax.plot(t, hc, "k--", lw=0.8, label="lệnh h_c")
-        ax.set_xlabel("t [s]"); ax.set_ylabel("h [m]")
-        ax.set_title(ten_kb, fontsize=9)
-        ax.grid(True, alpha=0.3)
-        ax.legend(fontsize=7)
-    fig.tight_layout()
-    fig.savefig(os.path.join(ROOT, "results", "chan_doan_kp_theta.png"), dpi=110)
-    plt.close(fig)
+        ax.plot(t, hc, color=kieu_hinh.XAM, lw=1.6, zorder=1, label="yêu cầu $h_c$")
+        ax.set_xlim(0.0, Tend)
+        ax.set_ylabel("Độ cao (m)")
+        kieu_hinh.dau_phay(ax.yaxis)
+        kieu_hinh.nhan_tren(ax, f"({'bc'[hang]}) " + ten_kb.replace(" lenh_doc", "").replace("k_J=", "$k_J$ = ").replace("gió mil_vua", "gió MIL vừa"))
+        truc.append(ax)
+    truc[1].set_xlabel("Thời gian $t$ (s)")             # hai ô dài khác nhau (80 s và 200 s) nên ô trên vẫn có số trên trục
+    fig.align_ylabels(truc)
+    kieu_hinh.khung(fig.legend(*truc[0].get_legend_handles_labels(), ncol=5, loc="lower center", bbox_to_anchor=(0.5225, 0.985),
+                               fontsize=7.0, handlelength=2.0))
+    kieu_hinh.luu(fig, os.path.join(ROOT, "results", "chan_doan_kp_theta.png"))
     print("Đã ghi results/chan_doan_kp_theta.md và results/chan_doan_kp_theta.png")
 
 

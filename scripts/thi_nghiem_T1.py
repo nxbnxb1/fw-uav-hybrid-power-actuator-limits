@@ -23,6 +23,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from scripts import kieu_hinh
 from sim.model import HybridUAV
 from sim.kich_ban import chay, chi_tieu, lenh_chuan, lenh_doc, rms_so_voi, TOC_DO_LEO
 from sim.kiem_gioi_han import kiem, bao_cao
@@ -51,24 +52,51 @@ def bang(res, ten_cot):
     return md + ["| " + k + " | " + " | ".join(fmt(r[k]) for r in res) + " |" for k in keys]
 
 
+# Cách vẽ V0..V5: (chỉ số màu và nét trong kieu_hinh, độ dày, thứ tự vẽ). V5 là mô hình đầy đủ nên lấy đen nét liền.
+# V0 dày hơn, nằm dưới cùng; V1..V4 nét đứt nằm trên cùng: chỗ các đường trùng nhau vẫn nhận ra từng đường.
+KIEU = [(0, 1.8, 2.0), (1, 0.9, 2.2), (2, 0.9, 2.3), (3, 0.9, 2.4), (5, 0.9, 2.5), (4, 1.0, 2.1)]
+
+
 def ve(logs, ten_cot, duong_dan):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    fig, ax = plt.subplots(4, 1, figsize=(9, 11), sharex=True)
-    for ten, L in zip(ten_cot, logs):
-        ax[0].plot(L["t"], L["h"], label=ten, lw=1)
-        ax[1].plot(L["t"], L["Va"], lw=1)
-        ax[2].plot(L["t"], np.degrees(L["de"]), lw=1)
-        ax[3].plot(L["t"], L["P_mot"], lw=1)
-    ax[0].plot(logs[0]["t"], logs[0]["h_c"], "k--", lw=.7, label="lệnh")
-    ax[1].plot(logs[0]["t"], logs[0]["Va_c"], "k--", lw=.7)
-    ax[2].axhline(27.5, c="k", ls=":", lw=.7); ax[2].axhline(-27.5, c="k", ls=":", lw=.7)
-    ax[0].set_ylabel("h [m]"); ax[1].set_ylabel("Va [m/s]"); ax[2].set_ylabel("de [độ]"); ax[3].set_ylabel("P động cơ [W]")
-    ax[3].set_xlabel("t [s]"); ax[0].legend(fontsize=8, ncol=4)
-    fig.tight_layout()
-    fig.savefig(duong_dan, dpi=110)
-    plt.close(fig)
+    """Bốn ô theo thời gian của mọi biến thể: độ cao, tốc độ không khí, cánh lái độ cao, công suất động cơ."""
+    plt = kieu_hinh.ap_dung()
+    fig, ax = plt.subplots(4, 1, figsize=(kieu_hinh.COT2, 4.4), sharex=True)
+    fig.subplots_adjust(hspace=0.12)
+    for n, (ten, L) in enumerate(zip(ten_cot, logs)):
+        i, day, lop = KIEU[n]
+        kw = dict(color=kieu_hinh.MAU[i], ls=kieu_hinh.NET[i], lw=day, zorder=lop)
+        ax[0].plot(L["t"], L["h"], label=ten, **kw)
+        ax[1].plot(L["t"], L["Va"], **kw)
+        ax[2].plot(L["t"], np.degrees(L["de"]), **kw)
+        ax[3].plot(L["t"], L["P_mot"], **kw)
+    lenh = dict(color=kieu_hinh.XAM, lw=1.6, zorder=1)
+    ax[0].plot(logs[0]["t"], logs[0]["h_c"], label="lệnh", **lenh)
+    ax[1].plot(logs[0]["t"], logs[0]["Va_c"], **lenh)
+    for y in (-27.5, 27.5):
+        ax[2].axhline(y, color=kieu_hinh.DO_GH, lw=0.8, ls=(0, (4, 2)), zorder=1.5)
+    ax[2].text(0.99, -28.5, "giới hạn góc ±27,5°", transform=ax[2].get_yaxis_transform(), ha="right", va="top",
+               color=kieu_hinh.DO_GH, fontsize=7)
+
+    # Giới hạn trục tính từ số liệu, chừa chỗ ở trên cho nhãn ô. Cánh lái độ cao hầu như chỉ âm, nên vạch +27,5° chỉ
+    # hiện khi có đường lên gần đó.
+    for i in (0, 3):
+        duoi, tren = ax[i].get_ylim()
+        ax[i].set_ylim(duoi, duoi + 1.3 * (tren - duoi))
+    de = [np.degrees(L["de"]) for L in logs]
+    ax[2].set_ylim(min(-37.0, min(map(np.min, de)) - 3.0), max(map(np.max, de)) + 10.0)
+    for truc, nhan, dai_luong, so_vach in zip(
+            ax, ("(a) Độ cao", "(b) Tốc độ không khí", "(c) Cánh lái độ cao", "(d) Công suất động cơ"),
+            (r"$h$ (m)", r"$V_a$ (m/s)", r"$\delta_e$ (°)", "$P$ (W)"), (4, 5, 5, 5)):
+        kieu_hinh.nhan_trong(truc, nhan)
+        truc.set_ylabel(dai_luong)
+        truc.locator_params(axis="y", nbins=so_vach)
+    kieu_hinh.dau_phay(*(truc.yaxis for truc in ax))
+    ax[3].set_xlim(0.0, np.ceil(max(L["t"][-1] for L in logs)))
+    ax[3].set_xlabel(r"Thời gian $t$ (s)")
+    fig.align_ylabels(ax)
+    kieu_hinh.khung(fig.legend(*ax[0].get_legend_handles_labels(), ncol=len(logs) + 1, loc="lower center",
+                               bbox_to_anchor=(0.512, 0.9), columnspacing=1.0))
+    kieu_hinh.luu(fig, duong_dan)
 
 
 def muc_kiem_gioi_han(tat_vp, ten_cot):

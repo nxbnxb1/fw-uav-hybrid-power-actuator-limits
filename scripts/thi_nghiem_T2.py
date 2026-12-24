@@ -43,6 +43,7 @@ import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
+from scripts import kieu_hinh
 from sim.model import HybridUAV
 from sim.kich_ban import chay, chi_tieu
 from sim.gio import MUC as MUC_GIO, Gio
@@ -74,10 +75,8 @@ LY_DO_KHOANG = {
 }
 TEN_MUC = {"khong": "không gió", "bm_nhe": "BM nhẹ", "bm_vua": "BM vừa", "mil_nhe": "MIL nhẹ", "mil_vua": "MIL vừa",
            "mil_manh": "MIL mạnh"}
-# Màu theo thực thể, cố định (không theo thứ tự chọn): bảng phân loại mặc định của hướng dẫn vẽ, ô 1, 2, 3, ...
-MAU_MUC = {"khong": "#257de0", "mil_vua": "#f47230", "mil_nhe": "#00b894", "mil_manh": "#f2a600", "bm_nhe": "#ee7fac",
-           "bm_vua": "#008a17"}
-MAU_BBGH, MAU_CHU, MAU_CHU2, MAU_LUOI, MAU_TO = "#7a7a7a", "#191919", "#666666", "#e6e6e6", "#ececec"
+# Số thứ tự màu và ký hiệu điểm trong scripts/kieu_hinh.py của từng mức gió, cố định (không theo thứ tự chọn)
+SO_MUC = {"khong": 0, "mil_vua": 1, "mil_nhe": 2, "mil_manh": 3, "bm_nhe": 5, "bm_vua": 6}
 
 K_CL = "cánh lái (độ cao hoặc liệng) ở giới hạn góc hoặc tốc độ (s)"
 K_PW = "thời gian ga bị cắt do nguồn (s)"
@@ -480,82 +479,83 @@ def bao_cao(D, ra):
 
 
 def ve(D, ra):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    """Mỗi cột một trục liều, mỗi hàng một chỉ tiêu. Màu và ký hiệu theo mức gió. Điểm đặc, nét liền: mô hình đầy đủ. Điểm rỗng to hơn, nét
+    đứt, vẽ nằm dưới: bộ bỏ giới hạn (hai bên trùng nhau thì thấy vòng rỗng bao quanh điểm đặc). Nền xám: liều mà lệnh đòi vượt giới hạn."""
+    plt = kieu_hinh.ap_dung()
     lc, meta = D["lan_chay"], D["meta"]
-    truc_ds, muc_ds = meta["truc"], meta["muc"]
-    HANG = [("Cánh lái ở giới hạn\ngóc hoặc tốc độ (s)", lambda t: K_CL, False),
-            ("Ga bị nguồn cắt (s)", lambda t: K_PW, False),
-            ("RMS sai số của\nkênh được lệnh", lambda t: K_RMS[t], True),
-            ("Sụt độ cao dưới\n100 m (m)", lambda t: K_SUT, True),
-            ("Va nhỏ nhất\nsau lệnh (m/s)", lambda t: K_VMIN, True)]
-    plt.rcParams.update({"font.size": 9, "axes.edgecolor": MAU_CHU2, "axes.labelcolor": MAU_CHU, "xtick.color": MAU_CHU2,
-                         "ytick.color": MAU_CHU2, "axes.spines.top": False, "axes.spines.right": False})
-    fig, ax = plt.subplots(len(HANG), len(truc_ds), figsize=(4.2 * len(truc_ds), 2.3 * len(HANG)), squeeze=False)
+    truc_ds, muc_ds, so_cot = meta["truc"], meta["muc"], len(meta["truc"])
+    NHAN_X = {"dh": r"Bậc độ cao $\Delta h$ (m)", "dva": r"Bậc tốc độ $\Delta V_a$ (m/s)", "re": r"Tốc độ rẽ lệnh $\omega$ (°/s)"}
+    O_RMS = {"dh": ("Sai số độ cao", "RMS (m)"), "dva": ("Sai số tốc độ", "RMS (m/s)"), "re": ("Sai số hướng", "RMS (°)")}
+    # mỗi hàng: (trục liều -> tên ô, nhãn trục đứng, chỉ tiêu), có vẽ bộ bỏ giới hạn không
+    HANG = [(lambda t: ("Cánh lái ở giới hạn", "Thời gian (s)", K_CL), False),
+            (lambda t: ("Ga bị nguồn cắt", "Thời gian (s)", K_PW), False),
+            (lambda t: (*O_RMS[t], K_RMS[t]), True),
+            (lambda t: (f"Sụt dưới {H0:g} m", "Độ sụt (m)", K_SUT), True),
+            (lambda t: ("Tốc độ nhỏ nhất", "$V_a$ (m/s)", K_VMIN), True)]
+    TEN_NEN = "lệnh đòi vượt giới hạn"
+    gh = dict(color=kieu_hinh.DO_GH, lw=0.8, ls=(0, (4, 2)), zorder=1.5)
+    chu_gh = dict(ha="right", color=kieu_hinh.DO_GH, fontsize=7)
+    fig, ax = plt.subplots(len(HANG), so_cot, figsize=(min(kieu_hinh.COT2, kieu_hinh.COT1 * so_cot), 6.4), squeeze=False, sharex="col",
+                           width_ratios=[1.25 if t == "dva" else 1.0 for t in truc_ds])
+    fig.subplots_adjust(wspace=0.27, hspace=0.12)
     for j, truc in enumerate(truc_ds):
         lieus = np.array(meta["lieu"][truc], float)
         kt = [kha_thi(lc, truc, x)[0] for x in meta["lieu"][truc]]
         bien = np.concatenate([[lieus[0] - (lieus[1] - lieus[0]) / 2 if len(lieus) > 1 else lieus[0] - 0.5],
                                (lieus[1:] + lieus[:-1]) / 2,
                                [lieus[-1] + (lieus[-1] - lieus[-2]) / 2 if len(lieus) > 1 else lieus[-1] + 0.5]])
-        for i, (nhan, khoa, co_bbgh) in enumerate(HANG):
-            a = ax[i, j]
-            k = khoa(truc)
+        for i, (hang, co_bbgh) in enumerate(HANG):
+            a, (ten, nhan, k) = ax[i, j], hang(truc)
             for n, ok in enumerate(kt):
                 if ok is False:
-                    a.axvspan(bien[n], bien[n + 1], color=MAU_TO, lw=0, zorder=0,
-                              label="lệnh đòi vượt giới hạn (bộ bỏ giới hạn)" if n == kt.index(False) else None)
-            if co_bbgh:
-                y = [trung_vi(gom(lc, truc, x, "khong", "bo_gioi_han", k)) for x in meta["lieu"][truc]]
-                a.plot(lieus, y, ls="--", color=MAU_BBGH, lw=1.5, marker="o", ms=4, mfc="white",
-                       label="bỏ giới hạn, không gió", zorder=2)
-                for m in [m for m in muc_ds if m != "khong"]:           # bộ bỏ giới hạn dưới gió, nếu đã chạy
-                    xy = [(x, trung_vi(gom(lc, truc, x, m, "bo_gioi_han", k))) for x in meta["lieu"][truc]]
-                    xy = [(x, v) for x, v in xy if np.isfinite(v)]
-                    if xy:
-                        a.plot(*zip(*xy), ls="--", color=MAU_MUC[m], lw=1.2, marker="o", ms=5, mfc="white",
-                               label=f"bỏ giới hạn, {TEN_MUC[m]}", zorder=2)
-            if "Va" in k and meta.get("V_trim_min"):
-                a.axhline(meta["V_trim_min"], color=MAU_CHU2, ls=":", lw=1, zorder=1,
-                          label=f"trim nhỏ nhất {meta['V_trim_min']:.1f} m/s (cánh lái độ cao ở 27,5°)")
+                    a.axvspan(bien[n], bien[n + 1], color=kieu_hinh.NEN_XAM, lw=0, zorder=0, label=TEN_NEN if n == kt.index(False) else None)
+            for m in (["khong"] + [m for m in muc_ds if m != "khong"]) if co_bbgh else []:
+                xy = [(x, trung_vi(gom(lc, truc, x, m, "bo_gioi_han", k))) for x in meta["lieu"][truc]]
+                xy = [(x, v) for x, v in xy if np.isfinite(v)]          # dưới gió chỉ có ở các liều đã chạy thêm bộ bỏ giới hạn
+                if xy:
+                    a.plot(*zip(*xy), color=kieu_hinh.MAU[SO_MUC[m]], ls=kieu_hinh.NET[1], lw=0.9, marker=kieu_hinh.KY_HIEU[SO_MUC[m]], ms=5.4,
+                           mfc="white", mew=0.7, zorder=2, label=f"bỏ giới hạn, {TEN_MUC[m]}")
+            if k == K_VMIN and meta.get("V_trim_min"):
+                a.axhline(meta["V_trim_min"], **gh)
             for m in muc_ds:
                 vals = [gom(lc, truc, x, m, "day_du", k) for x in meta["lieu"][truc]]
-                y = np.array([trung_vi(v) for v in vals])
-                a.plot(lieus, y, color=MAU_MUC[m], lw=2, marker="o", ms=5, label=f"đầy đủ, {TEN_MUC[m]}", zorder=3)
+                y, mau = np.array([trung_vi(v) for v in vals]), kieu_hinh.MAU[SO_MUC[m]]
+                a.plot(lieus, y, color=mau, ls="-", lw=1.1, marker=kieu_hinh.KY_HIEU[SO_MUC[m]], ms=3.2, zorder=3, label=f"đầy đủ, {TEN_MUC[m]}")
                 if len(meta["seeds"]) > 1 and m != "khong":
                     lo = [np.nanmin([u for u in v if not isinstance(u, str)]) for v in vals]
                     hi = [np.nanmax([u for u in v if not isinstance(u, str)]) for v in vals]
-                    a.fill_between(lieus, lo, hi, color=MAU_MUC[m], alpha=0.15, lw=0, zorder=1)
+                    a.fill_between(lieus, lo, hi, color=mau, alpha=0.15, lw=0, zorder=1)
                 mk = [x for x in meta["lieu"][truc]
                       if any(not isinstance(v, str) for v in gom(lc, truc, x, m, "day_du", K_MKS))]
                 for x in mk:
-                    a.plot([x], [y[list(meta["lieu"][truc]).index(x)]], marker="X", ms=10, color=MAU_MUC[m],
-                           mec="white", zorder=4, ls="none",
+                    a.plot([x], [y[list(meta["lieu"][truc]).index(x)]], marker="X", ms=6.5, color=mau, mec="white", mew=0.5, zorder=4, ls="none",
                            label="mất kiểm soát" if (i == 0 and x == mk[0]) else None)
-            a.grid(True, color=MAU_LUOI, lw=0.6)
-            a.set_axisbelow(True)
+            a.margins(y=0.0)
+            duoi, tren = a.get_ylim()
+            cao = tren - duoi
+            a.set_ylim(duoi - 0.08 * cao, tren + 0.42 * cao)             # chừa chỗ phía trên cho nhãn ô
+            a.locator_params(axis="y", nbins=5)
+            a.set_xlim(bien[0], bien[-1])
             a.set_xticks(lieus)
-            if j == 0:
+            kieu_hinh.dau_phay(a.xaxis, a.yaxis)
+            kieu_hinh.nhan_trong(a, f"({chr(97 + i * so_cot + j)}) {ten}", x=0.035, nen="none")
+            if j == 0 or nhan != hang(truc_ds[0])[1]:                      # chỉ hàng sai số RMS có đơn vị khác nhau giữa các cột
                 a.set_ylabel(nhan)
-            if i == 2:
-                a.set_title(K_RMS[truc], fontsize=8, color=MAU_CHU2, loc="left")
-            if i == len(HANG) - 1:
-                a.set_xlabel(f"{TRUC[truc]['ten']} [{TRUC[truc]['dv']}]")
-        ax[0, j].set_title(TRUC[truc]["ten"], fontsize=10, color=MAU_CHU)
-    h, l = [], []
+            if k == K_VMIN and meta.get("V_trim_min") and truc == ("dva" if "dva" in truc_ds else truc_ds[-1]):
+                a.text(0.985, meta["V_trim_min"] - 0.03 * cao, f"trim nhỏ nhất {meta['V_trim_min']:.1f} m/s".replace(".", ","), va="top",
+                       transform=a.get_yaxis_transform(), **chu_gh)
+        ax[-1, j].set_xlabel(NHAN_X[truc])
+        kieu_hinh.nhan_tren(ax[0, j], NHAN_X[truc].rsplit(" (", 1)[0])           # tên cột: tên trục liều, bỏ đơn vị
+    chu_giai = {}
     for a in ax.flat:
-        for hh, ll in zip(*a.get_legend_handles_labels()):
-            if ll not in l:
-                h.append(hh)
-                l.append(ll)
-    fig.suptitle(f"T2 liều–đáp ứng (BẢN NHÁP): bộ mốc BM ωn = {WN_TH:g}, bay bằng {VA0:g} m/s, {H0:g} m; "
-                 f"seed gió {', '.join(map(str, meta['seeds']))}", y=0.995, fontsize=10.5, color=MAU_CHU)
-    fig.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, 0.972), ncol=min(len(l), 4), frameon=False,
-               fontsize=8.5)
-    fig.tight_layout(rect=(0, 0, 1, 0.925))
-    fig.savefig(ra + ".png", dpi=110)
-    plt.close(fig)
+        for tay, ten in zip(*a.get_legend_handles_labels()):
+            chu_giai.setdefault(ten, tay)
+    if TEN_NEN in chu_giai:
+        chu_giai[TEN_NEN] = chu_giai.pop(TEN_NEN)                        # ô nền xám đứng cuối chú giải
+    fig.align_ylabels(ax[:, 0])
+    kieu_hinh.khung(fig.legend(list(chu_giai.values()), list(chu_giai), loc="lower center", bbox_to_anchor=(0.512, 0.912),
+                               ncol=min(len(chu_giai), 5 if so_cot > 1 else 2), handlelength=2.0, columnspacing=1.0, fontsize=7.0))
+    kieu_hinh.luu(fig, ra + ".png")
 
 
 # ------------------------------------------------------------------------------------------------- chạy

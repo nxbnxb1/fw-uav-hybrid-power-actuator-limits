@@ -42,6 +42,7 @@ import numpy as np
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
 
+from scripts import kieu_hinh
 from sim.gio import Gio
 from sim.gio_do import ChuoiGio, loc_thong_thap
 from sim.kich_ban import chay, chi_tieu, lenh_doc
@@ -528,35 +529,27 @@ def ghi_bao_cao(kq_gio, kq_khong, duong_dan):
 
 def ve_bieu_do(kq_gio, kq_khong, duong_dan):
     """Vẽ biểu đồ 2×2 trực quan độ nhạy theo f_c × tốc độ ga ra results/gio_tan_cao.png."""
-    import matplotlib
+    plt = kieu_hinh.ap_dung()
 
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    XANH, CAM, CHU, PHU = "#257de0", "#f47230", "#191919", "#666666"
-    mau_slew = {0.3: XANH, 0.5: CAM}
     nhan_slew = {0.3: "tốc độ ga 0,3 /s (PX4)", 0.5: "tốc độ ga 0,5 /s (ESC)"}
-    marker_slew = {0.3: "o", 0.5: "s"}
-    lech_x = {0.3: -0.07, 0.5: 0.07}
-
+    kieu = dict(mfc="white", mew=0.8)
     panels = [
-        ("thời gian ở giới hạn tốc độ ga (s)", "(a) Thời gian ga ở giới hạn tốc độ [s]", "thời gian [s]"),
-        ("thời gian ga bị cắt do nguồn (s)", "(b) Thời gian ga bị nguồn cắt [s]", "thời gian [s]"),
-        ("thời gian ở giới hạn góc cánh lái độ cao (s)", "(c) Cánh lái độ cao ở giới hạn góc [s]", "thời gian [s]"),
-        ("dao động q đỉnh-đỉnh, đoạn ổn định (độ/s)", "(d) Dao động q đỉnh-đỉnh, đoạn 110–140 s [độ/s]", "q đỉnh-đỉnh [độ/s]"),
+        ("thời gian ở giới hạn tốc độ ga (s)", "(a) Ga ở giới hạn tốc độ", "Thời gian (s)"),
+        ("thời gian ga bị cắt do nguồn (s)", "(b) Ga bị nguồn cắt", "Thời gian (s)"),
+        ("thời gian ở giới hạn góc cánh lái độ cao (s)", "(c) Cánh lái độ cao ở giới hạn góc", "Thời gian (s)"),
+        ("dao động q đỉnh-đỉnh, đoạn ổn định (độ/s)", "(d) Dao động q đỉnh-đỉnh, đoạn 110–140 s", r"$q$ đỉnh-đỉnh (°/s)"),
     ]
 
     x_idx = np.arange(len(FC_LIST), dtype=float)
     x_labels = [nhan_fc_truc(fc) for fc in FC_LIST]
-    idx_mhkit = FC_LIST.index(2.6)
 
-    fig, axs = plt.subplots(2, 2, figsize=(11.5, 8.2), sharex=True)
+    fig, axs = plt.subplots(2, 2, figsize=(kieu_hinh.COT2, 3.7), sharex=True)
+    fig.subplots_adjust(wspace=0.2, hspace=0.2)
     for ax, (khoa, tieu_de, ylabel) in zip(axs.flat, panels):
-        # Đánh dấu mốc 2,6 Hz (MHKiT) và vạch ngăn trước cột Không lọc (∞)
-        ax.axvline(idx_mhkit, color="#00b894", lw=1.1, ls=":", alpha=0.85, zorder=0)
-        ax.axvline(len(FC_LIST) - 1.5, color="#cccccc", lw=1.0, ls="-", zorder=0)
+        # Vạch ngăn trước cột không lọc (∞): cột này nằm ngoài thang f_c nên điểm của nó đứng riêng, không nối
+        ax.axvline(len(FC_LIST) - 1.5, color=kieu_hinh.XAM, lw=0.6, zorder=1)
 
-        for s in SLEW_LIST:
+        for i, s in enumerate(SLEW_LIST):
             tv, lo, hi = [], [], []
             for fc in FC_LIST:
                 vals = _lay_hop_le(kq_gio[(fc, s)], khoa)
@@ -569,98 +562,51 @@ def ve_bieu_do(kq_gio, kq_khong, duong_dan):
                     tv.append(np.nan)
                     lo.append(0.0)
                     hi.append(0.0)
-            xs = x_idx + lech_x[s]
-            # Đoạn nối phần lọc hữu hạn bằng nét liền, đoạn nối tới Không lọc bằng nét đứt
-            ax.plot(xs[:-1], tv[:-1], color=mau_slew[s], lw=2.0, ls="-", zorder=3)
-            ax.plot(xs[-2:], tv[-2:], color=mau_slew[s], lw=1.6, ls="--", zorder=3)
+            xs = x_idx + (0.08 if i else -0.08)
+            ax.plot(xs[:-1], tv[:-1], color=kieu_hinh.MAU[i], ls=kieu_hinh.NET[i], zorder=3)
             ax.errorbar(
                 xs,
                 tv,
                 yerr=[lo, hi],
-                fmt=marker_slew[s],
-                color=mau_slew[s],
-                ms=6.5,
-                mec="white",
-                mew=0.9,
-                capsize=3.5,
-                elinewidth=1.2,
+                color=kieu_hinh.MAU[i],
                 ls="none",
+                marker=kieu_hinh.KY_HIEU[i],
+                capsize=2,
+                elinewidth=0.8,
                 zorder=4,
-                label=nhan_slew[s],
+                **kieu,
             )
-            # Mốc không gió dạng đường ngang mờ
+            # Mốc không gió của hai tốc độ ga gần trùng nhau: nét của đường này nằm vào khoảng trống của đường kia
             v0 = float(kq_khong[s]["ct"][khoa])
-            ax.axhline(
-                v0,
-                color=mau_slew[s],
-                lw=1.0,
-                ls="-.",
-                alpha=0.55,
-                zorder=1,
-                label=f"không gió ({s:g} /s)" if khoa == panels[0][0] else None,
-            )
+            ax.axhline(v0, color=kieu_hinh.MAU[i], lw=0.8, ls=(6 * i, (6, 6)), zorder=1)
 
-        # Ghi nhãn số trung vị trên panel (a) để thấy rõ mức sụt giảm
-        if khoa == panels[0][0]:
-            for i_fc, fc in enumerate(FC_LIST):
-                v03 = _trung_vi(kq_gio[(fc, 0.3)], khoa)
-                v05 = _trung_vi(kq_gio[(fc, 0.5)], khoa)
-                ax.annotate(
-                    f"{v03:.0f}",
-                    (x_idx[i_fc] + lech_x[0.3], v03),
-                    textcoords="offset points",
-                    xytext=(0, 8),
-                    ha="center",
-                    fontsize=7.5,
-                    color=XANH,
-                    fontweight="bold",
-                )
-                ax.annotate(
-                    f"{v05:.0f}",
-                    (x_idx[i_fc] + lech_x[0.5], v05),
-                    textcoords="offset points",
-                    xytext=(0, -13),
-                    ha="center",
-                    fontsize=7.5,
-                    color=CAM,
-                    fontweight="bold",
-                )
+        kieu_hinh.nhan_tren(ax, tieu_de)
+        ax.set_ylabel(ylabel)
+        ax.set_xticks(x_idx, x_labels)
+        cao = ax.get_ylim()[1]
+        ax.set_ylim(-0.05 * cao, cao)  # trục từ 0, chừa một ít để ký hiệu và mốc ở 0 không nằm trên khung
+        kieu_hinh.dau_phay(ax.yaxis)
 
-        ax.set_title(tieu_de, fontsize=10.5, color=CHU, pad=8)
-        ax.set_ylabel(ylabel, fontsize=9, color=CHU)
-        ax.set_xticks(x_idx)
-        ax.set_xticklabels(x_labels, fontsize=8.5)
-        ax.grid(axis="y", color="#e8e8e8", lw=0.8)
-        ax.spines[["top", "right"]].set_visible(False)
-        ax.tick_params(colors=PHU, labelsize=8.5)
-        ax.set_ylim(bottom=0)
-
-    # Thêm chú thích nhỏ cho đường mốc MHKiT trên panel (a)
-    axs[0, 0].text(
-        idx_mhkit + 0.06,
-        axs[0, 0].get_ylim()[1] * 0.94,
-        "f_c khớp MHKiT\n(2,6 Hz)",
-        color="#008f72",
-        fontsize=7.5,
-        va="top",
-        ha="left",
-    )
-
+    axs[0, 0].set_xlim(-0.4, len(FC_LIST) - 0.6)
     for ax in axs[1, :]:
-        ax.set_xlabel("Tần số cắt gió khung máy bay f_c [Hz]  (lọc bậc một 3 kênh u, v, w)", fontsize=9, color=CHU)
+        ax.set_xlabel(r"Tần số cắt $f_c$ trong khung máy bay (Hz)")
+    fig.align_ylabels(axs)
 
-    handles, labels = axs[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=8.5, frameon=False)
-    fig.suptitle(
-        f"Độ nhạy gió tần cao f_c × tốc độ ga — Dryden {MUC_GIO} (V = {V_LOC:g} m/s, h = {H_REF:g} m), lenh_doc, ωn = {WN_TH:g}\n"
-        f"Trung vị và vạch [nhỏ nhất – lớn nhất] qua {len(SEEDS)} seed ghép cặp (tổng 50 ca có gió)",
-        fontsize=11,
-        color=CHU,
-    )
-    fig.tight_layout(rect=(0.0, 0.055, 1.0, 0.945))
+    so_duong = range(len(SLEW_LIST))
+    tay = [
+        plt.Line2D([], [], color=kieu_hinh.MAU[i], ls=kieu_hinh.NET[i], marker=kieu_hinh.KY_HIEU[i], **kieu)
+        for i in so_duong
+    ]
+    tay += [plt.Line2D([], [], color=kieu_hinh.MAU[i], lw=0.8, ls=(0, (6, 6))) for i in so_duong]
+    vach_den = plt.Line2D([], [], color=kieu_hinh.DEN, ls="none", marker="|", ms=8, mew=0.8)
+    diem_den = plt.Line2D([], [], color=kieu_hinh.DEN, ls="none", marker="o", **kieu)
+    tay.append((vach_den, diem_den))
+    nhan = [nhan_slew[s] for s in SLEW_LIST]
+    nhan += [f"không gió, tốc độ ga {s:g} /s".replace(".", ",") for s in SLEW_LIST]
+    nhan.append(f"trung vị [nhỏ nhất – lớn nhất] qua {len(SEEDS)} seed")
+    kieu_hinh.khung(fig.legend(tay, nhan, ncol=3, loc="lower center", bbox_to_anchor=(0.512, 0.935)))
     os.makedirs(os.path.dirname(duong_dan), exist_ok=True)
-    fig.savefig(duong_dan, dpi=130)
-    plt.close(fig)
+    kieu_hinh.luu(fig, duong_dan)
 
 
 def main():

@@ -42,6 +42,7 @@ import numpy as np
 from scipy.optimize import brentq, least_squares
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from scripts import kieu_hinh
 from sim.model import HybridUAV, SIEU_THAM_SO
 from sim.mav import load_params, forces_moments, derivatives
 from sim.trim import trim as trim_repo, state_from
@@ -540,94 +541,97 @@ def main():
 
 # ---------------------------------------------------------------------------------------------------------------------
 def ve_hinh(G_NV, PF, vmin, vmax_fc, vmax_abs):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-
-    deg = np.degrees
-    # màu: phân kỳ quanh Δx = 0 (xám đậm); trước (−) đỏ, sau (+) xanh, đậm dần theo độ lớn
-    mau = {-0.2: "#b3261e", -0.1: "#ec4647", 0.0: "#4d4d4d", 0.1: "#84b9f3", 0.2: "#338ced", 0.3: "#1b64be",
-           0.4: "#0e3d7e"}
-    plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False,
-                         "axes.grid": True, "grid.color": "#e6e6e6", "grid.linewidth": 0.6})
-    fig, ax = plt.subplots(2, 2, figsize=(12, 9))
+    """(a) góc cánh lái độ cao khi trim, trục phải là dư lượng nâng mũi δmax + δe; (b) công suất FC phải cấp; (c) dải tốc độ bay bằng theo dịch
+    trọng tâm. Số ở cuối các đường đen trong (a), (b) là Δx/c, đường đậm là Δx = 0."""
+    plt = kieu_hinh.ap_dung()
+    deg, MAU, NET = np.degrees, kieu_hinh.MAU, kieu_hinh.NET
     q11 = quet_va(P11, 0.0)
     q20 = {d: quet_va(P20, d * C) for d in DX_VE}
     qleo = quet_va(P20, 0.0, G_NV)
 
-    a = ax[0, 0]
-    a.axhspan(-DMAX_KHOANG[1], -DMAX_KHOANG[0], color="#f2f2f2", lw=0)
-    a.axhline(-DMAX, c="#191919", lw=1.0, ls="--")
+    rong, cao = kieu_hinh.COT2, 4.5                                     # inch; vị trí các ô bên dưới cũng tính bằng inch
+    fig = plt.figure(figsize=(rong, cao))
+    doc = dict(bottom=0.38 / cao, top=3.88 / cao)
+    trai = fig.add_gridspec(2, 1, left=0.45 / rong, right=3.35 / rong, height_ratios=[1.2, 1.0], hspace=0.12, **doc)
+    a, b = fig.add_subplot(trai[0]), fig.add_subplot(trai[1])
+    c = fig.add_subplot(fig.add_gridspec(1, 1, left=4.12 / rong, right=7.08 / rong, **doc)[0])
+
+    gh = dict(color=kieu_hinh.DO_GH, lw=0.8, ls=(0, (4, 2)), zorder=1.5)
+    chu_gh = dict(ha="right", va="top", color=kieu_hinh.DO_GH, fontsize=7)
+    chu_dx = dict(x=VA_VE[-1] + 0.15, va="center", fontsize=7)
+    bay_bang, leo = dict(color=kieu_hinh.DEN, ls="-", zorder=3), dict(color=MAU[3], ls=NET[1], lw=1.2, zorder=4)
+    bm = dict(color=kieu_hinh.XAM, ls="-", lw=1.6, zorder=2)
+    for truc, lay_y, cac_dx in ((a, lambda t: deg(t["de"]), DX_VE), (b, lambda t: t["P_fc"], (-0.2, 0.0, 0.4))):
+        for d in cac_dx:
+            truc.plot(VA_VE, [lay_y(t) for t in q20[d]], lw=1.4 if d == 0 else 0.7, **bay_bang)
+        truc.plot(VA_VE, [lay_y(t) for t in q11], **bm)
+        truc.plot(VA_VE, [lay_y(t) for t in qleo], **leo)
+        truc.set_xlim(VA_VE[0], 33.7)                                   # chừa chỗ bên phải cho các số Δx/c
+        truc.set_xticks(range(18, 33, 2))
+
+    a.axhspan(-DMAX_KHOANG[1], -DMAX_KHOANG[0], color=kieu_hinh.NEN_XAM, lw=0, zorder=0)
+    a.axhline(-DMAX, **gh)
+    a.text(0.985, -DMAX_KHOANG[1] - 0.8, f"giới hạn góc {so(DMAX)}°\n(khoảng {so(DMAX_KHOANG[0], 0)}–{so(DMAX_KHOANG[1], 0)}°)",
+           transform=a.get_yaxis_transform(), **chu_gh)
     for d in DX_VE:
-        a.plot(VA_VE, [deg(t["de"]) for t in q20[d]], c=mau[d], lw=2.4 if d == 0 else 1.6,
-               label=f"20,72 kg, Δx = {so(d, 1)} c ({so(d * C * 1000, 0)} mm)")
-    a.plot(VA_VE, [deg(t["de"]) for t in qleo], c="#4d4d4d", lw=1.6, ls=":", label=f"20,72 kg, Δx = 0, leo γ_nv = {so(deg(G_NV), 2)}°")
-    a.plot(VA_VE, [deg(t["de"]) for t in q11], c="#191919", lw=1.6, ls="--", dashes=(6, 2), label="11 kg (BM), Δx = 0")
-    a.text(VA_VE[-1], -DMAX - 0.6, f"−δmax = −{so(DMAX)}° (xám: 25–30°)", ha="right", va="top", fontsize=8)
-    a.set_ylim(-45, 32)
-    a.set_ylabel("δe trim [°] (âm = nâng mũi)")
-    a.set_xlabel("V_a [m/s]")
-    a.set_title("(a) Cánh lái độ cao khi trim bay bằng", loc="left")
-    a.legend(fontsize=7, loc="upper left", frameon=False, ncol=2)
+        a.text(y=deg(q20[d][-1]["de"]), s=so(d, 1) if d else "0", **chu_dx)
+    a.text(y=deg(q20[DX_VE[-1]][-1]["de"]) + 4.2, s=r"$\Delta x/c$", **chu_dx)
+    a.set_ylim(-45, 12)
+    a.set_yticks(range(-40, 11, 10))
+    a.set_ylabel(r"$\delta_e$ khi trim (°), âm là nâng mũi")
+    a.tick_params(labelbottom=False, right=False)
+    phai = a.secondary_yaxis("right", functions=(lambda y: y + DMAX, lambda y: y - DMAX))
+    phai.set_ylabel(r"Dư lượng $\delta_{\mathrm{max}}+\delta_e$ (°)")
+    phai.grid(False)
+    kieu_hinh.nhan_tren(a, "(a) Cánh lái độ cao khi trim")
 
-    a = ax[0, 1]
-    a.axhline(0, c="#191919", lw=1.0)
-    nhan = []
-    for d in DX_VE:
-        a.plot(VA_VE, [DMAX + deg(t["de"]) for t in q20[d]], c=mau[d], lw=2.4 if d == 0 else 1.6)
-        nhan.append([DMAX + deg(q20[d][-1]["de"]), f"Δx = {so(d, 1)} c"])
-    a.plot(VA_VE, [DMAX + deg(t["de"]) for t in q11], c="#191919", lw=1.6, ls="--", dashes=(6, 2))
-    nhan.append([DMAX + deg(q11[-1]["de"]), "11 kg"])
-    nhan.sort()
-    for i in range(1, len(nhan)):                  # giãn nhãn cuối đường để không chồng nhau
-        nhan[i][0] = max(nhan[i][0], nhan[i - 1][0] + 2.2)
-    for y, t in nhan:
-        a.text(VA_VE[-1] + 0.15, y, t, va="center", fontsize=7, color="#191919")
-    a.set_xlim(VA_VE[0], VA_VE[-1] + 2.2)
-    a.set_ylim(-20, 40)
-    a.set_ylabel("dư lượng lên = δmax + δe [°] (δmax 27,5°)")
-    a.set_xlabel("V_a [m/s]")
-    a.set_title("(b) Dư lượng nâng mũi còn lại (âm = không trim được)", loc="left")
-
-    a = ax[1, 0]
-    xs = np.array(DX_BANG)
-    for d, ls in ((DMAX_KHOANG[0], ":"), (DMAX, "-"), (DMAX_KHOANG[1], "--")):
-        a.plot(xs, [vmin[(x, d)] for x in xs], c="#b3261e", lw=2 if d == DMAX else 1.4, ls=ls,
-               label=f"V_min (cánh lái hoặc α ≤ 16°), δmax {so(d)}°")
-    for b, ls in ((BOP[1], ":"), (BOP[2], "-"), (BOP[0], "--")):
-        a.plot(xs, [vmax_fc[(x, b)] for x in xs], c="#257de0", lw=2 if b == BOP[2] else 1.4, ls=ls,
-               label=f"V_max chỉ bằng FC, phụ trợ {so(b * 100, 0)} %")
-    a.plot(xs, [vmax_abs[x] for x in xs], c="#666666", lw=1.4, ls="-.",
-           label="V_max chỉ bằng FC, 4 %, nếu C_Dδe·|δe| (BM Eq. 4.7)")
-    lo = np.array([vmin[(x, DMAX)] for x in xs])
-    hi = np.array([vmax_fc[(x, BOP[2])] for x in xs])
-    a.fill_between(xs, np.where(np.isfinite(lo), lo, hi), hi, where=np.isfinite(lo) & (lo < hi), color="#cce3fd",
-                   lw=0, label="dải bay bằng chỉ bằng FC (danh định)")
-    a.axvline(0, c="#666666", lw=0.8)
-    a.set_ylim(16, 34)
-    a.set_xlabel("Δx/c (dương = trọng tâm lùi về sau; khoảng siêu tham số ±0,469)")
-    a.set_ylabel("V_a [m/s]")
-    a.set_title("(c) Dải tốc độ bay bằng theo dịch trọng tâm, 20,72 kg", loc="left")
-    a.legend(fontsize=7, loc="upper right", frameon=False)
-
-    a = ax[1, 1]
     pf_dd = PF[BOP[2]][0]
-    a.axhspan(PF[BOP[1]][0], PF[BOP[0]][0], color="#f2f2f2", lw=0)
-    a.axhline(pf_dd, c="#191919", lw=1.0, ls="--", label=f"FC tối đa {so(pf_dd, 0)} W (phụ trợ 4 %; xám: 2–6 %)")
-    for d in (-0.2, 0.0, 0.4):
-        a.plot(VA_VE, [t["P_fc"] for t in q20[d]], c=mau[d], lw=2.4 if d == 0 else 1.6,
-               label=f"20,72 kg bay bằng, Δx = {so(d, 1)} c")
-    a.plot(VA_VE, [t["P_fc"] for t in qleo], c="#4d4d4d", lw=1.6, ls=":", label=f"20,72 kg leo γ_nv = {so(deg(G_NV), 2)}°, Δx = 0")
-    a.plot(VA_VE, [t["P_fc"] for t in q11], c="#191919", lw=1.6, ls="--", dashes=(6, 2), label="11 kg bay bằng")
-    a.set_ylim(200, 1300)
-    a.set_xlabel("V_a [m/s]")
-    a.set_ylabel("công suất FC phải cấp nếu một mình lo tải [W]")
-    a.set_title("(d) Công suất cần so với pin nhiên liệu H-500", loc="left")
-    a.legend(fontsize=7, loc="upper left", frameon=False)
+    b.axhspan(PF[BOP[1]][0], PF[BOP[0]][0], color=kieu_hinh.NEN_XAM, lw=0, zorder=0)
+    b.axhline(pf_dd, **gh)
+    b.text(0.985, PF[BOP[1]][0] - 12.0, f"FC tối đa {so(pf_dd, 0)} W, phụ trợ {so(BOP[2] * 100, 0)} %\n(khoảng {so(BOP[0] * 100, 0)}–{so(BOP[1] * 100, 0)} %)",
+           transform=b.get_yaxis_transform(), **chu_gh)
+    for d, nhich in ((-0.2, 0.0), (0.4, 20.0)):                         # nhích số trên lên một chút để hai số không chạm nhau
+        b.text(y=q20[d][-1]["P_fc"] + nhich, s=so(d, 1), **chu_dx)
+    b.text(y=q20[0.4][-1]["P_fc"] + 115.0, s=r"$\Delta x/c$", **chu_dx)
+    b.set_ylim(200, 1300)
+    b.set_yticks(range(200, 1201, 200))
+    b.set_ylabel("Công suất FC phải cấp (W)")
+    b.set_xlabel("Tốc độ không khí $V_a$ (m/s)")
+    kieu_hinh.nhan_tren(b, "(b) Công suất cần khi FC một mình lo tải")
+    fig.align_ylabels([a, b])
 
-    fig.suptitle("BẢN NHÁP — dư lượng cánh lái độ cao và cỡ pin nhiên liệu (scripts/du_luong_canh_lai.py)", fontsize=10)
-    fig.tight_layout()
-    fig.savefig(os.path.join(ROOT, "results", "du_luong_canh_lai.png"), dpi=110)
+    xs = np.array(DX_BANG)
+    lay = lambda f: np.array([v if np.isfinite(v) else np.nan for v in map(f, xs)])        # chỗ không có tốc độ nào đạt thì để trống
+    net_c = [dict(color=MAU[0], ls=NET[0], lw=1.2, marker="o", ms=3.4, mfc="white", mew=0.8), dict(color=MAU[1], ls=NET[1], lw=1.2, marker="s", ms=3.2, mfc="white", mew=0.8)]
+    net_abs = dict(color=MAU[5], ls=NET[2], lw=1.1, marker="^", ms=3.4, mfc="white", mew=0.8)
+    for i, (bang, giua, hai_mep) in enumerate(((vmin, DMAX, DMAX_KHOANG), (vmax_fc, BOP[2], BOP[:2]))):
+        mep = [lay(lambda x: bang[(x, m)]) for m in hai_mep]
+        c.fill_between(xs, *mep, color=MAU[i], alpha=0.2, lw=0, zorder=1)
+        for v in mep:
+            c.plot(xs, v, color=MAU[i], ls="-", lw=0.5, zorder=2)
+        c.plot(xs, lay(lambda x: bang[(x, giua)]), zorder=4, **net_c[i])
+    c.plot(xs, lay(lambda x: vmax_abs[x]), zorder=3, **net_abs)
+    lo, hi = lay(lambda x: vmin[(x, DMAX)]), lay(lambda x: vmax_fc[(x, BOP[2])])
+    c.fill_between(xs, np.where(np.isfinite(lo), lo, hi), hi, where=np.isfinite(lo) & (lo < hi), interpolate=True, color=MAU[2], alpha=0.18, lw=0, zorder=0)
+    c.text(-0.165, 27.5, r"$\delta_{\mathrm{max}}$ " + f"{so(DMAX_KHOANG[0], 0)}–{so(DMAX_KHOANG[1], 0)}°", color=MAU[0], fontsize=7, va="bottom")
+    c.text(-0.46, 25.55, f"phụ trợ {so(BOP[0] * 100, 0)}–{so(BOP[1] * 100, 0)} %", color=MAU[1], fontsize=7, va="bottom")
+    c.set_xlim(-0.5, 0.5)
+    c.set_xticks((-0.4, -0.2, 0, 0.2, 0.4))
+    c.set_ylim(16, 33)
+    c.set_xlabel(r"Dịch trọng tâm $\Delta x/c$ (dương: lùi về sau)")
+    c.set_ylabel("Tốc độ không khí $V_a$ (m/s)")
+    kieu_hinh.dau_phay(c.xaxis)
+    kieu_hinh.nhan_tren(c, f"(c) Dải tốc độ bay bằng, {so(P20['mass'], 2)} kg")
+
+    # hai chú giải: bên trái cho (a), (b), bên phải cho (c)
+    m20, o_mau = so(P20["mass"], 2), lambda **kw: plt.Rectangle((0, 0), 1, 1, ec="none", **kw)
+    muc_ab = [(plt.Line2D([], [], lw=1.4, **bay_bang), f"{m20} kg, bay bằng"), (plt.Line2D([], [], **leo), f"{m20} kg, leo {so(deg(G_NV), 2)}°"),
+              (plt.Line2D([], [], **bm), "11 kg (BM), bay bằng"), (o_mau(fc=kieu_hinh.NEN_XAM), "khoảng của giới hạn")]
+    muc_c = [(plt.Line2D([], [], **net_c[0]), "$V_a$ nhỏ nhất trim được"), (plt.Line2D([], [], **net_c[1]), "$V_a$ lớn nhất chỉ bằng FC"),
+             (plt.Line2D([], [], **net_abs), r"$V_a$ lớn nhất, cản theo $|\delta_e|$"), (o_mau(fc=MAU[2], alpha=0.18), "dải bay được chỉ bằng FC")]
+    for muc, giua in ((muc_ab, 0.5 * (0.45 + 3.35)), (muc_c, 0.5 * (4.12 + 7.08))):
+        kieu_hinh.khung(fig.legend(*zip(*muc), ncol=2, loc="lower center", bbox_to_anchor=(giua / rong, 4.08 / cao), handlelength=2.0, columnspacing=1.0, fontsize=7.0))
+    kieu_hinh.luu(fig, os.path.join(ROOT, "results", "du_luong_canh_lai.png"))
 
 
 if __name__ == "__main__":

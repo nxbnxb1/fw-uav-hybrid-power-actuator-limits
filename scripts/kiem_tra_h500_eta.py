@@ -31,6 +31,7 @@ from scipy.optimize import brentq, least_squares, minimize_scalar
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
 
+from scripts import kieu_hinh
 from sim.fuel_cell import F as FARADAY_F, M_H2, FuelCell, FuelCellParams
 from sim.gio import Gio
 from sim.kich_ban import chay, chi_tieu, lenh_chuan, lenh_doc
@@ -626,268 +627,171 @@ def _fmt_khoang(d, n=2):
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# Vẽ biểu đồ 2x2: results/kiem_tra_h500_eta.png
+# Vẽ results/kiem_tra_h500_eta.png (kiểu chung: scripts/kieu_hinh.py)
 def ve_hinh(m1, m2_tinh, m3_tinh, kq_map, P_v11, P_v13, out_png):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    """(a) công suất bay bằng và tốc độ lớn nhất FC còn đủ điện; (b), (c) công suất và điện áp stack theo dòng; (d), (e) ga bị
+    nguồn cắt và SOC cuối theo giới hạn dòng stack và khối lượng; (f) góc cánh lái độ cao khi cân bằng ở hai khối lượng."""
+    plt = kieu_hinh.ap_dung()
+    MAU, NET, DEN, XAM, NEN, DO = (kieu_hinh.MAU, kieu_hinh.NET, kieu_hinh.DEN, kieu_hinh.XAM, kieu_hinh.NEN_XAM, kieu_hinh.DO_GH)
+    gh = dict(color=DO, lw=0.8, ls=(0, (4, 2)), zorder=2)
+    chu_gh = dict(color=DO, fontsize=7)
+    v11, v13 = m3_tinh["v11"], m3_tinh["v13"]
+    ten_v = (f"V1.1 ({so(v11['mass'], 2)} kg)", f"V1.3 ({so(v13['mass'], 2)} kg)")      # khối lượng đọc từ mô hình, không viết cứng
 
-    plt.rcParams.update({
-        "font.size": 9,
-        "axes.spines.top": False,
-        "axes.spines.right": False,
-        "axes.grid": True,
-        "grid.color": "#e6e6e6",
-        "grid.linewidth": 0.6,
-    })
-
-    XANH = "#257de0"
-    DO = "#c0392b"
-    CAM = "#e67e22"
-    LUC = "#16a085"
-    TIM = "#8e44ad"
-    XAM = "#4d4d4d"
-
-    fig, axs = plt.subplots(2, 2, figsize=(13.5, 9.8))
+    fig = plt.figure(figsize=(kieu_hinh.COT2, 5.65))
+    luoi = fig.add_gridspec(2, 2, left=0.075, right=0.985, bottom=0.085, top=0.965, wspace=0.17, hspace=0.25)
+    oa, of = fig.add_subplot(luoi[0, 0]), fig.add_subplot(luoi[1, 1])
+    ob, oc = luoi[0, 1].subgridspec(2, 1, height_ratios=[1.55, 1.0], hspace=0.08).subplots(sharex=True)
+    od, oe = luoi[1, 0].subgridspec(2, 1, height_ratios=[1.9, 1.0], hspace=0.08).subplots(sharex=True)
 
     # --- (a) Kiểm tra trùng η = 0,95 ---
-    ax = axs[0, 0]
     va_grid = np.linspace(20.0, 30.0, 41)
     tr_v11 = [can_bang(P_v11, float(v), eta=m1["eta"], p_av=m1["p_av"]) for v in va_grid]
     pm_g = [t["P_mot"] for t in tr_v11]
     pb_g = [t["P_bus"] for t in tr_v11]
     pf_g = [t["P_fc_can"] for t in tr_v11]
+    for i, (y, ten) in enumerate(((pm_g, "động cơ"), (pb_g, f"trên bus: động cơ + {so(m1['p_av'], 0)} W"),
+                                  (pf_g, f"ở đầu ra FC: bus / {so(m1['eta'], 2)}"))):
+        oa.plot(va_grid, y, color=MAU[i], ls=NET[i], label=ten)
+    va_md = sorted(BANG_MODEL_MD)                       # 4 điểm trong bảng docs/MODEL.md dòng 63–66
+    oa.plot(va_md, [BANG_MODEL_MD[v]["cot_bus"] for v in va_md], "o", color=DEN, mfc="white", mew=0.9, zorder=5,
+            label='cột "cần ở bus" của MODEL.md')
+    for y, ten, dich, can in ((m1["p_fc_max"], "đầu ra FC", 3.0, "bottom"), (m1["p_fc_bus_max"], "về tới bus", -3.0, "top")):
+        oa.axhline(y, **gh)
+        oa.text(0.985, y + dich, f"{ten}: {so(y, 1)} W", transform=oa.get_yaxis_transform(), ha="right", va=can, **chu_gh)
+    day, dinh = 0.85 * min(pm_g), 1.05 * max(pf_g)
+    # Giao điểm đúng (chia η một lần) và giao điểm sai do tính trùng η; bỏ qua nếu nằm ngoài khoảng vẽ hoặc không có
+    for v, chu, can, dich, ky_hieu, mau, cao in (
+            (m1["v_max_1eta"], "đúng", "left", 0.12, "D", DEN, (m1["p_fc_max"], m1["p_fc_bus_max"])),
+            (m1["v_max_2eta"], "sai", "right", -0.12, "X", DO, (m1["p_fc_bus_max"],))):
+        if not (np.isfinite(v) and va_grid[0] <= v <= va_grid[-1]):
+            continue
+        oa.plot([v, v], [day, max(cao)], color=XAM, lw=0.7, ls=(0, (1, 1)), zorder=1.5)
+        oa.plot([v] * len(cao), cao, ls="none", marker=ky_hieu, color=mau, ms=3.8, zorder=6)
+        oa.text(v + dich, 0.025, f"{chu}: {so(v, 2)} m/s", transform=oa.get_xaxis_transform(), ha=can, va="bottom", color=mau)
+    oa.set_xlim(20.0, 30.2)
+    oa.set_ylim(day, dinh)
+    oa.set_xlabel("Tốc độ bay $V_a$ (m/s)")
+    oa.set_ylabel("Công suất (W)")
+    kieu_hinh.nhan_tren(oa, r"(a) Tốc độ FC còn đủ điện; sai khi nhân $\eta$ hai lần")
+    kieu_hinh.khung(oa.legend(loc="upper left", fontsize=7.0, handlelength=2.0))
 
-    ax.plot(va_grid, pm_g, color=XAM, lw=1.6, ls=":", label="P_mot (động cơ trên bus)")
-    ax.plot(va_grid, pb_g, color=XANH, lw=2.2, label="P_bus = P_mot + 20 W (tải thực trên bus)")
-    ax.plot(va_grid, pf_g, color=DO, lw=2.2, label="P_FC,cần = P_bus / 0,95 (công suất đầu ra FC)")
-
-    # 4 điểm trong bảng docs/MODEL.md dòng 63–66
-    va_md = sorted(BANG_MODEL_MD)
-    p_md = [BANG_MODEL_MD[v]["cot_bus"] for v in va_md]
-    ax.scatter(va_md, p_md, color=DO, s=36, zorder=5, label='Cột "cần ở bus" trong MODEL.md 2.4')
-
-    ax.axhline(m1["p_fc_max"], color=DO, lw=1.2, ls="--",
-               label=f"FC tối đa đầu ra: {so(m1['p_fc_max'], 1)} W (35 A)")
-    ax.axhline(m1["p_fc_bus_max"], color=XANH, lw=1.2, ls="--",
-               label=f"FC tối đa phía bus: 0,95×484,5 = {so(m1['p_fc_bus_max'], 1)} W")
-
-    # Đánh dấu giao điểm đúng (24,18 m/s) và giao điểm sai do tính trùng η (23,32 m/s)
-    v_dung, v_sai = m1["v_max_1eta"], m1["v_max_2eta"]
-    ax.axvline(v_dung, color=LUC, lw=1.3, ls="-.")
-    ax.axvline(v_sai, color=CAM, lw=1.3, ls="-.")
-    ax.scatter([v_dung, v_dung], [m1["p_fc_max"], m1["p_fc_bus_max"]], color=LUC, s=42, zorder=6)
-    ax.scatter([v_sai], [m1["p_fc_bus_max"]], color=CAM, marker="X", s=60, zorder=6)
-    ax.annotate(
-        f"Đúng (1×η):\n{so(v_dung, 2)} m/s",
-        xy=(v_dung, m1["p_fc_max"]),
-        xytext=(v_dung + 0.9, m1["p_fc_max"] + 55),
-        fontsize=8,
-        color=LUC,
-        fontweight="bold",
-        arrowprops=dict(arrowstyle="->", color=LUC, lw=1.0),
-    )
-    ax.annotate(
-        f"Sai (2×η):\n{so(v_sai, 2)} m/s\n(−{so(v_dung - v_sai, 2)} m/s)",
-        xy=(v_sai, m1["p_fc_bus_max"]),
-        xytext=(20.15, 535),
-        fontsize=8,
-        color=CAM,
-        fontweight="bold",
-        arrowprops=dict(arrowstyle="->", color=CAM, lw=1.0),
-    )
-    ax.set_xlim(20.0, 30.2)
-    ax.set_ylim(330, 760)
-    ax.set_xlabel("Tốc độ không khí bay bằng V_a [m/s]")
-    ax.set_ylabel("Công suất [W]")
-    ax.set_title("(a) Đối chiếu công suất 20,72 kg & lỗi tính trùng η = 0,95", loc="left", fontweight="bold")
-    ax.legend(fontsize=7.3, loc="upper left", frameon=True, framealpha=0.92)
-
-    # --- (b) Đường đặc tính V-I và P-I của Horizon H-500 (1–42 A) ---
-    ax = axs[0, 1]
+    # --- (b), (c) Đường đặc tính P-I và V-I của Horizon H-500 (1–42 A) ---
     fc = FuelCell(FuelCellParams(i_max_stack=42.0))
     ii_fit = np.linspace(1.0, 40.0, 300)
     ii_ext = np.linspace(40.0, 42.0, 50)
-    pp_fit = [fc.power(x) for x in ii_fit]
-    pp_ext = [fc.power(x) for x in ii_ext]
-    vv_fit = [fc.v_stack(x) for x in ii_fit]
-    vv_ext = [fc.v_stack(x) for x in ii_ext]
+    i_12v, bop = m2_tinh["i_12v"], m2_tinh["p_bop"]
+    for ax, ham, so_tay in ((ob, fc.power, m2_tinh["csv_p_net"]), (oc, fc.v_stack, m2_tinh["csv_v"])):
+        ax.axvspan(i_12v, 42.5, color=NEN, lw=0, zorder=0)                  # vùng ngắt thấp áp
+        ax.plot(ii_fit, [ham(x) for x in ii_fit], color=MAU[0], zorder=3, label=f"khớp, trừ {so(100.0 * bop, 0)} % phụ trợ")
+        ax.plot(ii_ext, [ham(x) for x in ii_ext], color=MAU[0], ls=NET[3], zorder=3, label="ngoại suy")
+        ax.plot(m2_tinh["csv_i"][1::4], so_tay[1::4], "o", color=DEN, mfc="white", ms=2.2, mew=0.5, zorder=4,
+                label=f"số liệu sổ tay × {so(1.0 - bop, 2)}")
+        for I in (30.0, 35.0, 42.0):
+            ax.axvline(I, **gh)
+            ax.plot(I, ham(I), "o", color=DO, mfc="white", mew=0.9, zorder=5)
+    for I, ten in ((30.0, "bộ điều khiển: 30 A"), (35.0, "định mức: 35 A"), (42.0, "ngắt quá dòng: 42 A")):
+        ob.text(I - 0.25, 0.02, ten, transform=ob.get_xaxis_transform(), rotation=90, ha="right", va="bottom", **chu_gh)
+    ob.text(29.6, fc.power(30.0) + 12.0, f"{so(fc.power(30.0), 1)} W", ha="right", va="bottom")
+    ob.text(35.7, fc.power(35.0) + 12.0, f"{so(fc.power(35.0), 1)} W", ha="left", va="bottom")
+    i_tra, p_tra = m2_tinh["fc42_i_cho_500W"], m2_tinh["fc42_p_cho_500W"]
+    if i_tra < m2_tinh["i_peak"] - 0.5:                 # chỉ vẽ khi bảng tra của sim/fuel_cell.py còn cắt nhầm dòng lúc đặt 42 A
+        ob.plot(i_tra, p_tra, "D", color=MAU[3], mfc="white", mew=0.9, zorder=6)
+        ob.annotate(f"đặt 42 A, tra bảng sai:\n{so(i_tra, 1)} A, {so(p_tra, 0)} W", xy=(i_tra, p_tra), xytext=(27.5, 150.0),
+                    ha="right", va="center", arrowprops=dict(arrowstyle="-|>", lw=0.6, color=DEN, shrinkB=3))
+    ob.set_xlim(0.0, 42.5)
+    ob.set_ylim(0.0, 580.0)
+    ob.set_ylabel("Công suất (W)")
+    kieu_hinh.nhan_tren(ob, f"(b) Công suất stack H-500, đỉnh ở {so(m2_tinh['i_peak'], 2)} A")
+    kieu_hinh.khung(ob.legend(loc="upper left", fontsize=6.8, handlelength=2.0))
+    oc.axhline(12.0, **gh)
+    oc.text(0.6, 11.6, f"ngắt thấp áp: 12 V (từ {so(i_12v, 2)} A)", ha="left", va="top", **chu_gh)
+    oc.set_ylim(8.5, 27.0)
+    oc.set_xlabel(r"Dòng stack $I_\mathrm{FC}$ (A)")
+    oc.set_ylabel("Điện áp (V)")
+    kieu_hinh.nhan_trong(oc, "(c) Điện áp stack")
 
-    # Vùng thấp áp < 12 V (ngắt bảo vệ)
-    ax.axvspan(m2_tinh["i_12v"], 42.5, color="#fadbd8", alpha=0.55, lw=0, label="Vùng ngắt thấp áp (V_FC < 12 V)")
-    ax.plot(ii_fit, pp_fit, color=XANH, lw=2.2, label="P_FC thực (1–40 A, trừ 4 % phụ trợ)")
-    ax.plot(ii_ext, pp_ext, color=XANH, lw=2.0, ls="--", label="Ngoại suy đường khớp (40–42 A)")
-    ax.scatter(m2_tinh["csv_i"][::2], m2_tinh["csv_p_net"][::2], color=XANH, s=12, alpha=0.55,
-               label="Đồ thị P-I sổ tay H-500 (× 0,96)")
-
-    # Đánh dấu các ngưỡng dòng 30, 35, 39,83, 42 A và điểm lỗi 26,12 A
-    for I_m, c_m, txt in [
-        (30.0, CAM, "30 A\n461,9 W"),
-        (35.0, LUC, "35 A\n484,5 W"),
-        (42.0, DO, "42 A\n424,0 W"),
-    ]:
-        ax.axvline(I_m, color=c_m, lw=1.1, ls=":")
-        ax.scatter([I_m], [fc.power(I_m)], color=c_m, s=36, zorder=6)
-
-    ax.annotate(
-        f"30 A: {so(fc.power(30.0), 1)} W\n(−{so(fc.power(35.0) - fc.power(30.0), 1)} W)",
-        xy=(30.0, fc.power(30.0)),
-        xytext=(15.5, 470),
-        fontsize=7.8,
-        color=CAM,
-        fontweight="bold",
-        arrowprops=dict(arrowstyle="->", color=CAM, lw=0.9),
-    )
-    ax.annotate(
-        f"Đỉnh {so(m2_tinh['i_peak'], 2)} A:\n{so(m2_tinh['p_peak'], 1)} W",
-        xy=(m2_tinh["i_peak"], m2_tinh["p_peak"]),
-        xytext=(24.0, 515),
-        fontsize=7.8,
-        color=LUC,
-        fontweight="bold",
-        arrowprops=dict(arrowstyle="->", color=LUC, lw=0.9),
-    )
-    ax.scatter([m2_tinh["fc42_i_cho_500W"]], [m2_tinh["fc42_p_cho_500W"]], color=TIM, marker="D", s=45, zorder=7)
-    ax.annotate(
-        f"Lỗi tra bảng khi đặt 42 A:\ncắt về {so(m2_tinh['fc42_i_cho_500W'], 1)} A / {so(m2_tinh['fc42_p_cho_500W'], 0)} W",
-        xy=(m2_tinh["fc42_i_cho_500W"], m2_tinh["fc42_p_cho_500W"]),
-        xytext=(6.0, 385),
-        fontsize=7.5,
-        color=TIM,
-        arrowprops=dict(arrowstyle="->", color=TIM, lw=0.9),
-    )
-
-    ax2 = ax.twinx()
-    ax2.spines["top"].set_visible(False)
-    ax2.plot(ii_fit, vv_fit, color=DO, lw=1.7, label="V_stack(I) [V]")
-    ax2.plot(ii_ext, vv_ext, color=DO, lw=1.7, ls="--")
-    ax2.axhline(12.0, color=DO, lw=1.0, ls="-.")
-    ax2.text(2.0, 12.25, f"Ngắt thấp áp 12,0 V (tại {so(m2_tinh['i_12v'], 2)} A)", color=DO, fontsize=7.6)
-    ax2.set_ylabel("Điện áp stack V_stack [V]", color=DO)
-    ax2.tick_params(axis="y", colors=DO)
-    ax2.set_ylim(9.0, 23.0)
-
-    ax.set_xlim(1.0, 42.5)
-    ax.set_ylim(0, 555)
-    ax.set_xlabel("Dòng điện stack I_FC [A]")
-    ax.set_ylabel("Công suất thực đầu ra FC [W]", color=XANH)
-    ax.tick_params(axis="y", colors=XANH)
-    ax.set_title(f"(b) Đặc tính H-500 (1–42 A): đỉnh {so(m2_tinh['i_peak'], 2)} A & ngắt 12 V ở {so(m2_tinh['i_12v'], 2)} A",
-                 loc="left", fontweight="bold")
-    l1, lb1 = ax.get_legend_handles_labels()
-    l2, lb2 = ax2.get_legend_handles_labels()
-    ax.legend(l1 + l2, lb1 + lb2, fontsize=7.1, loc="lower left", frameon=True, framealpha=0.92)
-
-    # --- (c) Nhiệm vụ chuẩn lenh_doc: Thời gian ga bị nguồn cắt và SOC cuối ---
-    ax = axs[1, 0]
+    # --- (d), (e) Nhiệm vụ chuẩn lenh_doc: thời gian ga bị nguồn cắt và SOC cuối ---
     cau_hinh_ve = [
-        ("30A", "30 A\n(20,72 kg)"),
-        ("35A", "35 A\n(danh định)"),
-        ("42A_goc", "42 A\n(code gốc)"),
-        ("42A_dinh", "42 A\n(đỉnh 35,2 A)"),
-        ("42A_ngoai_suy", "42 A\n(ngoại suy*)"),
-        ("V13_35A", "V1.3 21,8 kg\n35 A"),
-        ("V13_30A", "V1.3 21,8 kg\n30 A"),
+        ("30A", "30 A"),
+        ("35A", "35 A"),
+        ("42A_goc", "42 A\nmã gốc" if i_tra < m2_tinh["i_peak"] - 0.5 else "42 A\nđặt thẳng"),      # bảng tra đã sửa thì cột này không còn là mã gốc
+        ("42A_dinh", "42 A\nđỉnh"),
+        ("42A_ngoai_suy", "42 A\nngoại suy"),
+        ("V13_35A", "35 A"),
+        ("V13_30A", "30 A"),
     ]
-    xs = np.arange(len(cau_hinh_ve))
+    xs = np.array([0.0, 1.0, 2.0, 3.0, 4.0, 5.5, 6.5])  # năm cột đầu là V1.1, hai cột cuối là V1.3
     w = 0.36
+    khong = [kq_map[(ma, "khong", 0)] for ma, _ in cau_hinh_ve]
+    gio = [tong_hop_gio([kq_map[(ma, "mil_vua", s)] for s in SEEDS_MIL_VUA]) for ma, _ in cau_hinh_ve]
+    pwr_kg, soc_kg = (np.array([r["ct"][k] for r in khong], float) for k in ("thời gian ga bị cắt do nguồn (s)", "SOC cuối"))
+    pwr, soc = ({c: np.array([g[k][c] for g in gio]) for c in ("tv", "mn", "mx")} for k in ("pwr_lim", "soc"))
+    thanh = dict(elinewidth=0.7, capsize=2)
 
-    pwr_kg = [kq_map[(ma, "khong", 0)]["ct"]["thời gian ga bị cắt do nguồn (s)"] for ma, _ in cau_hinh_ve]
-    pwr_tv = [tong_hop_gio([kq_map[(ma, "mil_vua", s)] for s in SEEDS_MIL_VUA])["pwr_lim"]["tv"] for ma, _ in cau_hinh_ve]
-    pwr_mn = [tong_hop_gio([kq_map[(ma, "mil_vua", s)] for s in SEEDS_MIL_VUA])["pwr_lim"]["mn"] for ma, _ in cau_hinh_ve]
-    pwr_mx = [tong_hop_gio([kq_map[(ma, "mil_vua", s)] for s in SEEDS_MIL_VUA])["pwr_lim"]["mx"] for ma, _ in cau_hinh_ve]
+    od.bar(xs - w / 2, pwr_kg, w, facecolor=MAU[0], edgecolor=MAU[0], lw=0.6, zorder=3, label="không gió")
+    od.bar(xs + w / 2, pwr["tv"], w, facecolor="white", edgecolor=MAU[1], hatch="/////", lw=0.6, zorder=3,
+           label="gió MIL vừa: trung vị, nhỏ nhất–lớn nhất")
+    od.errorbar(xs + w / 2, pwr["tv"], yerr=[pwr["tv"] - pwr["mn"], pwr["mx"] - pwr["tv"]], fmt="none", ecolor=DEN, capthick=0.7,
+                zorder=4, **thanh)
+    cao = np.maximum(pwr_kg, pwr["mx"])
+    for x, y, r, g in zip(xs, cao, khong, gio):
+        if r["hong"] or g["n_hong"]:                    # cấu hình có chuyến vượt mức HỎNG của datasheet
+            od.text(x, y + 1.0, "hỏng", ha="center", va="bottom", **chu_gh)
+    od.set_ylim(0.0, 1.42 * float(cao.max()))
+    od.set_ylabel("Thời gian (s)")
+    kieu_hinh.nhan_tren(od, "(d) Ga bị nguồn cắt theo giới hạn dòng stack")
+    kieu_hinh.khung(od.legend(loc="upper center", ncol=2, fontsize=7.0, handlelength=1.6))
 
-    soc_kg = [kq_map[(ma, "khong", 0)]["ct"]["SOC cuối"] for ma, _ in cau_hinh_ve]
-    soc_tv = [tong_hop_gio([kq_map[(ma, "mil_vua", s)] for s in SEEDS_MIL_VUA])["soc"]["tv"] for ma, _ in cau_hinh_ve]
+    oe.plot(xs - w / 2, soc_kg, "o", color=MAU[0], zorder=4)
+    oe.errorbar(xs + w / 2, soc["tv"], yerr=[soc["tv"] - soc["mn"], soc["mx"] - soc["tv"]], fmt="s", color=MAU[1], mfc="white", mew=0.8,
+                zorder=3, **thanh)
+    soc_thap, soc_cao = float(min(soc["mn"].min(), soc_kg.min())), float(max(soc["mx"].max(), soc_kg.max()))
+    oe.set_ylim(soc_thap - 0.1 * (soc_cao - soc_thap), soc_cao + 0.4 * (soc_cao - soc_thap))
+    oe.set_ylabel("SOC cuối")
+    kieu_hinh.dau_phay(oe.yaxis)
+    kieu_hinh.nhan_trong(oe, "(e) SOC cuối")
+    for ax in (od, oe):
+        ax.axvline(4.75, color=XAM, lw=0.6, zorder=1)   # ngăn hai khối lượng
+        ax.xaxis.grid(False)
+        ax.tick_params(axis="x", length=0)
+    oe.set_xlim(-0.6, 7.1)
+    oe.set_xticks(xs, [ten for _, ten in cau_hinh_ve])
+    for x, ten in ((2.0, ten_v[0]), (6.0, ten_v[1])):   # tên nhóm nằm dưới hai dòng nhãn cột
+        oe.annotate(ten, (x, 0.0), xycoords=oe.get_xaxis_transform(), xytext=(0, -23), textcoords="offset points", ha="center", va="top")
 
-    b1 = ax.bar(xs - w / 2, pwr_kg, width=w, color=XANH, alpha=0.85, label="Ga bị nguồn cắt — không gió [s]")
-    b2 = ax.bar(xs + w / 2, pwr_tv, width=w, color=CAM, alpha=0.85, label="Ga bị nguồn cắt — mil_vua (trung vị 5 seed) [s]")
-    ax.errorbar(
-        xs + w / 2,
-        pwr_tv,
-        yerr=[np.array(pwr_tv) - np.array(pwr_mn), np.array(pwr_mx) - np.array(pwr_tv)],
-        fmt="none",
-        ecolor=XAM,
-        capsize=3,
-        lw=1.1,
-    )
-    for x_i, y_i in zip(xs - w / 2, pwr_kg):
-        ax.text(x_i, y_i + 0.5, so(y_i, 1), ha="center", va="bottom", fontsize=7.0, color=XANH)
-    for x_i, y_i, y_mx in zip(xs + w / 2, pwr_tv, pwr_mx):
-        ax.text(x_i, y_mx + 0.5, so(y_i, 1), ha="center", va="bottom", fontsize=7.0, color=CAM)
-
-    ax2 = ax.twinx()
-    ax2.spines["top"].set_visible(False)
-    ax2.plot(xs, soc_kg, color=LUC, marker="o", ms=5, lw=1.6, label="SOC cuối — không gió")
-    ax2.plot(xs, soc_tv, color=TIM, marker="s", ms=4.5, lw=1.4, ls="--", label="SOC cuối — mil_vua (trung vị)")
-    ax2.set_ylabel("SOC cuối [-]", color=LUC)
-    ax2.tick_params(axis="y", colors=LUC)
-    ax2.set_ylim(0.67, 0.74)
-
-    ax.set_xticks(xs)
-    ax.set_xticklabels([lb for _, lb in cau_hinh_ve], fontsize=7.6)
-    ax.set_ylabel("Thời gian ga bị nguồn cắt [s]")
-    ax.set_ylim(0, max(max(pwr_kg), max(pwr_mx)) * 1.24)
-    ax.set_title("(c) Nhiệm vụ chuẩn lenh_doc (ωn = 9): ga bị nguồn cắt & SOC cuối", loc="left", fontweight="bold")
-    l1, lb1 = ax.get_legend_handles_labels()
-    l2, lb2 = ax2.get_legend_handles_labels()
-    ax.legend(l1 + l2, lb1 + lb2, fontsize=7.0, loc="upper left", frameon=True, framealpha=0.92)
-    ax.text(0.99, 0.02, "*42 A ngoại suy & đỉnh vượt giới hạn HỎNG datasheet", transform=ax.transAxes,
-            ha="right", va="bottom", fontsize=7.2, color=DO)
-
-    # --- (d) So sánh khối lượng V1.1 (20,72 kg) vs V1.3 (21,80 kg): δe trim và dải tốc độ FC ---
-    ax = axs[1, 1]
+    # --- (f) Góc cánh lái độ cao khi cân bằng và dải tốc độ bay bằng chỉ nhờ FC ---
     va_d = np.linspace(20.0, 30.0, 41)
-    de11_0 = [can_bang(P_v11, float(v), phi_deg=0.0)["de"] for v in va_d]
-    de13_0 = [can_bang(P_v13, float(v), phi_deg=0.0)["de"] for v in va_d]
-    de11_45 = [can_bang(P_v11, float(v), phi_deg=45.0)["de"] for v in va_d]
-    de13_45 = [can_bang(P_v13, float(v), phi_deg=45.0)["de"] for v in va_d]
+    dmax = P_v11["delta_max_deg"]
+    d_nho, d_lon, _ = SIEU_THAM_SO["actuators.delta_max_deg"]
+    of.axhspan(-d_lon, -d_nho, color=NEN, lw=0, zorder=0)
+    of.axhline(-dmax, **gh)
+    of.text(0.985, -dmax - 0.6, f"giới hạn −{so(dmax, 1)}°", transform=of.get_yaxis_transform(), ha="right", va="top", **chu_gh)
+    for i, (P, phi, ten) in enumerate(((P_v11, 0.0, f"{ten_v[0]}, bay bằng"), (P_v13, 0.0, f"{ten_v[1]}, bay bằng"),
+                                       (P_v11, 45.0, f"{ten_v[0]}, rẽ 45°"), (P_v13, 45.0, f"{ten_v[1]}, rẽ 45°"))):
+        of.plot(va_d, [can_bang(P, float(v), phi_deg=phi)["de"] for v in va_d], color=MAU[i % 2], ls=NET[i], label=ten)
+    of.text(20.2, -1.2, "Bay bằng chỉ nhờ FC 35 A:", ha="left", va="top")
+    for i, (ten, v, y) in enumerate((("V1.1", v11, -7.8), ("V1.3", v13, -12.2))):
+        lo, hi = v["v_min_0"], v["v_max_fc35"]
+        co_dai = bool(np.isfinite(lo) and np.isfinite(hi) and hi > lo)
+        if co_dai:
+            of.plot([lo, hi], [y, y], color=MAU[i], lw=4.0, solid_capstyle="butt", zorder=3)
+        trai, phai = (lo, hi) if co_dai else (22.2, 22.2)
+        of.text(trai - 0.15, y, ten, ha="right", va="center")
+        of.text(phai + 0.15, y, f"{so(lo, 2)}–{so(hi, 2)} m/s" if co_dai else "không có tốc độ nào", ha="left", va="center")
+    of.set_xlim(20.0, 30.0)
+    of.set_ylim(-58.0, 0.0)
+    of.set_xlabel("Tốc độ bay $V_a$ (m/s)")
+    of.set_ylabel(r"Góc cánh lái $\delta_e$ (°)")
+    kieu_hinh.nhan_tren(of, "(f) Góc cánh lái độ cao khi cân bằng")
+    tay, ten = of.get_legend_handles_labels()
+    kieu_hinh.khung(of.legend(tay + [plt.Rectangle((0, 0), 1, 1, fc=NEN, ec="none")], ten + [f"khoảng giới hạn {so(d_nho, 0)}–{so(d_lon, 0)}°"],
+                              loc="lower right", fontsize=7.0, handlelength=2.0))
 
-    ax.axhspan(-30.0, -25.0, color="#f2f2f2", lw=0)
-    ax.axhline(-27.5, color="#191919", lw=1.1, ls="--", label="−δ_max = −27,5° (vùng xám: 25–30°)")
-    ax.plot(va_d, de11_0, color=XANH, lw=2.2, label="V1.1 (20,72 kg) — bay bằng")
-    ax.plot(va_d, de13_0, color=DO, lw=2.2, label="V1.3 (21,80 kg) — bay bằng")
-    ax.plot(va_d, de11_45, color=XANH, lw=1.7, ls=":", label="V1.1 (20,72 kg) — rẽ đều 45°")
-    ax.plot(va_d, de13_45, color=DO, lw=1.7, ls=":", label="V1.3 (21,80 kg) — rẽ đều 45°")
-
-    # Tô dải bay bằng chỉ bằng FC (35 A) cho V1.1 và V1.3
-    v11, v13 = m3_tinh["v11"], m3_tinh["v13"]
-    ax.axvspan(v11["v_min_0"], v11["v_max_fc35"], ymin=0.84, ymax=0.95, color=XANH, alpha=0.25, lw=0)
-    ax.text(0.5 * (v11["v_min_0"] + v11["v_max_fc35"]), -4.8,
-            f"Dải FC 35 A V1.1: {so(v11['v_min_0'], 2)}–{so(v11['v_max_fc35'], 2)} m/s",
-            ha="center", va="center", fontsize=7.3, color=XANH, fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=XANH, alpha=0.88, lw=0.7))
-    if np.isfinite(v13["v_max_fc35"]) and v13["v_max_fc35"] > v13["v_min_0"]:
-        ax.axvspan(v13["v_min_0"], v13["v_max_fc35"], ymin=0.69, ymax=0.80, color=DO, alpha=0.22, lw=0)
-        ax.text(0.5 * (v13["v_min_0"] + v13["v_max_fc35"]), -11.5,
-                f"Dải FC 35 A V1.3: {so(v13['v_min_0'], 2)}–{so(v13['v_max_fc35'], 2)} m/s",
-                ha="center", va="center", fontsize=7.3, color=DO, fontweight="bold",
-                bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=DO, alpha=0.88, lw=0.7))
-    else:
-        ax.text(23.5, -11.5,
-                f"V1.3 35 A: dải FC rỗng (V_min {so(v13['v_min_0'], 2)} > V_max {so(v13['v_max_fc35'], 2)})",
-                ha="center", va="center", fontsize=7.3, color=DO, fontweight="bold",
-                bbox=dict(boxstyle="round,pad=0.2", fc="white", ec=DO, alpha=0.88, lw=0.7))
-
-    ax.axvline(25.0, color=XAM, lw=0.9, ls="-.")
-    ax.text(25.12, -46.0, "25 m/s", fontsize=7.6, color=XAM)
-    ax.set_xlim(20.0, 30.0)
-    ax.set_ylim(-48.0, 0.0)
-    ax.set_xlabel("Tốc độ không khí V_a [m/s]")
-    ax.set_ylabel("Cánh lái độ cao trim δ_e [°] (âm = nâng mũi)")
-    ax.set_title("(d) Khối lượng H-500 V1.3 (21,80 kg) vs V1.1 (20,72 kg)", loc="left", fontweight="bold")
-    ax.legend(fontsize=7.1, loc="lower right", frameon=True, framealpha=0.92)
-
-    fig.suptitle(
-        "Kiểm tra trùng hiệu suất η = 0,95 (MODEL.md 2.4) & độ nhạy Horizon H-500 (ngưỡng dòng và khối lượng V1.3)\n"
-        "Tạo bởi scripts/kiem_tra_h500_eta.py — bộ mốc ωn = 9 rad/s, lệnh dốc lenh_doc, không gió + 5 seed mil_vua",
-        fontsize=10.5,
-        fontweight="bold",
-    )
-    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.align_ylabels([ob, oc])
+    fig.align_ylabels([od, oe])
     os.makedirs(os.path.dirname(out_png), exist_ok=True)
-    fig.savefig(out_png, dpi=150)
-    plt.close(fig)
+    kieu_hinh.luu(fig, out_png)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
