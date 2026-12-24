@@ -36,17 +36,17 @@ TRE_VE = "trễ servo về 0,046 s"
 BAN = {**NGAN, TRE_VE: ({"actuators.delay_servo": TRE}, False)}
 # mã, tên, đơn vị, các mức, thời gian bay [s], mô tả
 TRUC = [
-    ("gio", "Gió mạnh và giật", "× mil_vua", [0.0, 1.0, 2.0, 2.5, 3.0, 4.0], 50.0,
-     "Bay bằng 25 m/s trong gió rối k × mil_vua, cộng hai xung giật 1 − cos biên độ 2k m/s (một theo phương đứng, một theo phương dọc thân)."),
+    ("gio", "Gió mạnh và giật", "× mức MIL vừa", [0.0, 1.0, 2.0, 2.5, 3.0, 4.0], 50.0,
+     "Bay bằng 25 m/s trong gió rối k × mức MIL vừa, cộng hai xung giật 1 − cos biên độ 2k m/s (một theo phương đứng, một theo phương dọc thân)."),
     ("re", "Rẽ gắt", "m", [200.0, 140.0, 100.0, 80.0, 65.0, 50.0], 55.0,
-     "Hai cung 90° ngược chiều nối bằng đoạn thẳng 180 m, bán kính R nhỏ dần, gió mil_vua, không có gió trung bình."),
+     "Hai cung 90° ngược chiều nối bằng đoạn thẳng 180 m, bán kính R nhỏ dần, gió mức MIL vừa, không có gió trung bình."),
     ("leo", "Leo gắt", "m/s", [1.5, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0], 50.0,
-     "Leo liên tục 40 s, gió mil_nhe. Bộ A leo ổn định được nhiều nhất 3,76 m/s ở 25 m/s (results/bang_chung/kha_nang.md)."),
+     "Leo liên tục 40 s, gió mức MIL nhẹ. Bộ A leo ổn định được nhiều nhất 3,76 m/s ở 25 m/s (results/bang_chung/kha_nang.md)."),
     ("tre", "Trễ servo", "s", [TRE, 0.08, 0.12, 0.16, 0.22, 0.30, 0.40], 50.0,
-     "Leo 30 m, tăng tốc 2 m/s rồi đổi hướng 45°, gió mil_nhe. Khoảng thật của trễ servo trong config là 0,03–0,07 s; các mức trên 0,07 s xấu hơn linh kiện thật."),
+     "Leo 30 m, tăng tốc 2 m/s rồi đổi hướng 45°, gió mức MIL nhẹ. Khoảng thật của trễ servo trong config là 0,03–0,07 s; các mức trên 0,07 s xấu hơn linh kiện thật."),
     ("nang", "Máy bay nặng hơn", "kg thêm", [0.0, 3.0, 6.0, 8.0, 10.0, 12.0], 50.0, "Cùng nhiệm vụ như trục trễ servo, thêm tải lên bộ A."),
     ("nguon", "Ắc quy vơi, nguồn yếu", "% ắc quy lúc đầu", [80.0, 50.0, 40.0, 35.0, 33.0, 31.0], 100.0,
-     "Bộ B (500 W, dòng tối đa đúng brochure 17,86 A): leo 75 m với 1,5 m/s rồi tăng lên 28 m/s, gió mil_nhe. Ắc quy không được xả dưới 30 %."),
+     "Bộ B (500 W, dòng tối đa đúng brochure 17,86 A): leo 75 m với 1,5 m/s rồi tăng lên 28 m/s, gió mức MIL nhẹ. Ắc quy không được xả dưới 30 %."),
 ]
 
 
@@ -133,7 +133,7 @@ def can(ma, muc):
     return f"cánh lái {f(de)}° khi bay bằng", abs(de) > P["delta_max_deg"]
 
 
-NHAN_TRUC = {"gio": "Cường độ gió (× mil_vua)", "re": "Bán kính cung (m)", "leo": "Tốc độ leo yêu cầu (m/s)", "tre": "Trễ servo (s)", "nang": "Tải thêm (kg)", "nguon": "Ắc quy lúc đầu (%)"}
+NHAN_TRUC = {"gio": "Cường độ gió (× mức MIL vừa)", "re": "Bán kính cung (m)", "leo": "Tốc độ leo yêu cầu (m/s)", "tre": "Trễ servo (s)", "nang": "Tải thêm (kg)", "nguon": "Ắc quy lúc đầu (%)"}
 
 
 def ve(R, path):
