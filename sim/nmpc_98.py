@@ -18,10 +18,11 @@ Khác bài, và vì sao:
   hình tưởng máy bay sắp rơi hoặc sắp vọt lên và giữ sai số đó suốt 3 s.
 - Sàn ga của bộ tối ưu là mức cho lực đẩy nhỏ nhất (khoảng 0,15) thay vì 0. Trong mô hình cánh quạt của BM, dưới mức này tăng ga làm lực đẩy giảm (cánh quạt
   quay theo gió), nên bộ tối ưu một vòng lặp mắc kẹt ở ga 0 dù máy bay đang tụt độ cao. Đặt sàn như vậy không mất gì: lực đẩy nhỏ nhất vẫn đạt được.
-- Mỗi vòng lặp có thêm số hạng hãm bước Levenberg–Marquardt 3·‖Δu‖². Nó không đổi nghiệm khi vòng lặp đã hội tụ, chỉ giảm độ dài bước. Thiếu nó thì khi vào
+- Mỗi vòng lặp có thêm số hạng hãm bước Levenberg–Marquardt 3·‖Δu/CO‖². Nó không đổi nghiệm khi vòng lặp đã hội tụ, chỉ giảm độ dài bước. Thiếu nó thì khi vào
   cua đúng lúc gió đứng mạnh, kế hoạch nhảy qua lại giữa hai lần giải (góc tấn dự đoán có lúc tới 20°) và 1/40 chuyến hỏng ở hai ô dễ. Chạy ba vòng lặp mỗi lần
-  thay vì một thì số bước lớn không giảm. Thử hệ số 0,3; 1; 3 trên cùng 72 chuyến: hỏng 26, 26, 24 chuyến, không ra nghiệm 19, 16, 1 lần trong khoảng 280 nghìn lần
-  giải. Bài chỉ nói dùng một vòng lặp, không nói có hãm bước hay không.
+  thay vì một thì số bước lớn không giảm. Hệ số 3 chọn ở k_p = 0,028, trước khi có ràng buộc điểm chạy không lùi: 0,3; 1; 3 trên cùng 72 chuyến thì hỏng 26, 26,
+  24 chuyến, không ra nghiệm 19, 16, 1 lần trong khoảng 280 nghìn lần giải. Chia cho CO để không ghì điểm chạy, vì gia tốc của nó tính bằng m/s² nên lớn hơn hẳn
+  tốc độ cánh lái tính bằng rad/s. Bài chỉ nói dùng một vòng lặp, không nói có hãm bước hay không.
 - Bộ giải không ra nghiệm khi kế hoạch dự đoán đã phân kỳ, thường là lúc đường bay đòi quá sức máy bay. Khi đó dựng ngay kế hoạch mới quanh trạng thái hiện tại.
 - Điểm chạy không được lùi: ṡ ≥ 0 ở mọi nút. Nhận xét 2 của bài bỏ ràng buộc này để máy bay còn bay được khi gió mạnh hơn nó, và cho rằng ràng buộc tốc độ
   không khí cùng số hạng hướng bay đủ giữ nó tiến tới. Ở đây gió tối đa 10 m/s, máy bay luôn bay trên 20 m/s nên lý do thứ nhất không có. Còn số hạng hướng bay
@@ -152,7 +153,6 @@ class BoB4bNMPC98:
     N, H, T_GIAI = 30, 0.1, 0.05
     Q_P, Q_ETA, Q_VA, R_CANH, R_DUONG = 50.0, 20.0, 0.3, 0.1, 1.0 / 914.6 ** 2           # (33); R_DUONG: 1 đổi theo đơn vị
     P_NOI, L_QS, LOI_MAX = 1e3, 0.03, 10
-    KHONG_LUI, LM_CHIA = 1, 1
     LM, BUOC_LON = 3.0, 0.5                                         # hệ số hãm bước; bước lặp lớn hơn BUOC_LON thì đếm vào thống kê
     TAU_GIO = 0.01 / 0.03                                           # s, hằng số thời gian ứng với hệ số 0,03 mỗi 0,01 s của L_QS
     BUOC_MEM = 2                                                    # ràng buộc mềm đặt ở mỗi 0,2 s cho nhẹ; trọng số nhân 2 để tổng phạt như cũ
@@ -259,7 +259,7 @@ class BoB4bNMPC98:
         H = np.zeros((m + ns, m + ns))
         H[:m, :m] = 2.0 * (M.T @ M)
         i = np.arange(m)
-        H[i, i] += 2.0 * (R * co * co + self.LM * (1.0 if self.LM_CHIA else co * co))
+        H[i, i] += 2.0 * (R * co * co + self.LM)
         i = np.arange(m, m + ns)
         H[i, i] = self.P_NOI * self.BUOC_MEM
         g = np.concatenate([2.0 * (M.T @ r0) + 2.0 * R * co * u, np.zeros(ns)])
@@ -272,7 +272,7 @@ class BoB4bNMPC98:
         lo[:n0] = np.minimum(np.tile(self.goc_lo[CH], N) - goc, -1e-9)
         hi[:n0] = np.maximum(np.tile(self.goc_hi[CH], N) - goc, 1e-9)
         # điểm chạy không lùi, ṡ ≥ 0 ở mọi nút: chỉ phụ thuộc gia tốc điểm chạy nên luôn thỏa được
-        G[n0:n1, :m], lo[n0:n1], hi[n0:n1] = Gx[1:, 17], -(X[17, 1:] + e[1:, 17]) - (0.0 if self.KHONG_LUI else 1e9), 1e30
+        G[n0:n1, :m], lo[n0:n1], hi[n0:n1] = Gx[1:, 17], -(X[17, 1:] + e[1:, 17]), 1e30
         # tốc độ không khí, góc tấn, góc nghiêng [m/s, độ, độ]: thấp ≤ y + dy·z ± s ≤ cao
         dZ, ez = Gx[K][:, 3:9], e[K][:, 3:9]
         dy = np.stack([np.einsum("ki,kij->kj", dVa[K], dZ), np.einsum("ki,kij->kj", dal[K], dZ), np.degrees(Gx[K, 6])])

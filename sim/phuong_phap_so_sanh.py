@@ -20,9 +20,9 @@ PHUONG_PHAP = {"B1": BoB1L1, "B3": BoB3BaoHoaLong, "B2": BoB2BamToiUu, "B4a": Bo
 TEN = {"B1": "Dẫn đường L1 [156]", "B3": "Bão hòa lồng nhau [91]", "B2": "Bám đường tối ưu, quan sát gió [67]",
        "B4a": "MPC ở mức lệnh [157]", "B4b": "NMPC tới cánh lái [98]"}
 # Tham số chính của từng phương pháp và các giá trị được thử khi chỉnh, đều có số của bài gốc: L1 = 150 m, k = 1, Tp = 20 s, k_Q = 30, k_p = 0,02.
-# Mỗi phương pháp 5 giá trị; B3 thêm hai giá trị nhỏ, B4b thêm bốn giá trị lớn vì lượt đầu chọn trúng mép dải (0,7 và 0,04).
+# B3 và B4b được thử 7 giá trị thay vì 5: lượt đầu với 5 giá trị chọn trúng mép dải (k = 0,7 và k_p = 0,04) nên phải nới dải.
 CHINH = {"B1": ("L1", (35.0, 50.0, 70.0, 100.0, 150.0)), "B3": ("k", (0.35, 0.5, 0.7, 1.0, 1.4, 2.0, 2.8)), "B2": ("Tp", (3.5, 5.0, 8.0, 12.0, 20.0)),
-         "B4a": ("k_Q", (3.0, 10.0, 30.0, 100.0, 300.0)), "B4b": ("k_p", (0.01, 0.014, 0.02, 0.028, 0.04, 0.056, 0.08, 0.113, 0.16))}
+         "B4a": ("k_Q", (3.0, 10.0, 30.0, 100.0, 300.0)), "B4b": ("k_p", (0.014, 0.02, 0.028, 0.04, 0.056, 0.08, 0.113))}
 THAM_SO = {"B1": {"L1": 100.0}, "B3": {"k": 0.7}, "B2": {"Tp": 8.0}, "B4a": {"k_Q": 100.0}, "B4b": {"k_p": 0.08}}
 
 
