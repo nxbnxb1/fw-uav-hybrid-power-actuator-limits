@@ -19,6 +19,7 @@ import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
+from scripts import kieu_hinh                                                          # noqa: E402
 from scripts.bang_chung_gioi_han import NGAN, can_bang_re                              # noqa: E402
 from sim.bo_dieu_khien_chuan import BO_DIEU_KHIEN, TEN_BO_DIEU_KHIEN, DuongCungZ        # noqa: E402
 from sim.bo_linh_kien import tao_uav                                                   # noqa: E402
@@ -132,28 +133,30 @@ def can(ma, muc):
     return f"cánh lái {f(de)}° khi bay bằng", abs(de) > P["delta_max_deg"]
 
 
+NHAN_TRUC = {"gio": "Cường độ gió (× mil_vua)", "re": "Bán kính cung (m)", "leo": "Tốc độ leo yêu cầu (m/s)", "tre": "Trễ servo (s)", "nang": "Tải thêm (kg)", "nguon": "Ắc quy lúc đầu (%)"}
+
+
 def ve(R, path):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    fig, axs = plt.subplots(2, 3, figsize=(13.0, 7.2), sharey=True)
-    for ax, (ma, ten, dv, mucs, _, _) in zip(axs.flat, TRUC):
+    """Tỉ lệ thất bại theo mức khó, mỗi trục một ô, khó dần từ trái sang phải."""
+    plt = kieu_hinh.ap_dung()
+    fig, axs = plt.subplots(2, 3, figsize=(kieu_hinh.COT2, 3.6), sharey=True)
+    fig.subplots_adjust(wspace=0.07, hspace=0.62)
+    for n, (ax, (ma, ten, _, mucs, _, _)) in enumerate(zip(axs.flat, TRUC)):
         x = np.arange(len(mucs))
-        for i, (bo, mau) in enumerate(zip(BO_LIST, ("#257de0", "#009e73", "#d55e00"))):
+        for i, (bo, v) in enumerate(zip(BO_LIST, (kieu_hinh.PHUONG_PHAP[p] for p in ("B1", "B3", "B2")))):
             q = [[r for r in R if (r["bo"], r["truc"], r["muc"], r["ban"]) == (bo, ma, m, "đủ giới hạn")] for m in mucs]
-            ax.plot(x + 0.06 * (i - 1), [100.0 * np.mean([r["that_bai"] for r in p]) for p in q], marker="os^"[i], color=mau, lw=1.8, ms=6, label=TEN_BO_DIEU_KHIEN[bo])
-        ax.set_title(ten, fontsize=10.5)
-        ax.set_xticks(x, [so(m) for m in mucs], fontsize=8.5)
-        ax.set_xlabel(dv, fontsize=9)
+            ax.plot(x + 0.08 * (i - 1), [100.0 * np.mean([r["that_bai"] for r in p]) for p in q], color=v["color"], ls=v["ls"], marker=v["marker"], mfc="white", mew=0.8, clip_on=False, zorder=3 + i,
+                    label=TEN_BO_DIEU_KHIEN[bo])
+        kieu_hinh.nhan_tren(ax, f"({'abcdef'[n]}) {ten}")
+        ax.set_xticks(x, [so(m) for m in mucs])
+        ax.set_xlim(-0.35, len(mucs) - 0.65)
+        ax.set_xlabel(NHAN_TRUC[ma])
         ax.set_ylim(-5, 105)
-        ax.grid(True, color="#e6e6e6", lw=0.7)
-        ax.spines[["top", "right"]].set_visible(False)
-    axs[0, 0].set_ylabel("Chuyến thất bại (%)")
-    axs[1, 0].set_ylabel("Chuyến thất bại (%)")
-    fig.legend(*axs[0, 0].get_legend_handles_labels(), loc="lower center", ncol=3, fontsize=9.5, frameon=False)
-    fig.tight_layout(rect=(0, 0.05, 1, 1))
-    fig.savefig(path, dpi=130)
-    plt.close(fig)
+        ax.set_yticks(range(0, 101, 25))
+    axs[0, 0].set_ylabel("Thất bại (%)")
+    axs[1, 0].set_ylabel("Thất bại (%)")
+    kieu_hinh.khung(fig.legend(*axs[0, 0].get_legend_handles_labels(), loc="lower center", ncol=3, bbox_to_anchor=(0.512, 0.94)))
+    kieu_hinh.luu(fig, path)
 
 
 def bao_cao(R):

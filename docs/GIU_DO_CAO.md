@@ -98,7 +98,24 @@ Hằng số lọc 2, 5, 10 s đều đạt 0/72 ở phép thử gió đều, nê
 
 **Hệ quả.** Mọi phép thử của mục 3, 5 và của [BANG_CHUNG.md](BANG_CHUNG.md) đã chạy lại với bản sửa. Các kết luận giữ nguyên, số từng ô đổi ít. Kết quả nào dùng bản cũ **kèm gió trung bình** thì không dùng được nữa. Bản cũ còn giữ dưới tên `DocLQIMatDat` để đối chiếu. Góc tấn và góc trượt cạnh ở đây lấy chính xác từ mô phỏng, chưa có nhiễu cảm biến.
 
-## 7. Hạn chế
+## 7. Phần thiếu đã bổ sung: bù độ dốc (24/12/2026)
+
+**Thiếu.** LQI so trạng thái với bay bằng, chặn sai số độ cao đưa vào phản hồi ở ±10 m và ngừng tích phân khi vượt mức đó. Với một đường xuống dốc 19 % (bản P5 lúc đó, leo × 2, hạ khoảng 4,4 m/s), vòng này hạ không kịp: B1 lệch cao tới 60 m dù **đã bỏ hết giới hạn linh kiện**, trong khi tốc độ vẫn đúng 24 m/s và ga còn thừa. Các nhiệm vụ trước chỉ leo và hạ 3 m/s nên không lộ. BM + bù khi rẽ cũng thiếu phần này.
+
+**Cách bổ sung.** Luật dẫn đường gửi kèm tốc độ leo mà đường bay đòi hỏi ngay lúc đó (độ dốc × tốc độ dọc đường). Vòng dọc lấy trạng thái leo đều tương ứng làm mốc và cộng trước cánh lái, ga của trạng thái đó. Lệnh không kèm tốc độ leo thì cho kết quả giống hệt bản cũ, nên mọi số ở mục 3, 5, 6 và ở [BANG_CHUNG.md](BANG_CHUNG.md) không đổi.
+
+**Kiểm.** Sáu ô khó của P5, 36 chuyến mỗi phương pháp, đủ giới hạn, cùng tham số. Hai cột khác nhau ở phần bù độ dốc và ở đoạn hạ của P5, cũng được làm thoải hơn cùng lúc vì bản cũ đòi hạ quá khả năng ([KE_HOACH.md](KE_HOACH.md) mục 3):
+
+| | Thất bại vì độ cao, bản cũ | Bản mới |
+|---|---|---|
+| B1, L1 = 70 m | 6 | 0 |
+| B3, k = 1 | 5 | 0 |
+| B2, Tp = 8 s | 5 | 0 |
+| B4a, k_Q = 30 | 5 | 0 |
+
+Test `test_len_xuong_doc` ([tests/test_phuong_phap_so_sanh.py](../tests/test_phuong_phap_so_sanh.py)) bắt buộc mọi phương pháp lên xuống dốc này lệch không quá 10 m.
+
+## 8. Hạn chế
 
 - Độ rộng các khoảng sai lệch mô hình (5–20 %) và trọng số LQI do nhóm đặt.
 - Mới 7 chuyến thất bại của LQI ở phép đối chứng, từ 2 bài bay và 10 chuỗi gió; chưa đủ để ước lượng tỉ lệ.
