@@ -6,6 +6,7 @@
     python scripts/so_sanh_phuong_phap.py kiem_chinh                      kiểm THAM_SO đúng giá trị được chọn từ số liệu chỉnh; chạy trước khi bay chính
     python scripts/so_sanh_phuong_phap.py do_ben <pp> [ô 0..5]            P5 với máy bay 13,65 kg và với vòng dọc phụ BM + bù rẽ
     python scripts/so_sanh_phuong_phap.py tong_hop                        đọc results/so_sanh/*.json, viết báo cáo và hình
+    python scripts/so_sanh_bo_sung.py ... ; python scripts/so_sanh_vet_bay.py     hai phép bay bổ sung; vết bay của hình ví dụ (chạy sau lượt P5)
 
 Mỗi lệnh ở trên chạy được trên một máy riêng (.thu_nhe), ghi results/so_sanh/<tên>.json. Chuyến nào THẤT BẠI (sim/cham_that_bai.py) thì bay lại
 trên đúng chuỗi gió đó khi bỏ từng giới hạn linh kiện; trễ servo và ắc quy lúc đầu giữ nguyên. Trên P5 ở gió từ 7 m/s, năm chuỗi gió đầu bay đối chứng
@@ -81,7 +82,8 @@ def _cay(p):
 def ma_code(pp):
     """Mã của bản code quyết định một chuyến bay của phương pháp pp: "<mã phần chung>-<mã file riêng của pp, nếu có>". Không tính phuong_phap_so_sanh.py, nơi ghi
     THAM_SO (đã lưu trong file số liệu). tong_hop đòi mọi số liệu cùng một mã phần chung và mỗi phương pháp chỉ một mã, để số liệu chỉnh tham số và số liệu
-    chính, của mọi phương pháp, đều thuộc cùng một bản code."""
+    chính, của mọi phương pháp, đều thuộc cùng một bản code. Mã tính bằng Python 3.13; bản Python khác viết cây cú pháp khác nên ra mã khác. Mã không thấy
+    thay đổi ở PHUONG_PHAP và tao_bo trong phuong_phap_so_sanh.py: đổi hai chỗ đó thì phải tự bay lại."""
     sim = sorted(glob.glob(os.path.join(ROOT, "sim", "*.py")))
     chung = [p for p in sim if os.path.basename(p) not in {*RIENG, "phuong_phap_so_sanh.py"}]
     chung += [os.path.join(ROOT, *p.split("/")) for p in ("scripts/so_sanh_phuong_phap.py", "scripts/bang_chung_gioi_han.py", "scripts/doi_chung_gioi_han.py", "y_tuong/ems_ba_vong_p1.py")]

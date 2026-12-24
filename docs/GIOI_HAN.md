@@ -87,6 +87,17 @@ Kết luận: tốc độ 200 °/s ở mô men định mức nằm trong khoản
 
 **Đã xử lý theo nguyên tắc bảo thủ (21/12/2026, [LUA_CHON.md](LUA_CHON.md) mục L):** bản V1.3 mới hơn ghi khối lượng stack 3370 g và bộ điều khiển 627 g (tr. PDF 15), nặng hơn `+1,077 kg` so với V1.1 (2520 g / 400 g). Repo đã chọn mặc định bảo thủ **3,37 kg / 0,627 kg** (tổng máy bay **21,80 kg**, `k_J = 1,49`) và giữ số V1.1 (2,52 kg / 0,40 kg → 20,72 kg) làm cận dưới siêu tham số.
 
+### 2.5b Pin nhiên liệu của bộ A và bộ B
+
+Mục 2.5 là linh kiện của máy bay gốc. Các thí nghiệm từ 22/12/2026 dùng bộ A và bộ B ([KE_HOACH.md](KE_HOACH.md) mục 1), nên bộ kiểm so mỗi máy bay với đúng datasheet của nó: khóa `bo` trong `gioi_han.toml`, tham số `bo=` của `kiem()`.
+
+| Bộ | Đại lượng | Giới hạn | Nguồn | config |
+|---|---|---|---|---|
+| A, IE-SOAR 800 W | Công suất đầu ra | 800 W, bằng 18,02 A ở 44,4 V | datasheet IE-SOAR 800 W Gen2, 12/2025; hãng cho công suất đã ổn áp nên 44,4 V là lựa chọn của mô hình | `i_fc` ≤ 18,019 A (hỏng) |
+| B, Aerostak 500 | Công suất, dòng | 500 W; 0–20 A. Tại 28 V, 500 W bằng 17,86 A | brochure Aerostak, 2022 | `i_fc` ≤ 17,858 A (hỏng) |
+| B, Aerostak 500 | Điện áp | 28,0–42,8 V | brochure Aerostak, 2022 | `v_fc` ≥ 28 V (hỏng) |
+| A, B | H₂ trong bình 3 L / 300 bar | khoảng 60 g | nhóm tính: 3 L × khoảng 20 g/L | `m_h2` ≤ 0,060 kg (cảnh báo, vì số cell để đếm H₂ là giả định) |
+
 ### 2.6 Ắc quy A123 ANR26650M1A (datasheet MD100001-02, 4/2009, 1 trang)
 
 | Đại lượng (mỗi cell) | Giới hạn | config |
@@ -133,7 +144,7 @@ Không có datasheet; không đề xuất mẫu vì chưa đọc datasheet nào.
 | Giới hạn | Cách xử lý |
 |---|---|
 | Dòng động cơ / ESC | thêm **tùy chọn** cắt ga theo dòng: `HybridUAV(..., gioi_han_dong=True)` hoặc `[mo_hinh] gioi_han_dong_dong_co = true`; mặc định tắt |
-| Vòng quay cánh quạt, công suất động cơ, điện áp FC, dòng/điện áp cell, dòng SC, lượng H2 | **kiểm tra tự động sau khi chạy** (`sim/kiem_gioi_han.py`), đã gắn vào **toàn bộ 17/17 script thí nghiệm vòng kín** (`run_check`, `T1`, `T2`, `T4`, `thu_gio`, `thu_gio_do`, `thu_gio_p2`, `thu_gio_tan_cao`, `so_sanh_y_tuong`, `kiem_nhiem_vu_chuan`, `nhay_toc_do_ga`, `kiem_tra_h500_eta`, `kiem_tra_nhiet_va_gioi_han`, `chan_doan_kp_theta`, `ai_sinh_du_lieu`, `ai_so_sanh`, `ai_chon_C_rieng`, `ai_v3_chay`) |
+| Vòng quay cánh quạt, công suất động cơ, điện áp FC, dòng/điện áp cell, dòng SC, lượng H2 | **kiểm tra tự động sau khi chạy** (`sim/kiem_gioi_han.py`), đã gắn vào hầu hết script bay vòng kín (`run_check`, `T1`, `T2`, `T4`, `thu_gio`, `thu_gio_do`, `thu_gio_p2`, `thu_gio_tan_cao`, `so_sanh_y_tuong`, `kiem_nhiem_vu_chuan`, `nhay_toc_do_ga`, `kiem_tra_h500_eta`, `kiem_tra_nhiet_va_gioi_han`, `chan_doan_kp_theta`, `ai_sinh_du_lieu`, `ai_so_sanh`, `ai_chon_C_rieng`, `ai_v3_chay`, `so_sanh_bo_linh_kien`, `bang_chung_gioi_han`, `chung_minh_hong`, và `so_sanh_phuong_phap` qua `sim/duong_bay.py`: 4160 chuyến đủ giới hạn, không chuyến nào vượt mức hỏng). Chưa gắn: `do_ben_giu_do_cao`, `doi_chung_gioi_han`, `so_sanh_giu_do_cao`, `ham_mo_ta_T3` |
 | Nhiệt độ (stack H-500, cell A123, động cơ AXI, ESC) | **mô hình nhiệt tập trung bậc nhất** ở [sim/nhiet.py](../sim/nhiet.py) (`HybridUAV(..., mo_hinh_nhiet=True)` hoặc hậu kiểm `mo_phong_nhiet_tu_log(L)`), kiểm tra ở mức `canh_bao` trong `config/gioi_han.toml` (vì `R_th, C_th` là siêu tham số); kết quả 4 kịch bản ở [results/nhiet.md](../results/nhiet.md) |
 | Mô men bản lề servo, áp suất H2, nhiệt DC/DC và siêu tụ | chưa mô hình hóa (chưa có hệ số mô men bản lề và datasheet nhiệt DC/DC, Yunasko); ghi rõ để biết |
 
