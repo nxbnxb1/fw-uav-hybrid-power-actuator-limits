@@ -47,8 +47,9 @@ def _chuoi_dai_nhat(mask, dt):
     return best * dt
 
 
-def kiem(L, bang=None):
+def kiem(L, bang=None, bo="goc"):
     """L: log của sim.kich_ban.chay (dict mảng, có khóa 't'). bang: danh sách mục [[kiem]] (mặc định đọc file).
+    bo: bộ linh kiện của máy bay (HybridUAV.bo: "goc", "A", "B"); mục có khóa bo chỉ được xét khi có tên bộ này.
     Trả về danh sách vi phạm, mỗi vi phạm là dict: ten, khoa, muc, gioi_han, don_vi, gia_tri_xau_nhat,
     thoi_gian_vuot_s (tổng), chuoi_dai_nhat_s, cho_phep_s, t_dau (lúc bắt đầu vượt), nguon.
     Khóa không có trong L thì bỏ qua (danh sách bỏ qua ở thuộc tính .bo_qua của kết quả)."""
@@ -58,6 +59,8 @@ def kiem(L, bang=None):
     dt = float(t[1] - t[0]) if t.size > 1 else 0.0
     out = DanhSachViPham()
     for g in bang:
+        if "bo" in g and bo not in g["bo"]:
+            continue                                   # giới hạn của linh kiện thuộc bộ khác
         k = g["khoa"]
         if k not in L:
             out.bo_qua.append(k)
@@ -138,10 +141,10 @@ def bao_cao(vi_pham):
     return "\n".join(dong)
 
 
-def kiem_tra(L, bang=None, nem_loi=True):
+def kiem_tra(L, bang=None, nem_loi=True, bo="goc"):
     """Kiểm tra tiện dụng. Có vi phạm mức "hong": ném HongGioiHan (nem_loi=True) hoặc trả về (False, vi_pham).
     Không có: trả về (True, vi_pham) — vi_pham khi đó chỉ gồm cảnh báo."""
-    vp = kiem(L, bang)
+    vp = kiem(L, bang, bo)
     if vp.hong and nem_loi:
         raise HongGioiHan(vp)
     return (not vp.hong), vp

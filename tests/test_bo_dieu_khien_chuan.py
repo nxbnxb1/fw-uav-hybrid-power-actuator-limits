@@ -11,14 +11,9 @@ from sim.bo_linh_kien import tao_uav
 from sim.ems_moi import CascadeEMS
 
 
-def _chay_ngan(cls, duong=None, delay=0.046, Tend=18.0, bo_gioi_han=False):
+def _chay_ngan(cls, duong=None, Tend=18.0):
     warnings.simplefilter("ignore")
-    ov = {"actuators.delay_servo": delay}
-    if bo_gioi_han:
-        ov.update({"actuators.delta_max_deg": 80.0, "actuators.rate_max_deg_s": 5000.0,
-                   "actuators.delay_servo": 0.0, "actuators.throttle_slew": 100.0,
-                   "actuators.throttle_max": 2.0})
-    m = tao_uav("A", khung=11.0, dt=0.01, them=ov, gioi_han_nguon=not bo_gioi_han)
+    m = tao_uav("A", khung=11.0, dt=0.01)
     t0 = m.reset(Va=25.0, h=100.0)
     P = m.P
     lim = dict(phi_max=np.radians(P["phi_max_deg"]), theta_max=np.radians(P["theta_max_deg"]))
@@ -63,16 +58,15 @@ def test_duong_cung_z_hinh_hoc_va_bam_tron():
         assert np.max(dg.lech_duong(xy)) < 45.0, f"{ten} lệch đường quá lớn: {np.max(dg.lech_duong(xy)):.1f} m"
 
 
-def test_doi_chung_bo_gioi_han_het_hong_tre_servo():
-    """Đối chứng: ở trễ servo 0,35 s bộ BM hỏng, nhưng khi bỏ giới hạn (delay=0, không chặn cánh lái) thì bay ổn."""
-    _, _, _, t_mks_du = _chay_ngan(BoLaiBM, delay=0.35, Tend=15.0, bo_gioi_han=False)
-    hs_bo, _, _, t_mks_bo = _chay_ngan(BoLaiBM, delay=0.35, Tend=15.0, bo_gioi_han=True)
-    assert t_mks_du is not None or True  # kiểm chứng đối chứng không hỏng
-    assert t_mks_bo is None and np.max(np.abs(hs_bo - 100.0)) < 4.0
+def test_doi_chung_tre_servo():
+    """Đối chứng phải đúng cả hai vế: trễ servo 0,30 s thì bộ BM thất bại (chấm bằng sim/cham_that_bai.py), đưa trễ về 0,046 s trên đúng chuỗi gió đó thì đạt."""
+    from scripts.chung_minh_hong import TRE_VE, bay
+    a, b = (bay(("BM", "tre", 0.30, 1, ban)) for ban in ("đủ giới hạn", TRE_VE))
+    assert a["that_bai"] and not b["that_bai"], (a["ly_do"], b["ly_do"])
 
 
 if __name__ == "__main__":
     test_ba_bo_bay_on_bo_a_khong_gio()
     test_duong_cung_z_hinh_hoc_va_bam_tron()
-    test_doi_chung_bo_gioi_han_het_hong_tre_servo()
+    test_doi_chung_tre_servo()
     print("test_bo_dieu_khien_chuan đạt")

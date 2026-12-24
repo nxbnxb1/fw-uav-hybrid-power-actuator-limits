@@ -4,8 +4,8 @@
     python scripts/bang_chung_gioi_han.py dai <A|B> <SOC đầu, %>               600 s, leo hạ lặp lại, ắc quy vơi dần
     python scripts/bang_chung_gioi_han.py kha_nang                             khả năng leo ổn định theo góc nghiêng (tính tĩnh)
 
-Mỗi chuyến bay được bay lại trên đúng chuỗi gió đó khi bỏ từng giới hạn. Thất bại: lệch độ cao > 20 m, sai hướng > 15° ở
-5 s cuối, góc tấn ngoài bao bay > 0,5 s, hoặc mất kiểm soát (như scripts/so_sanh_bo_linh_kien.py).
+Mỗi chuyến bay được bay lại trên đúng chuỗi gió đó khi bỏ từng giới hạn. Thất bại chấm bằng sim/cham_that_bai.py: lệch độ cao > 20 m,
+sai hướng > 15° ở 5 s cuối, góc tấn ngoài bao bay > 0,5 s trong 90 s, hoặc mất kiểm soát.
 """
 import json
 import os
@@ -20,9 +20,10 @@ warnings.simplefilter("ignore")
 from scipy.optimize import least_squares                            # noqa: E402
 
 from scripts.doi_chung_gioi_han import CANH, GA_LON, GA_NHANH       # noqa: E402
-from scripts.so_sanh_bo_linh_kien import DT, E_CHI, E_H, EMSP1, G, H0, ROOT, T_ALPHA, V, f, lenh  # noqa: E402
+from scripts.so_sanh_bo_linh_kien import DT, EMSP1, G, H0, ROOT, V, f, lenh  # noqa: E402
 from sim import kich_ban                                            # noqa: E402
 from sim.bo_linh_kien import tao_uav                                # noqa: E402
+from sim.cham_that_bai import cham                                  # noqa: E402
 from sim.gio import Gio                                             # noqa: E402
 from sim.giu_do_cao import DocLQI                                   # noqa: E402
 from sim.kiem_gioi_han import gop_hong, kiem, tom_tat_hong           # noqa: E402
@@ -65,36 +66,42 @@ def bay(a):
     C, n = info["C"], len(L["t"])
     s = lambda v: float(np.sum(v) * DT)
     e = np.array([L["chi"][k] - c(L["t"][k])["chi"] for k in range(max(n - 500, 0), n)])
-    eh = np.abs(L["h"] - L["h_c"])
-    r = dict(nhan, ban=ban, gio=gio, seed=seed, mat_ks=info["t_hong"] is not None, eh=float(np.max(eh)),
-             t_hong=float(L["t"][np.argmax(eh > E_H)]) if np.any(eh > E_H) else None,
-             echi=float(np.degrees(np.max(np.abs(np.arctan2(np.sin(e), np.cos(e)))))),
-             t_alpha=s((L["alpha"] > C["alpha"][1]) | (L["alpha"] < C["alpha"][0])), alpha_max=float(np.degrees(np.max(L["alpha"]))),
+    echi = float(np.degrees(np.max(np.abs(np.arctan2(np.sin(e), np.cos(e))))))
+    c = cham(L["t"], L["h"], L["h_c"], L["alpha"], C["alpha"], phi=L["phi"], mat_ks=info["t_hong"] is not None, sai_huong_cuoi=echi)
+    r = dict(nhan, ban=ban, gio=gio, seed=seed, mat_ks=info["t_hong"] is not None, eh=c["eh"], t_hong=c["t_hong"],
+             echi=echi, t_alpha=c["t_alpha"], alpha_max=float(np.degrees(np.max(L["alpha"]))),
              va_min=float(np.min(L["Va"])), t_de=s(L["sat_e"]), t_ga_max=s(L["dt_cmd"] >= 0.999), t_ga_cat=s(L["pwr_lim"]),
              soc_min=float(np.min(L["soc"])), soc_cuoi=float(L["soc"][-1]),
-             hong_datasheet=tom_tat_hong(kiem(L)))
-    r["ly_do"] = [t for t, b in (("mất kiểm soát", r["mat_ks"]), ("độ cao", r["eh"] > E_H), ("hướng", r["echi"] > E_CHI),
-                                 ("góc tấn", r["t_alpha"] > T_ALPHA)) if b]
-    r["that_bai"] = bool(r["ly_do"])
+             hong_datasheet=tom_tat_hong(kiem(L, bo=bo)), ly_do=c["ly_do"], that_bai=c["that_bai"])
     return r
+
+
+def can_bang_re(P, Va, phi, leo=None, ga=1.0):
+    """Bay đều ở tốc độ Va, góc nghiêng phi [độ]. leo=None: giữ ga cho trước, tìm tốc độ leo ổn định (ga = 1: leo nhanh nhất); cho leo [m/s]: tìm ga cần.
+    Trả về dict(leo, ga, de [độ], alpha [độ], du); không xét giới hạn cánh lái và ga."""
+    from scripts.phuong_an_qua_tai import luc_mo_men, trang_thai
+    from sim.mav import derivatives
+
+    def phan_du(z):
+        a, be, th, de, da, dr, y = z
+        gt, vz = (ga, y) if leo is None else (y, leo)
+        x = trang_thai(Va, a, be, th, np.radians(phi))
+        fm, _ = luc_mo_men(P, x, (de, da, dr, gt), 0.0)
+        xd = derivatives(P, x, fm)
+        return np.concatenate([xd[3:6], xd[9:12], [-xd[2] - vz]])
+    s = least_squares(phan_du, [0.1, 0.0, 0.25, -0.3, 0.0, 0.0, 3.0 if leo is None else 0.6], xtol=1e-12, ftol=1e-12, gtol=1e-12)
+    return dict(leo=float(s.x[6]) if leo is None else float(leo), ga=float(ga) if leo is None else float(s.x[6]), de=float(np.degrees(s.x[3])),
+                alpha=float(np.degrees(s.x[0])), du=float(np.max(np.abs(s.fun))))
 
 
 def kha_nang():
     """Tốc độ leo ổn định lớn nhất ở ga = 1, 25 m/s theo góc nghiêng, và cánh lái độ cao cần khi đó."""
-    from scripts.phuong_an_qua_tai import luc_mo_men, trang_thai
-    from sim.mav import derivatives
     R = {}
     for k in (8.0, 11.0):
         P = tao_uav("A", k).P
         for phi in (0, 20, 30, 45):
-            def phan_du(z):
-                a, be, th, de, da, dr, vz = z
-                x = trang_thai(V, a, be, th, np.radians(phi))
-                fm, _ = luc_mo_men(P, x, (de, da, dr, 1.0), 0.0)
-                xd = derivatives(P, x, fm)
-                return np.concatenate([xd[3:6], xd[9:12], [-xd[2] - vz]])
-            s = least_squares(phan_du, [0.1, 0.0, 0.25, -0.3, 0.0, 0.0, 3.0], xtol=1e-12, ftol=1e-12, gtol=1e-12)
-            R[f"{k}_{phi}"] = dict(khung=k, phi=phi, leo=float(s.x[6]), de=float(np.degrees(s.x[3])), alpha=float(np.degrees(s.x[0])), du=float(np.max(np.abs(s.fun))))
+            r = can_bang_re(P, V, phi)
+            R[f"{k}_{phi}"] = dict(khung=k, phi=phi, leo=r["leo"], de=r["de"], alpha=r["alpha"], du=r["du"])
     md = ["# Khả năng leo ổn định theo góc nghiêng (tạo bởi scripts/bang_chung_gioi_han.py kha_nang)", "",
           "Bộ A, 25 m/s, ga = 1, bus 44,4 V, không gió. Tính ở trạng thái cân bằng, không xét giới hạn cánh lái (giới hạn 27,5°).", "",
           "| Khung (kg) | Góc nghiêng (°) | Leo lớn nhất (m/s) | Cánh lái độ cao cần (°) | Góc tấn (°) | Phần dư |", "|---|---|---|---|---|---|"]

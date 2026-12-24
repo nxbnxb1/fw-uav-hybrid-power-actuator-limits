@@ -37,6 +37,18 @@ def test_log_hop_le_khong_vi_pham():
     assert bao_cao(vp) == "không vượt giới hạn nào"
 
 
+def test_nguong_theo_dung_bo_linh_kien():
+    """Pin nhiên liệu của bộ nào thì so với datasheet của bộ đó: 25 A vượt ở bộ A và B nhưng không vượt ở H-500; dòng tối đa đúng của A, B không bị báo."""
+    from sim.bo_linh_kien import tao_uav
+    hong = lambda bo, i, v: {x["khoa"] for x in kiem(_log(i_fc=np.full(1000, i), v_fc=np.full(1000, v)), bo=bo).hong}
+    assert "i_fc" in hong("A", 25.0, 44.4) and "i_fc" in hong("B", 25.0, 30.0) and not hong("goc", 25.0, 15.0)
+    assert not hong("A", 18.018, 44.4) and not hong("B", 17.857, 28.0) and "v_fc" in hong("B", 10.0, 27.0)
+    for bo in ("A", "B"):
+        m = tao_uav(bo, 11.0)
+        m.reset(Va=24.0)
+        assert m.bo == bo and not hong(bo, m.fc.i_max, m.fc.v_stack(m.fc.i_max))
+
+
 def test_vuot_vong_quay_la_hong():
     om = np.full(1000, 500.0)
     om[300:350] = 800.0                                  # > 785,4 rad/s trong 0,5 s

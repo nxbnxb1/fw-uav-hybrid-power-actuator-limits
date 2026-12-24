@@ -1,28 +1,34 @@
-"""Đường bay 3D có tọa độ P1–P5 và bộ chạy mô phỏng tổng quát nhận máy bay bất kỳ (docs/KE_HOACH.md mục 3, Bước 2).
+"""Đường bay 3D có tọa độ P1–P5 và hàm bay một chuyến theo đường (docs/KE_HOACH.md mục 3, bước 2).
 
-Năm đường bay chuẩn (tính ở V_chuan = 24 m/s; khi đổi tốc độ bay V mọi bán kính rẽ được nhân theo (V / 24)²):
-  - P1 Khảo sát (≈ 46 km): 10 dải × 1,8 km, cách 80 m, thứ tự dải 1, 6, 2, 7, 3, 8, 4, 9, 5, 10 (R = 200 / 160 m),
-    lượt 1 ở 150 m và lượt 2 ở 230 m.
+Năm đường bay (tính ở V_CHUAN = 24 m/s; đổi tốc độ V thì mọi bán kính nhân (V / 24)²):
+  - P1 Khảo sát (≈ 46 km): 10 dải × 1,8 km, cách 80 m, thứ tự dải 1, 6, 2, 7, 3, 8, 4, 9, 5, 10 (R = 200 / 160 m), bay ở 150 m rồi 230 m.
   - P2 Dọc tuyến (≈ 40,5 km): 12 điểm bẻ góc 30–60°, cao 80–130 m, cung bo R = 200 m.
-  - P3 Giao hàng khứ hồi (≈ 54 km): 120 → 300 → 120 → 80 m (chỉ leo/hạ trong 3 km sát đoạn 300 m), quay 180° R = 200 m về.
-  - P4 Bay vòng quan sát (≈ 69 km): tâm (0, 0), R = 245 (120 m) → 325 (150 m) → 165 m (120 m), mỗi bán kính 15 vòng.
-  - P5 Rẽ gắt thử giới hạn (≈ 6,5 km): rẽ chữ S / đảo chiều liên tiếp 90°–180° kết hợp leo/hạ để đẩy tới giới hạn
-    cánh lái và nguồn trong thời gian ngắn (hỗ trợ hệ số co giãn bán kính `k_R`).
+  - P3 Giao hàng khứ hồi (≈ 54 km): 120 → 300 → 120 → 80 m (chỉ leo, hạ trong 3 km sát đoạn 300 m), quay 180° R = 200 m rồi về.
+  - P4 Bay vòng quan sát (≈ 71 km): một tâm (0, 0), R = 245 m (cao 120 m) → 325 m (150 m) → 165 m (120 m), mỗi bán kính 15 vòng,
+    nối nhau bằng hai nửa vòng tròn tiếp xúc.
+  - P5 Rẽ gắt (≈ 4,2 km): 6 góc 90° và 120° liên tiếp, vừa rẽ vừa leo hoặc hạ. Độ khó tăng theo gió và hai hệ số: k_R (mọi cung R = 140 m × k_R)
+    và k_h (độ cao phải leo, hạ nhân k_h). goc_nghieng_can() và leo_can() cho góc nghiêng, tốc độ leo mà đường bay đòi hỏi trong gió đó.
 
-Mọi đường bay đều là chuỗi trơn C¹ gồm `DoanThang` (đoạn thẳng 3D) và `CungTron` (cung tròn / vòng xoắn 3D), đo được
-chính xác sai lệch đường ngang [m] (`lech_duong_m`), điểm nhìn trước 3D (`diem_nhin_truoc`), quỹ đạo tham chiếu theo
-thời gian cho MPC (`quy_dao_theo_thoi_gian`) và tương thích với bất kỳ máy bay nào tạo từ `sim.bo_linh_kien.tao_uav`.
+Mọi đường là chuỗi trơn (liên tục cả vị trí lẫn hướng) gồm `DoanThang` và `CungTron`.
 """
 from dataclasses import dataclass
 import warnings
 
 import numpy as np
 
+from .cham_that_bai import cham
 from .ems_moi import CascadeEMS
 from .kiem_gioi_han import kiem, tom_tat_hong
-from .mav import CL_CD
+from .mav import rot_v_to_b
 
 V_CHUAN = 24.0
+R_P5 = 140.0            # m, ở gió 10 m/s cần nghiêng 40° khi xuôi gió (docs/SOAT_PR23.md việc 1)
+G = 9.81
+
+
+def goc_nghieng_can(R, V=V_CHUAN, W=0.0):
+    """Góc nghiêng [độ] để lượn đều bán kính R [m] lúc xuôi gió W [m/s], tốc độ không khí V: tanφ = (V + W)²/(gR)."""
+    return float(np.degrees(np.arctan((V + W) ** 2 / (G * R))))
 
 
 def _boc_goc(a):
@@ -133,6 +139,7 @@ class CungTron:
 
 class DuongBay:
     """Đường bay 3D dạng chuỗi phần tử C¹ (`DoanThang`, `CungTron`) với đầy đủ truy vấn hình học và đo sai số [m]."""
+    GAN_NOI = 100.0         # m, đo lệch ngang: còn cách mối nối dưới mức này thì xét cả đoạn kề
 
     def __init__(self, ma, ten, cac_doan, Va=V_CHUAN, mo_ta=""):
         if not cac_doan:
@@ -146,7 +153,64 @@ class DuongBay:
         for i, d in enumerate(self.cac_doan):
             self.s_tich_luy[i + 1] = self.s_tich_luy[i] + d.L
         self.L_tong = float(self.s_tich_luy[-1])
+        self._dung_bang()
         self.reset()
+
+    def _dung_bang(self):
+        """Bảng tham số các đoạn, để mau() tính nhiều điểm một lúc."""
+        n = len(self.cac_doan)
+        self._cung = np.array([d.loai == "cung" for d in self.cac_doan])
+        self._goc, self._q = np.zeros((2, n)), np.zeros((2, n))
+        self._k, self._ban_kinh, self._a0 = np.zeros(n), np.ones(n), np.zeros(n)
+        for i, d in enumerate(self.cac_doan):
+            if d.loai == "cung":
+                self._goc[:, i], self._ban_kinh[i], self._a0[i], self._k[i] = d.tam, d.R, d.a_dau, d.lam / d.R
+            else:
+                self._goc[:, i], self._q[:, i] = d.a, d.q
+        self._ha = np.array([d.h_a for d in self.cac_doan])
+        self._hb = np.array([d.h_b for d in self.cac_doan])
+        self._L = np.array([d.L for d in self.cac_doan])
+
+    def mau(self, s):
+        """Lấy mẫu đường tại mảng tọa độ cung s [m]: (xy (2, M), h (M,), t (2, M) tiếp tuyến ngang, dh_ds (M,), k (M,)).
+
+        k là độ cong có dấu [1/m], dương khi rẽ phải. Ngoài [0, L_tong] thì kéo dài đoạn đầu, đoạn cuối, độ cao giữ nguyên."""
+        s = np.atleast_1d(np.asarray(s, dtype=float))
+        i = np.clip(np.searchsorted(self.s_tich_luy, s, side="right") - 1, 0, len(self.cac_doan) - 1)
+        ds = s - self.s_tich_luy[i]
+        cung, k = self._cung[i], self._k[i]
+        goc = self._a0[i] + k * ds
+        c, sn, lam = np.cos(goc), np.sin(goc), np.sign(k)
+        xy = self._goc[:, i] + np.where(cung, self._ban_kinh[i] * np.array([c, sn]), ds * self._q[:, i])
+        t = np.where(cung, lam * np.array([-sn, c]), self._q[:, i])
+        frac = ds / self._L[i]
+        doc = (self._hb[i] - self._ha[i]) / self._L[i]
+        trong = (frac >= 0.0) & (frac <= 1.0)
+        return xy, self._ha[i] + np.clip(frac, 0.0, 1.0) * (self._hb[i] - self._ha[i]), t, np.where(trong, doc, 0.0), k
+
+    def tien_theo_gio(self, s0, t_luoi, Va, gio_ne=(0.0, 0.0), buoc=0.25):
+        """Tọa độ cung tại các thời điểm t_luoi [s] khi bay đúng trên đường với tốc độ không khí Va trong gió đều gio_ne [m/s]:
+        ds/dt = w_dọc + √(Va² − w_ngang²). Nhờ vậy điểm tham chiếu tiến theo tốc độ so với mặt đất, không phải theo 24 m/s."""
+        t_luoi = np.asarray(t_luoi, dtype=float)
+        n = max(int(np.ceil(t_luoi[-1] / buoc)), 1)
+        h, s, S = t_luoi[-1] / n, float(s0), [float(s0)]
+        wn, we = float(gio_ne[0]), float(gio_ne[1])
+        for _ in range(n):
+            t = self.mau(s)[2][:, 0]
+            doc, ngang = t[0] * wn + t[1] * we, -t[1] * wn + t[0] * we
+            s += h * max(doc + np.sqrt(max(Va * Va - ngang * ngang, 1.0)), 1.0)
+            S.append(s)
+        return np.interp(t_luoi, h * np.arange(n + 1), S)
+
+    def chieu(self, p, s, lan=3):
+        """Tọa độ cung của hình chiếu các điểm p (2, M) lên đường, tìm quanh giá trị đoán s (M,) bằng phép lặp Newton."""
+        s = np.array(s, dtype=float)
+        for _ in range(lan):
+            xy, _, t, _, k = self.mau(s)
+            r = p - xy
+            e_n = -t[1] * r[0] + t[0] * r[1]
+            s += np.clip((t[0] * r[0] + t[1] * r[1]) / np.maximum(1.0 - k * e_n, 0.3), -60.0, 60.0)
+        return s
 
     def reset(self):
         self.idx = 0
@@ -189,34 +253,32 @@ class DuongBay:
         return info
 
     def diem_tai_s(self, s_toan_cuc):
-        """Lấy `(xy, h, t_vec, dh_ds, Va)` tại tọa độ cung toàn cục `s ∈ [0, L_tong]`."""
-        s = float(np.clip(s_toan_cuc, 0.0, self.L_tong))
-        i = int(np.searchsorted(self.s_tich_luy, s, side="right")) - 1
-        i = min(max(i, 0), len(self.cac_doan) - 1)
-        s_loc = s - self.s_tich_luy[i]
-        xy, h, t_vec, dh_ds = self.cac_doan[i].diem_tai(s_loc)
-        return xy, h, t_vec, dh_ds, float(self.cac_doan[i].Va)
+        """Lấy `(xy, h, t_vec, dh_ds, Va)` tại tọa độ cung toàn cục; ngoài [0, L_tong] thì kéo dài đoạn đầu, đoạn cuối."""
+        xy, h, t, dh, _ = self.mau(s_toan_cuc)
+        return xy[:, 0], float(h[0]), t[:, 0], float(dh[0]), self.Va
 
-    def diem_nhin_truoc(self, s_toan_cuc, dist):
-        """Điểm nhìn trước 3D cách `s_toan_cuc` một quãng `dist` dọc theo đường bay."""
-        return self.diem_tai_s(float(s_toan_cuc) + float(dist))
+    def diem_cach(self, p, s, L1):
+        """Điểm trên đường phía trước hình chiếu s và cách p đúng L1 [m]: đoạn L1 của bài [156]. Xa đường hơn L1 thì trả về hình chiếu."""
+        p = np.asarray(p, dtype=float)
+        xy = self.mau(s)[0][:, 0]
+        d = float(np.hypot(*(xy - p)))
+        if d >= L1:
+            return xy
+        lo, hi, z = float(s), float(s) + 2.0 * L1, float(s) + float(np.sqrt(L1 * L1 - d * d))
+        for _ in range(8):
+            xy, _, t, _, _ = self.mau(z)
+            r = xy[:, 0] - p
+            d = float(np.hypot(*r))
+            if abs(d - L1) < 1e-3:
+                break
+            z = float(np.clip(z + (L1 - d) * d / max(float(t[:, 0] @ r), 0.2 * d), lo, hi))
+        return xy[:, 0]
 
-    def quy_dao_theo_thoi_gian(self, s0, t_grid, Va_ref=None):
-        """Sinh chuỗi điểm tham chiếu `(N, 6)` gồm `[pn, pe, h, chi, gamma, Va]` cho MPC trên lưới thời gian `t_grid`."""
-        v = float(self.Va if Va_ref is None else Va_ref)
-        t_grid = np.asarray(t_grid, dtype=float)
-        out = np.zeros((len(t_grid), 6), dtype=float)
-        for k, tk in enumerate(t_grid):
-            xy, h, t_vec, dh_ds, va_seg = self.diem_tai_s(s0 + v * tk)
-            chi = float(np.arctan2(t_vec[1], t_vec[0]))
-            gam = float(np.arctan(dh_ds))
-            out[k] = [xy[0], xy[1], h, chi, gam, va_seg]
-        return out
-
-    def lech_duong_m(self, pn_arr, pe_arr, idx_arr=None):
+    def lech_duong_m(self, pn_arr, pe_arr, idx_arr=None, s_arr=None):
         """Đo sai lệch đường ngang [m] của quỹ đạo `(pn_arr, pe_arr)` so với đường bay.
-        Nếu có `idx_arr` (chỉ số đoạn theo từng bước), đo theo cửa sổ cục bộ `[idx-1, idx+1]` để chính xác
-        cả trên đường tự cắt/nhiều vòng (P1, P3, P4); nếu không có `idx_arr`, lấy nhỏ nhất trên mọi đoạn."""
+        Nếu có `idx_arr` (chỉ số đoạn theo từng bước) thì đo tới đoạn đang bay và đoạn kề, để đúng cả trên đường tự cắt/nhiều vòng (P1, P3, P4); nếu có
+        thêm `s_arr` (tọa độ cung theo từng bước) thì đoạn kề chỉ được xét khi còn cách mối nối dưới GAN_NOI. Thiếu điều kiện này thì ở P4 nửa vòng nối nằm
+        giữa hai vòng làm lệch 45 m chỉ đo ra 8 m. Không có `idx_arr` thì lấy nhỏ nhất trên mọi đoạn."""
         pn = np.asarray(pn_arr, dtype=float)
         pe = np.asarray(pe_arr, dtype=float)
         N = len(pn)
@@ -229,6 +291,9 @@ class DuongBay:
             out = np.full(N, np.inf, dtype=float)
             for i_seg in range(n_d):
                 mask = np.abs(idx_arr - i_seg) <= 1
+                if s_arr is not None:
+                    s = np.asarray(s_arr, dtype=float)
+                    mask &= (idx_arr == i_seg) | (s > self.s_tich_luy[i_seg] - self.GAN_NOI) & (s < self.s_tich_luy[i_seg + 1] + self.GAN_NOI)
                 if not np.any(mask):
                     continue
                 out[mask] = np.minimum(out[mask], self._khoang_cach_doan(P[mask], self.cac_doan[i_seg]))
@@ -306,12 +371,11 @@ def _noi_bo_cung(diem_3d, R_mac_dinh, Va):
 
         lam = 1 if cross > 0.0 else -1                  # +1 rẽ phải (CW trong hệ N-E), -1 rẽ trái (CCW)
         R = float(Rs[i])
-        # Rút ngắn bán kính nếu góc quá nhọn vượt quá 45% chiều dài cạnh kề để không chồng cung
         d_tan = R * np.tan(0.5 * dchi)
-        max_tan = 0.45 * min(float(np.linalg.norm(pts[i][:2] - p_cur)), L_out)
-        if d_tan > max_tan:
-            d_tan = max_tan
-            R = d_tan / max(np.tan(0.5 * dchi), 1e-6)
+        con_lai = float(np.linalg.norm(pts[i][:2] - p_cur))      # phần cạnh vào chưa bị cung trước dùng
+        if d_tan > min(con_lai, L_out) + 1e-9:
+            raise ValueError(f"Góc thứ {i} ({np.degrees(dchi):.0f}°) không đủ chỗ cho cung R = {R:.0f} m: cần {d_tan:.0f} m mỗi phía, "
+                             f"chỉ có {con_lai:.0f} m phía vào và {L_out:.0f} m phía ra")
 
         t_in = pts[i][:2] - d_tan * q_in
         t_out = pts[i][:2] + d_tan * q_out
@@ -355,7 +419,9 @@ def _cung_quay_dau_180(p_dau, dir_n, e_dich, R_yeu_cau, h_a, h_b, Va):
         a_dau = float(np.arctan2(E0 - tam[1], N0 - tam[0]))
         return [CungTron(tam, R_yeu_cau, lam, a_dau, np.pi, h_a, h_b, Va)]
 
-    R = min(float(R_yeu_cau), 0.5 * abs_dE) if abs_dE < 2.0 * R_yeu_cau else float(R_yeu_cau)
+    R = float(R_yeu_cau)
+    if abs_dE < 2.0 * R:
+        raise ValueError(f"Hai dải cách {abs_dE:.0f} m không đủ chỗ quay đầu với R = {R:.0f} m")
     L_ngang = max(abs_dE - 2.0 * R, 0.0)
     # 90° cung 1 + đoạn thẳng ngang dài L_ngang + 90° cung 2
     L_tot = np.pi * R + L_ngang
@@ -468,42 +534,67 @@ def tao_duong_P3(Va=V_CHUAN):
 
 
 def tao_duong_P4(Va=V_CHUAN, so_vong=15):
-    """P4 Bay vòng quan sát (≈ 69 km với 15 vòng/giai đoạn): R = 245 (120 m) → 325 (150 m) → 165 m (120 m)."""
+    """P4 Bay vòng quan sát (≈ 71 km): một tâm (0, 0), R = 245 (120 m) → 325 (150 m) → 165 m (120 m), mỗi bán kính so_vong vòng.
+
+    Hai nửa vòng tròn R = 285 m (tâm lệch 40 m) và 245 m (tâm lệch 80 m) tiếp xúc với cả hai vòng kề, nên không gãy hướng;
+    đổi độ cao trên hai nửa vòng này."""
     k_R = (float(Va) / V_CHUAN) ** 2
     R1, R2, R3 = 245.0 * k_R, 325.0 * k_R, 165.0 * k_R
-    tam = np.array([0.0, 0.0])
-    # Xuất phát tại (0, -R1) hướng Bắc (bay thuận chiều kim đồng hồ lam=+1, góc pha đầu = -π/2)
+    tam, vong, tay, dong = np.zeros(2), so_vong * 2.0 * np.pi, -0.5 * np.pi, 0.5 * np.pi
     doan = [
-        CungTron(tam, R1, +1, -0.5 * np.pi, so_vong * 2.0 * np.pi, 120.0, 120.0, Va),
-        # Chuyển mượt ra R2 và lên 150 m trên đoạn thẳng ngắn tiếp tuyến tại góc -π/2
-        DoanThang(np.array([0.0, -R1]), np.array([400.0, -R2]), 120.0, 150.0, Va),
-        CungTron(np.array([400.0, 0.0]), R2, +1, -0.5 * np.pi, so_vong * 2.0 * np.pi, 150.0, 150.0, Va),
-        # Chuyển mượt vào R3 và hạ 120 m
-        DoanThang(np.array([400.0, -R2]), np.array([800.0, -R3]), 150.0, 120.0, Va),
-        CungTron(np.array([800.0, 0.0]), R3, +1, -0.5 * np.pi, so_vong * 2.0 * np.pi, 120.0, 120.0, Va),
+        CungTron(tam, R1, +1, tay, vong, 120.0, 120.0, Va),                                        # từ (0, −R1), bay về hướng Bắc
+        CungTron(np.array([0.0, 0.5 * (R2 - R1)]), 0.5 * (R1 + R2), +1, tay, np.pi, 120.0, 150.0, Va),
+        CungTron(tam, R2, +1, dong, vong, 150.0, 150.0, Va),                                       # từ (0, +R2), bay về hướng Nam
+        CungTron(np.array([0.0, 0.5 * (R2 - R3)]), 0.5 * (R2 + R3), +1, dong, np.pi, 150.0, 120.0, Va),
+        CungTron(tam, R3, +1, tay, vong, 120.0, 120.0, Va),
     ]
     return DuongBay("P4", "P4 Bay vòng quan sát (R 245/325/165 m)", doan, Va=Va,
-                    mo_ta=f"3 giai đoạn × {so_vong} vòng quanh R = 245 (120 m), 325 (150 m), 165 m (120 m).")
+                    mo_ta=f"một tâm, {so_vong} vòng ở mỗi bán kính 245 (120 m), 325 (150 m), 165 m (120 m).")
 
 
-def tao_duong_P5(Va=V_CHUAN, k_R=1.0):
-    """P5 Rẽ gắt thử giới hạn (≈ 5,5 km, thiết kế của nhóm theo KE_HOACH.md mục 3):
-    chữ S gắt liên tiếp (±90°, ±120°) kết hợp leo/hạ độ cao với bán kính hẹp dần `R = (130, 100, 85, 75) * k_R * (V/24)²`."""
-    scale = float(k_R) * (float(Va) / V_CHUAN) ** 2
+def _do_cao_deu(doan, h):
+    """Đặt lại độ cao cho chuỗi đoạn của _noi_bo_cung: đổi đều theo quãng đường giữa các điểm h[0], h[1], ..., mốc ở giữa mỗi cung (cung tách đôi).
+    Nội suy theo cạnh như _noi_bo_cung thì ở góc 120° độ dốc trên cung lớn gấp 1,66 lần trên đoạn thẳng, vì cung ngắn hơn hai cạnh nó thay."""
+    ra = []
+    for d in doan:
+        if d.loai == "cung":
+            n = 0.5 * d.goc_quay
+            ra += [CungTron(d.tam, d.R, d.lam, d.a_dau, n, 0.0, 0.0, d.Va), CungTron(d.tam, d.R, d.lam, d.a_dau + d.lam * n, n, 0.0, 0.0, d.Va)]
+        else:
+            ra.append(d)
+    s = np.concatenate([[0.0], np.cumsum([d.L for d in ra])])
+    giua = [s[i + 1] for i, d in enumerate(ra[:-1]) if d.loai == "cung" and ra[i + 1].loai == "cung" and np.allclose(d.tam, ra[i + 1].tam)]
+    for i, d in enumerate(ra):
+        d.h_a, d.h_b = (float(np.interp(z, [0.0, *giua, s[-1]], h)) for z in (s[i], s[i + 1]))
+    return ra
+
+
+def tao_duong_P5(Va=V_CHUAN, k_R=1.0, k_h=1.0):
+    """P5 Rẽ gắt (nhóm tự đặt): 6 góc 90° và 120° liên tiếp, vừa rẽ vừa leo hoặc hạ. Mọi cung cùng bán kính 140 m × k_R × (V/24)²;
+    độ cao so với 120 m nhân k_h: khi không gió, k_h = 1 phải leo 1,6 m/s, k_h = 2 phải leo 3,2 m/s. Đoạn hạ không dốc hơn đoạn leo nên
+    k_h chủ yếu thử khả năng leo: tới k_h = 2,5 máy bay hạ kịp ở mọi mức gió (ở 24 m/s hạ được nhiều nhất khoảng 5,1 m/s); ở k_h = 3 với gió từ 4 m/s, một cung
+    hạ quá khả năng 4–19 % trong 2–3 s."""
     pts = [
-        (0, 0, 120),
-        (500, 0, 120),
-        (500, 650, 155),        # rẽ phải 90°, vừa rẽ vừa leo
-        (1150, 650, 190),       # rẽ trái 90° liên tiếp, tiếp tục leo
-        (800, 1250, 210),       # rẽ phải 120° gắt sát đỉnh độ cao
-        (1450, 1250, 160),      # rẽ trái 120° + hạ nhanh
-        (1450, 400, 120),       # rẽ trái 90° quay về
-        (2300, 400, 120),       # đoạn thẳng hồi phục cuối
+        (0, 0, 0),
+        (500, 0, 0),
+        (500, 650, 35),         # rẽ phải 90°, vừa rẽ vừa leo
+        (1150, 650, 70),        # rẽ trái 90°, leo tiếp
+        (800, 1250, 90),        # rẽ phải 120°
+        (1450, 1250, 55),       # rẽ trái 120°, hạ
+        (1450, 400, 15),        # rẽ trái 90°
+        (2300, 400, 0),         # rẽ phải 90° rồi bay thẳng
     ]
-    Rs = [130.0 * scale, 130.0 * scale, 100.0 * scale, 85.0 * scale, 80.0 * scale, 90.0 * scale, 100.0 * scale, 100.0 * scale]
-    doan = _noi_bo_cung(pts, Rs, Va)
-    return DuongBay("P5", f"P5 Rẽ gắt thử giới hạn (k_R={k_R:g})", doan, Va=Va,
-                    mo_ta="Đường bay rẽ gắt liên tiếp 90°–120° kết hợp leo/hạ độ cao để thử tới giới hạn cánh lái và nguồn.")
+    doan = _noi_bo_cung(pts, R_P5 * float(k_R) * (float(Va) / V_CHUAN) ** 2, Va)
+    return DuongBay("P5", f"P5 Rẽ gắt (k_R = {k_R:g}, k_h = {k_h:g})", _do_cao_deu(doan, [120.0 + float(k_h) * p[2] for p in pts]), Va=Va,
+                    mo_ta="6 góc 90° và 120° liên tiếp, kết hợp leo và hạ.")
+
+
+def leo_can(duong, gio_ne=(0.0, 0.0), buoc=5.0):
+    """Tốc độ leo lớn nhất [m/s] mà đường bay đòi hỏi khi bay đúng trên đường với tốc độ không khí duong.Va trong gió đều gio_ne:
+    độ dốc nhân tốc độ so với mặt đất."""
+    _, _, t, dh, _ = duong.mau(np.arange(0.0, duong.L_tong, buoc))
+    doc, ngang = t[0] * gio_ne[0] + t[1] * gio_ne[1], -t[1] * gio_ne[0] + t[0] * gio_ne[1]
+    return float(np.max(dh * (doc + np.sqrt(duong.Va ** 2 - ngang ** 2))))
 
 
 DUONG_BAY = {
@@ -523,256 +614,107 @@ def tao_duong_bay(ma, Va=V_CHUAN, **kw):
 
 
 # ======================================================================================================================
-# Bộ chạy mô phỏng tổng quát trên đường bay 3D cho MỌI máy bay (`tao_uav(...)`) và MỌI phương pháp dẫn đường
+# Bay một chuyến theo đường
 # ======================================================================================================================
-def chay_duong_bay(
-    uav,
-    bo_dieu_khien,
-    duong,
-    gio=None,
-    ems_cls=CascadeEMS,
-    dt=0.01,
-    t_max=None,
-    soc0=None,
-    nguong_lech_ngang=60.0,
-    nguong_lech_h=30.0,
-    nguong_t_alpha=0.5,
-    giu_log=False,
-):
-    """Chạy mô phỏng 6-DOF trên đường bay 3D `duong` với máy bay bất kỳ `uav` (`HybridUAV`) và bộ điều khiển
-    `bo_dieu_khien(x, aux, duong_info, duong, dt) -> (u_cmd, extra)` (hoặc factory nhận `(P, t0, lim)`).
+GIOI_HAN = ("cánh lái độ cao", "cánh liệng", "cánh lái hướng", "tốc độ cánh lái độ cao", "tốc độ cánh liệng", "trần ga", "tốc độ ga",
+            "nguồn cắt ga", "pin nhiên liệu tối đa", "ắc quy ở mức dự trữ")
+V_THAP = 20.0           # m/s; dưới mức này bộ A 16,65 kg không giữ được bay bằng với cánh lái độ cao 27,5° (tính cân bằng). Chỉ ghi thời gian, không tính là thất bại
+T_TRUOC = 30.0          # s, khoảng xét trước lúc hỏng khi ghi giới hạn nào đang bị chạm
 
-    Ghi nhận đầy đủ:
-      - `that_bai`, `ly_do` (không bao giờ loại lần hỏng khỏi kết quả)
-      - `lech_duong_rms_m`, `lech_duong_max_m`, `lech_h_max_m`
-      - **`gioi_han_cham_truoc`**: tên giới hạn chạm đầu tiên và thời điểm chạm `t_cham_dau`
-      - **`dien_bien_sau_cham`**: sai số đường/độ cao, thời gian ngoài bao bay, có mất kiểm soát sau khi chạm không
-      - thời gian chạm từng giới hạn (góc/tốc độ cánh lái độ cao & liệng, tốc độ ga, cắt ga nguồn, FC tối đa, SOC min)
-      - số bước lỗi bộ giải (`n_bo_giai_loi`) cho MPC/NMPC (≥ 10 liên tiếp tính thất bại theo bài 98)
-    """
+
+def trang_thai_dau_co_gio(x_can_bang, Va, chi, gio_ned):
+    """Trạng thái cân bằng bay bằng đặt vào gió đều: mũi chếch góc bù gió để vết bay trùng hướng chi, vận tốc so với mặt đất
+    bằng vận tốc không khí cộng gió. Nhờ vậy gió không bật đột ngột lúc xuất phát."""
+    x, w = np.array(x_can_bang, dtype=float), np.asarray(gio_ned, dtype=float)
+    ngang = -np.sin(chi) * w[0] + np.cos(chi) * w[1]
+    x[8] = chi - np.arcsin(np.clip(ngang / Va, -0.95, 0.95))
+    x[3:6] = x[3:6] + rot_v_to_b(x[6], x[7], x[8]) @ w
+    return x
+
+
+def chay_duong_bay(uav, bo_dieu_khien, duong, gio=None, ems_cls=CascadeEMS, dt=0.01, t_max=None, soc0=None, giu_log=False):
+    """Bay một chuyến theo `duong`. bo_dieu_khien: hàm tạo nhận (P, trạng thái cân bằng, giới hạn lệnh), trả về bộ điều khiển
+    gọi được bằng (x, aux, dinfo, duong, dt) -> (u_cmd, extra); extra["dung"] = True khi bộ tối ưu tự dừng (B4b).
+
+    Chấm bằng sim/cham_that_bai.py; chuyến hỏng vẫn được ghi đủ. Trả về dict số liệu; giu_log=True thì kèm "log"."""
     warnings.simplefilter("ignore")
     duong.reset()
     pn0, pe0, h0, chi0, va0 = duong.trang_thai_dau()
     t0 = uav.reset(Va=va0, h=h0, soc0=soc0)
-    # Đặt vị trí & hướng xuất phát đúng tại đầu đường bay (xoay giữ nguyên trạng thái trim trong hệ thân)
-    uav.x[0] = pn0
-    uav.x[1] = pe0
-    uav.x[2] = -h0
-    uav.x[8] = chi0
+    uav.x = trang_thai_dau_co_gio(t0["x"], va0, chi0, np.zeros(3) if gio is None else gio.wind_ned)
+    uav.x[:3] = pn0, pe0, -h0
 
-    P = uav.P
-    lim = dict(phi_max=np.radians(P["phi_max_deg"]), theta_max=np.radians(P["theta_max_deg"]))
-    la_lop_hoac_factory = isinstance(bo_dieu_khien, type) or (
-        callable(bo_dieu_khien) and not hasattr(bo_dieu_khien, "la_bo_dieu_khien")
-    )
-    ap = bo_dieu_khien(P, t0, lim) if la_lop_hoac_factory else bo_dieu_khien
+    P, nb = uav.P, uav.H["battery"]
+    ap = bo_dieu_khien(P, t0, dict(phi_max=np.radians(P["phi_max_deg"]), theta_max=np.radians(P["theta_max_deg"])))
     ems = ems_cls(uav.pt)
-    nb = uav.H["battery"]
-
     if t_max is None:
-        t_max = min(max(duong.L_tong / max(va0, 10.0) * 1.35, 60.0), 4000.0)
+        t_max = 1.6 * duong.L_tong / va0 + 30.0
     N = int(round(t_max / dt))
-
-    t_arr = np.full(N, np.nan)
-    pn_arr = np.full(N, np.nan)
-    pe_arr = np.full(N, np.nan)
-    h_arr = np.full(N, np.nan)
-    hc_arr = np.full(N, np.nan)
-    va_arr = np.full(N, np.nan)
-    alpha_arr = np.full(N, np.nan)
-    phi_arr = np.full(N, np.nan)
-    de_arr = np.full(N, np.nan)
-    da_arr = np.full(N, np.nan)
-    dt_arr = np.full(N, np.nan)
-    idx_arr = np.zeros(N, dtype=int)
-    e_ngang_arr = np.full(N, np.nan)
-
-    # Mảng phục vụ kiem_gioi_han & thống kê giới hạn
-    short_arr = np.zeros(N)
-    pwr_lim_arr = np.zeros(N)
-    soc_arr = np.full(N, np.nan)
-    vsc_arr = np.full(N, np.nan)
-    im_arr = np.zeros(N)
-    pmot_arr = np.zeros(N)
-    om_arr = np.zeros(N)
-    ifc_arr = np.zeros(N)
-    vfc_arr = np.full(N, np.nan)
-    ib_arr = np.zeros(N)
-    vb_arr = np.full(N, np.nan)
-    isc_arr = np.zeros(N)
-    mh2_arr = np.zeros(N)
-    vsc_arr = np.full(N, np.nan)
-
-    t_sat_e = t_sat_a = t_rate_e = t_rate_a = t_rate_t = t_pwr = t_fc_max = 0.0
-    t_cham_dau = None
-    gioi_han_dau = "không chạm"
-    n_solver_fail = 0
-    solver_fail_consec = 0
-    solver_failed_run = False
-    t_mks = None
-    k_last = 0
-    fc_imax = float(uav.fc.i_max)
+    # Tính là chạm khi góc hoặc tốc độ THẬT tới sát giới hạn (0,1°; 98 % tốc độ; 0,002 ga), vì B4b tự giữ lệnh trong giới hạn nên cờ bão hòa của servo không bật
+    dmax, ga_max, fc_max = np.radians(P["delta_max_deg"] - 0.1), float(P["throttle_max"]) - 0.002, float(uav.fc.i_max)
+    r_canh, r_ga, d_cu = 0.98 * np.radians(P["rate_max_deg_s"]) * dt, 0.98 * P["throttle_slew"] * dt, np.array(t0["u"], dtype=float)
+    soc_san = uav.pt.prm.soc_min + 1e-3
+    khoa = ("pn", "pe", "h", "h_c", "Va", "alpha", "phi", "de", "da", "ga", "soc", "e_doan", "s", "short", "i_m", "P_mot", "Omega", "i_fc",
+            "v_fc", "i_b_cell", "v_b_cell", "i_sc", "v_sc", "m_h2")
+    L = {k: np.zeros(N) for k in khoa}
+    idx = np.zeros(N, dtype=int)
+    cham_gh = np.zeros((N, len(GIOI_HAN)), dtype=bool)
+    n, mat_ks, bo_giai_dung = 0, False, False
 
     for k in range(N):
-        k_last = k
-        t = k * dt
         dinfo = duong.cap_nhat(uav.x[0], uav.x[1])
-        if duong.hoan_thanh and k > 50:
+        if duong.hoan_thanh or dinfo["dist"] > 1500.0:           # hết đường, hoặc đã lạc hẳn khỏi đường
             break
         i_fc_req, p_b_cmd = ems.update(uav.p_load_now(), dt)
         u_cmd, extra = ap(uav.x, uav.aux, dinfo, duong, dt)
-        if extra.get("solver_fail", False):
-            n_solver_fail += 1
-            solver_fail_consec += 1
-            if solver_fail_consec >= 10:
-                solver_failed_run = True
-                break
-        else:
-            solver_fail_consec = 0
-
-        w, g = gio(t) if gio is not None else (np.zeros(3), np.zeros(3))
+        if extra.get("dung", False):
+            bo_giai_dung = True
+            break
+        w, g = gio(k * dt) if gio is not None else (np.zeros(3), np.zeros(3))
         try:
             o = uav.step(u_cmd, i_fc_req, p_b_cmd, w, g)
         except RuntimeError:
-            t_mks = t
+            mat_ks = True
+            break
+        x, d = o["x"], o["delta"]
+        for ten, v in zip(khoa, (x[0], x[1], -x[2], dinfo["h"], o["Va"], o["alpha"], x[6], d[0], d[1], d[3], o["soc"], dinfo["dist"],
+                                 dinfo["s_toan_cuc"], o["short"], uav.aux["i_m"], o["P_motor"], uav.aux["Omega"], o["i_fc"],
+                                 uav.fc.v_stack(uav.fc.i), o["i_b"] / nb["n_p"], uav.bat.voltage(o["i_b"]) / nb["n_s"], o["i_sc"],
+                                 o["v_sc"], o["m_h2"])):
+            L[ten][k] = v
+        idx[k] = dinfo["idx"]
+        ga = o["dt_after_slew"]                                     # ga trước khi nguồn cắt; khâu giới hạn tốc độ ga bắt đầu từ ga THẬT của bước trước
+        nhanh, d_cu = np.abs(np.array([d[0], d[1], d[2], ga]) - d_cu), np.array(d, dtype=float)
+        cham_gh[k] = (*(np.abs(d[:3]) >= dmax), nhanh[0] >= r_canh, nhanh[1] >= r_canh, ga >= ga_max, nhanh[3] >= r_ga, o["power_limited"],
+                      o["i_fc"] >= fc_max - 1e-3, o["soc"] <= soc_san)
+        n = k + 1
+        if -x[2] <= 0.0 or abs(x[6]) > np.pi / 2:
+            mat_ks = True
             break
 
-        x = o["x"]
-        t_arr[k] = t
-        pn_arr[k], pe_arr[k], h_arr[k] = x[0], x[1], -x[2]
-        hc_arr[k] = dinfo["h"]
-        va_arr[k] = o["Va"]
-        alpha_arr[k] = o["alpha"]
-        phi_arr[k] = x[6]
-        de_arr[k], da_arr[k], dt_arr[k] = o["delta"][0], o["delta"][1], o["delta"][3]
-        idx_arr[k] = dinfo["idx"]
-        e_ngang_arr[k] = dinfo["dist"]
-
-        short_arr[k] = o["short"]
-        pwr_lim_arr[k] = float(o["power_limited"])
-        soc_arr[k] = o["soc"]
-        vsc_arr[k] = o["v_sc"]
-        im_arr[k] = uav.aux["i_m"]
-        pmot_arr[k] = o["P_motor"]
-        om_arr[k] = uav.aux["Omega"]
-        ifc_arr[k] = o["i_fc"]
-        vfc_arr[k] = uav.fc.v_stack(uav.fc.i)
-        ib_arr[k] = o["i_b"] / nb["n_p"]
-        vb_arr[k] = uav.bat.voltage(o["i_b"]) / nb["n_s"]
-        isc_arr[k] = o["i_sc"]
-        mh2_arr[k] = o["m_h2"]
-        vsc_arr[k] = o["v_sc"]
-
-        se, sa = bool(o["sat_pos"][0]), bool(o["sat_pos"][1])
-        re, ra = bool(o["sat_rate"][0]), bool(o["sat_rate"][1])
-        rt, pl = bool(o["sat_rate_throttle"]), bool(o["power_limited"])
-        fcm = bool(o["i_fc"] >= fc_imax - 0.1)
-        t_sat_e += dt if se else 0.0
-        t_sat_a += dt if sa else 0.0
-        t_rate_e += dt if re else 0.0
-        t_rate_a += dt if ra else 0.0
-        t_rate_t += dt if rt else 0.0
-        t_pwr += dt if pl else 0.0
-        t_fc_max += dt if fcm else 0.0
-
-        if t_cham_dau is None:
-            for ten_gh, co in (
-                ("góc cánh lái độ cao", se),
-                ("góc cánh liệng", sa),
-                ("tốc độ cánh lái độ cao", re),
-                ("tốc độ cánh liệng", ra),
-                ("cắt ga do nguồn", pl),
-                ("tốc độ ga", rt),
-                ("pin nhiên liệu tối đa", fcm),
-            ):
-                if co:
-                    t_cham_dau = t
-                    gioi_han_dau = ten_gh
-                    break
-
-        if -x[2] <= 0.0:
-            t_mks = t
-            k_last = k + 1
-            break
-
-    n = max(k_last if (t_mks is not None or duong.hoan_thanh or solver_failed_run) else N, 1)
-    sl = slice(0, n)
-    t_arr, pn_arr, pe_arr, h_arr, hc_arr = t_arr[sl], pn_arr[sl], pe_arr[sl], h_arr[sl], hc_arr[sl]
-    va_arr, alpha_arr, phi_arr = va_arr[sl], alpha_arr[sl], phi_arr[sl]
-    idx_arr, e_ngang_arr = idx_arr[sl], e_ngang_arr[sl]
-
-    lech_m = duong.lech_duong_m(pn_arr, pe_arr, idx_arr=idx_arr)
-    eh_arr = np.abs(h_arr - hc_arr)
-    alpha_deg = np.degrees(alpha_arr)
-    cl_max, _ = CL_CD(P, np.radians(P["alpha_max_deg"]))
-    v_stall = float(np.sqrt(2.0 * P["mass"] * P["g"] / (P["rho"] * P["S"] * cl_max)))
-
-    t_ngoai_alpha = float(np.sum((alpha_deg < P["alpha_min_deg"]) | (alpha_deg > P["alpha_max_deg"])) * dt)
-    t_short = float(np.sum(short_arr[sl] > 1e-3) * dt)
-    eh_max = float(np.nanmax(eh_arr))
-    e_ngang_max = float(np.nanmax(lech_m))
-    e_ngang_rms = float(np.sqrt(np.nanmean(lech_m ** 2)))
-    va_min = float(np.nanmin(va_arr))
-    phi_max = float(np.nanmax(np.abs(np.degrees(phi_arr))))
-    soc_min = float(np.nanmin(soc_arr[sl]))
-
-    L_ds = dict(t=t_arr, i_m=im_arr[sl], Omega=om_arr[sl], P_mot=pmot_arr[sl], i_fc=ifc_arr[sl],
-                v_fc=vfc_arr[sl], i_b_cell=ib_arr[sl], v_b_cell=vb_arr[sl], i_sc=isc_arr[sl], v_sc=vsc_arr[sl], m_h2=mh2_arr[sl])
-    vp = kiem(L_ds)
-    n_ds_hong = len(vp.hong)
-    ds_hong = tom_tat_hong(vp)
-
-    ly_do = []
-    if t_mks is not None or float(np.nanmin(h_arr)) <= 0.0 or phi_max > 75.0:
-        ly_do.append("mat_kiem_soat")
-    if solver_failed_run:
-        ly_do.append("bo_giai_loi")
-    if t_ngoai_alpha > nguong_t_alpha or float(np.nanmax(alpha_deg)) > 20.0 or va_min < v_stall:
-        ly_do.append("ngoai_bao_bay")
-    if eh_max > nguong_lech_h:
-        ly_do.append("lech_do_cao")
-    if e_ngang_max > nguong_lech_ngang:
-        ly_do.append("lech_duong")
-    if t_short > 0.05:
-        ly_do.append("thieu_nguon")
-
-    # Diễn biến sau thời điểm chạm giới hạn đầu tiên
-    if t_cham_dau is not None:
-        sau = t_arr >= t_cham_dau
-        e_ngang_sau = float(np.nanmax(lech_m[sau])) if np.any(sau) else 0.0
-        eh_sau = float(np.nanmax(eh_arr[sau])) if np.any(sau) else 0.0
-    else:
-        e_ngang_sau = eh_sau = 0.0
-
-    # Phân loại 3 mức theo yêu cầu 22/12: bay ổn / bay kém / thất bại
-    that_bai = bool(ly_do)
-    if that_bai:
-        xep_loai = "thất bại"
-    elif e_ngang_max > 0.5 * nguong_lech_ngang or eh_max > 0.5 * nguong_lech_h or (t_sat_e + t_sat_a + t_pwr) > 2.0:
-        xep_loai = "bay kém"
-    else:
-        xep_loai = "bay ổn"
-
-    s_cuoi = float(duong.s_tich_luy[idx_arr[-1]]) if n > 0 else 0.0
-    hoan_thanh_pct = 100.0 if duong.hoan_thanh else float(min(100.0 * s_cuoi / max(duong.L_tong, 1.0), 99.9))
-
+    if n == 0:
+        raise RuntimeError("chuyến bay dừng ngay ở bước đầu")
+    L = {k: v[:n] for k, v in L.items()}
+    L["t"] = np.arange(n) * dt
+    cham_gh = cham_gh[:n]
+    lech = duong.lech_duong_m(L["pn"], L["pe"], idx_arr=idx[:n], s_arr=L["s"])
+    c = cham(L["t"], L["h"], L["h_c"], L["alpha"], (np.radians(P["alpha_min_deg"]), np.radians(P["alpha_max_deg"])), phi=L["phi"], mat_ks=mat_ks,
+             lech_ngang=lech, bo_giai_dung=bo_giai_dung)
+    vp = kiem({k: L[k] for k in ("t", "i_m", "Omega", "P_mot", "i_fc", "v_fc", "i_b_cell", "v_b_cell", "i_sc", "v_sc", "m_h2")}, bo=uav.bo)
+    eh = np.abs(L["h"] - L["h_c"])
+    truoc = np.zeros(len(GIOI_HAN)) if c["t_hong"] is None else np.sum(
+        cham_gh[(L["t"] <= c["t_hong"]) & (L["t"] >= c["t_hong"] - T_TRUOC)], axis=0) * dt
     kq = dict(
-        duong=duong.ma, that_bai=that_bai, xep_loai=xep_loai, ly_do=ly_do,
-        t_mks=t_mks, hoan_thanh=duong.hoan_thanh, hoan_thanh_pct=hoan_thanh_pct,
-        t_bay=float(t_arr[-1]) if n > 0 else 0.0,
-        lech_duong_rms_m=e_ngang_rms, lech_duong_max_m=e_ngang_max,
-        lech_h_rms_m=float(np.sqrt(np.nanmean(eh_arr ** 2))), lech_h_max_m=eh_max,
-        va_min=va_min, v_stall=v_stall, alpha_max_deg=float(np.nanmax(alpha_deg)),
-        t_ngoai_alpha=t_ngoai_alpha, phi_max_deg=phi_max,
-        t_sat_e=t_sat_e, t_sat_a=t_sat_a, t_rate_e=t_rate_e, t_rate_a=t_rate_a,
-        t_rate_t=t_rate_t, t_pwr_lim=t_pwr, t_fc_max=t_fc_max, t_short=t_short,
-        soc_min=soc_min, h2_g=float(mh2_arr[n - 1] * 1e3),
-        n_ds_hong=n_ds_hong, ds_hong=ds_hong, n_bo_giai_loi=n_solver_fail,
-        gioi_han_cham_truoc=gioi_han_dau, t_cham_dau=t_cham_dau,
-        e_ngang_sau_cham_m=e_ngang_sau, eh_sau_cham_m=eh_sau,
+        duong=duong.ma, that_bai=c["that_bai"], ly_do=c["ly_do"], t_hong=c["t_hong"],
+        s_hong=None if c["t_hong"] is None else float(L["s"][min(int(round(c["t_hong"] / dt)), n - 1)]),
+        hoan_thanh=bool(duong.hoan_thanh), hoan_thanh_pct=100.0 if duong.hoan_thanh else float(100.0 * L["s"][-1] / duong.L_tong), t_bay=float(L["t"][-1]),
+        lech_rms=float(np.sqrt(np.mean(lech ** 2))), lech_p95=float(np.percentile(lech, 95)), lech_max=c["e_ngang"],
+        eh_rms=float(np.sqrt(np.mean(eh ** 2))), eh_max=c["eh"], t_alpha=c["t_alpha"], alpha_max=float(np.degrees(np.max(L["alpha"]))),
+        va_min=float(np.min(L["Va"])), va_max=float(np.max(L["Va"])), t_va_thap=float(np.sum(L["Va"] < V_THAP) * dt), phi_max=float(np.degrees(np.max(np.abs(L["phi"])))),
+        t_cham={g: float(v) for g, v in zip(GIOI_HAN, np.sum(cham_gh, axis=0) * dt)}, t_cham_truoc_hong={g: float(v) for g, v in zip(GIOI_HAN, truoc)},
+        t_thieu_nguon=float(np.sum(L["short"] > 1e-3) * dt), soc_min=float(np.min(L["soc"])), soc_cuoi=float(L["soc"][-1]), h2_g=float(L["m_h2"][-1] * 1e3),
+        hong_datasheet=tom_tat_hong(vp), giai=dict(getattr(ap, "thong_ke", {})),
     )
     if giu_log:
-        kq["log"] = dict(t=t_arr, pn=pn_arr, pe=pe_arr, h=h_arr, h_c=hc_arr, Va=va_arr,
-                         alpha=alpha_arr, phi=phi_arr, de=de_arr[sl], da=da_arr[sl],
-                         dt_app=dt_arr[sl], soc=soc_arr[sl], lech_m=lech_m)
+        kq["log"] = dict(L, lech=lech, cham=cham_gh)
     return kq

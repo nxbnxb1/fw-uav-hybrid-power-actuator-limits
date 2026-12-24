@@ -15,7 +15,7 @@ import sys
 from importlib import metadata
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-THU_VIEN = ["numpy", "scipy", "matplotlib"]
+THU_VIEN = ["numpy", "scipy", "matplotlib", "daqp"]
 DAU_TL = "<!-- tl -->"          # chú thích HTML: không hiện khi GitHub hiển thị file markdown
 THU_MUC_CODE = ["sim", "config", "scripts", "y_tuong"]
 
