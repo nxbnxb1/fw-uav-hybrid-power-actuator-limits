@@ -223,7 +223,8 @@ def test_len_xuong_doc(ma):
 
 @pytest.mark.parametrize("ma", list(PHUONG_PHAP))
 def test_vao_cua_gat_khong_gio(ma):
-    """Vào cung R = 75 m (nghiêng 38°) khi lặng gió: lệch ngang không quá 15 m; gió mà B2, B4a tự ước lượng phải gần 0 (không coi góc tấn là gió)."""
+    """Vào cung R = 75 m (nghiêng 38°) khi lặng gió: lệch ngang không quá 15 m, riêng B1 là 20 m vì luật L1 cắt cua khoảng L1²/(8R) = 17 m với L1 = 100 m.
+    Gió mà B2, B4a tự ước lượng phải gần 0 (không coi góc tấn là gió)."""
     giu = {}
 
     def tao(P, t0, lim):
@@ -231,7 +232,7 @@ def test_vao_cua_gat_khong_gio(ma):
         return giu["bo"]
     k = chay_duong_bay(tao_uav("A", 11.0), tao, DuongBay("T", "thử", [DoanThang([0, 0], [400, 0], 100, 100, 24.0), CungTron([400, 75], 75.0, +1, -0.5 * np.pi, np.pi, 100, 100, 24.0),
                                                                     DoanThang([400, 150], [0, 150], 100, 100, 24.0)]), giu_log=True)
-    assert k["hoan_thanh"] and not k["that_bai"] and k["lech_max"] < 15.0, (ma, k["ly_do"], k["lech_max"], k["eh_max"])
+    assert k["hoan_thanh"] and not k["that_bai"] and k["lech_max"] < (20.0 if ma == "B1" else 15.0), (ma, k["ly_do"], k["lech_max"], k["eh_max"])
     if ma in ("B2", "B4a"):
         w = giu["bo"].qs.w if ma == "B2" else giu["bo"].nhieu
         assert np.max(np.abs(w)) < 0.5, w

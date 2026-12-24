@@ -22,7 +22,8 @@ Khác bài, và vì sao:
   cua đúng lúc gió đứng mạnh, kế hoạch nhảy qua lại giữa hai lần giải (góc tấn dự đoán có lúc tới 20°) và 1/40 chuyến hỏng ở hai ô dễ. Chạy ba vòng lặp mỗi lần
   thay vì một thì số bước lớn không giảm. Hệ số 3 chọn ở k_p = 0,028, trước khi có ràng buộc điểm chạy không lùi: 0,3; 1; 3 trên cùng 72 chuyến thì hỏng 26, 26,
   24 chuyến, không ra nghiệm 19, 16, 1 lần trong khoảng 280 nghìn lần giải. Chia cho CO để không ghì điểm chạy, vì gia tốc của nó tính bằng m/s² nên lớn hơn hẳn
-  tốc độ cánh lái tính bằng rad/s. Bài chỉ nói dùng một vòng lặp, không nói có hãm bước hay không.
+  tốc độ cánh lái tính bằng rad/s: ở k_p = 0,02 và 0,08 hỏng 21 và 21 trên 80 chuyến, không chia thì 23 và 22. Bài chỉ nói dùng một vòng lặp, không nói có
+  hãm bước hay không.
 - Bộ giải không ra nghiệm khi kế hoạch dự đoán đã phân kỳ, thường là lúc đường bay đòi quá sức máy bay. Khi đó dựng ngay kế hoạch mới quanh trạng thái hiện tại.
 - Điểm chạy không được lùi: ṡ ≥ 0 ở mọi nút. Nhận xét 2 của bài bỏ ràng buộc này để máy bay còn bay được khi gió mạnh hơn nó, và cho rằng ràng buộc tốc độ
   không khí cùng số hạng hướng bay đủ giữ nó tiến tới. Ở đây gió tối đa 10 m/s, máy bay luôn bay trên 20 m/s nên lý do thứ nhất không có. Còn số hạng hướng bay
