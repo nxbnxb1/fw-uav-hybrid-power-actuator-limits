@@ -1,4 +1,4 @@
-"""Đọc results/so_sanh/*.json (scripts/so_sanh_phuong_phap.py) và viết results/so_sanh_phuong_phap.md kèm hai hình.
+"""Đọc results/so_sanh/*.json (scripts/so_sanh_phuong_phap.py) và viết results/so_sanh_phuong_phap.md kèm bốn hình (kiểu vẽ: scripts/kieu_hinh.py).
 
 Mọi con số và câu kết luận tính từ số liệu; không có câu kết luận viết sẵn."""
 import glob
@@ -11,7 +11,8 @@ import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
-from scripts.so_sanh_phuong_phap import BAN, DT, GIO, HAT_BEN, HAT_CHINH, HAT_DAI, HAT_HAI_CHIEU, HAT_P5, O_CHINH, RA, VA, bay, la_hai_chieu, ma_code   # noqa: E402
+from scripts.so_sanh_phuong_phap import BAN, GIO, HAT_BEN, HAT_CHINH, HAT_DAI, HAT_HAI_CHIEU, HAT_P5, O_CHINH, RA, VA, la_hai_chieu   # noqa: E402
+from scripts import kieu_hinh                                                                # noqa: E402
 from sim.cham_that_bai import E_H, E_NGANG, T_ALPHA                                          # noqa: E402
 from sim.duong_bay import T_TRUOC, V_THAP, tao_duong_bay                                     # noqa: E402
 from sim.kiem_gioi_han import gop_hong                                                       # noqa: E402
@@ -26,6 +27,7 @@ O_RE, O_LEO = [(k, 1.0) for k in (1.0, 0.8, 0.6, 0.5)], [(1.0, h) for h in (2.0,
 O_P5 = O_RE + O_LEO
 KHOA = ("pp", "duong", "k_R", "k_h", "bo", "khung", "soc", "gio", "roi", "seed", "vong_doc")
 SOC_B = (0.8, 0.5, 0.4)                 # ắc quy lúc đầu ở phần nguồn yếu
+MOC_LEO = (1.1, 1.4)                    # ranh giới các nhóm leo cần / leo được trong phần mô tả, đặt sau khi thấy số liệu
 PHI_MAX, DE_MAX = 45.0, 27.5            # độ: giới hạn lệnh góc nghiêng của mọi phương pháp; giới hạn góc cánh lái
 
 
@@ -209,142 +211,159 @@ def bang_ly_do(nhom):
         tr = [so(np.median([r["t_cham_truoc_hong"][g] for r in t.hong])) for g in gh] if t.hong else ["—"]
         md.append(f"| {ten} | **{dem(t)}** | " + " | ".join(str(c[x]) for x in ld) + f" | {len(t.goc) - len(t.het_duong)} | {so(np.median(vt), 0) if vt else '—'} | {' / '.join(tr)} | "
                   f"{so(_tv(t.goc, 'va_min'))} | {so(_tv(t.goc, 't_va_thap'))} |")
-    return md + ["", "Các số đo trong bảng là trung vị; hai cột cuối tính trên mọi chuyến, các cột vị trí hỏng và chạm giới hạn tính trên chuyến thất bại."]
+    return md + ["", "Các số đo trong bảng là trung vị; hai cột cuối tính trên mọi chuyến, các cột vị trí hỏng và chạm giới hạn tính trên chuyến thất bại. Mất kiểm soát là góc chúc ngóc quá 80°, lật quá 90° hoặc chạm đất."]
 
 
 # ------------------------------------------------------------------------------------------------------------------ hình
-MUC, NHAT, LUOI = "#191919", "#666666", "#e6e6e6"
-THANG = ["#ffffff", "#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
-MAU_NN = {"trần ga": "#257de0", "nguồn": "#f47230", "cánh lái": "#00b894", "tốc độ ga": "#f2a600", VAI: "#ee7fac", NHIEU: "#008a17", KHAC: "#d9d9d9", CU: "#a3a3a3"}
-
-
-def _nen():
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    plt.rcParams.update({"font.size": 9.5, "text.color": MUC, "axes.labelcolor": MUC, "xtick.color": NHAT, "ytick.color": MUC, "axes.edgecolor": LUOI})
-    return plt
+MAU_NN = ("trần ga", "nguồn", "cánh lái", "tốc độ ga", VAI, NHIEU, KHAC, CU)
 
 
 def hinh_do_kho(T, qua, path):
-    """Bản đồ nhiệt: số chuyến thất bại theo phương pháp (hàng) và mức khó của P5 (cột). qua: các ô (k_R, k_h, gió) quá sức máy bay."""
-    plt = _nen()
-    from matplotlib.colors import LinearSegmentedColormap
-    cm = LinearSegmentedColormap.from_list("xanh", THANG)
-    fig, axs = plt.subplots(1, 2, figsize=(2.65 * len(O_P5), 3.5), width_ratios=[len(O_RE), len(O_LEO)], sharey=True)
-    for ax, o, ten in ((axs[0], O_RE, "Rẽ gắt dần"), (axs[1], O_LEO, "Leo dốc dần")):
-        cot = [(k, h, w) for k, h in o for w in GIO]
-        Z = np.array([[len(T.loc(pp=p, k_R=k, k_h=h, gio=w).hong) for k, h, w in cot] for p in PP], float)
-        N = max(len(T.loc(pp=PP[0], k_R=cot[0][0], k_h=cot[0][1], gio=cot[0][2]).goc), 1)
-        ax.imshow(Z, cmap=cm, vmin=0, vmax=N, aspect="auto")
-        for i in range(len(PP)):
-            for j in range(len(cot)):
-                ax.text(j, i, f"{Z[i, j]:.0f}", ha="center", va="center", color="#ffffff" if Z[i, j] > 0.5 * N else MUC, fontsize=10)
-        ax.set_xticks(range(len(cot)), [f"{w:g}" + ("\nquá sức" if (k, h, w) in qua else "") for k, h, w in cot], fontsize=8.5)
-        ax.set_yticks(range(len(PP)), [f"{p}  {TEN[p].split(' [')[0]}" for p in PP])
-        for i in range(len(PP) + 1):
-            ax.axhline(i - 0.5, color="white", lw=2)
-        for j in range(len(cot) + 1):
-            ax.axvline(j - 0.5, color="white", lw=7 if j % len(GIO) == 0 else 2)
-        for g, (k, h) in enumerate(o):
-            ax.text(g * len(GIO) + 1.5, -0.72, f"bán kính {gon(140 * k)} m" if h == 1 else f"leo dốc gấp {gon(h)} lần", ha="center", fontsize=9.5, color=MUC)
+    """Tỉ lệ thất bại theo gió, mỗi ô một mức khó của P5: hàng trên bán kính giảm dần, hàng dưới độ dốc tăng dần. Nền xám: mức gió mà phép tính tĩnh nói là quá sức."""
+    plt = kieu_hinh.ap_dung()
+    fig, axs = plt.subplots(2, 4, figsize=(kieu_hinh.COT2, 3.45), sharex=True, sharey=True)
+    fig.subplots_adjust(wspace=0.07, hspace=0.27)
+    o_ve = [(axs[0, i], k, h) for i, (k, h) in enumerate(O_RE)] + [(axs[1, i], k, h) for i, (k, h) in enumerate(O_LEO)]
+    for n, (ax, k, h) in enumerate(o_ve):
+        sat = [w for w in GIO if (k, h, w) in qua]
+        if sat:
+            ax.axvspan(0.5 * (min(sat) + max([w for w in GIO if w < min(sat)], default=-3.0)), 11.5, color=kieu_hinh.NEN_XAM, lw=0, zorder=0)
+        for i, p in enumerate(PP):
+            y = [100.0 * len(q.hong) / max(len(q.goc), 1) for q in (T.loc(pp=p, k_R=k, k_h=h, gio=w) for w in GIO)]
+            v = kieu_hinh.PHUONG_PHAP[p]
+            ax.plot(np.array(GIO) + 0.22 * (i - 2), y, color=v["color"], ls=v["ls"], marker=v["marker"], mfc="white", mew=0.8, clip_on=False, zorder=3 + i)
+        kieu_hinh.nhan_tren(ax, f"({'abcdefg'[n]}) R = {gon(140 * k)} m" + (f", leo × {gon(h)}" if h > 1 else ""))
+        ax.set_xlim(-1.5, 11.5)
+        ax.set_ylim(-5, 105)
+        ax.set_xticks(GIO)
+        ax.set_yticks(range(0, 101, 25))
+    axs[1, 3].axis("off")
+    tay = [plt.Line2D([], [], color=v["color"], ls=v["ls"], marker=v["marker"], mfc="white", mew=0.8) for v in (kieu_hinh.PHUONG_PHAP[p] for p in PP)] + [plt.Rectangle((0, 0), 1, 1, fc=kieu_hinh.NEN_XAM, ec="none")]
+    kieu_hinh.khung(axs[1, 3].legend(tay, [kieu_hinh.TEN_NGAN[p] for p in PP] + ["quá sức (tính tĩnh)"], loc="center right", bbox_to_anchor=(1.03, 0.42), handlelength=1.9, fontsize=7.0))
+    axs[0, 3].tick_params(labelbottom=True)
+    for ax in (axs[0, 0], axs[1, 0]):
+        ax.set_ylabel("Thất bại (%)")
+    for ax in (*axs[1, :3], axs[0, 3]):
         ax.set_xlabel("Gió trung bình (m/s)")
-        ax.set_title(ten, fontsize=11, pad=22, loc="left")
-        ax.tick_params(length=0)
-        for x in ax.spines.values():
-            x.set_visible(False)
-    fig.tight_layout()
-    fig.savefig(path, dpi=140, facecolor="white")
-    plt.close(fig)
+    kieu_hinh.luu(fig, path)
 
 
-def hinh_nguyen_nhan(nhom, path):
-    """Thanh ngang chồng: số chuyến thất bại của từng nhóm, chia theo giới hạn nào bỏ đi thì hết."""
-    plt = _nen()
-    nhom = [(t, x) for t, x in nhom if x.hong]
-    fig, ax = plt.subplots(figsize=(10.5, 0.62 * len(nhom) + 1.9))
-    dem_ = [Counter(T.nguyen_nhan(r) for r in T.hong) for _, T in nhom]
-    for i, ((ten, T), c) in enumerate(zip(nhom, dem_)):
-        trai = 0
-        for n, mau in MAU_NN.items():
-            if c[n]:
-                ax.barh(i, c[n], left=trai, height=0.52, color=mau, edgecolor="white", linewidth=2)
-                if c[n] >= 0.035 * max(len(x.hong) for _, x in nhom):
-                    ax.text(trai + c[n] / 2, i, str(c[n]), ha="center", va="center", fontsize=9, color="white" if n in ("trần ga", NHIEU) else MUC)
-                trai += c[n]
-        ax.text(trai, i, f"  {len(T.hong)}/{len(T.goc)}", va="center", fontsize=9, color=NHAT)
-    ax.set_yticks(range(len(nhom)), [t for t, _ in nhom])
-    ax.invert_yaxis()
-    ax.set_xlabel("Số chuyến thất bại")
-    ax.xaxis.grid(True, color=LUOI, lw=0.8)
-    ax.set_axisbelow(True)
-    ax.spines[["top", "right", "left"]].set_visible(False)
-    ax.tick_params(length=0)
-    co = [n for n in MAU_NN if any(c[n] for c in dem_)]
-    ax.legend([plt.Rectangle((0, 0), 1, 1, color=MAU_NN[n]) for n in co], [f"hết khi chỉ bỏ {n}" if n in DON.values() else n for n in co], ncol=3, frameon=False,
-              loc="lower left", bbox_to_anchor=(0.0, 1.0), fontsize=9)
-    fig.tight_layout()
-    fig.savefig(path, dpi=140, facecolor="white")
-    plt.close(fig)
+def hinh_doi_chung(leo, re, path):
+    """Phần trăm chuyến hỏng vẫn hỏng khi bay lại sau khi bỏ từng nhóm giới hạn, theo từng phương pháp."""
+    plt = kieu_hinh.ap_dung()
+    ban = ["bỏ giới hạn nguồn", "bỏ tốc độ ga", "bỏ giới hạn cánh lái", "bỏ trần ga", "bỏ hết"]
+    nhan = ["nguồn", "tốc độ ga", "cánh lái", "trần ga", "tất cả"]
+    kieu = {"B1": ("#0072b2", ""), "B3": ("white", "/////"), "B2": ("white", "....."), "B4a": ("white", "xxxxx"), "B4b": ("#4d4d4d", "")}
+    fig, axs = plt.subplots(1, 2, figsize=(kieu_hinh.COT2, 2.0), sharey=True)
+    fig.subplots_adjust(wspace=0.05)
+    for ax, t, chu in ((axs[0], leo, "(a) Leo dốc dần"), (axs[1], re, "(b) Rẽ gắt dần")):
+        for i, p in enumerate(PP):
+            q, (nen, gach) = t.loc(pp=p), kieu[p]
+            y = [100.0 * (1.0 - q.het(b) / max(len(q.hong), 1)) for b in ban]
+            ax.bar(np.arange(len(ban)) + 0.16 * (i - 2), y, 0.16, facecolor=nen, edgecolor=kieu_hinh.PHUONG_PHAP[p]["color"], hatch=gach, lw=0.6, label=kieu_hinh.TEN_NGAN[p], zorder=3)
+        ax.set_xticks(range(len(ban)), nhan)
+        ax.tick_params(axis="x", length=0)
+        ax.xaxis.grid(False)
+        ax.set_ylim(0, 106)
+        ax.set_yticks(range(0, 101, 25))
+        ax.set_xlabel("Giới hạn được bỏ khi bay lại đúng chuyến đó")
+        kieu_hinh.nhan_tren(ax, f"{chu}: {len(t.hong)}/{len(t.goc)} chuyến hỏng")
+    axs[0].set_ylabel("Vẫn hỏng (%)")
+    kieu_hinh.khung(fig.legend(*axs[0].get_legend_handles_labels(), ncol=5, loc="lower center", bbox_to_anchor=(0.512, 0.985), handlelength=1.4, fontsize=7.0, columnspacing=1.0))
+    kieu_hinh.luu(fig, path)
 
 
-def hinh_vi_du(T, path, ma):
-    """Một chuyến hỏng do trần ga và đúng chuyến đó khi chỉ bỏ trần ga. Chọn theo quy tắc cố định, không chọn tay: chuyến đầu tiên theo thứ tự phương pháp,
-    độ khó, gió, chuỗi gió. Bay lại cả hai để lấy số liệu theo thời gian; nếu code bay đã khác bản đã bay số liệu (ma[phương pháp]) thì giữ hình cũ. Trả về câu mô tả, hoặc
-    None nếu không có chuyến nào như vậy."""
-    q = sorted((r for r in T.hong if T.nguyen_nhan(r) == "trần ga"), key=lambda r: (PP.index(r["pp"]), -r["k_R"], r["k_h"], r["gio"], r["seed"]))
-    if not q:
+def hinh_vi_du(path):
+    """Cùng một chuyến leo dốc bay bằng cả năm phương pháp, có và không có trần ga (scripts/so_sanh_vet_bay.py). Trả về câu mô tả, hoặc None nếu chưa có số liệu."""
+    f = os.path.join(RA, "vet_bay.json")
+    if not os.path.exists(f):
         return None
-    a, b = q[0], T.dc(q[0], "bỏ trần ga")
-    mo_ta = (f"{a['pp']}, bán kính {gon(140 * a['k_R'])} m, leo × {gon(a['k_h'])}, gió {gon(a['gio'])} m/s, chuỗi gió {a['seed']}. Đủ giới hạn thì lệch độ cao tới {so(a['eh_max'])} m; chỉ bỏ trần "
-             f"ga thì còn {so(b['eh_max'])} m. Đây là chuyến đầu tiên theo thứ tự phương pháp, độ khó, gió, chuỗi gió trong các chuyến hỏng do trần ga ở ô vừa sức.")
-    if ma[a["pp"]] != ma_code(a["pp"]):
-        print("code bay đã khác bản đã bay số liệu: giữ hình ví dụ cũ")
-        return mo_ta if os.path.exists(path) else None
-    plt = _nen()
-    v = {k: a[k] for k in (*KHOA, "ban", "tham_so")}
-    L = [bay(dict(v, ban=x["ban"]), giu_log=True) for x in (a, b)]
-    if [x["that_bai"] for x in L] != [True, False]:
-        raise SystemExit(f"bay lại không ra kết quả đã lưu: {v}")
-    duong = _duong(a)
-    xy, _, _, _, _ = duong.mau(np.arange(0.0, duong.L_tong, 5.0))
-    fig = plt.figure(figsize=(12.0, 5.2))
-    g = fig.add_gridspec(2, 2, width_ratios=[1.0, 1.55], height_ratios=[1.5, 1.0])
-    ban_do, cao, ga = fig.add_subplot(g[:, 0]), fig.add_subplot(g[0, 1]), fig.add_subplot(g[1, 1])
-    mau, ten = ("#257de0", "#f47230"), ("đủ giới hạn", "chỉ bỏ trần ga")
-    ban_do.plot(xy[1], xy[0], color="#8c8c8c", lw=1.4, ls=(0, (4, 3)))
-    for x, m in zip(L, mau):
-        ban_do.plot(x["log"]["pe"], x["log"]["pn"], color=m, lw=1.8)
-    i = int(round(L[0]["t_hong"] / DT))
-    ban_do.plot(L[0]["log"]["pe"][i], L[0]["log"]["pn"][i], "o", ms=9, color=mau[0], mec="white", mew=2)
-    ban_do.annotate("lệch quá 20 m\ntừ đây" if L[0]["ly_do"][0] == "độ cao" else "hỏng từ đây", (L[0]["log"]["pe"][i], L[0]["log"]["pn"][i]), xytext=(12, 8), textcoords="offset points", fontsize=9)
+    d = json.load(open(f, encoding="utf-8"))
+    C = {(r["pp"], r["ban"]): r for r in d["chuyen"]}
+    plt = kieu_hinh.ap_dung()
+    fig = plt.figure(figsize=(kieu_hinh.COT2, 4.0))
+    g = fig.add_gridspec(4, 2, width_ratios=[1.0, 1.75], height_ratios=[1.15, 1.0, 1.0, 1.0], wspace=0.24, hspace=0.12)
+    ban_do = fig.add_subplot(g[:, 0])
+    truc = [fig.add_subplot(g[0, 1])]
+    truc += [fig.add_subplot(g[i, 1], sharex=truc[0]) for i in (1, 2, 3)]
+    duong = tao_duong_bay("P5", Va=VA, k_R=d["k_R"], k_h=d["k_h"])
+    xy = duong.mau(np.arange(0.0, duong.L_tong, 5.0))[0]
+    lech, yeu_cau = lambda s: np.array(s["h"]) - np.array(s["h_c"]), dict(color=kieu_hinh.XAM, lw=1.6, ls="-", zorder=1)
+    ban_do.plot(xy[1], xy[0], **yeu_cau)
+    for p in PP:
+        v, a, b = kieu_hinh.PHUONG_PHAP[p], C[p, DU]["so"], C[p, "bỏ trần ga"]["so"]
+        kw, i = dict(color=v["color"], ls=v["ls"], lw=0.9), int(C[p, DU]["t_hong"] / d["dt"])
+        t = lambda s: np.arange(len(s["h"])) * d["dt"]
+        ban_do.plot(a["pe"], a["pn"], **kw)
+        ban_do.plot(a["pe"][i], a["pn"][i], marker=v["marker"], color=v["color"], mfc="white", mew=0.9, zorder=6)
+        truc[0].plot(t(a), a["h"], **kw, label=kieu_hinh.TEN_NGAN[p])
+        truc[1].plot(t(a), lech(a), **kw)
+        truc[1].plot(t(a)[i], lech(a)[i], marker=v["marker"], color=v["color"], mfc="white", mew=0.9, zorder=6)
+        truc[2].plot(t(b), lech(b), **kw)
+        truc[3].plot(t(a), a["ga"], **kw)
+    s = C["B1", DU]["so"]
+    truc[0].plot(np.arange(len(s["h_c"])) * d["dt"], s["h_c"], **yeu_cau, label="yêu cầu")
+    gh = dict(color=kieu_hinh.DO_GH, lw=0.8, ls=(0, (4, 2)), zorder=2)
+    day = min(float(np.min(lech(r["so"]))) for r in d["chuyen"])
+    for ax in truc[1:3]:
+        ax.axhline(-E_H, **gh)
+        ax.set_yticks(np.arange(-20.0 * np.ceil(-day / 20.0), 21.0, 20.0))
+        ax.set_ylim(min(day, -E_H) - 6, 40)
+        ax.set_ylabel(r"$h-h_c$ (m)")
+    truc[3].axhline(1.0, **gh)
+    truc[3].set_ylim(0, 1.45)
+    truc[3].set_yticks((0.0, 0.5, 1.0))
+    truc[0].set_ylabel(r"$h$ (m)")
+    truc[3].set_ylabel(r"Ga $\delta_t$")
+    truc[3].set_xlabel(r"Thời gian $t$ (s)")
+    for ax, chu in zip(truc, ("(b) đủ giới hạn", "(c) đủ giới hạn", "(d) chỉ bỏ trần ga", "(e) đủ giới hạn")):
+        ax.tick_params(labelbottom=ax is truc[3])
+        kieu_hinh.nhan_trong(ax, chu)
+    truc[0].set_xlim(0.0, max(len(C[p, DU]["so"]["h"]) for p in PP) * d["dt"])
+    kieu_hinh.dau_phay(truc[3].yaxis)
+    truc[1].text(0.99, -E_H - 1.5, "ngưỡng thất bại", transform=truc[1].get_yaxis_transform(), ha="right", va="top", color=kieu_hinh.DO_GH, fontsize=7)
+    truc[3].text(0.99, 1.03, "trần ga", transform=truc[3].get_yaxis_transform(), ha="right", va="bottom", color=kieu_hinh.DO_GH, fontsize=7)
+    kieu_hinh.khung(fig.legend(*truc[0].get_legend_handles_labels(), ncol=6, loc="lower center", bbox_to_anchor=(0.512, 0.9), handlelength=2.0, fontsize=6.6, columnspacing=0.9))
     ban_do.set_aspect("equal")
     ban_do.set_xlabel("Đông (m)")
     ban_do.set_ylabel("Bắc (m)")
-    ban_do.set_title("Nhìn từ trên xuống", fontsize=10.5, loc="left")
-    t = [x["log"]["t"] for x in L]
-    cao.fill_between(t[0], L[0]["log"]["h_c"] - E_H, L[0]["log"]["h_c"] + E_H, color="#ececec", lw=0)
-    cao.plot(t[0], L[0]["log"]["h_c"], color="#8c8c8c", lw=1.4, ls=(0, (4, 3)), label="độ cao yêu cầu (nền xám: ±20 m)")
-    for x, tx, m, n in zip(L, t, mau, ten):
-        cao.plot(tx, x["log"]["h"], color=m, lw=2.0, label=n)
-        ga.plot(tx, x["log"]["ga"], color=m, lw=1.6)
-    cao.set_ylabel("Độ cao (m)")
-    cao.legend(frameon=False, fontsize=9, loc="upper right")
-    ga.axhline(1.0, color="#8c8c8c", lw=1.0)
-    ga.text(t[0][-1], 1.02, "trần ga", ha="right", va="bottom", fontsize=9, color=NHAT)
-    ga.set_ylabel("Ga")
-    ga.set_xlabel("Thời gian (s)")
-    ga.set_ylim(0.0, max(1.25, 1.05 * float(np.max(L[1]["log"]["ga"]))))
-    for ax in (ban_do, cao, ga):
-        ax.grid(True, color=LUOI, lw=0.7)
-        ax.set_axisbelow(True)
-        ax.spines[["top", "right"]].set_visible(False)
-        ax.tick_params(length=0)
-    cao.sharex(ga)
-    fig.tight_layout()
-    fig.savefig(path, dpi=140, facecolor="white")
-    plt.close(fig)
-    return mo_ta
+    ban_do.annotate("", (0.62, 0.075), (0.42, 0.075), xycoords="axes fraction", arrowprops=dict(arrowstyle="-|>", lw=0.9, color=kieu_hinh.DEN))
+    ban_do.text(0.64, 0.075, f"gió {gon(d['gio'])} m/s", transform=ban_do.transAxes, va="center")
+    kieu_hinh.nhan_trong(ban_do, "(a)", x=0.03, y=0.985)
+    kieu_hinh.luu(fig, path)
+    e = lambda b: [C[p, b]["eh_max"] for p in PP]
+    return (f"P5 với bán kính {gon(140 * d['k_R'])} m, leo × {gon(d['k_h'])}, gió {gon(d['gio'])} m/s, chuỗi gió {d['seed']}. (a) Nhìn từ trên xuống; ký hiệu là chỗ từng phương pháp bắt đầu lệch độ cao quá {gon(E_H)} m. "
+            f"(b) Độ cao. (c) Lệch độ cao khi đủ giới hạn: lớn nhất {so(min(e(DU)), 0)}–{so(max(e(DU)), 0)} m tùy phương pháp. (d) Cũng chuyến đó khi chỉ bỏ trần ga: {so(min(e('bỏ trần ga')), 0)}–{so(max(e('bỏ trần ga')), 0)} m. "
+            f"(e) Ga khi đủ giới hạn. Chọn theo quy tắc, không chọn tay: trong {d['so_dieu_kien']} điều kiện mà cả năm phương pháp cùng hỏng và chỉ bỏ trần ga thì cả năm cùng đạt, lấy điều kiện có độ lệch độ cao đứng giữa.")
+
+
+def hinh_duong_bay(path):
+    """Năm đường bay thử: hàng trên nhìn từ trên xuống, hàng dưới độ cao theo quãng đường."""
+    plt = kieu_hinh.ap_dung()
+    fig, axs = plt.subplots(2, 5, figsize=(kieu_hinh.COT2, 2.95), height_ratios=[1.9, 1.0])
+    fig.subplots_adjust(wspace=0.42, hspace=0.42)
+    for i, ma in enumerate(("P1", "P2", "P3", "P4", "P5")):
+        d = tao_duong_bay(ma, Va=VA)
+        s = np.arange(0.0, d.L_tong, 5.0)
+        xy, h = d.mau(s)[:2]
+        a, b = axs[:, i]
+        a.plot(xy[1] / 1000.0, xy[0] / 1000.0, color=kieu_hinh.DEN, lw=0.8)
+        a.plot(xy[1][0] / 1000.0, xy[0][0] / 1000.0, "o", color=kieu_hinh.DO_GH, ms=3.2, zorder=4)
+        a.set_aspect("equal", adjustable="datalim")
+        a.margins(0.12)
+        a.set_xlabel("Đông (km)")
+        kieu_hinh.nhan_tren(a, f"({'abcde'[i]}) {ma}, {so(d.L_tong / 1000.0, 0 if ma != 'P5' else 1)} km")
+        b.plot(s / 1000.0, h, color=kieu_hinh.DEN, lw=0.8)
+        b.set_ylim(60, 320)
+        b.set_yticks((100, 200, 300))
+        b.set_xlim(0, d.L_tong / 1000.0)
+        b.set_xlabel("Quãng đường (km)")
+        kieu_hinh.dau_phay(a.xaxis, a.yaxis, b.xaxis)
+        if i:
+            b.tick_params(labelleft=False)
+    axs[0, 0].set_ylabel("Bắc (km)")
+    axs[1, 0].set_ylabel("Độ cao (m)")
+    kieu_hinh.luu(fig, path)
 
 
 # ------------------------------------------------------------------------------------------------------------------ báo cáo
@@ -418,6 +437,29 @@ def phan_dai(md, T, bo, soc, tieu_de, mo):
         md += bang_nguyen_nhan(nhom) + [""] + bang_ly_do(nhom) + [""]
 
 
+_KHO = {}
+
+
+def muc(r, i):
+    """Phần tử i của do_kho cho mức khó của chuyến r: 0 góc nghiêng cần, 1 leo cần / leo được."""
+    k = (r["k_R"], r["k_h"], r["gio"])
+    if k not in _KHO:
+        _KHO[k] = do_kho(_duong(r), r["gio"])
+    return _KHO[k][i]
+
+
+def phan_tinh(md, leo, re):
+    """Số chuyến hỏng theo mức đòi hỏi tính tĩnh (không gió giật): cho biết một phép tính vật lý đơn giản đoán được tới đâu."""
+    md += ["### Phép tính tĩnh đoán được tới đâu", "",
+           "Gộp các ô theo mức đòi hỏi tính tĩnh ở bảng trên. Ranh giới các nhóm đặt sau khi thấy số liệu, chỉ để mô tả.", "", "| Đòi hỏi của đường bay | Số ô | " + " | ".join(PP) + " | Cả năm |", "|---|---|" + "---|" * (len(PP) + 1)]
+    for t, i, ten, moc in ((leo, 1, "leo cần / leo được", (0.0, *MOC_LEO, 9.0)), (re, 0, "nghiêng cần (°)", (0.0, 42.0, 48.0, 90.0))):
+        for a, b in zip(moc, moc[1:]):
+            q = t.chon(lambda r: a <= muc(r, i) < b)
+            ten_ = f"{ten} dưới {gon(b)}" if a == 0.0 else (f"{ten} từ {gon(a)}" if b == moc[-1] else f"{ten} {gon(a)}–{gon(b)}")
+            md.append(f"| {ten_[0].upper() + ten_[1:]} | {len({(r['k_R'], r['k_h'], r['gio']) for r in q.goc})} | " + " | ".join(dem(q.loc(pp=p)) for p in PP) + f" | {dem(q)} ({so(100.0 * len(q.hong) / max(len(q.goc), 1), 0)} %) |")
+    md.append("")
+
+
 def phan_cung_hong(md, P):
     """Năm phương pháp có hỏng trên cùng một điều kiện (mức khó, chuỗi gió) không: cùng hỏng thì đổi thuật toán bám không giúp được."""
     md += ["### Năm phương pháp có hỏng ở cùng một chuyến không", "",
@@ -425,10 +467,13 @@ def phan_cung_hong(md, P):
            "phương pháp kia không.", "",
            "| Hướng khó dần | " + " | ".join(f"{n} phương pháp hỏng" for n in range(len(PP) + 1)) + " | Cả B1, B3, B2, B4a hỏng | trong đó B4b cũng hỏng | Chỉ B4b hỏng |", "|---|" + "---|" * (len(PP) + 4)]
     lech = []
-    for ten, o in (("Rẽ gắt dần, leo × 1", O_RE), ("Leo dốc dần, R = 140 m", O_LEO)):
+    re, leo = (lambda r: r["k_h"] == 1.0), (lambda r: r["k_h"] > 1.0)
+    a, b = MOC_LEO
+    for ten, chon in (("Rẽ gắt dần, leo × 1", re), ("Leo dốc dần, R = 140 m", leo), (f"trong đó leo cần / leo được {gon(a)}–{gon(b)}", lambda r: leo(r) and a <= muc(r, 1) < b),
+                      (f"trong đó leo cần / leo được từ {gon(b)}", lambda r: leo(r) and muc(r, 1) >= b)):
         dk = {}
         for r in P.goc:
-            if (r["k_R"], r["k_h"]) in o:
+            if chon(r):
                 dk.setdefault((r["k_R"], r["k_h"], r["gio"], r["seed"]), {})[r["pp"]] = r
         hong = [{p for p, r in q.items() if r["that_bai"]} for q in dk.values()]
         bon = [h for h in hong if set(PP) - {"B4b"} <= h]
@@ -448,10 +493,10 @@ def phan_hai_chieu(md, P):
     md += ["### Bỏ giới hạn có làm chuyến đạt thành hỏng không", "",
            f"Ở gió từ 7 m/s, chuỗi gió {HAT_HAI_CHIEU[0]}–{HAT_HAI_CHIEU[-1]} bay đối chứng cả chuyến đạt. Mỗi ô: số chuyến hỏng thành đạt / số chuyến hỏng; số chuyến đạt thành hỏng / số chuyến đạt. Chuyến đạt mà "
            "bỏ giới hạn lại thành hỏng có thể do đường bay đổi đôi chút, cũng có thể do chính giới hạn đó đang giữ máy bay trong bao bay.", "", "| | " + " | ".join(c[0].upper() + c[1:] for c in cot) + " |", "|---|" + "---|" * len(cot)]
-    for p in PP:
-        q = t.loc(pp=p)
+    for p, huong, chon in [(p, h, c) for p in PP for h, c in (("leo dốc dần", lambda r: r["k_h"] > 1.0), ("rẽ gắt dần", lambda r: r["k_h"] == 1.0))]:
+        q = t.loc(pp=p).chon(chon)
         dat = [r for r in q.goc if not r["that_bai"]]
-        md.append(f"| {p} | " + " | ".join(f"{q.het(b)}/{len(q.hong)}; {sum(q.dc(r, b)['that_bai'] for r in dat)}/{len(dat)}" for b in cot) + " |")
+        md.append(f"| {p}, {huong} | " + " | ".join(f"{q.het(b)}/{len(q.hong)}; {sum(q.dc(r, b)['that_bai'] for r in dat)}/{len(dat)}" for b in cot) + " |")
     ld = {b: Counter(x for r in t.goc if not r["that_bai"] for x in t.dc(r, b)["ly_do"]) for b in cot}
     md += ["", "Lý do hỏng của các chuyến đạt thành hỏng: " + ("; ".join(f"{b}: " + ", ".join(f"{x} {n}" for x, n in c.most_common()) for b, c in ld.items() if c) or "không có") + ".", ""]
 
@@ -478,7 +523,9 @@ def tong_hop():
           "- **Gió:** gió trung bình về hướng Đông 0, 4, 7, 10 m/s, cộng gió rối `mil_nhe` ở P1–P4 và `mil_vua` ở P5. Cùng chuỗi gió cho cả năm phương pháp. Không phương pháp nào biết gió tương lai.",
           f"- **Thất bại** ([sim/cham_that_bai.py](../sim/cham_that_bai.py)): lệch độ cao quá {gon(E_H)} m, lệch ngang quá {gon(E_NGANG)} m, góc tấn ngoài bao bay quá {gon(T_ALPHA)} s trong 90 s, "
           "mất kiểm soát, hoặc bộ giải của B4b dừng. Ngưỡng do nhóm đặt trước. Tụt tốc độ không tính là thất bại nhưng có ghi, vì vòng LQI có thể đổi tốc độ lấy độ cao.",
-          "- **Đối chứng:** mỗi chuyến thất bại bay lại trên đúng chuỗi gió đó sáu lần, mỗi lần bỏ một nhóm giới hạn linh kiện; trễ servo 0,046 s và ắc quy lúc đầu giữ nguyên.", ""]
+          "- **Đối chứng:** mỗi chuyến thất bại bay lại trên đúng chuỗi gió đó sáu lần, mỗi lần bỏ một nhóm giới hạn linh kiện; trễ servo 0,046 s và ắc quy lúc đầu giữ nguyên.", "",
+          "![Năm đường bay thử: nhìn từ trên xuống và độ cao theo quãng đường](so_sanh_duong_bay.png)", "",
+          "Năm đường bay thử, chấm đỏ là chỗ xuất phát. P5 vẽ ở mức dễ nhất: bán kính 140 m, leo × 1.", ""]
     c4 = phan_chinh(md)
     nguon = c1 | c2 | c3 | c4
     ma = {p: sorted({m for _, _, q, m in nguon if q == p}) for p in PP}
@@ -500,7 +547,7 @@ def tong_hop():
             (qua if q else vua).add((k, h, w))
             md.append(f"| {gon(140 * k)} | × {gon(h)} | {gon(w)} | {so(ph)} | {so(le, 2)} | {so(ha, 2)} | {so(de)} | {', '.join(q) or '—'} | " + " | ".join(dem(P.loc(pp=p, k_R=k, k_h=h, gio=w)) for p in PP) + " |")
     o = lambda c, p=None: P.chon(lambda r: (r["k_R"], r["k_h"], r["gio"]) in c and (p is None or r["pp"] == p))
-    md += ["", "![Số chuyến thất bại trên 20 theo mức khó](so_sanh_do_kho.png)", "",
+    md += ["", "![Tỉ lệ thất bại theo gió và mức khó](so_sanh_do_kho.png)", "",
            f"**Tỉ lệ thất bại gộp** (khoảng 95 % theo {len(HAT_P5)} chuỗi gió) và hiệu so với B1 (điểm %, ghép cặp theo chuỗi gió):", "", "| | " + " | ".join(PP) + " |", "|---|" + "---|" * len(PP)]
     moi_o = qua - set(O_CHINH)
     for ten, c in ((f"{len(vua)} ô vừa sức", vua), (f"{len(qua)} ô quá sức", qua), (f"trong đó {len(moi_o)} ô không dùng để chỉnh tham số", moi_o)):
@@ -511,11 +558,19 @@ def tong_hop():
     md += ["", "Khi tỉ lệ là 0 % hoặc 100 %, hay hai phương pháp cho cùng hiệu ở mọi chuỗi gió, khoảng ghi trong bảng là chặn thận trọng theo số chuỗi gió; không so bề rộng của nó với các khoảng khác."]
     md += ["", f"Lệch ngang ở phân vị 95 %, trung vị trên {len(chung)} điều kiện (ô vừa sức, chuỗi gió) mà cả năm phương pháp cùng bay hết đường (m): "
            + "; ".join(f"{p} {so(_tv([r for r in o(vua, p).goc if (r['k_R'], r['k_h'], r['gio'], r['seed']) in chung], 'lech_p95'))}" for p in PP) + ". Thứ hạng này phụ thuộc cách chọn tham số ở mục 2.", ""]
-    nhom = [(f"{p}, ô vừa sức", o(vua, p)) for p in PP] + [(f"{p}, ô quá sức", o(qua, p)) for p in PP]
-    md += ["### Thất bại kiểu gì", ""] + bang_ly_do(nhom) + ["", "### Giới hạn nào gây thất bại", "", "Số chuyến hết hỏng khi bỏ từng nhóm giới hạn trên đúng chuỗi gió đó.", ""] + bang_nguyen_nhan(nhom) + [""]
-    vd = hinh_vi_du(o(vua), os.path.join(ROOT, "results", "so_sanh_vi_du.png"), ma)
+    leo, re = P.chon(lambda r: r["k_h"] > 1.0), P.chon(lambda r: r["k_h"] == 1.0)
+    phan_tinh(md, leo, re)
+    nhom = [(f"{p}, leo dốc dần", leo.loc(pp=p)) for p in PP] + [(f"{p}, rẽ gắt dần", re.loc(pp=p)) for p in PP]
+    md += ["### Thất bại kiểu gì", ""] + bang_ly_do(nhom) + [""]
+    mk = [r for r in P.hong if "mất kiểm soát" in r["ly_do"]]
+    if mk:
+        x = [P.dc(r, "bỏ giới hạn cánh lái") for r in mk]
+        md += [f"{len(mk)} chuyến mất kiểm soát ({', '.join(f'{p} {n}' for p, n in Counter(r['pp'] for r in mk).items())}). Bay lại khi bỏ riêng giới hạn cánh lái: {sum('mất kiểm soát' in r['ly_do'] for r in x)} "
+               f"chuyến còn mất kiểm soát, {sum(r['that_bai'] for r in x)} chuyến vẫn hỏng, {sum(not r['hoan_thanh'] for r in x)} chuyến không bay hết đường, lệch độ cao lớn nhất {so(max(r['eh_max'] for r in x))} m.", ""]
+    md += ["### Giới hạn nào gây thất bại", "", "Số chuyến hết hỏng khi bỏ từng nhóm giới hạn trên đúng chuỗi gió đó.", ""] + bang_nguyen_nhan(nhom) + [""]
+    vd = hinh_vi_du(os.path.join(ROOT, "results", "so_sanh_vi_du.png"))
     if vd:
-        md += ["### Một chuyến ví dụ", "", "![Một chuyến hỏng do trần ga và đúng chuyến đó khi bỏ trần ga](so_sanh_vi_du.png)", "", vd, ""]
+        md += ["### Một chuyến ví dụ", "", "![Cùng một chuyến bay bằng năm phương pháp, có và không có trần ga](so_sanh_vi_du.png)", "", vd, ""]
     phan_cung_hong(md, P)
     phan_hai_chieu(md, P)
 
@@ -527,11 +582,12 @@ def tong_hop():
     md += ["## 6. Kiểm độ bền trên P5", "", f"Sáu ô của mục 2, chuỗi gió {HAT_BEN[0]}–{HAT_BEN[-1]}. Cấu hình chính lấy từ mục 4, trên đúng các ô và chuỗi gió đó.", ""]
     md += bang_ly_do(nhom) + [""] + bang_nguyen_nhan(nhom) + [""]
 
-    nhom = [("P1–P4, bộ A", D.loc(bo="A"))] + [(f"P1–P4, bộ B, ắc quy {so(100 * x, 0)} %", D.loc(bo="B", soc=x)) for x in SOC_B] + [("P5, ô vừa sức", o(vua)), ("P5, ô quá sức", o(qua))]
+    nhom = [("P1–P4, bộ A", D.loc(bo="A"))] + [(f"P1–P4, bộ B, ắc quy {so(100 * x, 0)} %", D.loc(bo="B", soc=x)) for x in SOC_B] + [("P5, leo dốc dần", leo), ("P5, rẽ gắt dần", re)]
     nhom = [(f"{t}: {n}", x.chon(dk)) for t, x in nhom for n, dk in (("B1–B4a", lambda r: r["pp"] != "B4b"), ("B4b", lambda r: r["pp"] == "B4b"))]
     hinh_do_kho(P, qua, os.path.join(ROOT, "results", "so_sanh_do_kho.png"))
-    hinh_nguyen_nhan(nhom, os.path.join(ROOT, "results", "so_sanh_nguyen_nhan.png"))
-    md += ["## 7. Tổng hợp nguyên nhân", "", "![Số chuyến thất bại chia theo giới hạn gây ra](so_sanh_nguyen_nhan.png)", "",
+    hinh_doi_chung(leo, re, os.path.join(ROOT, "results", "so_sanh_doi_chung.png"))
+    hinh_duong_bay(os.path.join(ROOT, "results", "so_sanh_duong_bay.png"))
+    md += ["## 7. Tổng hợp nguyên nhân", "", "![Phần trăm chuyến hỏng vẫn hỏng khi bỏ từng giới hạn](so_sanh_doi_chung.png)", "",
            "B1, B3, B2, B4a dùng chung vòng LQI giữ độ cao và chung chuỗi gió nên không phải bốn bằng chứng độc lập; cột thứ ba và thứ tư đếm số điều kiện bay và số chuỗi gió khác nhau có ít nhất một phương pháp hỏng.", "", "| Nhóm | Thất bại | Số điều kiện bay khác nhau | Số chuỗi gió khác nhau | " + " | ".join(MAU_NN) + " |", "|---|---|---|---|" + "---|" * len(MAU_NN)]
     for ten, t in nhom:
         c = Counter(t.nguyen_nhan(r) for r in t.hong)

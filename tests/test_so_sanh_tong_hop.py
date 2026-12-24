@@ -78,7 +78,7 @@ def test_nam_phuong_phap_cung_hong():
         R += [dict(viec(p, "P5", 7.0, s, k_h=2.5), that_bai=p in hong, ly_do=["độ cao"] if p in hong else [], hoan_thanh=True, t_hong=40.0 + i if p in hong else None) for i, p in enumerate(th.PP)]
     md = []
     th.phan_cung_hong(md, th.Tap(R))
-    assert any(d.endswith("| 1 | 1 | 0 | 0 | 1 | 1 | 2 | 1 | 1 |") for d in md) and "4,0 s trên 1 điều kiện, từ 1 chuỗi gió" in md[-2], md
+    assert sum(d.endswith("| 1 | 1 | 0 | 0 | 1 | 1 | 2 | 1 | 1 |") for d in md) == 2 and "4,0 s trên 1 điều kiện, từ 1 chuỗi gió" in md[-2], md
 
 
 def test_ban_gioi_han_chi_doi_dung_khoa():
@@ -106,7 +106,7 @@ def test_doc_chan_tham_so_cu_va_chuyen_trung(tmp_path, monkeypatch):
 
 
 def test_bao_cao_day_du_tu_so_lieu_gia(tmp_path, monkeypatch):
-    """Dựng đủ mọi file JSON bằng số giả rồi viết báo cáo và hai hình: mọi bảng phải ra được, và thiếu một ô thì phải dừng."""
+    """Dựng đủ mọi file JSON bằng số giả rồi viết báo cáo và bốn hình: mọi bảng phải ra được, và thiếu một ô thì phải dừng."""
     import itertools
     ra = tmp_path / "results" / "so_sanh"
     ra.mkdir(parents=True)
@@ -133,7 +133,10 @@ def test_bao_cao_day_du_tu_so_lieu_gia(tmp_path, monkeypatch):
         ghi(f"dai_{p}", [viec(p, d, w, s) for d in ("P1", "P2", "P3", "P4") for w in th.GIO for s in th.HAT_DAI]
             + [viec(p, d, 4.0, s, bo="B", soc=q) for d in ("P1", "P2", "P3", "P4") for q in th.SOC_B for s in th.HAT_DAI])
         ghi(f"do_ben_{p}", [viec(p, "P5", w, s, k_R=k, k_h=h, **kw) for kw in (dict(khung=8.0), dict(vong_doc="BM_re"))[:1 if p == "B4b" else 2] for k, h, w in th.O_CHINH for s in th.HAT_BEN])
-    monkeypatch.setattr(th, "hinh_vi_du", lambda T, path, ma: None)     # hình này phải bay thật
+    t = np.arange(0.0, 60.0, 0.2)
+    so = {k: (50.0 + t).tolist() for k in ("pn", "pe", "h", "h_c", "ga", "de", "phi", "Va")}
+    (ra / "vet_bay.json").write_text(json.dumps(dict(k_R=1.0, k_h=3.0, gio=10.0, seed=7, so_dieu_kien=3, dt=0.2, chuyen=[
+        dict(pp=p, ban=b, that_bai=b == th.DU, t_hong=30.0 if b == th.DU else None, eh_max=30.0, so=so) for p in th.PP for b in (th.DU, "bỏ trần ga")])), encoding="utf-8")
     th.tong_hop()
     t = (tmp_path / "results" / "so_sanh_phuong_phap.md").read_text(encoding="utf-8")
     assert all(x in t for x in ("## 2.", "## 3.", "## 4.", "## 5c.", "## 6.", "## 7.", "ô không dùng để chỉnh", "## Tái lập")) and "nan" not in t
@@ -141,7 +144,7 @@ def test_bao_cao_day_du_tu_so_lieu_gia(tmp_path, monkeypatch):
     for a, b in itertools.pairwise(dong):                          # mọi bảng có số cột nhất quán với hàng gạch ngang của nó
         if set(b) <= set("|-"):
             assert a.count("|") == b.count("|"), a
-    assert all((tmp_path / "results" / f"so_sanh_{x}.png").stat().st_size > 10_000 for x in ("do_kho", "nguyen_nhan"))
+    assert all((tmp_path / "results" / f"so_sanh_{x}.png").stat().st_size > 10_000 for x in ("do_kho", "doi_chung", "vi_du", "duong_bay"))
     f = ra / "P5_B2.json"                                           # một file bay bằng bản code khác thì phải dừng, thiếu file cũng vậy
     f.write_text(f.read_text(encoding="utf-8").replace('"ma_code": "x"', '"ma_code": "y"'), encoding="utf-8")
     with pytest.raises(SystemExit, match="bản code khác nhau"):
