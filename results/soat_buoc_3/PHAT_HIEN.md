@@ -119,11 +119,11 @@ Hai người soát và hai người kiểm chứng độc lập, đều do Claud
 
 ## Vòng soát cuối, sau khi có số liệu lượt chính
 
-Lượt đầu có ba người soát (số liệu, lập luận, code vẽ và báo cáo) và ba người kiểm chứng độc lập; lượt sau, khi đã bay bổ sung, có thêm sáu người soát. Tất cả đều do Claude làm. Các con số trong báo cáo được tính lại độc lập từ số liệu từng chuyến và đều khớp; phần phải sửa chủ yếu là câu kết luận nói quá số liệu.
+Lượt đầu có ba người soát (số liệu, lập luận, code vẽ và báo cáo) và ba người kiểm chứng độc lập; lượt sau, khi đã bay bổ sung, có thêm bảy người soát. Tất cả đều do Claude làm. Các con số trong báo cáo được tính lại độc lập từ số liệu từng chuyến và đều khớp; phần phải sửa chủ yếu là câu kết luận nói quá số liệu.
 
 | Mã | Mức | Vấn đề | Đã làm |
 |---|---|---|---|
-| cuoi-1 | nặng | Kết luận "rẽ quá gắt hỏng do đường bay đòi nghiêng quá 45°" không có chuyến đối chứng nào nới góc nghiêng, và chưa đúng với B4b, nơi bỏ giới hạn cánh lái cũng làm 41/48 chuyến hết lệch ngang | Bay lại mọi chuyến rẽ gắt đã hỏng với trần góc nghiêng 50, 55, 60, 65°; tách riêng cánh lái ở 50, 55, 60° và trần ga ở 55, 60°; viết lại kết luận (xem cuoi-9) |
+| cuoi-1 | nặng | Kết luận "rẽ quá gắt hỏng do đường bay đòi nghiêng quá 45°" không có chuyến đối chứng nào nới góc nghiêng, và chưa đúng với B4b, nơi bỏ giới hạn cánh lái cũng làm 41/48 chuyến hết lệch ngang (dù cả 41 vẫn hỏng vì góc tấn) | Bay lại mọi chuyến rẽ gắt đã hỏng với trần góc nghiêng 50, 55, 60, 65°; tách riêng cánh lái ở 50, 55, 60° và trần ga ở 55, 60°; viết lại kết luận (xem cuoi-9) |
 | cuoi-2 | nặng | Kế hoạch đòi kết luận đúng ở cả 13,65 và 16,65 kg, nhưng các mức leo đã thử ở 13,65 kg chưa đủ khó (leo cần / leo được mới tới 1,0–1,2) | Bay thêm máy bay 13,65 kg trên đường dốc hơn, có đủ đối chứng |
 | cuoi-3 | vừa | "Cả năm phương pháp cùng hỏng khi leo quá dốc" nói quá: chỉ khoảng một nửa số điều kiện ở các mức dốc nhất, và không điều kiện nào ở mức dốc vừa | Sửa câu; báo cáo in riêng hai nhóm |
 | cuoi-4 | vừa | Phép tính tĩnh ở phần ý nghĩa không bắt được các chuyến hỏng vì nguồn; mục tiêu "không chạm giới hạn" ở MUC_DICH không khớp phát hiện "chạm không có nghĩa là hỏng" | Ghi rõ phạm vi của phép tính; nêu đề xuất đổi mục tiêu để trưởng nhóm quyết |
@@ -140,3 +140,4 @@ Lượt đầu có ba người soát (số liệu, lập luận, code vẽ và b
 | cuoi-15 | vừa | "Bỏ giới hạn nguồn không cứu chuyến nào" trên P5 không phải một kết quả: ắc quy đầu 80 %, chuyến dài 3 phút, nguồn chưa cắt ga lần nào | Ghi rõ P5 không nói được gì về nguồn |
 | cuoi-16 | vừa | Máy bay 13,65 kg: tám mức dốc cũng đòi hạ quá khả năng; kiểu văng ngang sau đỉnh dốc gán cho tốc độ ga khi chỉ có hai chuỗi gió | Ghi rõ hai điều này, bỏ câu gán nguyên nhân |
 | cuoi-17 | vừa | Lượt đọc cuối: 13 câu thiếu điều kiện hoặc thiếu vế so sánh, ví dụ quên nói phép tính tĩnh không dùng được cho rẽ gắt, đếm chuyến hết lệch ngang mà không nói chúng vẫn hỏng | Đã sửa cả 13 |
+| cuoi-18 | vừa | Đọc lại 13 câu vừa sửa: số nào cũng đúng, nhưng 8 chỗ còn nói rộng hơn số liệu, ví dụ bỏ mất "chỉ ở 10 mức khó", gộp hai kiểu hỏng khác nhau làm một | Đã sửa cả 8 |
