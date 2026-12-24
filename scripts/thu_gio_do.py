@@ -27,6 +27,7 @@ import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
+from scripts import kieu_hinh
 from sim.gio import chuoi_dryden
 from sim.gio_do import doc_csv, khop_dryden, khop_loc, loc_thong_thap, phat_lai, pho_dryden_u, ChuoiGio
 from sim.kich_ban import chi_tieu
@@ -113,6 +114,65 @@ def _tong_hop(kq, seeds=SEEDS):
     return hang, ngoai, thong_ke
 
 
+def hinh_pho(k, path):
+    """Phổ Welch của chuỗi đo, ba phổ Dryden khớp từ chính chuỗi đó và độ dốc −5/3. Trục trên là tần số máy bay gặp khi bay
+    với tốc độ V qua cùng cấu trúc gió (giả thiết Taylor)."""
+    plt = kieu_hinh.ap_dung()
+    so = lambda x, n: f"{x:.{n}f}".replace(".", ",")
+    U, f, S = k["U"], k["f"][1:], k["S"][1:]
+    khop = pho_dryden_u(f, k["sigma_pho"], k["L_pho"], U)
+    duong = [(S, "đo (Welch)"),
+             (pho_dryden_u(f, k["sigma"], k["L_tich_phan"], U),
+              rf"Dryden, $\sigma$ = {so(k['sigma'], 2)} m/s, $L$ = {so(k['L_tich_phan'], 0)} m (tích phân)"),
+             (khop, rf"Dryden, $\sigma$ = {so(k['sigma_pho'], 2)} m/s, $L$ = {so(k['L_pho'], 0)} m (khớp phổ)"),
+             (khop / (1 + (f / k["f_c"]) ** 2), rf"khớp phổ + lọc thông thấp, $f_c$ = {so(k['f_c'], 2)} Hz")]
+    fig, ax = plt.subplots(figsize=(kieu_hinh.COT1, 2.8))
+    ve = [ax.loglog(f, y, color=kieu_hinh.MAU[i], ls=kieu_hinh.NET[i], lw=1.0 if i else 0.6, zorder=3 if i else 2)[0]
+          for i, (y, _) in enumerate(duong)]
+    doc = ax.loglog(f, S[np.argmin(abs(f - 0.1))] * (f / 0.1) ** (-5 / 3), color=kieu_hinh.XAM, lw=0.8)[0]
+    dai = ax.axvspan(*k["f_khop"], color=kieu_hinh.NEN_XAM, lw=0, zorder=0)
+    tren = ax.secondary_xaxis("top", functions=(lambda x: x * V / U, lambda x: x * U / V))
+    tren.set_xlabel(f"Tần số máy bay gặp khi bay {V:g} m/s (Hz)")
+    ax.tick_params(axis="x", which="both", top=False)              # mép trên chỉ mang vạch của trục tần số máy bay gặp
+    ax.tick_params(axis="y", which="minor", left=False, right=False)
+    ax.set_yticks(10.0 ** np.arange(-6, 3, 2))
+    ax.set_xlim(0.8 * k["f_khop"][0], 1.25 * f[-1])
+    ax.set_ylim(S.min() / 3, S.max() * 3)
+    ax.set_xlabel("Tần số ở điểm đo (Hz)")
+    ax.set_ylabel(r"Phổ một phía (m$^2$/s$^2$/Hz)")
+    kieu_hinh.khung(fig.legend([ve[0], doc, dai, *ve[1:]], [duong[0][1], "−5/3 (Kolmogorov)", "dải khớp phổ", *(nhan for _, nhan in duong[1:])],
+                               ncol=2, loc="lower center", bbox_to_anchor=(0.512, 1.0), fontsize=6.8))
+    kieu_hinh.luu(fig, path)
+
+
+def hinh_dien_bien(kq, path):
+    """Bộ mốc bay trong gió đo phát lại và trong một chuỗi Dryden khớp từ chuỗi đo: gió dọc, tốc độ không khí, ga, công suất động cơ."""
+    plt = kieu_hinh.ap_dung()
+    fig, ax = plt.subplots(4, 1, figsize=(kieu_hinh.COT2, 4.4), sharex=True)
+    fig.subplots_adjust(hspace=0.12)
+    for i, (v, nhan) in enumerate(((("do", 0), "gió đo phát lại"), (("dryden_tp", SEEDS[0]), f"Dryden khớp (seed {SEEDS[0]})"))):
+        L, kw = kq[v]["log"], dict(color=kieu_hinh.MAU[i], ls=kieu_hinh.NET[i], lw=0.7, label=nhan)
+        for truc, khoa in zip(ax, ("gio_u", "Va", "dt_app", "P_mot")):
+            truc.plot(L["t"], L[khoa], **kw)
+    ax[1].plot(L["t"], L["Va_c"], color=kieu_hinh.XAM, lw=1.6, zorder=1, label="lệnh")
+    for truc, nhan, dai_luong, buoc in zip(ax, ("(a) Gió dọc trục thân", "(b) Tốc độ không khí", "(c) Ga thực tế", "(d) Công suất động cơ"),
+                                           (r"$u_g$ (m/s)", r"$V_a$ (m/s)", r"$\delta_t$", "$P$ (W)"), (4.0, 5.0, 0.1, 500.0)):
+        lon = truc.dataLim.y1                                      # giá trị lớn nhất của số liệu trong ô; phần trục phía trên chừa cho nhãn ô
+        duoi, tren = truc.get_ylim()
+        truc.set_yticks([n * buoc for n in range(int(np.ceil(duoi / buoc)), int(np.floor(lon / buoc + 1e-9)) + 1)])
+        truc.set_ylim(duoi, duoi + 1.33 * (tren - duoi))
+        truc.set_ylabel(dai_luong)
+        kieu_hinh.nhan_trong(truc, nhan)
+    ax[2].axhline(1.0, color=kieu_hinh.DO_GH, lw=0.8, ls=(0, (4, 2)), zorder=1.5)
+    ax[2].text(0.99, 1.005, "trần ga", transform=ax[2].get_yaxis_transform(), ha="right", va="bottom", color=kieu_hinh.DO_GH, fontsize=7)
+    kieu_hinh.dau_phay(ax[2].yaxis)
+    ax[3].set_xlim(0.0, TEND)
+    ax[3].set_xlabel(r"Thời gian $t$ (s)")
+    fig.align_ylabels(ax)
+    kieu_hinh.khung(fig.legend(*ax[1].get_legend_handles_labels(), ncol=3, loc="lower center", bbox_to_anchor=(0.512, 0.9)))
+    kieu_hinh.luu(fig, path)
+
+
 def main():
     do = doc_csv(FILE)
     k = khop_dryden(do["u"], do["fs"])
@@ -163,35 +223,8 @@ def main():
     open(os.path.join(ROOT, "results", "gio_do.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
     print("\n".join(md))
 
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    fig, ax = plt.subplots(figsize=(8, 5))
-    f, S = k["f"][1:], k["S"][1:]
-    ax.loglog(f, S, lw=1, label="đo (Welch)")
-    ax.loglog(f, pho_dryden_u(f, k["sigma"], k["L_tich_phan"], U), "--", label=f"Dryden σ {k['sigma']:.2f}, L {k['L_tich_phan']:.0f} m (tích phân)")
-    ax.loglog(f, pho_dryden_u(f, k["sigma_pho"], k["L_pho"], U), ":", label=f"Dryden σ {k['sigma_pho']:.2f}, L {k['L_pho']:.0f} m (khớp phổ)")
-    ax.loglog(f, pho_dryden_u(f, k["sigma_pho"], k["L_pho"], U) / (1 + (f / k["f_c"]) ** 2), "-.",
-              label=f"khớp phổ + lọc thông thấp f_c {k['f_c']:.2f} Hz")
-    ax.loglog(f, S[np.argmin(abs(f - 0.1))] * (f / 0.1) ** (-5 / 3), c="0.6", lw=.7, label="độ dốc −5/3 (Kolmogorov)")
-    ax.axvspan(*k["f_khop"], color="0.9", label="dải khớp phổ")
-    ax2 = ax.secondary_xaxis("top", functions=(lambda x: x * V / U, lambda x: x * U / V))
-    ax2.set_xlabel(f"tần số máy bay gặp khi bay {V:g} m/s [Hz]")
-    ax.set_xlabel("tần số ở điểm đo [Hz]"); ax.set_ylabel("phổ một phía [(m/s)²/Hz]"); ax.legend(fontsize=8)
-    ax.set_ylim(S.min() / 3, S.max() * 3)
-    fig.tight_layout(); fig.savefig(os.path.join(ROOT, "results", "gio_do_pho.png"), dpi=100); plt.close(fig)
-
-    fig, ax = plt.subplots(4, 1, figsize=(9, 9), sharex=True)
-    for v, nhan in ((("do", 0), "gió đo phát lại"), (("dryden_tp", SEEDS[0]), f"Dryden khớp (seed {SEEDS[0]})")):
-        L = kq[v]["log"]
-        ax[0].plot(L["t"], L["gio_u"], lw=.8, label=nhan)
-        ax[1].plot(L["t"], L["Va"], lw=.8)
-        ax[2].plot(L["t"], L["dt_app"], lw=.8)
-        ax[3].plot(L["t"], L["P_mot"], lw=.8)
-    ax[1].plot(L["t"], L["Va_c"], "k--", lw=.7)
-    ax[0].set_ylabel("gió dọc [m/s]"); ax[1].set_ylabel("Va [m/s]"); ax[2].set_ylabel("ga thực tế"); ax[3].set_ylabel("P động cơ [W]")
-    ax[3].set_xlabel("t [s]"); ax[0].legend(fontsize=8)
-    fig.tight_layout(); fig.savefig(os.path.join(ROOT, "results", "gio_do.png"), dpi=100); plt.close(fig)
+    hinh_pho(k, os.path.join(ROOT, "results", "gio_do_pho.png"))
+    hinh_dien_bien(kq, os.path.join(ROOT, "results", "gio_do.png"))
 
 
 if __name__ == "__main__":

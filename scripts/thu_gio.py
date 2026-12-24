@@ -17,6 +17,7 @@ import warnings
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from scripts import kieu_hinh
 from sim.model import HybridUAV
 from sim.kich_ban import chay, chi_tieu
 from sim.kiem_gioi_han import kiem
@@ -93,6 +94,56 @@ def tao_bang_md(kq, sig):
     return md
 
 
+def ve(log, duong_dan):
+    """Bốn ô theo thời gian ở chuỗi gió đầu (log: {tên mức: log của seed đầu}): không gió và hai mức gió vừa."""
+    plt = kieu_hinh.ap_dung()
+    fig, ax = plt.subplots(4, 1, figsize=(kieu_hinh.COT2, 4.4), sharex=True)
+    fig.subplots_adjust(hspace=0.12)
+    ten_ve = ["không gió", "BM vừa", "MIL vừa"]
+    for i, ten in enumerate(ten_ve):                   # không gió vẽ trên cùng để hai đường có gió không che mất
+        L = log[ten]
+        kw = dict(color=kieu_hinh.MAU[i], ls=kieu_hinh.NET[i], lw=0.7 if i else 1.0, zorder=2 if i else 3)
+        ax[0].plot(L["t"], L["h"], label=f"{ten} (seed {SEEDS[0]})" if i else ten, **kw)
+        ax[1].plot(L["t"], L["Va"], **kw)
+        ax[2].plot(L["t"], np.degrees(L["de"]), **kw)
+        ax[3].plot(L["t"], L["dt_app"], **kw)
+    L, lenh = log["không gió"], dict(color=kieu_hinh.XAM, lw=1.6, zorder=1)
+    ax[0].plot(L["t"], L["h_c"], label="lệnh", **lenh)
+    ax[1].plot(L["t"], L["Va_c"], **lenh)
+
+    # Giới hạn trục tính từ số liệu, chừa chỗ ở trên cho nhãn ô. Cánh lái độ cao hầu như chỉ âm, nên vạch +27,5° chỉ
+    # hiện khi có đường lên gần đó.
+    for i, tang in ((0, 1.3), (1, 1.1)):
+        duoi, tren = ax[i].get_ylim()
+        ax[i].set_ylim(duoi, duoi + tang * (tren - duoi))
+    ax[2].set_ylim(-37.0, max(np.degrees(log[ten]["de"].max()) for ten in ten_ve) + 10.0)
+    ga = min(log[ten]["dt_app"].min() for ten in ten_ve)                    # ga thực tế nhỏ nhất
+    ax[3].set_ylim(ga - 0.08 * (1.0 - ga), 1.0 + 0.4 * (1.0 - ga))
+
+    gh = dict(color=kieu_hinh.DO_GH, lw=0.8, ls=(0, (4, 2)), zorder=1.5)
+    chu_gh = dict(ha="right", color=kieu_hinh.DO_GH, fontsize=7)
+    ax[2].axhline(-27.5, **gh)
+    ax[2].axhline(27.5, **gh)
+    ax[2].text(0.99, -28.5, "giới hạn góc ±27,5°", va="top", transform=ax[2].get_yaxis_transform(), **chu_gh)
+    ax[3].axhline(1.0, **gh)
+    ax[3].text(0.99, 1.0 + 0.03 * (1.0 - ga), "trần ga", va="bottom", transform=ax[3].get_yaxis_transform(), **chu_gh)
+
+    for truc, nhan, dai_luong in zip(ax, ("(a) Độ cao", "(b) Tốc độ không khí", "(c) Cánh lái độ cao", "(d) Ga thực tế"),
+                                     (r"$h$ (m)", r"$V_a$ (m/s)", r"$\delta_e$ (°)", r"$\delta_t$")):
+        kieu_hinh.nhan_trong(truc, nhan)
+        truc.set_ylabel(dai_luong)
+    for truc, so_vach in zip(ax, (4, 5, 5)):
+        truc.locator_params(axis="y", nbins=so_vach)
+    buoc = 0.1 if ga > 0.6 else 0.25
+    ax[3].set_yticks([y for y in np.arange(0.0, 1.0 + 0.5 * buoc, buoc) if y > ax[3].get_ylim()[0]])
+    kieu_hinh.dau_phay(*(truc.yaxis for truc in ax))
+    ax[3].set_xlim(0.0, TEND)
+    ax[3].set_xlabel(r"Thời gian $t$ (s)")
+    fig.align_ylabels(ax)
+    kieu_hinh.khung(fig.legend(*ax[0].get_legend_handles_labels(), ncol=4, loc="lower center", bbox_to_anchor=(0.512, 0.9)))
+    kieu_hinh.luu(fig, duong_dan)
+
+
 if __name__ == "__main__":
     warnings.simplefilter("ignore")
     kq, log0, sig = {}, {}, {}
@@ -116,24 +167,4 @@ if __name__ == "__main__":
     os.makedirs(os.path.join(ROOT, "results"), exist_ok=True)
     open(os.path.join(ROOT, "results/gio.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
     print("\n".join(md))
-
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    fig, ax = plt.subplots(4, 1, figsize=(9, 11), sharex=True)
-    for ten in ["không gió", "BM vừa", "MIL vừa"]:
-        L = log0[ten]
-        ax[0].plot(L["t"], L["h"], label=ten, lw=1)
-        ax[1].plot(L["t"], L["Va"], lw=1)
-        ax[2].plot(L["t"], np.degrees(L["de"]), lw=1)
-        ax[3].plot(L["t"], L["dt_app"], lw=1)
-    L = log0["không gió"]
-    ax[0].plot(L["t"], L["h_c"], "k--", lw=.7, label="lệnh")
-    ax[1].plot(L["t"], L["Va_c"], "k--", lw=.7)
-    ax[2].axhline(27.5, c="k", ls=":", lw=.7); ax[2].axhline(-27.5, c="k", ls=":", lw=.7)
-    ax[0].set_ylabel("h [m]"); ax[1].set_ylabel("Va [m/s]"); ax[2].set_ylabel("de [độ]"); ax[3].set_ylabel("ga thực tế")
-    ax[3].set_xlabel("t [s]"); ax[0].legend(fontsize=8, ncol=4)
-    ax[0].set_title(f"Nhiệm vụ chuẩn, seed {SEEDS[0]}, bộ mốc ωn = {WN_TH:g}")
-    fig.tight_layout()
-    fig.savefig(os.path.join(ROOT, "results/gio.png"), dpi=110)
-    plt.close(fig)
+    ve(log0, os.path.join(ROOT, "results/gio.png"))

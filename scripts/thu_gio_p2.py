@@ -28,6 +28,7 @@ import warnings
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from scripts import kieu_hinh
 from sim.model import HybridUAV
 from sim.kich_ban import chay, chi_tieu
 from sim.kiem_gioi_han import kiem
@@ -286,51 +287,62 @@ def ghi_md(kq, ca, kp, kk, seeds, tend, duong_dan):
 
 
 def ve_hinh(kq, ca, kp, kk, duong_dan):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    XANH, CAM, NGOC, CHU2 = "#257de0", "#f47230", "#00b894", "#666666"     # dataviz: slot 1–3, chữ phụ
+    """Sáu chỉ tiêu của CHI_TIEU_HINH theo σw. Đường nối: quét σ, giữ dạng MIL và L của MIL. Bốn điểm rời: chỉ lấy L, hoặc lấy
+    nguyên bộ σ, L của [134], [139]; màu theo nguồn, ký hiệu theo ca; hai ca cùng σ mức vừa vẽ lệch ngang ±0,07 m/s cho khỏi đè lên đường quét.
+    Vạch chấm dọc: ba mức MIL."""
+    plt = kieu_hinh.ap_dung()
     s_nhe = kp["mil"]["mil_nhe"][0]
     A = [c for c in ca if c["nhom"] == "A"]
     x = np.array([c["k"] * s_nhe[2] for c in A])
-    moc = [(kk["k_d"], "[139]"), (kk["k_134"], "[134]"), (1.0, "MIL nhẹ"), (2.0, "MIL vừa"), (kk["k_t"], "MIL mạnh")]
-    fig, axs = plt.subplots(2, 3, figsize=(13, 7.6), sharex=True)
+    moc = [(1.0, "MIL nhẹ"), (2.0, "MIL vừa"), (kk["k_t"], "MIL mạnh")]
+    c134, c139 = kieu_hinh.MAU[1], kieu_hinh.MAU[2]
+    diem = [("B_L134", K_B, c134, "^", "chỉ L của [134], σ mức vừa"),
+            ("B_L139", K_B, c139, "v", "chỉ L của [139], σ mức vừa"),
+            ("C_134", kk["k_134"], c134, "s", "nguyên bộ σ, L của [134]"),
+            ("C_139", kk["k_d"], c139, "D", "nguyên bộ σ, L của [139] (100 m)")]
+    kieu, thanh = dict(mfc="white", mew=0.8), dict(capsize=2, elinewidth=0.8)
+    quet = dict(color=kieu_hinh.MAU[0], ls=kieu_hinh.NET[0], marker=kieu_hinh.KY_HIEU[0], **kieu)
+    fig, axs = plt.subplots(2, 3, figsize=(kieu_hinh.COT2, 3.9), sharex=True)
+    fig.subplots_adjust(wspace=0.34, hspace=0.2)
     for i, (ax, (khoa, ten)) in enumerate(zip(axs.flat, CHI_TIEU_HINH)):
         v = [np.array([r[khoa] for r in hop_le(kq[c["ma"]])], float) for c in A]
         tv = np.array([np.median(a) if len(a) else np.nan for a in v])
         lo = tv - np.array([a.min() if len(a) else np.nan for a in v])
         hi = np.array([a.max() if len(a) else np.nan for a in v]) - tv
-        for k, nhan in moc:
-            ax.axvline(k * s_nhe[2], color="#d9d9d9", lw=0.8, ls=":", zorder=0)
-            if i < 3:
-                ax.text(k * s_nhe[2], 1.01, nhan, transform=ax.get_xaxis_transform(), rotation=90, fontsize=7,
-                        color=CHU2, ha="center", va="bottom")
+        for k, _ in moc:
+            ax.axvline(k * s_nhe[2], color=kieu_hinh.XAM, lw=0.6, ls=":", zorder=1)
         ok = np.isfinite(tv)
-        ax.errorbar(x[ok], tv[ok], yerr=[lo[ok], hi[ok]], color=XANH, lw=2, marker="o", ms=5, capsize=3, elinewidth=1,
-                    label="quét σ (dạng MIL, L của MIL)")
-        diem = [("B_L134", K_B, CAM, "^", "L của [134], σ mức vừa"), ("B_L139", K_B, NGOC, "^", "L của [139], σ mức vừa"),
-                ("C_134", kk["k_134"], CAM, "s", "nguyên bộ σ, L của [134]"),
-                ("C_139", kk["k_d"], NGOC, "s", "nguyên bộ σ, L của [139] (100 m)")]
-        for j, (m, k, mau, mk, nhan) in enumerate(diem):
+        ax.errorbar(x[ok], tv[ok], yerr=[lo[ok], hi[ok]], zorder=3, **quet, **thanh)
+        for j, (m, k, mau, mk, _) in enumerate(diem):
             a = np.array([r[khoa] for r in hop_le(kq[m])], float)
-            dx = 0.05 if j % 2 else -0.05
+            dx = (-0.07, 0.07, 0.0, 0.0)[j]                         # hai ca đầu cùng σ mức vừa nên tách ngang; hai ca sau đứng đúng σw của nguồn
             if len(a):
                 ax.errorbar(k * s_nhe[2] + dx, np.median(a), yerr=[[np.median(a) - a.min()], [a.max() - np.median(a)]],
-                            color=mau, marker=mk, ms=8, mec="white", mew=1, ls="none", capsize=3, elinewidth=1, label=nhan)
-        ax.set_title(ten, fontsize=10, pad=34 if i < 3 else 6)
-        ax.grid(axis="y", color="#eeeeee", lw=0.8)
-        ax.spines[["top", "right"]].set_visible(False)
-        ax.tick_params(colors=CHU2, labelsize=8)
-        ax.set_ylim(bottom=0)
-        if i >= 3:
-            ax.set_xlabel(f"σw (m/s)   [σu = σv theo tỉ lệ MIL tại {H_REF:g} m]", fontsize=9, color=CHU2)
-    h, l = axs.flat[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=5, fontsize=8, frameon=False)
-    fig.suptitle("P2: chỉ tiêu nhiệm vụ chuẩn theo σ của Dryden (trung vị, vạch = nhỏ nhất – lớn nhất qua "
-                 f"{len(kq[A[1]['ma']])} seed)", fontsize=11)
-    fig.tight_layout(rect=(0, 0.05, 1, 0.97))
-    fig.savefig(duong_dan, dpi=110)
-    plt.close(fig)
+                            color=mau, ls="none", marker=mk, ms=3.6 if j < 2 else 5.4, zorder=4, **kieu, **thanh)
+        ten_o, don_vi = ten[:-1].rsplit(" (", 1)                    # "ga bị nguồn cắt (s)" -> tên ô, đơn vị của trục tung
+        kieu_hinh.nhan_tren(ax, f"({'abcdef'[i]}) {ten_o[0].upper() + ten_o[1:]}")
+        ax.set_ylabel(f"Thời gian ({don_vi})" if don_vi == "s" else f"RMS ({don_vi})")
+        ax.xaxis.grid(False)                                        # vạch dọc chỉ dành cho ba mức MIL
+        cao = ax.get_ylim()[1]
+        ax.set_ylim(-0.05 * cao, cao)                               # trục từ 0, chừa một ít để ký hiệu ở 0 không bị cắt
+        if i < 3:                                                   # tên ba mức MIL ghi trên mép hàng ô đầu
+            tren = ax.secondary_xaxis("top")
+            tren.set_xticks([k * s_nhe[2] for k, _ in moc], [nhan for _, nhan in moc])
+            tren.tick_params(length=0, labelsize=7)
+        else:
+            ax.set_xlabel(r"$\sigma_w$ (m/s)")
+        kieu_hinh.dau_phay(ax.xaxis, ax.yaxis)
+    axs[0, 0].set_xticks(np.arange(0.0, x[-1], 0.5))
+    axs[0, 0].set_xlim(-0.12, x[-1] + 0.12)
+    fig.align_ylabels(axs)
+    diem_den = plt.Line2D([], [], color=kieu_hinh.DEN, ls="none", marker="o", **kieu)
+    vach_den = plt.Line2D([], [], color=kieu_hinh.DEN, ls="none", marker="|", ms=8, mew=0.8)
+    tay = [plt.Line2D([], [], **quet), (vach_den, diem_den)]
+    tay += [plt.Line2D([], [], color=mau, ls="none", marker=mk, **kieu) for _, _, mau, mk, _ in diem]
+    nhan = ["quét σ (dạng MIL, L của MIL)", f"trung vị [nhỏ nhất – lớn nhất] qua {len(kq[A[1]['ma']])} seed"]
+    nhan += [d[4] for d in diem]
+    kieu_hinh.khung(fig.legend(tay, nhan, ncol=3, loc="lower center", bbox_to_anchor=(0.512, 0.97)))
+    kieu_hinh.luu(fig, duong_dan)
 
 
 if __name__ == "__main__":

@@ -44,6 +44,7 @@ except ModuleNotFoundError:
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
 
+from scripts import kieu_hinh
 from sim.gio import Gio
 from sim.kich_ban import TOC_DO_HA, TOC_DO_LEO, chay, doc, lenh_doc
 from sim.kiem_gioi_han import bao_cao, doc_bang, kiem
@@ -296,98 +297,65 @@ def _so(x, n=2):
 
 
 def ve_do_thi(ket_qua, duong_dan):
-    """Vẽ results/nhiet.png: 2x2 theo 4 kịch bản, mỗi ô thể hiện T_fc, T_mot, T_esc, T_bat theo thời gian
-    kèm đường nét đứt giới hạn tương ứng."""
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    """Vẽ results/nhiet.png: 2x2 theo 4 kịch bản, mỗi ô thể hiện T_fc, T_mot, T_esc, T_bat theo thời gian, kèm giới hạn của
+    từng linh kiện (đường đỏ nét gạch, tên và số ghi ở mép phải). Kiểu chung: scripts/kieu_hinh.py."""
+    plt = kieu_hinh.ap_dung()
+    # khóa, tên trong chú giải, tên ngắn cạnh vạch giới hạn, căn và dịch chữ đó (°C): vạch 60 và 65 °C sát nhau nên hai tên nằm hai phía
+    linh_kien = [("T_fc", r"stack H-500 ($T_\mathrm{fc}$)", "H-500", "bottom", -1.5),
+                 ("T_mot", r"động cơ AXI 5345/20 ($T_\mathrm{mot}$)", "động cơ", "center", 0.0),
+                 ("T_esc", r"ESC JETI ($T_\mathrm{esc}$)", "ESC", "center", 0.0),
+                 ("T_bat", r"cell A123 ($T_\mathrm{bat}$)", "A123", "top", 1.5)]
+    gh = dict(color=kieu_hinh.DO_GH, lw=0.8, ls=(0, (4, 2)), zorder=2)
+    chu_gh = dict(color=kieu_hinh.DO_GH, fontsize=7)
 
-    mau = {
-        "T_fc": "#e74c3c",   # đỏ cam — linh kiện tới hạn nhất (H-500)
-        "T_mot": "#257de0",  # xanh dương — động cơ AXI 5345/20
-        "T_esc": "#f39c12",  # vàng cam — ESC JETI SPIN
-        "T_bat": "#00b894",  # xanh ngọc — cell ắc quy A123
-    }
-    nhan = {
-        "T_fc": "H-500 stack ($T_{fc}$)",
-        "T_mot": "Động cơ AXI ($T_{mot}$)",
-        "T_esc": "ESC JETI ($T_{esc}$)",
-        "T_bat": "Cell A123 ($T_{bat}$)",
-    }
-    nhan_gh = {
-        "T_fc": "GH H-500 (65 °C)",
-        "T_mot": "GH động cơ (100 °C)",
-        "T_esc": "GH ESC (80 °C)",
-        "T_bat": "GH A123 (60 °C)",
-    }
+    def ten_o(kb):
+        p = kb["prm"]
+        return {"KB1": "nhiệm vụ chuẩn, không gió",
+                "KB2": f"nhiệm vụ chuẩn, gió MIL vừa (chuỗi {SEED_GIO})",
+                "KB3": rf"như KB2, {_so(p.T_amb, 0)} °C, $R_\mathrm{{th}}$ = {_so(p.R_th_fc, 3)} K/W, $\tau$ = {_so(p.tau_fc, 0)} s",
+                "KB4": f"bay {TEND_DAI:g} s, có đoạn leo 100–300 m"}[kb["ma"]]
 
-    fig, axs = plt.subplots(2, 2, figsize=(12.5, 8.2), sharey=True)
-    for idx, (ax, kb) in enumerate(zip(axs.flat, ket_qua)):
-        t = kb["L"]["t"]
-        t_end = float(t[-1])
-        nh = kb["nhiet"]
-        tk = kb["tk"]
+    fig, axs = plt.subplots(2, 2, figsize=(kieu_hinh.COT2, 3.45), sharey=True)
+    fig.subplots_adjust(left=0.07, right=0.905, bottom=0.106, top=0.942, wspace=0.06, hspace=0.30)
+    for ax, chu, kb in zip(axs.flat, "abcd", ket_qua):
+        t, nh, tk = kb["L"]["t"], kb["nhiet"], kb["tk"]["T_fc"]
+        t_end = TEND_DAI if kb["ma"] == "KB4" else TEND_CHUAN
+        for i, (k, ten, _, _, _) in enumerate(linh_kien):
+            ax.axhline(T_MAX[k], **gh)
+            ax.plot(t, nh[k], color=kieu_hinh.MAU[i], ls=kieu_hinh.NET[i], label=ten, zorder=3)
 
-        # Vẽ đường nét đứt giới hạn trước ở lớp nền
-        for k in ("T_mot", "T_esc", "T_fc", "T_bat"):
-            lim = T_MAX[k]
-            ax.axhline(lim, color=mau[k], ls="--", lw=1.0, alpha=0.65, zorder=1)
-            va_pos = "bottom" if k != "T_bat" else "top"
-            dy = 0.8 if k != "T_bat" else -0.8
-            ax.text(t_end * 0.99, lim + dy, f"{lim:.0f} °C", color=mau[k], fontsize=7.5,
-                    ha="right", va=va_pos, alpha=0.85, fontweight="bold")
+        # Đánh dấu chỗ stack bắt đầu vượt giới hạn, nếu có
+        if tk["t_dau"] is not None:
+            td, lim = tk["t_dau"], T_MAX["T_fc"]
+            ax.plot(td, lim, "o", color=kieu_hinh.MAU[0], mfc="white", mew=0.9, zorder=5)
+            ax.annotate(f"vượt {lim:.0f} °C lúc {_so(td, 1)} s,\ncao nhất {_so(tk['T_max'], 1)} °C", xy=(td, lim),
+                        xytext=(min(max(td, 0.2 * t_end), 0.8 * t_end), 90.0), ha="center", va="center", **chu_gh,
+                        arrowprops=dict(arrowstyle="-|>", lw=0.6, color=kieu_hinh.DO_GH, shrinkA=0, shrinkB=3))
 
-        # Vẽ diễn biến nhiệt độ 4 linh kiện
-        for k in ("T_fc", "T_mot", "T_esc", "T_bat"):
-            ax.plot(t, nh[k], color=mau[k], lw=1.8, label=nhan[k], zorder=3)
-
-        # Đánh dấu điểm vượt 65 °C của H-500 nếu có
-        if tk["T_fc"]["t_dau"] is not None:
-            td = tk["T_fc"]["t_dau"]
-            ax.axvline(td, color=mau["T_fc"], ls=":", lw=1.1, alpha=0.8, zorder=2)
-            ax.scatter([td], [T_MAX["T_fc"]], color=mau["T_fc"], s=36, zorder=4)
-            ax.annotate(
-                f"Vượt 65 °C lúc {td:.1f} s\n(max {tk['T_fc']['T_max']:.1f} °C)",
-                xy=(td, T_MAX["T_fc"]),
-                xytext=(min(td + 18.0, t_end * 0.56), 86.0),
-                fontsize=8,
-                color="#b02a1e",
-                fontweight="bold",
-                arrowprops=dict(arrowstyle="->", color="#b02a1e", lw=1.0),
-                bbox=dict(boxstyle="round,pad=0.25", fc="#fff5f5", ec="#e74c3c", lw=0.8),
-            )
-
-        # Ghi chú pha leo trong KB4
+        # KB4: pha leo rồi bay bằng; dòng stack khi bay bằng đọc từ log
         if kb["ma"] == "KB4":
-            ax.axvspan(20.0, 20.0 + 200.0 / TOC_DO_LEO, color="#eaf3fc", alpha=0.55, zorder=0)
-            ax.text(86.0, 23.0, "Pha leo 100→300 m\n(1,5 m/s)", fontsize=7.5, color="#257de0",
-                    ha="center", va="bottom")
-            ax.text(420.0, 23.0, "Hành trình 25 m/s (H-500 vẫn 35 A)", fontsize=7.5, color="#555555",
-                    ha="center", va="bottom")
+            het_leo = 20.0 + 200.0 / TOC_DO_LEO
+            i_bang = float(np.median(kb["L"]["i_fc"][t > het_leo]))
+            ax.axvspan(20.0, het_leo, color=kieu_hinh.NEN_XAM, lw=0, zorder=0)
+            ax.text(0.5 * (20.0 + het_leo), 90.0, f"leo {_so(TOC_DO_LEO, 1)} m/s", ha="center", va="center")
+            ax.text(0.5 * (het_leo + t_end), 90.0, f"bay bằng 25 m/s, stack {_so(i_bang, 0)} A", ha="center", va="center")
 
-        ax.set_title(f"({chr(97 + idx)}) {kb['ten_ngan']}", fontsize=10, fontweight="bold", pad=8)
         ax.set_xlim(0.0, t_end)
         ax.set_ylim(20.0, 108.0)
-        ax.grid(True, color="#e6e6e6", lw=0.7)
-        ax.spines["top"].set_visible(False)
-        ax.spines["right"].set_visible(False)
-        if idx >= 2:
-            ax.set_xlabel("Thời gian t [s]", fontsize=9.5)
-        if idx % 2 == 0:
-            ax.set_ylabel("Nhiệt độ [°C]", fontsize=9.5)
+        kieu_hinh.nhan_tren(ax, f"({chu}) {kb['ma']}: {ten_o(kb)}")
 
-    # Chú giải chung ở đáy hình
-    handles, labels = axs.flat[0].get_legend_handles_labels()
-    from matplotlib.lines import Line2D
-    handles_gh = [Line2D([0], [0], color=mau[k], ls="--", lw=1.1, label=nhan_gh[k])
-                  for k in ("T_fc", "T_mot", "T_esc", "T_bat")]
-    fig.legend(handles + handles_gh, labels + [h.get_label() for h in handles_gh],
-               loc="lower center", ncol=4, fontsize=8.5, frameon=False, bbox_to_anchor=(0.5, 0.005))
-    fig.suptitle("Diễn biến nhiệt độ 4 linh kiện chính trên 4 kịch bản bay (mô hình nhiệt bậc nhất R_th–C_th)",
-                 fontsize=11.5, fontweight="bold", y=0.985)
-    fig.tight_layout(rect=(0.0, 0.075, 1.0, 0.96))
-    fig.savefig(duong_dan, dpi=140)
-    plt.close(fig)
+    for ax in axs[:, 1]:
+        for k, _, ngan, can, dich in linh_kien:
+            ax.text(1.012, T_MAX[k] + dich, f"{ngan} {T_MAX[k]:.0f} °C", transform=ax.get_yaxis_transform(), ha="left", va=can, **chu_gh)
+    for ax in axs[:, 0]:
+        ax.set_ylabel("Nhiệt độ (°C)")
+    for ax in axs[1]:                                   # KB4 dài 600 s nên mỗi ô giữ số trên trục riêng
+        ax.set_xlabel("Thời gian $t$ (s)")
+
+    tay, ten = axs[0, 0].get_legend_handles_labels()
+    kieu_hinh.khung(fig.legend(tay + [plt.Line2D([], [], **gh)], ten + ["giới hạn"], ncol=5, loc="lower center",
+                               bbox_to_anchor=(0.4875, 0.99), fontsize=7.0, handlelength=2.0))
+    kieu_hinh.luu(fig, duong_dan)
 
 
 def ghi_bao_cao_md(ket_qua, mo_rong_600, nhay_esc, duong_dan):

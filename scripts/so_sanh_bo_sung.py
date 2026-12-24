@@ -1,4 +1,4 @@
-"""Hai phép bay bổ sung cho phép so năm phương pháp, để trả lời hai câu mà lượt chính chưa trả lời được.
+"""Ba phép bay bổ sung cho phép so năm phương pháp, để trả lời ba câu mà lượt chính chưa trả lời được.
 
     python scripts/so_sanh_bo_sung.py nghieng <pp> <trần> [phần] [số phần]   chuyến rẽ gắt đã hỏng bị chặn bởi trần góc nghiêng 45° hay bởi linh kiện: bay lại đúng chuỗi gió đó với trần cao hơn
     python scripts/so_sanh_bo_sung.py nghieng_dat <pp> <trần> [phần] [số phần]   chiều ngược lại: chuyến rẽ gắt đang đạt có thành hỏng khi nâng trần không (các ô có ít nhất một chuyến hỏng)

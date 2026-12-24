@@ -40,6 +40,7 @@ from scipy.optimize import brentq
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
 
+from scripts import kieu_hinh
 from sim.gio import Gio
 from sim.kich_ban import TOC_DO_LEO, chay, chi_tieu, lenh_doc
 from sim.kiem_gioi_han import kiem
@@ -829,89 +830,76 @@ def ghi_bao_cao(p1, p2, slews, seeds, tend, duong_dan):
 # VẼ BIỂU ĐỒ SO SÁNH (results/toc_do_ga.png)
 # =================================================================================================
 def ve_hinh(p1, p2, slews, seeds, duong_dan):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    """Hàng trên (a)–(c): giới hạn cơ học của cụm động cơ + cánh quạt so với ESC và PX4. Hai hàng dưới (d)–(i): sáu chỉ tiêu
+    vòng kín theo giới hạn tốc độ ga, mỗi ô một đại lượng, vẽ cùng một cách. Kiểu chung: scripts/kieu_hinh.py."""
+    plt = kieu_hinh.ap_dung()
     from matplotlib.ticker import NullFormatter
 
-    XANH, CAM, NGOC, DO, TIM, XAM, CHU, CHU2 = (
-        "#257de0", "#f47230", "#00b894", "#c62828", "#7b52ab", "#666666", "#191919", "#555555"
-    )
-    plt.rcParams.update({
-        "font.size": 8.8,
-        "axes.spines.top": False,
-        "axes.spines.right": False,
-        "axes.grid": True,
-        "grid.color": "#e8e8e8",
-        "grid.linewidth": 0.65,
-        "axes.edgecolor": CHU2,
-        "axes.labelcolor": CHU,
-        "xtick.color": CHU2,
-        "ytick.color": CHU2,
-    })
-
-    fig, axs = plt.subplots(2, 3, figsize=(14.4, 8.6))
+    MAU, NET = kieu_hinh.MAU, kieu_hinh.NET
+    gh = dict(color=kieu_hinh.DO_GH, lw=0.8, ls=(0, (4, 2)), zorder=2)
+    chu_gh = dict(color=kieu_hinh.DO_GH, fontsize=7)
+    chu_giai = dict(fontsize=6.8, title_fontsize=6.8, handlelength=2.0)
     gom = p2["gom"]
     sx = np.asarray(slews, float)
 
+    def luy_thua(x):
+        """Số dạng mathtext: 2.6e-3 thành 2,6·10⁻³, 1e-4 thành 10⁻⁴."""
+        he_so, mu = f"{x:.1e}".split("e")
+        he_so = "" if float(he_so) == 1.0 else f"{float(he_so):g}".replace(".", "{,}") + r"\cdot"
+        return f"${he_so}10^{{{int(mu)}}}$"
+
+    fig = plt.figure(figsize=(kieu_hinh.COT2, 4.8))
+    le = dict(left=0.06, right=0.985, wspace=0.25)
+    tren = fig.add_gridspec(1, 3, bottom=0.642, top=0.965, **le).subplots()
+    duoi = fig.add_gridspec(2, 3, bottom=0.075, top=0.4625, hspace=0.27, **le).subplots(sharex=True)
+
     # ---------- (a) Tốc độ ga cơ học tương đương theo J_rot ----------
-    ax = axs[0, 0]
-    ax.axvspan(5e-4, 2.6e-3, color="#e8f1fc", alpha=0.85, lw=0, zorder=0,
-               label="Ước lượng 20x10E [5e−4; 2,6e−3]")
-    ax.axvspan(1e-4, 5e-4, color="#f4f4f4", alpha=0.8, lw=0, zorder=0)
-    ax.loglog(J_LUOI_VE, p1["luoi_slew_85"]["trim_25"], color=XANH, lw=2.0,
-              label="Cơ học (kẹp 85 A): trim → 1,0 (25 m/s)")
-    ax.loglog(J_LUOI_VE, p1["luoi_slew_85"]["thap_25"], color=NGOC, lw=1.8, ls="--",
-              label="Cơ học (kẹp 85 A): 0,2 → 1,0 (25 m/s)")
-    ax.loglog(J_LUOI_VE, p1["luoi_slew_85"]["toan_0"], color=TIM, lw=1.7, ls="-.",
-              label="Cơ học (kẹp 85 A): 0 → 1,0 (tĩnh)")
-    ax.axhline(SLEW_ESC, color=CAM, lw=1.8, ls="--", label="ESC JETI SPIN pro: 0,5 /s (≥ 2 s)")
-    ax.axhline(SLEW_PX4, color=DO, lw=1.5, ls=":", label="Phần mềm PX4: 0,3 /s")
-    ax.set_xlim(1e-4, 3.5e-3)
-    ax.set_ylim(0.18, 130.0)
-    ax.set_xticks([1e-4, 2e-4, 5e-4, 1e-3, 2e-3, 3.5e-3])
-    ax.set_xticklabels(["1e−4", "2e−4", "5e−4", "1e−3", "2e−3", "3,5e−3"], fontsize=7.8)
+    ax = tren[0]
+    ax.axvspan(5e-4, 2.6e-3, color=kieu_hinh.NEN_XAM, lw=0, zorder=0)
+    for i, (ma, ten) in enumerate((("trim_25", f"trim → 1 ({VA_TRIM:g} m/s)"), ("thap_25", f"0,2 → 1 ({VA_TRIM:g} m/s)"),
+                                   ("toan_0", "0 → 1 (0 m/s)"))):
+        ax.loglog(J_LUOI_VE, p1["luoi_slew_85"][ma], color=MAU[i], ls=NET[i], label=ten)
+    ax.set_xlim(J_LUOI_VE[0], J_LUOI_VE[-1])
+    ax.set_ylim(0.12, 300.0)
     ax.xaxis.set_minor_formatter(NullFormatter())
-    ax.set_xlabel("Mô-men quán tính J_rot [kg·m²] (SIÊU THAM SỐ)")
-    ax.set_ylabel("Tốc độ ga tương đương Δδ_t / t_95 [1/s]")
-    ax.set_title("(a) Giới hạn cơ học vs ESC và PX4", loc="left", fontsize=9.8, color=CHU)
-    ax.legend(fontsize=7.2, loc="upper right", frameon=True, facecolor="white", framealpha=0.85, edgecolor="#dddddd")
+    ax.yaxis.set_minor_formatter(NullFormatter())
+    ax.text(5.6e-4, 0.6, "ước lượng cho\ncánh 20x10E", ha="left", va="bottom")
+    for y, ten, he_so, va in ((SLEW_ESC, "ESC", 1.06, "bottom"), (SLEW_PX4, "PX4", 1.0 / 1.06, "top")):
+        ax.axhline(y, **gh)
+        ax.text(0.02, y * he_so, f"{ten}: {so(y, 1)} /s", transform=ax.get_yaxis_transform(), ha="left", va=va, **chu_gh)
+    ax.set_xlabel(r"Quán tính $J_\mathrm{rot}$ (kg·m²)")
+    ax.set_ylabel(r"$\Delta\delta_t/t_{95}$ (1/s)")
+    kieu_hinh.nhan_tren(ax, f"(a) Giới hạn cơ học, kẹp {I_M_MAX_AXI:g} A")
+    kieu_hinh.khung(ax.legend(loc="upper right", **chu_giai))
 
     # ---------- (b) Đỉnh dòng quá độ khi kéo dốc ga tuyến tính ----------
-    ax = axs[0, 1]
-    ax.axvspan(SLEW_PX4, SLEW_ESC, color="#fff3e6", lw=0, zorder=0, label="Khoảng SIÊU THAM SỐ [0,3; 0,5] /s")
-    mau_j = [(1e-4, "#9ec5f0", "1e−4"), (5e-4, XANH, "5e−4"), (1e-3, NGOC, "1e−3"), (2.6e-3, CAM, "2,6e−3 (mD²/12)")]
-    for J, mau, nhan in mau_j:
-        ax.plot(p1["rates_doc_ve"], p1["doc_ve"][J], color=mau, lw=1.9, label=f"J_rot = {nhan} kg·m²")
-    ax.axhline(I_M_MAX_AXI, color=DO, lw=1.6, ls="--", label="AXI 5345/20 hỏng: 85 A")
-    ax.axhline(I_M_EFF_AXI, color="#d9822b", lw=1.2, ls=":", label="AXI hiệu suất tối đa: 63 A")
-    ax.axvline(1.0, color=XAM, lw=0.9, ls="-.")
-    ax.text(1.05, 92, "1,0 /s", fontsize=7.5, color=XAM)
+    ax = tren[1]
+    ax.axvspan(SLEW_PX4, SLEW_ESC, color=kieu_hinh.NEN_XAM, lw=0, zorder=0)
+    for i, J in enumerate((1e-4, 5e-4, 1e-3, 2.6e-3)):
+        ax.plot(p1["rates_doc_ve"], p1["doc_ve"][J], color=MAU[i], ls=NET[i], label=luy_thua(J))
+    for y, ten, x, can in ((I_M_MAX_AXI, "hỏng", 4.9, "right"), (I_M_EFF_AXI, "cảnh báo", 2.95, "center")):
+        ax.axhline(y, **gh)
+        ax.text(x, y + 1.5, f"{ten}: {y:g} A", ha=can, va="bottom", **chu_gh)
     ax.set_xlim(0.2, 5.0)
-    ax.set_ylim(20, 150)
-    ax.set_xlabel("Tốc độ tăng dốc ga r_t [1/s] (bước 0,2 → 1,0, V_a = 25 m/s)")
-    ax.set_ylabel("Đỉnh dòng động cơ i_m,peak [A]")
-    ax.set_title("(b) Đỉnh dòng quán tính khi tăng dốc ga", loc="left", fontsize=9.8, color=CHU)
-    ax.legend(fontsize=7.1, loc="upper left", frameon=True, facecolor="white", framealpha=0.85, edgecolor="#dddddd")
+    ax.set_ylim(20, 160)
+    ax.set_xlabel("Tốc độ tăng ga $r_t$ (1/s)")
+    ax.set_ylabel("Đỉnh dòng $i_m$ (A)")
+    kieu_hinh.nhan_tren(ax, f"(b) Ga 0,2 → 1 ở {VA_TRIM:g} m/s")
+    kieu_hinh.khung(ax.legend(title=r"$J_\mathrm{rot}$ (kg·m²)", loc="upper left", **chu_giai))
 
-    # ---------- (c) Đáp ứng Ω(t) theo thời gian (J_rot = 1e-3 kg·m²) ----------
-    ax = axs[0, 2]
+    # ---------- (c) Đáp ứng Ω(t) theo thời gian ----------
+    ax = tren[2]
     qd = p1["quy_dao_vd"]
-    ax.plot(qd["cap85"]["t_arr"], qd["cap85"]["om_arr"], color=DO, lw=2.0,
-            label=f"Cơ học kẹp 85 A (t_95 = {so(qd['cap85']['t95'], 2)} s)")
-    ax.plot(qd["r1.0"]["t_arr"], qd["r1.0"]["om_arr"], color=TIM, lw=1.8, ls="-.",
-            label=f"Dốc ga 1,0 /s (t_95 = {so(qd['r1.0']['t95'], 2)} s)")
-    ax.plot(qd["r0.5"]["t_arr"], qd["r0.5"]["om_arr"], color=CAM, lw=1.9, ls="--",
-            label=f"Dốc ga 0,5 /s (ESC, t_95 = {so(qd['r0.5']['t95'], 2)} s)")
-    ax.plot(qd["r0.3"]["t_arr"], qd["r0.3"]["om_arr"], color=XANH, lw=1.9,
-            label=f"Dốc ga 0,3 /s (PX4, t_95 = {so(qd['r0.3']['t95'], 2)} s)")
-    ax.axhline(qd["cap85"]["Om1"], color=XAM, lw=0.9, ls=":")
+    for i, (khoa, ten) in enumerate((("cap85", f"kẹp {I_M_MAX_AXI:g} A"), ("r1.0", "1 /s"), ("r0.5", "0,5 /s (ESC)"),
+                                     ("r0.3", "0,3 /s (PX4)"))):
+        ax.plot(qd[khoa]["t_arr"], qd[khoa]["om_arr"], color=MAU[i], ls=NET[i], label=f"{ten}: {so(qd[khoa]['t95'], 2)} s")
     ax.set_xlim(0.0, 2.9)
-    ax.set_ylim(120, 700)
-    ax.set_xlabel("Thời gian t [s]")
-    ax.set_ylabel("Tốc độ quay cánh quạt Ω [rad/s]")
-    ax.set_title("(c) Đáp ứng Ω(t), 0,2 → 1,0 (J_rot = 1e−3 kg·m²)", loc="left", fontsize=9.8, color=CHU)
-    ax.legend(fontsize=7.3, loc="lower right", frameon=True, facecolor="white", framealpha=0.85, edgecolor="#dddddd")
+    ax.set_ylim(0, 720)
+    ax.set_xlabel("Thời gian $t$ (s)")
+    ax.set_ylabel(r"Tốc độ quay $\Omega$ (rad/s)")
+    kieu_hinh.dau_phay(ax.xaxis)
+    kieu_hinh.nhan_tren(ax, rf"(c) Ga 0,2 → 1, $J_\mathrm{{rot}}$ = {luy_thua(p1['J_vd'])} kg·m²")
+    kieu_hinh.khung(ax.legend(title=r"Cách tăng ga: $t_{95}$", loc="lower right", **chu_giai))
 
     # Hàm tiện ích lấy dải [min, med, max] cho phần 2
     def stat_gio(nhom, k):
@@ -922,103 +910,49 @@ def ve_hinh(p1, p2, slews, seeds, duong_dan):
             np.array([a.max() for a in arrs]),
         )
 
-    nhan_slew = [f"{s:g}".replace(".", ",") for s in slews]
+    # ---------- (d)–(i) Chỉ tiêu vòng kín theo giới hạn tốc độ ga ----------
+    # nhóm, khóa, tên ô, nhãn trục đứng, khoảng trục đứng (None: tính từ số liệu), các vạch giới hạn (giá trị, chữ, chữ nằm trên hay dưới vạch)
+    o_ve = [
+        ("ct", "thời gian ở giới hạn tốc độ ga (s)", "Ga chạm giới hạn tốc độ", "Thời gian (s)", None, []),
+        ("gh", "i_m_max", "Dòng động cơ lớn nhất", "Dòng (A)", (15.0, 95.0), [(I_M_MAX_AXI, f"hỏng: {I_M_MAX_AXI:g} A (60 s)", "top")]),
+        ("ct", "RMS sai số độ cao (m)", "Sai số độ cao", "RMS (m)", None, []),
+        ("ct", "thời gian ga bị cắt do nguồn (s)", "Ga bị nguồn cắt", "Thời gian (s)", None, []),
+        ("gh", "i_sc_abs_max", "Dòng siêu tụ lớn nhất", "Dòng (A)", (0.0, 62.0),
+         [(50.0, "hỏng: 50 A (xung)", "bottom"), (10.0, "cảnh báo: 10 A (liên tục)", "bottom")]),
+        ("ct", "RMS sai số tốc độ (m/s)", "Sai số tốc độ bay", "RMS (m/s)", None, []),
+    ]
+    for ax, chu, (nhom, k, ten, nhan_y, khoang, vach) in zip(duoi.flat, "defghi", o_ve):
+        tv, nho, lon = stat_gio(nhom, k)
+        khong = np.array([gom[(s, "khong")][nhom][k] for s in slews], float)
+        ax.axvspan(SLEW_PX4, SLEW_ESC, color=kieu_hinh.NEN_XAM, lw=0, zorder=0)
+        ax.fill_between(sx, nho, lon, color=MAU[0], alpha=0.2, lw=0, zorder=1)
+        ax.plot(sx, khong, color=MAU[1], ls=NET[1], marker="s", mfc="white", mew=0.8, zorder=3)
+        ax.plot(sx, tv, color=MAU[0], ls=NET[0], marker="o", mfc="white", mew=0.8, zorder=4)
+        for y, chu_vach, va in vach:
+            ax.axhline(y, **gh)
+            ax.text(0.985, y + (0.8 if va == "bottom" else -1.5), chu_vach, transform=ax.get_yaxis_transform(), ha="right", va=va, **chu_gh)
+        ax.set_xlim(0.25, 1.05)
+        ax.set_xticks([0.3, 0.4, 0.5, 1.0])
+        ax.set_ylim(*(khoang or (0.0, 1.12 * max(float(lon.max()), float(khong.max())))))
+        ax.locator_params(axis="y", nbins=4)
+        ax.set_ylabel(nhan_y)
+        kieu_hinh.dau_phay(ax.xaxis, ax.yaxis)
+        kieu_hinh.nhan_tren(ax, f"({chu}) {ten}")
+    tran = max(duoi[0, 0].get_ylim()[1], duoi[1, 0].get_ylim()[1])
+    for ax in duoi[:, 0]:                               # hai ô thời gian cùng thang để so được với nhau
+        ax.set_ylim(0.0, tran)
+    for ax in duoi[1]:
+        ax.set_xlabel("Giới hạn tốc độ ga (1/s)")
 
-    # ---------- (d) Thời gian bão hòa tốc độ ga & ga bị nguồn cắt ----------
-    ax = axs[1, 0]
-    ax.axvspan(SLEW_PX4, SLEW_ESC, color="#fff3e6", lw=0, zorder=0)
-    rt_kg = [gom[(s, "khong")]["ct"]["thời gian ở giới hạn tốc độ ga (s)"] for s in slews]
-    pw_kg = [gom[(s, "khong")]["ct"]["thời gian ga bị cắt do nguồn (s)"] for s in slews]
-    rt_med, rt_lo, rt_hi = stat_gio("ct", "thời gian ở giới hạn tốc độ ga (s)")
-    pw_med, pw_lo, pw_hi = stat_gio("ct", "thời gian ga bị cắt do nguồn (s)")
+    # Chú giải chung của sáu ô dưới, đặt giữa hàng trên và hai hàng dưới
+    tay = [plt.Line2D([], [], color=MAU[0], ls=NET[0], marker="o", mfc="white", mew=0.8), plt.Rectangle((0, 0), 1, 1, fc=MAU[0], alpha=0.2, ec="none"),
+           plt.Line2D([], [], color=MAU[1], ls=NET[1], marker="s", mfc="white", mew=0.8), plt.Rectangle((0, 0), 1, 1, fc=kieu_hinh.NEN_XAM, ec="none")]
+    ten = [f"gió MIL vừa: trung vị", f"nhỏ nhất–lớn nhất của {len(seeds)} chuỗi gió", "không gió",
+           f"khoảng siêu tham số [{so(SLEW_PX4, 1)}; {so(SLEW_ESC, 1)}] /s"]
+    kieu_hinh.khung(fig.legend(tay, ten, ncol=4, loc="center", bbox_to_anchor=(0.5225, 0.532), fontsize=7.0, handlelength=2.0))
 
-    ax.fill_between(sx, rt_lo, rt_hi, color=XANH, alpha=0.16, lw=0)
-    ax.plot(sx, rt_med, color=XANH, lw=2.0, marker="o", ms=5, label=f"Giới hạn tốc độ ga ({MUC_GIO})")
-    ax.plot(sx, rt_kg, color=XANH, lw=1.4, ls="--", marker="o", ms=4, mfc="white", label="Giới hạn tốc độ ga (không gió)")
-
-    ax.fill_between(sx, pw_lo, pw_hi, color=CAM, alpha=0.16, lw=0)
-    ax.plot(sx, pw_med, color=CAM, lw=2.0, marker="s", ms=5, label=f"Ga bị nguồn cắt ({MUC_GIO})")
-    ax.plot(sx, pw_kg, color=CAM, lw=1.4, ls="--", marker="s", ms=4, mfc="white", label="Ga bị nguồn cắt (không gió)")
-
-    ax.set_xticks(sx)
-    ax.set_xticklabels(nhan_slew, fontsize=7.6)
-    ax.set_ylim(0, max(float(rt_hi.max()) * 1.12, 155))
-    ax.set_xlabel("Giới hạn tốc độ ga throttle_slew [1/s]")
-    ax.set_ylabel("Thời gian trong nhiệm vụ 200 s [s]")
-    ax.set_title("(d) Bão hòa tốc độ ga vs ga bị nguồn cắt", loc="left", fontsize=9.8, color=CHU)
-    ax.legend(fontsize=7.1, loc="upper right", frameon=True, facecolor="white", framealpha=0.85, edgecolor="#dddddd")
-
-    # ---------- (e) Dòng động cơ i_m max và đỉnh dòng siêu tụ |i_sc| max ----------
-    ax = axs[1, 1]
-    ax.axvspan(SLEW_PX4, SLEW_ESC, color="#fff3e6", lw=0, zorder=0)
-    im_kg = [gom[(s, "khong")]["gh"]["i_m_max"] for s in slews]
-    sc_kg = [gom[(s, "khong")]["gh"]["i_sc_abs_max"] for s in slews]
-    im_med, im_lo, im_hi = stat_gio("gh", "i_m_max")
-    sc_med, sc_lo, sc_hi = stat_gio("gh", "i_sc_abs_max")
-
-    ax.fill_between(sx, im_lo, im_hi, color=XANH, alpha=0.16, lw=0)
-    ax.plot(sx, im_med, color=XANH, lw=2.0, marker="o", ms=5, label=f"i_m max ({MUC_GIO})")
-    ax.plot(sx, im_kg, color=XANH, lw=1.4, ls="--", marker="o", ms=4, mfc="white", label="i_m max (không gió)")
-
-    ax.fill_between(sx, sc_lo, sc_hi, color=NGOC, alpha=0.18, lw=0)
-    ax.plot(sx, sc_med, color=NGOC, lw=2.0, marker="^", ms=5.5, label=f"|i_sc| max ({MUC_GIO})")
-    ax.plot(sx, sc_kg, color=NGOC, lw=1.4, ls="--", marker="^", ms=4.5, mfc="white", label="|i_sc| max (không gió)")
-
-    ax.axhline(50.0, color=DO, lw=1.5, ls="--", label="SC xung 50 A (HỎNG)")
-    ax.axhline(10.0, color="#d9822b", lw=1.2, ls=":", label="SC liên tục 10 A (cảnh báo)")
-    ax.text(0.99, 51.2, "AXI i_m hỏng = 85 A (cao hơn khung)", ha="right", va="bottom", fontsize=7.3, color=DO)
-
-    ax.set_xticks(sx)
-    ax.set_xticklabels(nhan_slew, fontsize=7.6)
-    ax.set_ylim(0, 58)
-    ax.set_xlabel("Giới hạn tốc độ ga throttle_slew [1/s]")
-    ax.set_ylabel("Dòng điện đỉnh [A]")
-    ax.set_title("(e) Kiểm tra dòng động cơ và siêu tụ vòng kín", loc="left", fontsize=9.8, color=CHU)
-    ax.legend(fontsize=7.0, loc="lower right", ncol=2, frameon=True, facecolor="white", framealpha=0.88, edgecolor="#dddddd")
-
-    # ---------- (f) RMS sai số độ cao và tốc độ vòng kín ----------
-    ax = axs[1, 2]
-    ax.axvspan(SLEW_PX4, SLEW_ESC, color="#fff3e6", lw=0, zorder=0)
-    rh_kg = [gom[(s, "khong")]["ct"]["RMS sai số độ cao (m)"] for s in slews]
-    rv_kg = [gom[(s, "khong")]["ct"]["RMS sai số tốc độ (m/s)"] for s in slews]
-    rh_med, rh_lo, rh_hi = stat_gio("ct", "RMS sai số độ cao (m)")
-    rv_med, rv_lo, rv_hi = stat_gio("ct", "RMS sai số tốc độ (m/s)")
-
-    l1, = ax.plot(sx, rh_med, color=XANH, lw=2.0, marker="o", ms=5, label=f"RMS độ cao ({MUC_GIO})")
-    ax.fill_between(sx, rh_lo, rh_hi, color=XANH, alpha=0.14, lw=0)
-    l2, = ax.plot(sx, rh_kg, color=XANH, lw=1.4, ls="--", marker="o", ms=4, mfc="white", label="RMS độ cao (không gió)")
-    ax.set_ylabel("RMS sai số độ cao [m]", color=XANH)
-    ax.tick_params(axis="y", colors=XANH)
-    ax.set_ylim(0, max(float(rh_hi.max()) * 1.45, 18.5))
-
-    ax2 = ax.twinx()
-    ax2.spines["top"].set_visible(False)
-    ax2.spines["right"].set_visible(True)
-    ax2.spines["right"].set_color(CAM)
-    ax2.grid(False)
-    l3, = ax2.plot(sx, rv_med, color=CAM, lw=2.0, marker="s", ms=5, label=f"RMS tốc độ ({MUC_GIO})")
-    ax2.fill_between(sx, rv_lo, rv_hi, color=CAM, alpha=0.14, lw=0)
-    l4, = ax2.plot(sx, rv_kg, color=CAM, lw=1.4, ls="--", marker="s", ms=4, mfc="white", label="RMS tốc độ (không gió)")
-    ax2.set_ylabel("RMS sai số tốc độ [m/s]", color=CAM)
-    ax2.tick_params(axis="y", colors=CAM)
-    ax2.set_ylim(0, max(float(rv_hi.max()) * 1.60, 3.3))
-
-    ax.set_xticks(sx)
-    ax.set_xticklabels(nhan_slew, fontsize=7.6)
-    ax.set_xlabel("Giới hạn tốc độ ga throttle_slew [1/s]")
-    ax.set_title("(f) Sai số bám quỹ đạo (lenh_doc, không đổi rõ)", loc="left", fontsize=9.8, color=CHU)
-    ax2.legend([l1, l2, l3, l4], [x.get_label() for x in (l1, l2, l3, l4)],
-               fontsize=7.0, loc="upper right", ncol=2, frameon=True, facecolor="white", framealpha=0.92, edgecolor="#dddddd")
-
-    fig.suptitle(
-        f"Phân tích vật lý động cơ AXI 5345/20 + APC 20x10E và độ nhạy tốc độ ga vòng kín "
-        f"(lenh_doc, ω_n = {WN_TH:g} rad/s, {len(seeds)} seed {MUC_GIO}; nền vàng nhạt = [0,3; 0,5] /s)",
-        fontsize=10.8, color=CHU, y=0.985,
-    )
-    fig.tight_layout(rect=(0.0, 0.0, 1.0, 0.96))
     os.makedirs(os.path.dirname(duong_dan), exist_ok=True)
-    fig.savefig(duong_dan, dpi=130)
-    plt.close(fig)
+    kieu_hinh.luu(fig, duong_dan)
 
 
 # =================================================================================================

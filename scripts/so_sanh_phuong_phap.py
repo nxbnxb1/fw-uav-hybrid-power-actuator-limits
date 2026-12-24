@@ -6,7 +6,7 @@
     python scripts/so_sanh_phuong_phap.py kiem_chinh                      kiểm THAM_SO đúng giá trị được chọn từ số liệu chỉnh; chạy trước khi bay chính
     python scripts/so_sanh_phuong_phap.py do_ben <pp> [ô 0..5]            P5 với máy bay 13,65 kg và với vòng dọc phụ BM + bù rẽ
     python scripts/so_sanh_phuong_phap.py tong_hop                        đọc results/so_sanh/*.json, viết báo cáo và hình
-    python scripts/so_sanh_bo_sung.py ... ; python scripts/so_sanh_vet_bay.py     hai phép bay bổ sung; vết bay của hình ví dụ (chạy sau lượt P5)
+    python scripts/so_sanh_bo_sung.py ... ; python scripts/so_sanh_vet_bay.py     ba phép bay bổ sung; vết bay của hình ví dụ (chạy sau lượt P5)
 
 Mỗi lệnh ở trên chạy được trên một máy riêng (.thu_nhe), ghi results/so_sanh/<tên>.json. Chuyến nào THẤT BẠI (sim/cham_that_bai.py) thì bay lại
 trên đúng chuỗi gió đó khi bỏ từng giới hạn linh kiện; trễ servo và ắc quy lúc đầu giữ nguyên. Trên P5 ở gió từ 7 m/s, năm chuỗi gió đầu bay đối chứng

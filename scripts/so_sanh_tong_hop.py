@@ -633,7 +633,7 @@ def tong_hop():
           "- **Phương pháp:** " + "; ".join(f"{k}: {v}" for k, v in TEN.items()) + ". B1, B3, B2, B4a dùng chung vòng góc nghiêng và vòng LQI giữ độ cao, tốc độ; B4b ra thẳng cánh lái và ga. "
           "Chỗ cài khác bài ghi ở đầu mỗi lớp trong `sim/`.",
           f"- **Máy bay:** bộ A 16,65 kg, bay {gon(VA)} m/s; bộ B (pin nhiên liệu 500 W) cho phần nguồn yếu. Cùng một bộ chia nguồn cho mọi chuyến.",
-          "- **Gió:** gió trung bình về hướng Đông 0, 4, 7, 10 m/s, cộng gió rối `mil_nhe` ở P1–P4 và `mil_vua` ở P5. Cùng chuỗi gió cho cả năm phương pháp. Không phương pháp nào biết gió tương lai.",
+          "- **Gió:** gió trung bình về hướng Đông 0, 4, 7, 10 m/s, cộng gió rối Dryden theo MIL-F-8785C, mức nhẹ (`mil_nhe`) ở P1–P4 và mức vừa (`mil_vua`) ở P5. Cùng chuỗi gió cho cả năm phương pháp. Không phương pháp nào biết gió tương lai.",
           f"- **Thất bại** ([sim/cham_that_bai.py](../sim/cham_that_bai.py)): lệch độ cao quá {gon(E_H)} m, lệch ngang quá {gon(E_NGANG)} m, góc tấn ngoài bao bay quá {gon(T_ALPHA)} s trong 90 s, "
           "mất kiểm soát, hoặc bộ giải của B4b dừng. Ngưỡng do nhóm đặt trước. Tụt tốc độ không tính là thất bại nhưng có ghi, vì vòng LQI có thể đổi tốc độ lấy độ cao.",
           "- **Đối chứng:** mỗi chuyến thất bại bay lại trên đúng chuỗi gió đó sáu lần, mỗi lần bỏ một nhóm giới hạn linh kiện; trễ servo 0,046 s và ắc quy lúc đầu giữ nguyên.",

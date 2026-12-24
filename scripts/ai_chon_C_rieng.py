@@ -36,7 +36,8 @@ for _p in (ROOT, SCRIPTS_DIR):
 
 from scipy.stats import binomtest
 
-from ai_so_sanh import CHI_TIEU, NHI_PHAN, ct, phi_hang_so
+from ai_so_sanh import CHI_TIEU, KIEU, NHI_PHAN, ct, phi_hang_so
+from scripts import kieu_hinh
 from sim.ai_du_doan import LUOI_PHI, P_SAO, MoHinh, chon_phi, chon_phi_chi_phi
 from sim.gio import Gio
 from sim.kiem_gioi_han import kiem
@@ -230,167 +231,88 @@ def khoi_so_sanh_md(bang, hop_le_theo_cach, doi, moi, ten_doi, ten_moi, ghi_chu=
     return out
 
 
+def _ghi_canh_diem(ax, xs, ys, chu):
+    """Ghi chữ cạnh từng điểm của một đường, về phía ngược với hai đoạn nối tới điểm trước và điểm sau, để chữ không đè
+    lên đường dù số liệu đổi. Gọi sau khi đã đặt giới hạn trục."""
+    P, co = ax.transData.transform(np.column_stack([xs, ys])), ax.xaxis.label.get_size()
+    for i, c in enumerate(chu):
+        u = [(P[j] - P[i]) / max(np.hypot(*(P[j] - P[i])), 1e-9) for j in (i - 1, i + 1) if 0 <= j < len(P)]
+        h = -sum(u, np.zeros(2))
+        if np.hypot(*h) < 0.1:                     # ba điểm gần thẳng hàng: lấy hướng vuông góc với đường, phía trên
+            h = np.array([-u[-1][1], u[-1][0]]) if u and np.any(u[-1]) else np.array([0.0, 1.0])
+        nua_rong, nua_cao = 0.25 * co * len(c) + 4.0, 0.45 * co + 3.4        # nửa khung chữ cộng khoảng hở [pt]
+        t = min(nua_rong / max(abs(h[0]), 1e-9), nua_cao / max(abs(h[1]), 1e-9))
+        ax.annotate(c, (xs[i], ys[i]), xytext=tuple(t * h), textcoords="offset points", ha="center", va="center",
+                    zorder=2.5, bbox=dict(facecolor="white", edgecolor="none", pad=0.5))
+
+
 def ve_pareto(path_png, tk_chinh_C, tk_chinh_moc, C_sao, tk_thu, phi_c, phi_c2):
-    """Vẽ đường cong Pareto (khó do rẽ vs cắt góc) trên tập chỉnh theo C và điểm đánh giá trên tập thử."""
+    """Vẽ đường cong Pareto (khó do rẽ vs cắt góc) trên tập chỉnh theo C và điểm đánh giá trên tập thử.
+
+    Hai ô dùng chung trục để so thẳng tập chỉnh với tập thử; chú giải chung nằm ở phần trống phía trên của ô (b)."""
     import tempfile
     os.environ.setdefault("MPLCONFIGDIR", os.path.join(tempfile.gettempdir(), "mpl_cache_uav"))
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    plt = kieu_hinh.ap_dung()
     from matplotlib.ticker import MaxNLocator
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.6, 5.6))
+    phay = lambda x, dang="g": f"{x:{dang}}".replace(".", ",")
+    kieu = lambda c: dict(color=kieu_hinh.MAU[KIEU[c]], marker=kieu_hinh.KY_HIEU[KIEU[c]], ls="none", ms=4.5,
+                          mfc="white", mew=0.9, zorder=4)
+    kieu_sao = {**kieu("ai_v2_cp"), "mfc": kieu_hinh.MAU[KIEU["ai_v2_cp"]], "ms": 5.5}       # C* tô kín
 
-    # --- Panel trái: Tập chỉnh (54 kịch bản) ---
     xs = [tk_chinh_C[C]["cat_tb"] for C in C_LUOI]
     ys = [tk_chinh_C[C]["kho_rel"] for C in C_LUOI]
     kho_moc = tk_chinh_moc["kho_rel"]
     cat_moc = tk_chinh_moc["cat_tb"]
+    thu = sorted(tk_thu, key=lambda k: tk_thu[k]["cat_tb"])
+    txs = [tk_thu[k]["cat_tb"] for k in thu]
+    tys = [tk_thu[k]["kho_rel"] for k in thu]
 
-    ax1.axhline(kho_moc, color="#d95f02", ls="--", lw=1.2, alpha=0.9,
-                label=f"ràng buộc: khó do rẽ ≤ {kho_moc} (hang_so_v2)")
-    ax1.axhspan(-1.5, kho_moc, color="#e5f5e0", alpha=0.45, zorder=0)
-    ax1.plot(xs, ys, "-o", color="#2b8cbe", lw=1.8, ms=6.5, zorder=3, label="quỹ đạo ai_v2_cp(C) trên tập chỉnh")
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(kieu_hinh.COT2, 2.5), sharex=True, sharey=True)
+    fig.subplots_adjust(wspace=0.07)
+    x_lo, x_hi = min(xs + txs + [cat_moc]), max(xs + txs + [cat_moc])
+    y_lo, y_hi = min(ys + tys + [kho_moc]), max(ys + tys + [kho_moc])
+    ax1.set_xlim(x_lo - 0.12 * (x_hi - x_lo), x_hi + 0.20 * (x_hi - x_lo))
+    ax1.set_ylim(y_lo - 0.16 * (y_hi - y_lo), y_hi + 0.12 * (y_hi - y_lo))
+    ax1.yaxis.set_major_locator(MaxNLocator(nbins=6, integer=True, steps=[1, 2, 5, 10]))
 
-    ax1.scatter([cat_moc], [kho_moc], marker="s", s=88, color="#d95f02", edgecolor="k", lw=0.8, zorder=4,
-                label=f"hang_so_v2 ({phi_c2:g}°): {cat_moc:.1f} m, {kho_moc}/54")
-    ax1.scatter([tk_chinh_C[C_sao]["cat_tb"]], [tk_chinh_C[C_sao]["kho_rel"]],
-                marker="*", s=250, color="#e31a1c", edgecolor="k", lw=0.8, zorder=5,
-                label=f"C* = {C_sao:g} m (chọn định trước): {tk_chinh_C[C_sao]['cat_tb']:.1f} m, {tk_chinh_C[C_sao]['kho_rel']}/54")
+    # --- (a) Tập chỉnh: đường cong theo C, luật cố định làm ràng buộc ---
+    duong_C, = ax1.plot(xs, ys, **{**kieu("ai_v2_cp"), "ls": "-", "zorder": 3})
+    diem_sao, = ax1.plot([tk_chinh_C[C_sao]["cat_tb"]], [tk_chinh_C[C_sao]["kho_rel"]], **kieu_sao)
+    ax1.plot([cat_moc], [kho_moc], **kieu("hang_so_v2"))
+    ax1.axhline(kho_moc, color=kieu_hinh.DO_GH, lw=0.8, ls=(0, (4, 2)), zorder=2)
+    ax1.annotate(f"ràng buộc: ≤ {kho_moc}", (0.985, kho_moc), xycoords=ax1.get_yaxis_transform(), xytext=(0, -4.5),
+                 textcoords="offset points", ha="right", va="top", color=kieu_hinh.DO_GH, fontsize=7)
 
-    # Gộp các C trùng tọa độ (nếu chọn cùng tập φ_eq) và đặt nhãn tránh tuyệt đối chồng đè
+    # Gộp các C trùng tọa độ (nếu chọn cùng tập φ_eq) vào một nhãn
     nhom = {}
     for C in C_LUOI:
         key = (round(tk_chinh_C[C]["cat_tb"], 2), tk_chinh_C[C]["kho_rel"])
         nhom.setdefault(key, []).append(C)
     ds_diem = sorted(nhom.items(), key=lambda kv: min(kv[1]))
-    y_min_1 = min(ys + [kho_moc])
-    y_max_1 = max(ys + [kho_moc])
-    x_min_1 = min(xs + [cat_moc])
-    x_max_1 = max(xs + [cat_moc])
+    _ghi_canh_diem(ax1, [x for (x, _), _ in ds_diem], [y for (_, y), _ in ds_diem],
+                   [", ".join(f"C* = {C:g} m" if C == C_sao else f"{C:g}" for C in cs) for _, cs in ds_diem])
+    ax1.annotate("tốt hơn", (0.50, 0.52), xytext=(0.64, 0.76), xycoords="axes fraction", textcoords="axes fraction",
+                 ha="center", va="center", arrowprops=dict(arrowstyle="-|>", lw=0.8, color=kieu_hinh.DEN))
 
-    # Phân bố góc đặt nhãn theo vị trí tương đối với điểm C* trên đường Pareto
-    truoc_sao = [item for item in ds_diem if max(item[1]) < C_sao]
-    sau_sao = [item for item in ds_diem if min(item[1]) > C_sao]
-    for (x0, y0), cs in ds_diem:
-        nhan = ("C*=" if C_sao in cs else "C=") + ",".join(f"{c:g}" for c in cs)
-        arrow = None
-        if C_sao in cs:
-            dx, dy, ha = 10, -22, "left"
-            arrow = dict(arrowstyle="-", color="#b30000", lw=0.8, shrinkA=0, shrinkB=5)
-        elif ((x0, y0), cs) in truoc_sao:
-            j = truoc_sao.index(((x0, y0), cs))
-            if j == 0:
-                dx, dy, ha = 9, 2, "left"
-            elif j % 2 == 1:
-                dx, dy, ha = -9, -2, "right"
-            else:
-                dx, dy, ha = 9, 6, "left"
-        else:
-            j = sau_sao.index(((x0, y0), cs))
-            if j == 0:
-                dx, dy, ha = -2, 20, "center"
-                arrow = dict(arrowstyle="-", color="#525252", lw=0.7, shrinkA=0, shrinkB=4)
-            elif j == len(sau_sao) - 1:
-                dx, dy, ha = 9, -2, "left"
-            else:
-                dx, dy, ha = 0, 14, "center"
-        ax1.annotate(
-            nhan, (x0, y0), xytext=(dx, dy), textcoords="offset points",
-            fontsize=8.3, ha=ha, va="center",
-            fontweight="bold" if C_sao in cs else "normal",
-            color="#b30000" if C_sao in cs else "#1f1f1f",
-            arrowprops=arrow,
-            bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#e31a1c" if C_sao in cs else "none",
-                      lw=0.6 if C_sao in cs else 0.0, alpha=0.85),
-        )
-
-    ax1.annotate("hang_so_v2", (cat_moc, kho_moc), xytext=(0, 13), textcoords="offset points",
-                 fontsize=8.3, ha="center", color="#a63603",
-                 bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="none", alpha=0.8))
-    ax1.set_xlim(x_min_1 - 6.5, x_max_1 + 7.0)
-    ax1.set_ylim(max(-0.8, y_min_1 - 5.2), y_max_1 + 4.5)
-    ax1.yaxis.set_major_locator(MaxNLocator(integer=True))
-    ax1.set_xlabel("Cắt vào trong góc lớn nhất, trung bình [m]  (nhỏ hơn tốt hơn)")
-    ax1.set_ylabel("Số kịch bản khó do rẽ [/54]  (nhỏ hơn tốt hơn)")
-    ax1.set_title(f"Tập chỉnh độc lập (seed {SEEDS_CHINH}, 54 kịch bản)\nQuét C và chọn C* theo quy tắc định trước")
-    ax1.grid(True, ls=":", alpha=0.45)
-    ax1.legend(loc="upper right", fontsize=8.0, framealpha=0.92)
-    ax1.text(0.03, 0.03, "↙ Tốt hơn (ít khó hơn & cắt góc ít hơn)", transform=ax1.transAxes,
-             fontsize=8.4, color="#238b45", fontweight="bold")
-
-    # --- Panel phải: Tập thử độc lập (54 kịch bản) ---
-    cac_diem = [
-        ("hang_so_v2", f"hang_so_v2 ({phi_c2:g}°)", "s", "#d95f02", 95),
-        ("hang_so", f"hang_so ({phi_c:g}°)", "D", "#7570b3", 90),
-        ("ai_v2", "ai_v2 (ngưỡng)", "^", "#1b9e77", 110),
-        ("ai_v2_cp_sao", f"ai_v2_cp(C* = {C_sao:g} m)", "*", "#e31a1c", 260),
+    # --- (b) Tập thử: mỗi cách một điểm, chữ cạnh điểm là cắt góc trung bình ---
+    diem = {k: ax2.plot([x], [y], **(kieu_sao if k == "ai_v2_cp_sao" else kieu(k)))[0] for k, x, y in zip(thu, txs, tys)}
+    _ghi_canh_diem(ax2, txs, tys, [phay(x, ".1f") + " m" for x in txs])
+    chu_giai = [
+        (duong_C, "AI vòng 2, chi phí; số ở ô (a) là C (m)"),
+        (diem_sao, f"C* = {C_sao:g} m, chọn trên tập chỉnh"),
+        (diem["ai_v2"], "AI vòng 2, ngưỡng"),
+        (diem["hang_so_v2"], f"không AI, φ cố định {phay(phi_c2)}° (v2)"),
+        (diem["hang_so"], f"không AI, φ cố định {phay(phi_c)}° (v1)"),
     ]
-    txs = [tk_thu[k]["cat_tb"] for k, *_ in cac_diem]
-    tys = [tk_thu[k]["kho_rel"] for k, *_ in cac_diem]
+    kieu_hinh.khung(ax2.legend(*zip(*chu_giai), loc="upper right"))
 
-    ax2.axhline(tk_thu["hang_so_v2"]["kho_rel"], color="#d95f02", ls="--", lw=1.1, alpha=0.75)
-
-    for k, ten, mk, mau, sz in cac_diem:
-        x0, y0 = tk_thu[k]["cat_tb"], tk_thu[k]["kho_rel"]
-        ax2.scatter([x0], [y0], marker=mk, s=sz, color=mau, edgecolor="k", lw=0.8, zorder=4,
-                    label=f"{ten}: {x0:.1f} m, {y0}/54")
-
-    # Đặt nhãn rõ ràng kèm mũi tên chỉ thẳng tâm điểm để không chạm lề và không chồng nhau
-    vi_tri_nhan = {
-        "hang_so_v2": (-6, 26, "right"),
-        "hang_so": (0, 22, "center"),
-        "ai_v2": (16, -26, "left"),
-        "ai_v2_cp_sao": (0, 28, "center"),
-    }
-    if abs(tk_thu["ai_v2_cp_sao"]["cat_tb"] - tk_thu["ai_v2"]["cat_tb"]) < 4.5 and \
-       abs(tk_thu["ai_v2_cp_sao"]["kho_rel"] - tk_thu["ai_v2"]["kho_rel"]) <= 1:
-        if tk_thu["ai_v2_cp_sao"]["cat_tb"] <= tk_thu["ai_v2"]["cat_tb"]:
-            vi_tri_nhan["ai_v2_cp_sao"] = (-4, 28, "center")
-            vi_tri_nhan["ai_v2"] = (14, -26, "left")
-        else:
-            vi_tri_nhan["ai_v2_cp_sao"] = (10, 28, "left")
-            vi_tri_nhan["ai_v2"] = (-10, -26, "right")
-    for k, ten, _, mau, _ in cac_diem:
-        x0, y0 = tk_thu[k]["cat_tb"], tk_thu[k]["kho_rel"]
-        dx, dy, ha = vi_tri_nhan[k]
-        ax2.annotate(
-            f"{ten}\n({x0:.1f} m, {y0}/54)", (x0, y0),
-            xytext=(dx, dy), textcoords="offset points",
-            fontsize=8.2, ha=ha, va="center",
-            fontweight="bold" if k == "ai_v2_cp_sao" else "normal",
-            color="#b30000" if k == "ai_v2_cp_sao" else "#1f1f1f",
-            arrowprops=dict(arrowstyle="-", color=mau, lw=0.8, shrinkA=0, shrinkB=6),
-            bbox=dict(boxstyle="round,pad=0.20", fc="white", ec=mau, lw=0.75, alpha=0.90),
-        )
-
-    ax2.annotate(
-        "",
-        xy=(tk_thu["ai_v2_cp_sao"]["cat_tb"], tk_thu["ai_v2_cp_sao"]["kho_rel"]),
-        xytext=(tk_thu["hang_so_v2"]["cat_tb"], tk_thu["hang_so_v2"]["kho_rel"]),
-        arrowprops=dict(arrowstyle="->", color="#636363", lw=1.2, ls=":", shrinkA=9, shrinkB=11),
-        zorder=2,
-    )
-
-    x_lo, x_hi = min(txs), max(txs)
-    y_lo, y_hi = min(tys), max(tys)
-    pad_x_trai = max(9.5, 0.38 * (x_hi - x_lo))
-    pad_x_phai = max(7.0, 0.25 * (x_hi - x_lo))
-    pad_y = max(3.5, 0.35 * max(1.0, y_hi - y_lo))
-    ax2.set_xlim(x_lo - pad_x_trai, x_hi + pad_x_phai)
-    ax2.set_ylim(max(-0.5, y_lo - pad_y), y_hi + pad_y)
-    ax2.yaxis.set_major_locator(MaxNLocator(integer=True))
-    ax2.set_xlabel("Cắt vào trong góc lớn nhất, trung bình [m]  (nhỏ hơn tốt hơn)")
-    ax2.set_ylabel("Số kịch bản khó do rẽ [/54]  (nhỏ hơn tốt hơn)")
-    ax2.set_title(f"Tập thử độc lập (seed {SEEDS_THU}, 54 kịch bản)\nĐánh giá 1 lần duy nhất C* = {C_sao:g} m so với các đối chứng")
-    ax2.grid(True, ls=":", alpha=0.45)
-    ax2.legend(loc="upper left", fontsize=8.0, framealpha=0.92)
-    ax2.text(0.03, 0.03, "↙ Tốt hơn (ít khó hơn & cắt góc ít hơn)", transform=ax2.transAxes,
-             fontsize=8.4, color="#238b45", fontweight="bold")
-
-    fig.tight_layout()
-    fig.savefig(path_png, dpi=150)
-    plt.close(fig)
+    for ax in (ax1, ax2):
+        ax.set_xlabel("Cắt vào trong góc lớn nhất, trung bình (m)")
+    ax1.set_ylabel(f"Số kịch bản khó do rẽ (/{tk_chinh_moc['n']})")
+    kieu_hinh.nhan_tren(ax1, f"(a) Tập chỉnh ({tk_chinh_moc['n']} kịch bản): quét C, chọn C*")
+    kieu_hinh.nhan_tren(ax2, f"(b) Tập thử ({tk_thu['hang_so_v2']['n']} kịch bản); số cạnh điểm: cắt góc")
+    kieu_hinh.luu(fig, path_png)
 
 
 def main():

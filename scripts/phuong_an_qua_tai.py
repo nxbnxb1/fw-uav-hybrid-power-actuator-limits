@@ -33,6 +33,7 @@ import numpy as np
 from scipy.optimize import brentq, least_squares
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from scripts import kieu_hinh
 from sim.model import HybridUAV, SIEU_THAM_SO
 from sim.mav import load_params, with_mass, inertia_terms, forces_moments, derivatives
 from sim.trim import state_from
@@ -318,41 +319,39 @@ def main():
 
 # ---------------------------------------------------------------------------------------------------------------------
 def ve_hinh(Q):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    XANH, CAM, NGOC, CHU, PHU = "#257de0", "#f47230", "#00b894", "#191919", "#666666"
-    tieu_de = {"ks": ("(a)/(c) Phóng đồng dạng khung: k_S (c1 = 2,49; c2 = 3,49)", "k_S = S / 0,55 m²"),
-               "dx": ("(a) Dịch trọng tâm Δx (dương = lùi)", "Δx / c"),
-               "cm0": ("(a) Tăng C_m0 (xấp xỉ đổi góc đặt đuôi)", "ΔC_m0"),
-               "m": ("(b) Khối lượng máy bay (khung BM)", "khối lượng [kg]")}
-    fig, axs = plt.subplots(2, 2, figsize=(11, 8.2), sharey=True)
-    for ax, key in zip(axs.ravel(), ["ks", "dx", "cm0", "m"]):
+    """Tốc độ nhỏ nhất trim được và tốc độ lớn nhất FC đủ khi quét từng tham số. Mã a1, a2, ... ở tên ô là mã phương án của Bảng 1. Chỗ không có
+    điểm: không trim được, trim được ngay ở 16 m/s, hoặc FC không đủ trong 16–36 m/s (Bảng 3 ghi rõ)."""
+    plt = kieu_hinh.ap_dung()
+    MAU, NET = kieu_hinh.MAU, kieu_hinh.NET
+    O = {"ks": ("Phóng khung (nhóm a, c): a6, a7, c1, c2", r"Tỉ số diện tích cánh $k_S=S/(0{,}55\ \mathrm{m}^2)$"),
+         "dx": ("Lùi trọng tâm (nhóm a): a1, a2, a3", r"Độ dịch trọng tâm $\Delta x/c$ (dương: lùi về sau)"),
+         "cm0": (r"Tăng $C_{m0}$ (nhóm a): a4, a5", r"Độ tăng $\Delta C_{m0}$ (xấp xỉ đổi góc đặt đuôi)"),
+         "m": ("Giảm khối lượng (nhóm b): b1, b2, b3", "Khối lượng máy bay (kg)")}
+    fig, axs = plt.subplots(2, 2, figsize=(kieu_hinh.COT2, 4.5), sharey=True)
+    fig.subplots_adjust(wspace=0.07, hspace=0.42)
+    dac, rong = dict(ls="-", lw=1.1, ms=3.4), dict(ls=NET[1], lw=1.0, ms=3.6, mfc="white", mew=0.8)       # tiêu chí chính nét liền điểm đặc, mức phụ nét đứt điểm rỗng
+    for n, (ax, key) in enumerate(zip(axs.flat, ["ks", "dx", "cm0", "m"])):
         A = Q[key].copy()
         A[~np.isfinite(A)] = np.nan
         x, v0, v45, vfc, vfc90 = A[:, 0], A[:, 1], A[:, 2], A[:, 3], A[:, 4]
         lo = np.fmax(np.nan_to_num(v45, nan=16.0), 16.0)
-        ax.fill_between(x, lo, np.nan_to_num(vfc, nan=16.0), where=np.nan_to_num(vfc, nan=0) > lo, color=NGOC,
-                        alpha=0.15, lw=0, label="dải dùng được (rẽ 45° trim được, FC đủ)")
-        ax.plot(x, v0, color=XANH, lw=2, ls="--", marker="o", ms=4, label="V_min bay bằng (φ = 0)")
-        ax.plot(x, v45, color=XANH, lw=2, marker="o", ms=4, label="V_min rẽ đều φ = 45°")
-        ax.plot(x, vfc, color=CAM, lw=2, marker="s", ms=4, label="V_max FC đủ (484 W)")
-        ax.plot(x, vfc90, color=CAM, lw=2, ls=":", marker="s", ms=4, label="V_max FC đủ (90 % = 436 W)")
+        ax.plot(x, v45, color=MAU[0], marker="o", zorder=4, label=f"$V_a$ nhỏ nhất trim được, rẽ đều {so(PHI_YC, 0)}°", **dac)
+        ax.plot(x, v0, color=MAU[0], marker="o", zorder=4, label="$V_a$ nhỏ nhất trim được, bay bằng", **rong)
+        ax.plot(x, vfc, color=MAU[1], marker="s", zorder=3, label=f"$V_a$ lớn nhất FC đủ, {so(PFC, 0)} W", **dac)
+        ax.plot(x, vfc90, color=MAU[1], marker="s", zorder=3, label=f"$V_a$ lớn nhất FC đủ, {so(K_FC[0] * PFC, 0)} W ({so(100 * K_FC[0], 0)} %)", **rong)
         for v in (V_NV, V_NV2):
-            ax.axhline(v, color=PHU, lw=0.8, ls="-.")
-        ax.text(x[0], V_NV + 0.2, "25 m/s (nhiệm vụ chuẩn)", color=PHU, fontsize=8)
-        ax.set_title(tieu_de[key][0], fontsize=10, color=CHU)
-        ax.set_xlabel(tieu_de[key][1], color=CHU)
-        ax.grid(alpha=0.25)
+            ax.axhline(v, color=kieu_hinh.XAM, lw=1.6, zorder=1, label=f"tốc độ nhiệm vụ chuẩn ({V_NV:g}; {V_NV2:g} m/s)" if v == V_NV else None)
+        ax.fill_between(x, lo, np.nan_to_num(vfc, nan=16.0), where=np.nan_to_num(vfc, nan=0) > lo, interpolate=True, color=MAU[2], alpha=0.2, lw=0, zorder=0,
+                        label=f"dải dùng được (rẽ {so(PHI_YC, 0)}°, FC {so(PFC, 0)} W)")
+        kieu_hinh.nhan_tren(ax, f"({'abcd'[n]}) {O[key][0]}")
+        ax.set_xlabel(O[key][1])
         ax.set_ylim(14, 34)
-    axs[0, 0].set_ylabel("V_a [m/s]")
-    axs[1, 0].set_ylabel("V_a [m/s]")
-    axs[0, 0].legend(fontsize=8, loc="upper right")
-    fig.suptitle("Phương án cho máy bay 20,72 kg: tốc độ nhỏ nhất trim được và lớn nhất FC đủ (δmax 27,5°)\n"
-                 "tạo bởi scripts/phuong_an_qua_tai.py; điểm không có = không trim được/không đủ trong 16–36 m/s",
-                 fontsize=10)
-    fig.tight_layout()
-    fig.savefig(os.path.join(ROOT, "results", "phuong_an_qua_tai.png"), dpi=130)
+        ax.set_yticks(range(15, 35, 5))
+        kieu_hinh.dau_phay(ax.xaxis)
+    axs[0, 0].set_ylabel("Tốc độ không khí $V_a$ (m/s)")
+    axs[1, 0].set_ylabel("Tốc độ không khí $V_a$ (m/s)")
+    kieu_hinh.khung(fig.legend(*axs[0, 0].get_legend_handles_labels(), ncol=3, loc="lower center", bbox_to_anchor=(0.512, 0.922), fontsize=7.0))
+    kieu_hinh.luu(fig, os.path.join(ROOT, "results", "phuong_an_qua_tai.png"))
 
 
 def ghi_md(goc, KQ, Q, D, X):

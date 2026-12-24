@@ -28,6 +28,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
 from scipy.stats import binomtest
 
+from scripts import kieu_hinh
 from sim.ai_du_doan import MoHinh, chon_phi, chon_phi_chi_phi, P_SAO, LUOI_PHI, C_CHINH
 from sim.gio import Gio
 from sim.kiem_gioi_han import kiem
@@ -46,6 +47,8 @@ C_NHAY = [25.0, 50.0, 200.0]                     # m: độ nhạy của ai_v2_c
 CACH = ["gap", "hang_so", "ai", "hang_so_v2", "ai_v2", "ai_v2_cp"]
 TEN = {"gap": "không AI, góc gấp", "hang_so": "không AI, φ cố định (v1)", "ai": "AI vòng 1",
        "hang_so_v2": "không AI, φ cố định (v2)", "ai_v2": "AI vòng 2, ngưỡng", "ai_v2_cp": f"AI vòng 2, chi phí C = {C_CHINH:g} m"}
+# Số thứ tự màu, nét, ký hiệu trong scripts/kieu_hinh.py; scripts/ai_chon_C_rieng.py dùng chung để mỗi cách bay giữ một màu.
+KIEU = {"gap": 0, "hang_so_v2": 1, "ai": 2, "ai_v2": 3, "ai_v2_cp": 4, "hang_so": 5}
 CHI_TIEU = {"khó do rẽ (0/1)": -1, "khó tuyệt đối (0/1)": -1,
             "chạm giới hạn cơ cấu chấp hành do rẽ (s)": -1, "lệch đường bo do rẽ (m)": -1, "chênh độ cao do rẽ (m)": -1,
             "chạm giới hạn cơ cấu chấp hành (s)": -1, "lệch đường bo lớn nhất (m)": -1, "lệch độ cao lớn nhất (m)": -1,
@@ -238,24 +241,38 @@ def main():
     open(os.path.join(OUT, "so_sanh.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
     print("\n".join(md))
 
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    # Hình vết bay: tên cách bay ở chú giải chung phía trên, φ_eq và kết quả của từng kịch bản ở chú giải trong ô.
+    plt = kieu_hinh.ap_dung()
+    from matplotlib.ticker import MultipleLocator
     from sim.re_goc import DuongBo
-    fig, axs = plt.subplots(1, 2, figsize=(13, 6))
-    for ax, kb in zip(axs, [kb for kb in KICH_BAN if kb[0] == 26.5 and kb[1] == 105.0 and kb[3] == SEEDS[0]
-                            and kb[2] in ("khong", "mil_vua")]):
+    phay = lambda x: f"{x:g}".replace(".", ",")
+    ten_gio = {"khong": "không gió", "mil_vua": "gió MIL vừa"}
+    fig, axs = plt.subplots(1, 2, figsize=(kieu_hinh.COT2, 2.4), sharex=True, sharey=True)
+    fig.subplots_adjust(wspace=0.07)
+    for ax, o, kb in zip(axs, "ab", [kb for kb in KICH_BAN if kb[0] == 26.5 and kb[1] == 105.0 and kb[3] == SEEDS[0]
+                                     and kb[2] in ten_gio]):
+        D = DuongBo(kb[1], 0.0, kb[4], L1=R_tu_phi(kb[0], LUOI_PHI[-1]) * np.tan(np.radians(kb[1]) / 2) + 200.0)
+        duong, gia_tri, xa = [], [], 600.0
         for c in ("gap", "hang_so_v2", "ai", "ai_v2", "ai_v2_cp"):
             r, P = kq[kb][c]
             phi = chon[kb][c][0]
-            ax.plot(P[:, 1], P[:, 0], lw=1.2, label=TEN[c] + ("" if phi is None else f", φ_eq = {phi:g}°")
-                    + (" (khó do rẽ)" if r["khó do rẽ (0/1)"] else ""))
-        D = DuongBo(kb[1], 0.0, kb[4], L1=R_tu_phi(kb[0], LUOI_PHI[-1]) * np.tan(np.radians(kb[1]) / 2) + 200.0)
-        W = np.array([D.w0, D.w1, D.w1 + 600 * D.q1])
-        ax.plot(W[:, 1], W[:, 0], "k--", lw=.8, label="đường gấp khúc của nhiệm vụ")
-        ax.set_aspect("equal"); ax.set_xlabel("đông [m]"); ax.set_ylabel("bắc [m]"); ax.legend(fontsize=7)
-        ax.set_title(f"V {kb[0]:g} m/s, Δχ {kb[1]:g}°, gió {kb[2]}")
-    fig.tight_layout(); fig.savefig(os.path.join(OUT, "vet_bay.png"), dpi=100); plt.close(fig)
+            duong += ax.plot(P[:, 1], P[:, 0], color=kieu_hinh.MAU[KIEU[c]], ls=kieu_hinh.NET[KIEU[c]], lw=0.9, label=TEN[c])
+            gia_tri.append(("góc gấp" if phi is None else rf"$\varphi_{{\mathrm{{eq}}}}$ = {phay(phi)}°")
+                           + (", khó do rẽ" if r["khó do rẽ (0/1)"] else ""))
+            xa = max(xa, float(np.max((P - D.w1) @ D.q1)))
+        W = np.array([D.w0, D.w1, D.w1 + xa * D.q1])            # đoạn 2 vẽ tới chỗ máy bay đi xa nhất
+        ax.plot(W[:, 1], W[:, 0], color=kieu_hinh.XAM, lw=1.6, zorder=1, label="đường gấp khúc của nhiệm vụ")
+        ax.set_aspect("equal", anchor="N")
+        ax.xaxis.set_major_locator(MultipleLocator(250))
+        ax.yaxis.set_major_locator(MultipleLocator(250))
+        ax.set_xlabel("Đông (m)")
+        kieu_hinh.khung(ax.legend(duong, gia_tri, loc="lower left", fontsize=7.0, handlelength=1.9))
+        kieu_hinh.nhan_tren(ax, rf"({o}) $V$ = {phay(kb[0])} m/s, $\Delta\chi$ = {phay(kb[1])}°, {ten_gio[kb[2]]}")
+    axs[0].set_ylabel("Bắc (m)")
+    duoi, tren = axs[0].get_ylim()
+    axs[0].set_ylim(duoi - 0.08 * (tren - duoi), tren)          # chừa chỗ dưới các vết bay cho chú giải trong ô
+    kieu_hinh.khung(fig.legend(*axs[0].get_legend_handles_labels(), ncol=3, loc="lower center", bbox_to_anchor=(0.512, 0.955)))
+    kieu_hinh.luu(fig, os.path.join(OUT, "vet_bay.png"))
 
 
 if __name__ == "__main__":

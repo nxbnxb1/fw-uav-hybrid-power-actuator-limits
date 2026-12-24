@@ -27,6 +27,7 @@ import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, ROOT)
+from scripts import kieu_hinh
 from sim.cham_that_bai import cham
 from sim.gio import Gio
 from sim.kich_ban import chi_tieu
@@ -91,25 +92,53 @@ def _bang_md(hang):
     return md
 
 
-def _ve(ten, m, log_moc, log_bt, duong):
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    fig, ax = plt.subplots(4, 1, figsize=(9, 10), sharex=True)
-    for L, nhan, kieu in ((log_moc, f"bộ mốc ωn = {y_tuong.WN_BO_MOC:g}", "-"), (log_bt, m.TEN, "-")):
-        ax[0].plot(L["t"], L["h"], kieu, lw=1, label=nhan)
-        ax[1].plot(L["t"], L["Va"], kieu, lw=1)
-        ax[2].plot(L["t"], np.degrees(L["de"]), kieu, lw=1)
-        ax[3].plot(L["t"], L["dt_app"], kieu, lw=1)
-    ax[0].plot(log_moc["t"], log_moc["h_c"], "k--", lw=.7, label="lệnh")
-    ax[1].plot(log_moc["t"], log_moc["Va_c"], "k--", lw=.7)
-    ax[2].axhline(27.5, c="k", ls=":", lw=.7); ax[2].axhline(-27.5, c="k", ls=":", lw=.7)
-    ax[0].set_ylabel("h [m]"); ax[1].set_ylabel("Va [m/s]"); ax[2].set_ylabel("de [độ]"); ax[3].set_ylabel("ga thực tế")
-    ax[3].set_xlabel("t [s]"); ax[0].legend(fontsize=8)
-    ax[0].set_title(f"{ten}: cùng chuỗi gió {HINH[0]}, seed {HINH[1]}")
-    fig.tight_layout()
-    fig.savefig(duong, dpi=100)
-    plt.close(fig)
+def _ve(m, log_moc, log_bt, duong):
+    """Bốn ô theo thời gian của bộ mốc và ý tưởng m trên cùng chuỗi gió HINH."""
+    plt = kieu_hinh.ap_dung()
+    fig, ax = plt.subplots(4, 1, figsize=(kieu_hinh.COT2, 4.4), sharex=True)
+    fig.subplots_adjust(hspace=0.12)
+    hai = (log_moc, log_bt)
+    for i, (L, nhan) in enumerate(zip(hai, (rf"bộ mốc, $\omega_n$ = {y_tuong.WN_BO_MOC:g} rad/s", m.TEN))):
+        kw = dict(color=kieu_hinh.MAU[i], ls=kieu_hinh.NET[i], lw=0.8)
+        ax[0].plot(L["t"], L["h"], label=nhan, **kw)
+        ax[1].plot(L["t"], L["Va"], **kw)
+        ax[2].plot(L["t"], np.degrees(L["de"]), **kw)
+        ax[3].plot(L["t"], L["dt_app"], **kw)
+    lenh = dict(color=kieu_hinh.XAM, lw=1.6, zorder=1)
+    ax[0].plot(log_moc["t"], log_moc["h_c"], label="lệnh", **lenh)
+    ax[1].plot(log_moc["t"], log_moc["Va_c"], **lenh)
+
+    # Giới hạn trục tính từ số liệu vì mỗi ý tưởng một khoảng khác, chừa chỗ ở trên cho nhãn ô. Cánh lái độ cao hầu như chỉ âm,
+    # nên vạch +27,5° chỉ hiện khi có đường lên gần đó.
+    duoi, tren = ax[1].get_ylim()
+    ax[1].set_ylim(duoi, duoi + 1.1 * (tren - duoi))
+    tren = max(np.degrees(L["de"].max()) for L in hai) + 10.0
+    ax[2].set_ylim(*((-37.0, tren) if tren < 27.5 else (-46.0, 56.0)))             # thấy cả vạch +27,5° thì chừa chỗ cho nhãn ô ở trên và tên giới hạn ở dưới
+    ga = min(L["dt_app"].min() for L in hai)                               # ga thực tế nhỏ nhất
+    ax[3].set_ylim(ga - 0.08 * (1.0 - ga), 1.0 + 0.4 * (1.0 - ga))
+
+    gh = dict(color=kieu_hinh.DO_GH, lw=0.8, ls=(0, (4, 2)), zorder=1.5)
+    chu_gh = dict(ha="right", color=kieu_hinh.DO_GH, fontsize=7)
+    ax[2].axhline(-27.5, **gh)
+    ax[2].axhline(27.5, **gh)
+    ax[2].text(0.99, -28.5, "giới hạn góc ±27,5°", va="top", transform=ax[2].get_yaxis_transform(), **chu_gh)
+    ax[3].axhline(1.0, **gh)
+    ax[3].text(0.99, 1.0 + 0.03 * (1.0 - ga), "trần ga", va="bottom", transform=ax[3].get_yaxis_transform(), **chu_gh)
+
+    for truc, nhan, dai_luong in zip(ax, ("(a) Độ cao", "(b) Tốc độ không khí", "(c) Cánh lái độ cao", "(d) Ga thực tế"),
+                                     (r"$h$ (m)", r"$V_a$ (m/s)", r"$\delta_e$ (°)", r"$\delta_t$")):
+        kieu_hinh.nhan_trong(truc, nhan)
+        truc.set_ylabel(dai_luong)
+    for truc, so_vach in zip(ax, (4, 5, 5)):
+        truc.locator_params(axis="y", nbins=so_vach)
+    buoc = 0.1 if ga > 0.6 else 0.25
+    ax[3].set_yticks([y for y in np.arange(0.0, 1.0 + 0.5 * buoc, buoc) if y > ax[3].get_ylim()[0]])
+    kieu_hinh.dau_phay(*(truc.yaxis for truc in ax))
+    ax[3].set_xlim(0.0, TEND)
+    ax[3].set_xlabel(r"Thời gian $t$ (s)")
+    fig.align_ylabels(ax)
+    kieu_hinh.khung(fig.legend(*ax[0].get_legend_handles_labels(), ncol=3, loc="lower center", bbox_to_anchor=(0.512, 0.9)))
+    kieu_hinh.luu(fig, duong)
 
 
 def main():
@@ -194,7 +223,7 @@ def main():
             print("\n".join(md))
             continue
         open(os.path.join(OUT, f"{t}.md"), "w", encoding="utf-8").write("\n".join(md) + "\n")
-        _ve(t, m, kq[(None, *HINH)]["log"], kq[(t, *HINH)]["log"], os.path.join(OUT, f"{t}.png"))
+        _ve(m, kq[(None, *HINH)]["log"], kq[(t, *HINH)]["log"], os.path.join(OUT, f"{t}.png"))
         print(t, "xong:", kl)
 
     if not a.nhanh and not a.ten:

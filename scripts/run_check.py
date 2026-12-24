@@ -17,6 +17,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from scripts import kieu_hinh
 from sim.model import HybridUAV
 from sim.trim import trim
 from sim.autopilot import Autopilot
@@ -117,23 +118,51 @@ with open(os.path.join(ROOT, f"results/check{HAU_TO}.txt"), "w", encoding="utf-8
     f.write("\n".join(lines) + "\n")
 print("\n".join(lines))
 
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-fig, ax = plt.subplots(5, 1, figsize=(8, 11), sharex=True)
-t = L["t"]
-ax[0].plot(t, L["h"]); ax[0].set_ylabel("h [m]")
-ax[1].plot(t, L["Va"]); ax[1].set_ylabel("Va [m/s]")
-ax[2].plot(t, np.degrees(L["de"]), label="de"); ax[2].plot(t, np.degrees(L["da"]), label="da")
-ax[2].axhline(A["delta_max_deg"], ls="--", c="k", lw=.7); ax[2].axhline(-A["delta_max_deg"], ls="--", c="k", lw=.7)
-ax[2].set_ylabel("cánh lái [độ]"); ax[2].legend()
-ax[3].plot(t, L["dt_cmd"], label="lệnh của bộ lái"); ax[3].plot(t, L["dt_app"], label="thực tế (giới hạn tốc độ + công suất)")
-ax[3].set_ylabel("ga"); ax[3].legend()
-ax[4].plot(t, L["P_mot"], label="động cơ"); ax[4].plot(t, L["P_fc"], label="FC"); ax[4].plot(t, L["P_b"], label="ắc quy")
-ax[4].plot(t, L["P_sc"], label="SC"); ax[4].set_ylabel("công suất [W]"); ax[4].legend(); ax[4].set_xlabel("t [s]")
-fig.tight_layout()
-fig.savefig(os.path.join(ROOT, f"results/check{HAU_TO}.png"), dpi=110)
-plt.close(fig)
+# ---- hình (kiểu vẽ chung: scripts/kieu_hinh.py) ---------------------------------
+plt = kieu_hinh.ap_dung()
+fig, ax = plt.subplots(5, 1, figsize=(kieu_hinh.COT2, 5.4), sharex=True, height_ratios=[1, 1, 1.25, 1, 1.25])
+fig.subplots_adjust(hspace=0.12)
+t, goc_max = L["t"], A["delta_max_deg"]
+kieu = [dict(color=mau, ls=net) for mau, net in zip(kieu_hinh.MAU, kieu_hinh.NET)]
+gh = dict(color=kieu_hinh.DO_GH, lw=0.8, ls=(0, (4, 2)), zorder=1.5)
+chu_gh = dict(ha="right", color=kieu_hinh.DO_GH, fontsize=7)
+ax[0].plot(t, L["h"], **kieu[0])
+ax[1].plot(t, L["Va"], **kieu[0])
+ax[2].plot(t, np.degrees(L["de"]), label=r"độ cao $\delta_e$", **kieu[0])
+ax[2].plot(t, np.degrees(L["da"]), label=r"liệng $\delta_a$", **kieu[1])
+ax[2].axhline(goc_max, **gh)
+ax[2].axhline(-goc_max, **gh)
+ax[2].text(0.99, goc_max - 4.0, f"giới hạn góc ±{goc_max:g}°".replace(".", ","), va="top",
+           transform=ax[2].get_yaxis_transform(), **chu_gh)
+ax[3].plot(t, L["dt_cmd"], color=kieu_hinh.XAM, lw=1.6, zorder=1, label="lệnh của bộ lái")
+ax[3].plot(t, L["dt_app"], label="thực tế (giới hạn tốc độ + công suất)", **kieu[0])
+ax[3].axhline(1.0, **gh)
+ax[3].text(0.99, 1.01, "trần ga", va="bottom", transform=ax[3].get_yaxis_transform(), **chu_gh)
+for khoa, ten, kw in zip(("P_mot", "P_fc", "P_b", "P_sc"), ("động cơ", "pin nhiên liệu", "ắc quy", "siêu tụ"), kieu):
+    ax[4].plot(t, L[khoa], label=ten, **kw)
+
+# giới hạn trục tính từ số liệu, chừa chỗ cho nhãn ô và chú giải
+for i, tang in ((2, 1.42), (4, 1.3)):
+    duoi, tren = ax[i].get_ylim()
+    ax[i].set_ylim(duoi, duoi + tang * (tren - duoi))
+thap = min(L["dt_cmd"].min(), L["dt_app"].min())
+ax[3].set_ylim(thap - 0.4 * (1.0 - thap), 1.0 + 0.52 * (1.0 - thap))
+ax[3].set_yticks([y for y in np.arange(0.0, 1.05, 0.1) if y > ax[3].get_ylim()[0]])
+ax[2].set_yticks((-20, 0, 20))
+for i, so_vach in ((0, 4), (1, 5), (4, 5)):
+    ax[i].locator_params(axis="y", nbins=so_vach)
+
+for truc, nhan, dai_luong in zip(ax, ("(a) Độ cao", "(b) Tốc độ không khí", "(c) Cánh lái", "(d) Ga", "(e) Công suất"),
+                                 (r"$h$ (m)", r"$V_a$ (m/s)", r"$\delta_e$, $\delta_a$ (°)", r"$\delta_t$", "$P$ (W)")):
+    kieu_hinh.nhan_trong(truc, nhan)
+    truc.set_ylabel(dai_luong)
+for i, cho, so_cot in ((2, "upper right", 2), (3, "lower right", 2), (4, "upper right", 4)):
+    kieu_hinh.khung(ax[i].legend(loc=cho, ncol=so_cot, fontsize=7.0))
+kieu_hinh.dau_phay(*(truc.yaxis for truc in ax))
+ax[4].set_xlim(0.0, Tend)
+ax[4].set_xlabel(r"Thời gian $t$ (s)")
+fig.align_ylabels(ax)
+kieu_hinh.luu(fig, os.path.join(ROOT, f"results/check{HAU_TO}.png"))
 
 if vp.hong and not (CHO_PHEP_HONG or abs(WN - 15.0) < 1e-9):
     sys.exit(1)
