@@ -109,8 +109,8 @@ Vượt mức hỏng theo datasheet khi đủ giới hạn ([sim/kiem_gioi_han.p
 
 ## Tái lập
 
-- Code: commit [`0229fd7`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/0229fd700d2b7a769ed0345facf46af8deb64233) <!-- tl -->
-- Chạy lúc 2026-12-24 16:17 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51620891634) <!-- tl -->
+- Code: commit [`33aefc5`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/33aefc5f2f0da43c9df245b7461ce729039b58a2) <!-- tl -->
+- Chạy lúc 2026-12-24 17:18 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51631254203) <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3
 - EMS: CascadeEMS (bài 44) cho mọi chuyến
 - Python 3.13.18; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2, daqp 0.12.1 (ghim ở requirements.txt)
