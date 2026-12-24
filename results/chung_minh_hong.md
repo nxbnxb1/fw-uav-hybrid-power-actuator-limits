@@ -27,9 +27,9 @@ Bỏ riêng từng giới hạn hay bỏ hết (góc và tốc độ cánh lái,
 
 ### Gió mạnh và giật
 
-Bay bằng 25 m/s trong gió rối k × mil_vua, cộng hai xung giật 1 − cos biên độ 2k m/s (một theo phương đứng, một theo phương dọc thân). Mỗi chuyến 50 s.
+Bay bằng 25 m/s trong gió rối k × mức MIL vừa, cộng hai xung giật 1 − cos biên độ 2k m/s (một theo phương đứng, một theo phương dọc thân). Mỗi chuyến 50 s.
 
-| Mức (× mil_vua) | BM ngang + LQI dọc | PX4 L1 + LQI dọc | MPC tuyến tính không ràng buộc |
+| Mức (× mức MIL vừa) | BM ngang + LQI dọc | PX4 L1 + LQI dọc | MPC tuyến tính không ràng buộc |
 |---|---|---|---|
 | 0 | 0/1 | 0/1 | 0/1 |
 | 1 | 0/3 | 0/3 | 0/3 |
@@ -40,7 +40,7 @@ Bay bằng 25 m/s trong gió rối k × mil_vua, cộng hai xung giật 1 − co
 
 ### Rẽ gắt
 
-Hai cung 90° ngược chiều nối bằng đoạn thẳng 180 m, bán kính R nhỏ dần, gió mil_vua, không có gió trung bình. Mỗi chuyến 55 s.
+Hai cung 90° ngược chiều nối bằng đoạn thẳng 180 m, bán kính R nhỏ dần, gió mức MIL vừa, không có gió trung bình. Mỗi chuyến 55 s.
 
 | Mức (m) | Bay đều cần gì | BM ngang + LQI dọc | PX4 L1 + LQI dọc | MPC tuyến tính không ràng buộc |
 |---|---|---|---|---|
@@ -53,7 +53,7 @@ Hai cung 90° ngược chiều nối bằng đoạn thẳng 180 m, bán kính R 
 
 ### Leo gắt
 
-Leo liên tục 40 s, gió mil_nhe. Bộ A leo ổn định được nhiều nhất 3,76 m/s ở 25 m/s (results/bang_chung/kha_nang.md). Mỗi chuyến 50 s.
+Leo liên tục 40 s, gió mức MIL nhẹ. Bộ A leo ổn định được nhiều nhất 3,76 m/s ở 25 m/s (results/bang_chung/kha_nang.md). Mỗi chuyến 50 s.
 
 | Mức (m/s) | Bay đều cần gì | BM ngang + LQI dọc | PX4 L1 + LQI dọc | MPC tuyến tính không ràng buộc |
 |---|---|---|---|---|
@@ -67,7 +67,7 @@ Leo liên tục 40 s, gió mil_nhe. Bộ A leo ổn định được nhiều nh�
 
 ### Trễ servo
 
-Leo 30 m, tăng tốc 2 m/s rồi đổi hướng 45°, gió mil_nhe. Khoảng thật của trễ servo trong config là 0,03–0,07 s; các mức trên 0,07 s xấu hơn linh kiện thật. Mỗi chuyến 50 s.
+Leo 30 m, tăng tốc 2 m/s rồi đổi hướng 45°, gió mức MIL nhẹ. Khoảng thật của trễ servo trong config là 0,03–0,07 s; các mức trên 0,07 s xấu hơn linh kiện thật. Mỗi chuyến 50 s.
 
 | Mức (s) | BM ngang + LQI dọc | PX4 L1 + LQI dọc | MPC tuyến tính không ràng buộc |
 |---|---|---|---|
@@ -94,7 +94,7 @@ Cùng nhiệm vụ như trục trễ servo, thêm tải lên bộ A. Mỗi chuy�
 
 ### Ắc quy vơi, nguồn yếu
 
-Bộ B (500 W, dòng tối đa đúng brochure 17,86 A): leo 75 m với 1,5 m/s rồi tăng lên 28 m/s, gió mil_nhe. Ắc quy không được xả dưới 30 %. Mỗi chuyến 100 s.
+Bộ B (500 W, dòng tối đa đúng brochure 17,86 A): leo 75 m với 1,5 m/s rồi tăng lên 28 m/s, gió mức MIL nhẹ. Ắc quy không được xả dưới 30 %. Mỗi chuyến 100 s.
 
 | Mức (% ắc quy lúc đầu) | BM ngang + LQI dọc | PX4 L1 + LQI dọc | MPC tuyến tính không ràng buộc |
 |---|---|---|---|
@@ -109,8 +109,8 @@ Vượt mức hỏng theo datasheet khi đủ giới hạn ([sim/kiem_gioi_han.p
 
 ## Tái lập
 
-- Code: commit [`33aefc5`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/33aefc5f2f0da43c9df245b7461ce729039b58a2) <!-- tl -->
-- Chạy lúc 2026-12-24 17:18 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51631254203) <!-- tl -->
+- Code: commit [`f1ca064`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/f1ca0642ccf7fdb735df8df9caababe90ad131c4) <!-- tl -->
+- Chạy lúc 2026-12-24 17:46 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51635908720) <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3
 - EMS: CascadeEMS (bài 44) cho mọi chuyến
 - Python 3.13.18; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2, daqp 0.12.1 (ghim ở requirements.txt)
