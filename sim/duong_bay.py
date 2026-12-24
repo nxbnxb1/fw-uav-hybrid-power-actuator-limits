@@ -1,9 +1,9 @@
 """Đường bay 3D có tọa độ P1–P5 và hàm bay một chuyến theo đường (docs/KE_HOACH.md mục 3, bước 2).
 
 Năm đường bay (tính ở V_CHUAN = 24 m/s; đổi tốc độ V thì mọi bán kính nhân (V / 24)²):
-  - P1 Khảo sát (≈ 46 km): 10 dải × 1,8 km, cách 80 m, thứ tự dải 1, 6, 2, 7, 3, 8, 4, 9, 5, 10 (R = 200 / 160 m), bay ở 150 m rồi 230 m.
+  - P1 Khảo sát (≈ 47 km): 10 dải × 1,8 km, cách 80 m, thứ tự dải 1, 6, 2, 7, 3, 8, 4, 9, 5, 10 (R = 200 / 160 m), bay ở 150 m rồi 230 m.
   - P2 Dọc tuyến (≈ 40,5 km): 12 điểm bẻ góc 30–60°, cao 80–130 m, cung bo R = 200 m.
-  - P3 Giao hàng khứ hồi (≈ 54 km): 120 → 300 → 120 → 80 m (chỉ leo, hạ trong 3 km sát đoạn 300 m), quay 180° R = 200 m rồi về.
+  - P3 Giao hàng khứ hồi (≈ 55 km): 120 → 300 → 120 → 80 m (chỉ leo, hạ trong 3 km sát đoạn 300 m), quay 180° R = 200 m rồi về.
   - P4 Bay vòng quan sát (≈ 71 km): một tâm (0, 0), R = 245 m (cao 120 m) → 325 m (150 m) → 165 m (120 m), mỗi bán kính 15 vòng,
     nối nhau bằng hai nửa vòng tròn tiếp xúc.
   - P5 Rẽ gắt (≈ 4,2 km): 6 góc 90° và 120° liên tiếp, vừa rẽ vừa leo hoặc hạ. Độ khó tăng theo gió và hai hệ số: k_R (mọi cung R = 140 m × k_R)
@@ -447,7 +447,7 @@ def _cung_quay_dau_180(p_dau, dir_n, e_dich, R_yeu_cau, h_a, h_b, Va):
 
 
 def tao_duong_P1(Va=V_CHUAN):
-    """P1 Khảo sát (≈ 46 km ở 24 m/s): 10 dải × 1,8 km, cách 80 m, thứ tự 1,6,2,7,3,8,4,9,5,10, cao 150 m rồi 230 m."""
+    """P1 Khảo sát (≈ 47 km ở 24 m/s): 10 dải × 1,8 km, cách 80 m, thứ tự 1,6,2,7,3,8,4,9,5,10, cao 150 m rồi 230 m."""
     k_R = (float(Va) / V_CHUAN) ** 2
     thu_tu = [1, 6, 2, 7, 3, 8, 4, 9, 5, 10]
     doan = []
@@ -486,7 +486,7 @@ def tao_duong_P2(Va=V_CHUAN):
 
 
 def tao_duong_P3(Va=V_CHUAN):
-    """P3 Giao hàng khứ hồi (≈ 54 km): 120 → 300 → 120 → 80 m (chỉ leo/hạ trong 3 km sát đoạn 300 m), quay 180° về."""
+    """P3 Giao hàng khứ hồi (≈ 55 km): 120 → 300 → 120 → 80 m (chỉ leo/hạ trong 3 km sát đoạn 300 m), quay 180° về."""
     k_R = (float(Va) / V_CHUAN) ** 2
     R = 200.0 * k_R
 

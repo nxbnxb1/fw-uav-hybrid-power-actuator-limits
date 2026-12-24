@@ -1,5 +1,7 @@
 # Soát code PR #23: đường bay P1–P5, 5 phương pháp so sánh, thử 6 trục điều kiện khó
 
+> **Cập nhật 24/12/2026:** 12 việc ở mục 3 đã làm xong; mỗi việc có một dòng ở mục 7. Kết quả bay lại với bản đã sửa: [SO_SANH.md](SO_SANH.md). Phần dưới giữ nguyên nội dung lúc soát.
+
 Ngày 23/12/2026, soát trên commit `a37832e`. Các mã như b4b-1 trỏ tới danh sách đầy đủ, có dòng code và cách sửa: [results/soat_pr23/PHAT_HIEN.md](../results/soat_pr23/PHAT_HIEN.md).
 
 ## 1. Kết luận
@@ -93,5 +95,25 @@ Cách chấm: mốc này và thuật toán của nhóm đều cố ý rời đư
 - Code chia 9 mảng, mỗi mảng một lượt đọc và một lượt kiểm chứng độc lập, đều do Claude làm. Năm mảng phương pháp được đối chiếu với toàn văn bài gốc; bốn mảng còn lại (đường bay, `chung_minh_hong`, thống kê, câu chữ kết luận) chỉ đối chiếu code, số liệu và tài liệu của nhóm.
 - Kết quả: 99 phát hiện (16 nặng, 46 vừa, 37 nhẹ), 94 được xác nhận, 5 ở mức "có thể". Vài lỗi được nhiều mảng cùng báo nên số lỗi khác nhau ít hơn 99. Mười hai phát hiện thêm chưa được kiểm chứng độc lập.
 - Chính báo cáo này cũng được soát chéo một lượt trước khi gộp. Lượt đó tìm ra lỗi công thức sạc và lỗi cân bằng bus ở mục 2.
-- Script `scripts/soat_pr23.py`, `scripts/soat_pr23_v2.py`; số liệu ở `results/soat_pr23/`. Mỗi file kết quả ghi commit và lần chạy GitHub Actions đã tạo ra nó.
+- Script [soat_pr23.py](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/blob/2514b2c/scripts/soat_pr23.py), [soat_pr23_v2.py](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/blob/2514b2c/scripts/soat_pr23_v2.py) (bản ở commit `2514b2c`; đã bỏ khỏi `main` ngày 24/12 vì chỉ chạy được với bản cài cũ); số liệu ở `results/soat_pr23/`. Mỗi file kết quả ghi commit và lần chạy GitHub Actions đã tạo ra nó.
 - **Chưa soát:** các hình PNG; bộ lái kiểu PX4 và BM trong `sim/bo_dieu_khien_chuan.py` so với mã nguồn PX4 và sách BM. Chưa chạy bản đã sửa của B2, B4a, B4b, nên chưa biết các phương pháp này tốt tới đâu khi cài đúng.
+
+## 7. Đã sửa thế nào (24/12/2026)
+
+| Việc | Đã làm |
+|---|---|
+| 1 | P5: mọi cung cùng bán kính 140 m × k_R; hàm dựng đường báo lỗi khi không đủ chỗ, không tự thu nhỏ. Độ cao đổi đều theo quãng đường. Khó dần theo bán kính, độ cao phải leo và gió |
+| 2 | P4: một tâm, nối bằng hai nửa vòng tròn tiếp xúc; có test so hướng ở mọi mối nối của P1–P5 |
+| 3 | [sim/cham_that_bai.py](../sim/cham_that_bai.py) dùng chung cho mọi script. Chấm lại bằng chứng cũ: vẫn 21/100 và 17/32 |
+| 4 | Mỗi chuyến thất bại bay lại sáu lần, mỗi lần bỏ một nhóm giới hạn; giữ nguyên trễ servo và ắc quy lúc đầu; hai bên chấm cùng tiêu chí. Trên P5, ở gió từ 7 m/s, năm chuỗi gió đầu bay đối chứng cả chuyến đạt, để biết bỏ giới hạn có làm chuyến đạt thành hỏng không |
+| 5 | Ngưỡng datasheet theo từng bộ linh kiện ([GIOI_HAN.md](GIOI_HAN.md) mục 2.5b); trục nguồn chỉ quét ắc quy lúc đầu |
+| 6 | Bộ lọc giảm chấn hướng cập nhật một lần mỗi bước; xuất phát với mũi chếch góc bù gió; điểm tham chiếu tiến theo tốc độ so với mặt đất; lệch ngang đo đúng cả trên đường nhiều vòng P4 |
+| 7 | B2 cài lại theo [67]: điểm chạy trên đường, bộ quan sát gió, dấu theo (24). Sửa phương trình thứ hai của bộ quan sát và cách tính khi lệnh nghiêng bị chặn, lý do ghi trong code. B1: L1 chọn bằng kết quả bay nên nhỏ hơn khoảng 118–140 m ở mục 3, vì khoảng đó dành cho lúc bắt đường từ xa, còn ở đây máy bay xuất phát ngay trên đường |
+| 8 | B4a cài lại theo [157]: tốc độ không khí, ước lượng nhiễu theo từng mẫu 0,1 s, trọng số theo bài (riêng k_Q là tham số được chỉnh), nhìn trước 14 s, gửi lệnh tốc độ; bộ giải chính xác nên hai lần chạy ra cùng số |
+| 9, 10 | B4b cài lại thành NMPC phi tuyến theo [98], các chỗ khác bài ghi ở đầu [sim/nmpc_98.py](../sim/nmpc_98.py) (khác đề xuất ở mục 5.2 là giữ bản tuyến tính: kế hoạch đã duyệt là NMPC, và cài được với thời gian tính chấp nhận được). Đếm lỗi theo lần giải |
+| 11 | Bay trọn P1–P4 ở 4 mức gió; P5 ở 28 mức khó, 20 chuỗi gió mỗi mức |
+| 12 | Báo cáo do script sinh từ số liệu, không có câu kết luận viết sẵn; phần còn hỏng khi bỏ hết giới hạn chia theo lý do cũ và lý do khác; có test cho phần quy nguyên nhân |
+
+Code mới được soát chéo thêm ba vòng trước khi bay lượt chính và một vòng sau khi có số liệu, đều do Claude làm ([danh sách](../results/soat_buoc_3/PHAT_HIEN.md)). Vòng đầu có bốn người soát và bốn người kiểm chứng độc lập, đối chiếu lại với toàn văn bài gốc; vòng hai chỉ xem các chỗ vừa sửa. Các lỗi tìm ra (hướng vận tốc và gió dùng trong B3, B2, B4a, B4b; cách quy nguyên nhân; B4b bay ngược đường khi thiếu lực đẩy) đã sửa và chỉnh lại tham số từ đầu.
+
+Các câu ở mục 5: 5.2 và 5.3 làm như trên (ngưỡng lệch ngang 40 m); 5.4 xét ở [SO_SANH.md](SO_SANH.md); **5.1 còn chờ trưởng nhóm quyết**.

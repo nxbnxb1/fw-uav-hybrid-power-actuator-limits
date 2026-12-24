@@ -78,7 +78,71 @@ def test_nam_phuong_phap_cung_hong():
         R += [dict(viec(p, "P5", 7.0, s, k_h=2.5), that_bai=p in hong, ly_do=["độ cao"] if p in hong else [], hoan_thanh=True, t_hong=40.0 + i if p in hong else None) for i, p in enumerate(th.PP)]
     md = []
     th.phan_cung_hong(md, th.Tap(R))
-    assert any(d.endswith("| 1 | 1 | 0 | 0 | 1 | 1 | 2 | 1 | 1 |") for d in md) and "4,0 s trên 1 điều kiện, từ 1 chuỗi gió" in md[-2], md
+    assert sum(d.endswith("| 1 | 1 | 0 | 0 | 1 | 1 | 2 | 1 | 1 |") for d in md) == 2 and "4,0 s trên 1 điều kiện, từ 1 chuỗi gió" in md[-2], md
+
+
+def _nhieu(ds, **kw):
+    """Gộp nhiều chuyến gốc hỏng vì độ cao, mỗi chuyến một chuỗi gió; ds: danh sách {bản giới hạn: lý do còn hỏng} như ở _tap."""
+    return th.Tap([dict(r, **kw) for s, d in enumerate(ds, 1) for r in _tap(d, s).tra.values()])
+
+
+NHU_CU = {b: ["độ cao"] for b in list(BAN)[1:]}                                                             # bỏ giới hạn nào cũng vẫn hỏng như cũ
+
+
+def test_bang_nguyen_nhan_dung_tung_so():
+    """Ba chuyến hỏng: bỏ trần ga thì một chuyến đạt, một chuyến chuyển sang lệch ngang, một chuyến như cũ; bỏ hết thì một chuyến chuyển sang góc tấn. Thêm một chuyến đạt."""
+    t = _nhieu([{**NHU_CU, "bỏ trần ga": []}, {**NHU_CU, "bỏ trần ga": ["lệch ngang"], "bỏ hết": ["góc tấn"]}, NHU_CU])
+    t = th.Tap([*t.tra.values(), _chuyen(th.DU, [], 9)])
+    md = th.bang_nguyen_nhan([("x", t), ("Cả năm", t)])
+    assert md[2] == "| x | **3/4** | 0 | 1 (+1) | 0 | 0 | 0 | 0 (+1) | 2 |", md
+    assert "Lý do mới: bỏ trần ga: lệch ngang 1; bỏ hết: góc tấn 1." in md[-1]                             # hàng "Cả năm" không bị đếm hai lần
+    assert "Lý do mới" not in "".join(th.bang_nguyen_nhan([("y", _nhieu([NHU_CU]))]))                       # không có số trong ngoặc thì không in chú thích
+    assert th._bo_tran_ga(t, t.hong) == "2 | 1"                                                             # hết lệch độ cao 2 chuyến, đạt hẳn 1 chuyến
+
+
+def test_noi_goc_nghieng_dung_tung_so():
+    """Hai chuyến rẽ gắt hỏng của B1: chuyến 1 chỉ đạt khi nâng trần lên 55°, chuyến 2 chỉ đạt ở trần 60° kèm bỏ giới hạn cánh lái. Bản nào không đạt thì lệch độ cao."""
+    dat = {1: "nới nghiêng 55°", 2: "nới nghiêng 60°, bỏ giới hạn cánh lái"}
+    P = _nhieu([NHU_CU, NHU_CU])
+    R = [_chuyen(b, [] if dat[s] == b else ["độ cao"], s) for s in dat for b in th.NOI]
+    md = []
+    th.phan_noi_nghieng(md, P, R)
+    hang = {d.split("|")[1].strip(): [o.strip() for o in d.split("|")[2:-1]] for d in md if d.startswith("| ")}
+    kem = "**0** (0, 2, 0)"
+    assert hang["45°"][2:] == [kem] * 4 and hang["50°"][2:] == [kem, kem, "—", kem] and hang["65°"][2:] == [kem, "—", "—", kem]
+    assert hang["55°"][2:] == ["**1** (0, 1, 0)", kem, kem, kem] and hang["60°"][2:] == [kem, "**1** (0, 1, 0)", kem, kem]
+    assert hang["B1"] == hang["Cả năm"] == ["**2/2**", "1", "1", "0", "0"]
+    assert "2 điều kiện có chuyến hỏng, 2 điều kiện không phương pháp nào đạt ở trần 45°" in md[-2] and "còn 1 điều kiện không phương pháp nào đạt: R = 140 m, gió 7 m/s, chuỗi gió 2." in md[-2], md[-2]
+    de, al = (float(hang["60°"][i].replace(",", ".")) for i in (0, 1))
+    assert abs(de - 45.5) < 0.3 and abs(al - 14.8) < 0.2                                                    # khớp số tính tay ở 16,65 kg, 24 m/s
+
+
+def test_ban_noi_goc_nghieng_chi_doi_dung_khoa():
+    """Mỗi bản nới góc nghiêng bằng đúng một bản của lượt chính cộng thêm trần nghiêng."""
+    assert len(th.NOI) == 13
+    for ten, (ov, nguon) in th.NOI.items():
+        dau, _, kem = ten.partition(", ")
+        goc, goc_nguon = BAN[kem or th.DU]
+        assert ov == {**goc, "envelope.phi_max_deg": float(dau.removeprefix("nới nghiêng ").removesuffix("°"))} and nguon == goc_nguon, ten
+
+
+def test_hai_chieu_dung_tung_so():
+    """Một chuyến hỏng hết hỏng khi bỏ trần ga; một chuyến đạt lại hỏng vì góc tấn khi bỏ giới hạn cánh lái; chuỗi gió 9 không thuộc phần bay hai chiều nên không đếm."""
+    dat = [_chuyen(th.DU, [], 2)] + [_chuyen(b, ["góc tấn"] if b == "bỏ giới hạn cánh lái" else [], 2) for b in list(BAN)[1:]]
+    ngoai = [_chuyen(b, ["độ cao"], 9) for b in BAN]
+    md = []
+    th.phan_hai_chieu(md, th.Tap([*_tap({**NHU_CU, "bỏ trần ga": []}, 1).tra.values(), *dat, *ngoai]))
+    assert "| B1, rẽ gắt dần | 0/1; 0/1 | 1/1; 0/1 | 0/1; 0/1 | 0/1; 1/1 | 0/1; 0/1 | 0/1; 0/1 |" in md, md
+    assert "bỏ giới hạn cánh lái: góc tấn 1." in md[-2]
+
+
+def test_phep_tinh_tinh_xep_dung_nhom():
+    """Leo × 3 ở gió 10 m/s đòi leo quá 1,4 lần khả năng, leo × 2 lặng gió thì dưới 1,1; R = 70 m ở gió 10 m/s cần nghiêng quá 48°, R = 140 m lặng gió dưới 42°."""
+    c = lambda k, h, w, hong: dict(viec("B1", "P5", w, 1, k_R=k, k_h=h), that_bai=hong, ly_do=["độ cao"] if hong else [], hoan_thanh=True)
+    md = []
+    th.phan_tinh(md, th.Tap([c(1.0, 3.0, 10.0, True), c(1.0, 2.0, 0.0, False)]), th.Tap([c(0.5, 1.0, 10.0, True), c(1.0, 1.0, 0.0, False)]))
+    dem = [(d.split("|")[1].strip(), d.split("|")[-2].strip()) for d in md if d.startswith(("| Leo", "| Nghiêng"))]
+    assert [x for _, x in dem] == ["0/1 (0 %)", "0/0 (0 %)", "1/1 (100 %)"] * 2, dem
 
 
 def test_ban_gioi_han_chi_doi_dung_khoa():
@@ -106,8 +170,7 @@ def test_doc_chan_tham_so_cu_va_chuyen_trung(tmp_path, monkeypatch):
 
 
 def test_bao_cao_day_du_tu_so_lieu_gia(tmp_path, monkeypatch):
-    """Dựng đủ mọi file JSON bằng số giả rồi viết báo cáo và hai hình: mọi bảng phải ra được, và thiếu một ô thì phải dừng."""
-    import itertools
+    """Dựng đủ mọi file JSON bằng số giả rồi viết báo cáo và bốn hình: mọi bảng phải ra được, và thiếu một ô thì phải dừng."""
     ra = tmp_path / "results" / "so_sanh"
     ra.mkdir(parents=True)
     monkeypatch.setattr(th, "RA", str(ra))
@@ -123,25 +186,45 @@ def test_bao_cao_day_du_tu_so_lieu_gia(tmp_path, monkeypatch):
                     lech_p95=1.0, lech_max=5.0, eh_max=4.0, va_min=22.5, t_va_thap=0.0, t_cham_truoc_hong=cham, hong_datasheet=[], giai={})
 
     def ghi(ten, V, hai_chieu=False, p_hong=0.3):
-        R = [bay(v, bool(rng.random() < p_hong)) for v in V]
+        R = [bay(v, bool(rng.random() < p_hong) or (v["k_h"], v["gio"], v["seed"]) == (3.0, 10.0, 1)) for v in V]      # một điều kiện mà cả năm cùng hỏng, để vẽ hình ví dụ
         R += [bay(dict({k: r[k] for k in V[0]}, ban=b), bool(rng.random() < 0.4)) for r in R if r["that_bai"] or (hai_chieu and th.la_hai_chieu(r)) for b in list(BAN)[1:]]
         (ra / f"{ten}.json").write_text(json.dumps(dict(commit="b" * 40, ma_code="x", thu_vien={"numpy": "2"}, tham_so_chung=ts, chuyen=R)), encoding="utf-8")
+        return R
+    P5 = []
     for p, (ten, gt) in th.CHINH.items():                           # giá trị giữa dải không hỏng chuyến nào nên phải được chọn
         for g in gt:
             ghi(f"chinh_{p}_{g}", [viec(p, "P5", w, s, k_R=k, k_h=h, tham_so={ten: g}) for k, h, w in th.O_CHINH for s in th.HAT_CHINH], p_hong=0.0 if g == gt[2] else 0.9)
-        ghi(f"P5_{p}", [viec(p, "P5", w, s, k_R=k, k_h=h) for k, h in th.O_P5 for w in th.GIO for s in th.HAT_P5], True)
+        R = ghi(f"P5_{p}", [viec(p, "P5", w, s, k_R=k, k_h=h) for k, h in th.O_P5 for w in th.GIO for s in th.HAT_P5], True)
+        P5 += R
+        noi = [bay(dict({k: r[k] for k in viec(p, "P5", 0.0, 1)}, ban=b), bool(rng.random() < 0.4)) for r in R if r["ban"] == th.DU and r["that_bai"] and r["k_h"] == 1.0 for b in th.NOI]
+        (ra / f"nghieng_{p}.json").write_text(json.dumps(dict(commit="b" * 40, ma_code="x", thu_vien={"numpy": "2"}, tham_so_chung=ts, chuyen=noi)), encoding="utf-8")
+        ghi(f"nhe_{p}", [viec(p, "P5", w, s, k_R=k, k_h=h, khung=th.KHUNG_NHE) for k, h, w in th.O_NHE for s in th.HAT_NHE])
         ghi(f"dai_{p}", [viec(p, d, w, s) for d in ("P1", "P2", "P3", "P4") for w in th.GIO for s in th.HAT_DAI]
             + [viec(p, d, 4.0, s, bo="B", soc=q) for d in ("P1", "P2", "P3", "P4") for q in th.SOC_B for s in th.HAT_DAI])
         ghi(f"do_ben_{p}", [viec(p, "P5", w, s, k_R=k, k_h=h, **kw) for kw in (dict(khung=8.0), dict(vong_doc="BM_re"))[:1 if p == "B4b" else 2] for k, h, w in th.O_CHINH for s in th.HAT_BEN])
-    monkeypatch.setattr(th, "hinh_vi_du", lambda T, path, ma: None)     # hình này phải bay thật
+    t = np.arange(0.0, 60.0, 0.2)
+    so = {k: (50.0 + t).tolist() for k in ("pn", "pe", "h", "h_c", "ga", "de", "phi", "Va")}
+    T5 = {(r["pp"], r["k_h"], r["gio"], r["seed"], r["ban"]): r for r in P5}
+    h, w, s = 3.0, 10.0, 1
+    vet = [dict({k: T5[p, h, w, s, b][k] for k in ("pp", "ban", "that_bai", "eh_max")}, t_hong=30.0 if b == th.DU else None, so=so) for p in th.PP for b in (th.DU, "bỏ trần ga")]
+    ghi_vet = lambda C: (ra / "vet_bay.json").write_text(json.dumps(dict(ma_code={p: "x" for p in th.PP}, k_R=1.0, k_h=h, gio=w, seed=s, so_dieu_kien=3, dt=0.2, chuyen=C)), encoding="utf-8")
+    ghi_vet(vet)
     th.tong_hop()
     t = (tmp_path / "results" / "so_sanh_phuong_phap.md").read_text(encoding="utf-8")
-    assert all(x in t for x in ("## 2.", "## 3.", "## 4.", "## 5c.", "## 6.", "## 7.", "ô không dùng để chỉnh", "## Tái lập")) and "nan" not in t
-    dong = [d for d in t.split("\n") if d.startswith("|")]
-    for a, b in itertools.pairwise(dong):                          # mọi bảng có số cột nhất quán với hàng gạch ngang của nó
-        if set(b) <= set("|-"):
-            assert a.count("|") == b.count("|"), a
-    assert all((tmp_path / "results" / f"so_sanh_{x}.png").stat().st_size > 10_000 for x in ("do_kho", "nguyen_nhan"))
+    assert all(x in t for x in ("## 2.", "## 3.", "## 4.", "## 5c.", "## 6.", "### Máy bay 13,65 kg", "### Khi rẽ gắt, trần góc nghiêng", "## 7.", "ô không dùng để chỉnh", "## Tái lập")) and "nan" not in t
+    khoi, truoc = [], None                                          # mọi hàng của mọi bảng có đúng số cột của hàng tiêu đề
+    for d in t.split("\n"):
+        if d.startswith("|"):
+            if truoc is None:
+                khoi.append([])
+            khoi[-1].append(d)
+        truoc = d if d.startswith("|") else None
+    assert len(khoi) > 15 and all(len({d.count("|") for d in k}) == 1 and set(k[1]) <= set("|-") for k in khoi), [k[0] for k in khoi if len({d.count("|") for d in k}) != 1]
+    assert all((tmp_path / "results" / f"so_sanh_{x}.png").stat().st_size > 10_000 for x in ("do_kho", "doi_chung", "vi_du", "duong_bay"))
+    ghi_vet([dict(vet[0], eh_max=vet[0]["eh_max"] + 5.0), *vet[1:]])                            # vết bay không khớp số liệu P5 thì phải dừng
+    with pytest.raises(SystemExit, match="vet_bay.json không khớp"):
+        th.tong_hop()
+    ghi_vet(vet)
     f = ra / "P5_B2.json"                                           # một file bay bằng bản code khác thì phải dừng, thiếu file cũng vậy
     f.write_text(f.read_text(encoding="utf-8").replace('"ma_code": "x"', '"ma_code": "y"'), encoding="utf-8")
     with pytest.raises(SystemExit, match="bản code khác nhau"):
