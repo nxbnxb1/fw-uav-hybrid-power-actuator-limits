@@ -23,6 +23,7 @@ Tiến độ: đã chốt mô hình và bộ linh kiện (Bộ A `16,65 kg` làm
 | [docs/THI_NGHIEM.md](docs/THI_NGHIEM.md) | Thí nghiệm chứng minh (T1–T4), nhật ký các vòng thử |
 | [docs/GIO.md](docs/GIO.md) | Các nghiên cứu khác mô hình gió thế nào, gió đo thật, phương án gió cho nhóm |
 | [docs/GIO_DO.md](docs/GIO_DO.md) | Phát lại chuỗi gió đo thật 80 m, so với Dryden khớp từ chính chuỗi đó |
+| [docs/LINH_KIEN.md](docs/LINH_KIEN.md) | Bảng tham số linh kiện của bộ A và bộ B, kèm nguồn |
 | [docs/GIOI_HAN.md](docs/GIOI_HAN.md) | Giới hạn từng linh kiện theo datasheet, bộ kiểm vi phạm tự động |
 | [docs/PHUONG_AN_QUA_TAI.md](docs/PHUONG_AN_QUA_TAI.md) | Phương án cho máy bay quá tải và nguồn sát trần (chờ chọn) |
 | [docs/Y_TUONG.md](docs/Y_TUONG.md) | Các ý tưởng đã kiểm định so với bộ mốc, kể cả ý tưởng không hiệu quả |
