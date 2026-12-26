@@ -1,6 +1,6 @@
 {
  "thong_tin": {
-  "commit": "f1ca0642ccf7fdb735df8df9caababe90ad131c4",
+  "commit": "befb410fdd1be38b9947e2d4427a54cf3f42638b",
   "co_sua": false,
   "python": "3.13.18",
   "he_dieu_hanh": "Linux 7.0.0-1018-aws (x86_64); Linux 7.0.0-1020-azure (x86_64)",
@@ -10,36 +10,36 @@
    "matplotlib": "3.11.2",
    "daqp": "0.12.1"
   },
-  "luc": "2026-12-24 17:37 UTC",
-  "lan_chay": "https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51635908720"
+  "luc": "2026-12-26 07:38 UTC",
+  "lan_chay": "https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51916573390"
  },
  "thi_nghiem": [
   {
    "ten": "y_tuong",
    "lenh": "python scripts/so_sanh_y_tuong.py",
    "seed": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10",
-   "giay": 1006.4,
+   "giay": 1762.6,
    "ma_thoat": 0
   },
   {
    "ten": "chung_minh_hong",
    "lenh": "python scripts/chung_minh_hong.py",
    "seed": "1, 2, 3",
-   "giay": 555.1,
+   "giay": 619.5,
    "ma_thoat": 0
   },
   {
    "ten": "ai",
    "lenh": "python scripts/ai_chay.py",
    "seed": "900001, 900002",
-   "giay": 249.2,
+   "giay": 416.1,
    "ma_thoat": 0
   },
   {
    "ten": "thu_gio",
    "lenh": "python scripts/thu_gio.py",
    "seed": "1, 2, 3, 4, 5",
-   "giay": 356.9,
+   "giay": 236.5,
    "ma_thoat": 0
   },
   {
@@ -53,35 +53,35 @@
    "ten": "T1",
    "lenh": "python scripts/thi_nghiem_T1.py",
    "seed": "không dùng số ngẫu nhiên",
-   "giay": 126.9,
+   "giay": 66.1,
    "ma_thoat": 0
   },
   {
    "ten": "du_tru_on_dinh",
    "lenh": "python scripts/du_tru_on_dinh.py",
    "seed": "không dùng số ngẫu nhiên",
-   "giay": 14.6,
+   "giay": 15.1,
    "ma_thoat": 0
   },
   {
    "ten": "run_check",
    "lenh": "python scripts/run_check.py",
    "seed": "không dùng số ngẫu nhiên",
-   "giay": 14.4,
+   "giay": 14.0,
    "ma_thoat": 0
   },
   {
    "ten": "so_sanh",
    "lenh": "python scripts/so_sanh_phuong_phap.py tong_hop",
    "seed": "xem file kết quả",
-   "giay": 4.5,
+   "giay": 6.2,
    "ma_thoat": 0
   },
   {
    "ten": "kiem_tra",
    "lenh": "python -m pytest -q tests",
    "seed": "—",
-   "giay": 419.1,
+   "giay": 481.9,
    "ma_thoat": 0
   }
  ],
@@ -89,19 +89,20 @@
   "results/ai/huan_luyen.md": "khớp",
   "results/ai/so_sanh.md": "khớp",
   "results/ai/v2/huan_luyen.md": "khớp",
-  "results/chung_minh_hong.md": "đổi",
-  "results/chung_minh_hong.png": "hình vẽ lại",
+  "results/chung_minh_hong.md": "khớp",
   "results/gio_do.md": "khớp",
-  "results/so_sanh_phuong_phap.md": "đổi",
+  "results/so_sanh_phuong_phap.md": "khớp",
   "results/y_tuong/TONG_HOP.md": "khớp",
   "results/y_tuong/dieu_khien_tecs.md": "khớp",
-  "results/y_tuong/doi_chung_wn15.md": "khớp",
+  "results/y_tuong/doi_chung_wn15.md": "đổi",
+  "results/y_tuong/doi_chung_wn15.png": "hình vẽ lại",
   "results/y_tuong/ems_ac_quy_bu_fc.md": "khớp",
   "results/y_tuong/ems_ba_vong_p1.md": "khớp",
   "results/y_tuong/ems_ecms_p3.md": "khớp",
   "results/y_tuong/ems_va_re_deu.md": "khớp",
   "results/y_tuong/ga_loc_thong_thap.md": "khớp",
   "results/y_tuong/governor_lenh.md": "khớp",
+  "results/y_tuong/governor_lenh.png": "hình vẽ lại",
   "results/y_tuong/lap_lich_px4.md": "khớp",
   "results/y_tuong/lenh_toc_do_doc.md": "khớp",
   "results/y_tuong/leo_theo_cong_suat.md": "khớp",
@@ -109,8 +110,7 @@
  },
  "so_lieu_doi": true,
  "file_doi": [
-  "results/chung_minh_hong.md",
-  "results/so_sanh_phuong_phap.md"
+  "results/y_tuong/doi_chung_wn15.md"
  ],
  "pip_freeze": [
   "cloudpickle==3.1.3",
