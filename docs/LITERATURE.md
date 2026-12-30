@@ -327,3 +327,17 @@ Nguồn mới cho bảng giới hạn vật lý của linh kiện trong [GIOI_HA
 | 169 | Zimao Sheng, Hong'an Yang, Shuxiang Yang, Zirui Yu, "Robust Longitudinal-lateral Look-ahead Pursuit Path-Following Control: Fast Finite-Time Stability Guarantee", arXiv:2505.16407v2 (2025), bản thảo; chưa đọc bản tạp chí | Nối tầng bám hệ số tải; lệnh chứa 1/cos φ. |
 | 170 | Jon Mullen, Sean C. C. Bailey, Jesse B. Hoagg, "Filtered dynamic inversion for altitude control of fixed-wing unmanned air vehicles", Aerospace Science and Technology 54 (2016) 241–252, doi:10.1016/j.ast.2016.04.013 | Bay thật: chỉ thay vòng góc chúc ngóc, sai số độ cao (m²) giảm khoảng 3 lần khi k = 30. |
 | 171 | Andrew G. P. Sarmento và cộng sự, "Optimization of Longitudinal Control of an Agricultural UAV Using LQR-PID Control", ICAS 2020, bài 1187 | LQR kênh dọc, chỉ mô phỏng, UAV 60 kg. Bằng chứng yếu. |
+
+## 16. Số thứ tự cho nguồn trước đây chỉ có mã (173–179)
+
+Các nguồn dưới đây trước ngày 30/12/2026 chỉ có mã chữ, nên không đặt được tên file theo số. Trong docs/ vẫn dùng mã cũ; báo cáo và file lưu trên máy dùng số. Phần dùng và mức độ đã đọc xem ở mục ghi trong cột cuối.
+
+| Số | Mã dùng trong repo | Tài liệu | Nơi lấy | Xem thêm |
+|---|---|---|---|---|
+| 173 | BM | R. W. Beard, T. W. McLain, *Small Unmanned Aircraft: Theory and Practice*, bản thảo 2/10/2025, 401 trang | link `uavbook.pdf` ở [README của mavsim_public](https://github.com/byu-magicc/mavsim_public) | mục 3 |
+| 174 | AXI 5345/20 | Model Motors, trang sản phẩm "AXI 5345/20 HD GOLD LINE V3" | [modelmotors.cz](https://www.modelmotors.cz/product/detail/463/) | mục 12 |
+| 175 | APC RPM | APC Propellers, "APC Propeller Speed Specification", Rev 5, 23/3/2022 | [apcprop.com](https://www.apcprop.com/wp-content/uploads/2022/03/APC-Propeller-RPM-Limits-rev5.pdf) | mục 12 |
+| 176 | Aerostak | H3 Dynamics, brochure Aerostak 2022, 13 trang; Aerostak 500 ở trang PDF 7, bình H₂ F3 (1,75 kg, 63 g) ở trang 10, bộ điều áp ở trang 11 | [unmannedsystemstechnology.com](https://www.unmannedsystemstechnology.com/wp-content/uploads/2022/09/H3D_Brochure_AEROSTAK_compressed.pdf) (chặn tải tự động) | [KE_HOACH.md](KE_HOACH.md) mục 1 |
+| 177 | IE-SOAR | Intelligent Energy, datasheet IE-SOAR 800 W Gen2, 12/2025 | [intelligent-energy.com](https://www.intelligent-energy.com/wp-content/uploads/2024/02/IE-SOAR-800W-Gen2-DEC-2025.pdf) | [KE_HOACH.md](KE_HOACH.md) mục 1 |
+| 178 | A123 2009 | A123 Systems, datasheet ANR26650M1A, MD100001-02, 4/2009 | [bản lưu ở robocore.net](https://www.robocore.net/upload/lojavirtual/ANR26650M1A_Datasheet_APRIL_2009.pdf) | mục 6 |
+| 179 | Simmons 2023 | B. M. Simmons, J. L. Gresham, C. A. Woolsey, J. Aircraft 60(5) (2023) 1503–1521 | [kho Virginia Tech](https://vtechworks.lib.vt.edu/items/22740cb4-3bcc-4590-a895-36051a7aabfa) | mục 4 |
