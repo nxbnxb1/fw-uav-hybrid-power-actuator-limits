@@ -93,7 +93,7 @@ def hinh_mot_chuyen(plt, P5, pp="B1"):
     e.plot(tb, b["h"] - b["h_c"], color=LUC, ls=K.NET[1], label="bỏ trần ga")
     e.set_ylabel("Lệch độ cao (m)")
     e.set_ylim(-36, 36)
-    e.text(2, -E_H - 2, f"ngoài vùng xám (± {E_H:g} m) là hỏng", va="top", fontsize=7)
+    e.text(2, -E_H - 2, "ngoài vùng xám là hỏng", va="top", fontsize=7)
     K.khung(e.legend(loc="upper right", ncols=2))
     K.nhan_tren(e, "(c) cao hơn (+) hay thấp hơn (−) yêu cầu")
     g = A[2]
