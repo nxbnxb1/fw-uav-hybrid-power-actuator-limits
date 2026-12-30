@@ -18,6 +18,14 @@ Vậy không phải dừng ở bước 3, nhưng phải nói đúng phạm vi nh
 - **Đối chứng:** chuyến nào thất bại thì bay lại trên đúng chuỗi gió đó, mỗi lần bỏ một nhóm giới hạn. Chỉ nói "do giới hạn X" khi bỏ X thì hết thất bại. Tính cả đối chứng, chỉnh tham số và các phép bay bổ sung là khoảng 19 000 chuyến.
 - **Thất bại** nghĩa là lệch độ cao quá 20 m, lệch ngang quá 40 m, góc tấn ra ngoài bao bay quá 0,5 s, hoặc mất kiểm soát. Không có nghĩa là rơi.
 
+![Số chuyến hỏng ở 28 mức khó của P5 và số lượt mô phỏng từng nhóm](../results/thiet_ke_thi_nghiem.png)
+
+Trái: mỗi ô gồm 5 phương pháp × 20 chuỗi gió. Phải: 18 856 lượt; hơn hai phần ba là bay lại để tìm nguyên nhân, không phải tình huống mới. Không vẽ 10 lượt lưu vết bay.
+
+![Một chuyến bay P5 từ đầu tới cuối](../results/thiet_ke_mot_chuyen.png)
+
+Phương pháp B1, bán kính rẽ 140 m, leo × 3, gió 10 m/s, chuỗi gió 7. Chuyến hỏng vì ga chạm trần khi đang leo; bỏ trần ga thì đạt. Hai hình vẽ bằng [scripts/ve_thiet_ke_bay.py](../scripts/ve_thiet_ke_bay.py).
+
 ![Tỉ lệ thất bại theo gió và mức khó](../results/so_sanh_do_kho.png)
 
 *Hình 1. Tỉ lệ thất bại trên P5. (a)–(d) bán kính cung nhỏ dần; (e)–(g) độ cao phải leo tăng dần. Mỗi điểm 20 chuyến. Nền xám: mức gió mà phép tính tĩnh nói là quá sức máy bay. Các điểm xê dịch ngang một chút cho khỏi chồng nhau.*
