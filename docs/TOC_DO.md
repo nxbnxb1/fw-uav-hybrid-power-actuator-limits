@@ -70,4 +70,4 @@ Chuyến dài 600 s của [BANG_CHUNG.md](BANG_CHUNG.md) mục 2, 16 chuyến m�
 - **Không** viết "25 m/s là tốc độ tối ưu".
 - Mức nghiêng 45° và leo 3 m/s do nhóm đặt khi đã dùng 25 m/s, nên mục 2 cho thấy tốc độ này **phù hợp**, không chứng minh phải là nó. Đường giao hàng P3 chỉ cần leo khoảng 1,4 m/s.
 - Khoảng này hẹp vì góc cánh lái tối đa 27,5° (giả định, [25; 30]°) và khối lượng khung 11 kg (giả định, [8; 11] kg). Đổi một trong hai thì phải tính lại.
-- Năm phương pháp B1–B4b mới bay ở 25 m/s, chưa bay lại ở tốc độ khác.
+- **Năm phương pháp B1–B4b bay ở 24 m/s, không phải 25 m/s** (`VA` trong [so_sanh_phuong_phap.py](../scripts/so_sanh_phuong_phap.py), đường bay ở [KE_HOACH.md](KE_HOACH.md) mục 3 cũng tính cho 24 m/s). Ở 24 m/s, rẽ đều chỉ nghiêng được khoảng 43° trước khi hết cánh lái, leo thẳng nhanh nhất 4,05 m/s. Phải ghi rõ tốc độ của từng thí nghiệm, không gộp chung thành 25 m/s. Chưa bay năm phương pháp ở tốc độ khác.
