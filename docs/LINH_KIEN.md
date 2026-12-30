@@ -26,11 +26,12 @@ Cột "Nguồn": **hãng** = datasheet hoặc trang của hãng; **bài** = bài
 |---|---|---|---|
 | **Khung Aerosonde** | Khối lượng (thân, servo, điện tử, động cơ) | 11 kg [8; 11] | giả định; 11 kg là số của BM |
 | | Diện tích cánh / sải cánh / dây cung | 0,55 m² / 2,9 m / 0,19 m | bài (BM) |
-| **Động cơ AXI 5345/20** | Hằng số tốc độ | 145 vòng/phút/V | hãng |
-| | Điện trở / dòng không tải | 42 mΩ / 1,5 A | hãng |
+| **Động cơ AXI 5345/20** (mẫu do BM chọn) | Hằng số tốc độ | 145 vòng/phút/V | bài (BM), khớp số của hãng |
+| | Điện trở / dòng không tải | 42 mΩ / 1,5 A | bài (BM), khớp số của hãng |
 | | Dòng tối đa | 85 A trong 60 s | hãng |
 | | Công suất tối đa | 3870 W | hãng |
-| **Cánh quạt APC 20x10E** | Đường kính | 0,508 m | hãng |
+| **Cánh quạt APC 20x10E** (mẫu do BM chọn) | Đường kính | 0,508 m | bài (BM) |
+| | Hệ số lực đẩy, mô men | xem `[motor]` trong [config/aerosonde.toml](../config/aerosonde.toml) | bài (BM) |
 | | Vòng quay tối đa | 7500 vòng/phút | hãng |
 | **Ga** | Khoảng | 0 đến 100 % | bài (BM) |
 | | Tốc độ đổi ga | 30 %/s [30; 50] | bài 43; là cài đặt của bộ lái PX4 |
@@ -53,6 +54,7 @@ Cột "Nguồn": **hãng** = datasheet hoặc trang của hãng; **bài** = bài
 
 ## 3. Lưu ý
 
+- **Động cơ và cánh quạt:** mẫu và mọi hệ số tính lực đẩy, dòng điện đều lấy từ BM. Trang của hãng chỉ bổ sung các giới hạn mà BM không cho: 85 A, 3870 W, 7500 vòng/phút.
 - **Giới hạn nằm trong mô phỏng:** công suất và tốc độ tăng dòng pin nhiên liệu, ga, cánh lái, ắc quy, siêu tụ.
 - **Chỉ kiểm sau khi bay:** dòng và công suất động cơ, vòng quay cánh quạt, dòng xung ắc quy ([sim/kiem_gioi_han.py](../sim/kiem_gioi_han.py)).
 - **Chưa chọn mẫu cụ thể:** servo, DC/DC, bộ điều tốc động cơ (ESC). Mẫu đề xuất cho servo và ESC ở [GIOI_HAN.md](GIOI_HAN.md) mục 2.3 và 2.4.
