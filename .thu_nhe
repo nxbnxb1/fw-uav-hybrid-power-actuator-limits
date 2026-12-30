@@ -1,0 +1,13 @@
+scripts/chon_toc_do.py tinh
+scripts/chon_toc_do.py ngan 22 mil_vua
+scripts/chon_toc_do.py ngan 22 mil_manh
+scripts/chon_toc_do.py dai 22
+scripts/chon_toc_do.py ngan 23 mil_vua
+scripts/chon_toc_do.py ngan 23 mil_manh
+scripts/chon_toc_do.py dai 23
+scripts/chon_toc_do.py ngan 25 mil_vua
+scripts/chon_toc_do.py ngan 25 mil_manh
+scripts/chon_toc_do.py dai 25
+scripts/chon_toc_do.py ngan 27 mil_vua
+scripts/chon_toc_do.py ngan 27 mil_manh
+scripts/chon_toc_do.py dai 27
