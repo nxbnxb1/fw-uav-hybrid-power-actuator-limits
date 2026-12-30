@@ -1,6 +1,6 @@
 {
  "thong_tin": {
-  "commit": "befb410fdd1be38b9947e2d4427a54cf3f42638b",
+  "commit": "be208fe42c2399cde36e688b8829a711c0945cbb",
   "co_sua": false,
   "python": "3.13.18",
   "he_dieu_hanh": "Linux 7.0.0-1018-aws (x86_64); Linux 7.0.0-1020-azure (x86_64)",
@@ -10,78 +10,78 @@
    "matplotlib": "3.11.2",
    "daqp": "0.12.1"
   },
-  "luc": "2026-12-26 07:38 UTC",
-  "lan_chay": "https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51916573390"
+  "luc": "2026-12-30 08:06 UTC",
+  "lan_chay": "https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/52708539871"
  },
  "thi_nghiem": [
   {
    "ten": "y_tuong",
    "lenh": "python scripts/so_sanh_y_tuong.py",
    "seed": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10",
-   "giay": 1762.6,
+   "giay": 1009.0,
    "ma_thoat": 0
   },
   {
    "ten": "chung_minh_hong",
    "lenh": "python scripts/chung_minh_hong.py",
    "seed": "1, 2, 3",
-   "giay": 619.5,
+   "giay": 758.5,
    "ma_thoat": 0
   },
   {
    "ten": "ai",
    "lenh": "python scripts/ai_chay.py",
    "seed": "900001, 900002",
-   "giay": 416.1,
+   "giay": 309.3,
    "ma_thoat": 0
   },
   {
    "ten": "thu_gio",
    "lenh": "python scripts/thu_gio.py",
    "seed": "1, 2, 3, 4, 5",
-   "giay": 236.5,
+   "giay": 235.2,
    "ma_thoat": 0
   },
   {
    "ten": "gio_do",
    "lenh": "python scripts/thu_gio_do.py",
    "seed": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30",
-   "giay": 473.5,
+   "giay": 695.6,
    "ma_thoat": 0
   },
   {
    "ten": "T1",
    "lenh": "python scripts/thi_nghiem_T1.py",
    "seed": "không dùng số ngẫu nhiên",
-   "giay": 66.1,
+   "giay": 130.0,
    "ma_thoat": 0
   },
   {
    "ten": "du_tru_on_dinh",
    "lenh": "python scripts/du_tru_on_dinh.py",
    "seed": "không dùng số ngẫu nhiên",
-   "giay": 15.1,
+   "giay": 20.5,
    "ma_thoat": 0
   },
   {
    "ten": "run_check",
    "lenh": "python scripts/run_check.py",
    "seed": "không dùng số ngẫu nhiên",
-   "giay": 14.0,
+   "giay": 16.0,
    "ma_thoat": 0
   },
   {
    "ten": "so_sanh",
    "lenh": "python scripts/so_sanh_phuong_phap.py tong_hop",
    "seed": "xem file kết quả",
-   "giay": 6.2,
+   "giay": 4.6,
    "ma_thoat": 0
   },
   {
    "ten": "kiem_tra",
    "lenh": "python -m pytest -q tests",
    "seed": "—",
-   "giay": 481.9,
+   "giay": 537.3,
    "ma_thoat": 0
   }
  ],

@@ -19,8 +19,8 @@ Mỗi ý tưởng chạy cùng các chuỗi gió với bộ mốc (mức bm_vua,
 
 ## Tái lập
 
-- Code: commit [`befb410`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/befb410fdd1be38b9947e2d4427a54cf3f42638b) <!-- tl -->
-- Chạy lúc 2026-12-26 08:07 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51916573390) <!-- tl -->
+- Code: commit [`be208fe`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/be208fe42c2399cde36e688b8829a711c0945cbb) <!-- tl -->
+- Chạy lúc 2026-12-30 08:23 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/52708539871) <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 - Mức gió: bm_vua, mil_vua; lệnh: lenh_doc (độ cao dốc khả thi)
 - Python 3.13.18; numpy 2.5.3, scipy 1.18.1, matplotlib 3.11.2, daqp 0.12.1 (ghim ở requirements.txt)

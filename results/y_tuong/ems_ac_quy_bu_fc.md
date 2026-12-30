@@ -72,8 +72,8 @@ Hình: [ems_ac_quy_bu_fc.png](ems_ac_quy_bu_fc.png) (chuỗi gió mil_vua, seed 
 
 ## Tái lập
 
-- Code: commit [`befb410`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/befb410fdd1be38b9947e2d4427a54cf3f42638b) <!-- tl -->
-- Chạy lúc 2026-12-26 08:07 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/51916573390) <!-- tl -->
+- Code: commit [`be208fe`](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/commit/be208fe42c2399cde36e688b8829a711c0945cbb) <!-- tl -->
+- Chạy lúc 2026-12-30 08:23 UTC, [lần chạy GitHub Actions](https://github.com/nxbnxb1/fw-uav-hybrid-power-actuator-limits/actions/runs/52708539871) <!-- tl -->
 - Seed chuỗi gió: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 - Mức gió: bm_vua, mil_vua (sim/gio.py, V = 25 m/s, h_ref = 100 m) và một lần không gió
 - Lệnh: lenh_doc (độ cao dốc khả thi); Tend = 200 s; dt = 0.01 s
