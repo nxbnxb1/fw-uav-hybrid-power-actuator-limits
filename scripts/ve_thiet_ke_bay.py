@@ -46,16 +46,17 @@ def hinh_mot_chuyen(plt, P5, pp="B1"):
     d = tao_duong_bay("P5", Va=24.0, k_R=dk["k_R"], k_h=dk["k_h"])
     xy = d.mau(np.linspace(0.0, d.L_tong, 1500))[0]
     m.plot(xy[1], xy[0], color="#c4c4c4", lw=4.0, solid_capstyle="round", label="đường yêu cầu")
-    m.plot(a["pe"], a["pn"], color=XANH, lw=1.0, label="máy bay thật bay")
+    m.plot(a["pe"], a["pn"], color=XANH, lw=1.0, label="đường máy bay bay")
     m.plot(np.where(tran, a["pe"], np.nan), np.where(tran, a["pn"], np.nan), color=CAM, lw=2.0, label="đoạn ga chạm trần")
-    for i, c in enumerate([c for c in d.cac_doan if isinstance(c, CungTron)], 1):
-        m.annotate(str(i), (c.tam[1], c.tam[0]), ha="center", va="center", fontsize=7.5, bbox=dict(boxstyle="circle,pad=0.2", fc="white", ec=K.DEN, lw=0.5))
+    tam = list(dict.fromkeys((round(float(c.tam[1]), 1), round(float(c.tam[0]), 1)) for c in d.cac_doan if isinstance(c, CungTron)))     # một góc rẽ là hai nửa cung cùng tâm
+    for i, c in enumerate(tam, 1):
+        m.annotate(str(i), c, ha="center", va="center", fontsize=7.5, bbox=dict(boxstyle="circle,pad=0.2", fc="white", ec=K.DEN, lw=0.5))
     m.plot(xy[1, 0], xy[0, 0], "o", color=K.DEN, ms=5)
     m.annotate("xuất phát, cao 120 m", (xy[1, 0], xy[0, 0]), xytext=(7, -2), textcoords="offset points", va="center")
     i = int(round(th / V["dt"]))
     m.plot(a["pe"][i], a["pn"][i], "X", color=K.DO_GH, ms=7, mec="white", mew=0.5, zorder=6, label=f"hỏng ở giây {th:.0f}")
-    m.annotate("", (1290, 330), (1010, 330), arrowprops=dict(arrowstyle="-|>", color=K.DEN, lw=1.2))
-    m.text(1150, 365, f"gió {dk['gio']:g} m/s", ha="center")
+    m.annotate("", (1180, 250), (900, 250), arrowprops=dict(arrowstyle="-|>", color=K.DEN, lw=1.2))
+    m.text(1040, 290, f"gió {dk['gio']:g} m/s", ha="center")
     m.set_aspect("equal")
     m.set_xlabel("Hướng Đông (m)")
     m.set_ylabel("Hướng Bắc (m)")
@@ -80,28 +81,30 @@ def hinh_mot_chuyen(plt, P5, pp="B1"):
     A = [fig.add_subplot(gs[0:2, 1])]
     A += [fig.add_subplot(gs[2 * k:2 * k + 2, 1], sharex=A[0]) for k in (1, 2)]
     h = A[0]
-    h.fill_between(ta, a["h_c"] - E_H, a["h_c"] + E_H, color=K.NEN_XAM, lw=0, label=f"cho phép ± {E_H:g} m")
-    h.plot(ta, a["h_c"], color=K.XAM, lw=1.8, label="yêu cầu")
-    h.plot(ta, a["h"], color=XANH, label="đủ giới hạn")
-    h.plot(tb, b["h"], color=LUC, ls=K.NET[1], label="bỏ trần ga")
+    h.plot(ta, a["h_c"], color="#b0b0b0", lw=3.0, label="yêu cầu")
+    h.plot(ta, a["h"], color=XANH, label="máy bay, đủ giới hạn")
     h.set_ylabel("Độ cao (m)")
-    h.set_ylim(80, 470)
-    K.khung(h.legend(loc="upper left", ncols=2))
+    h.set_ylim(80, 430)
+    K.khung(h.legend(loc="upper right"))
     K.nhan_tren(h, "(b) độ cao")
-    g = A[1]
+    e = A[1]                                                        # theo sai số vì mỗi chuyến tới cùng một chỗ ở giây khác nhau
+    e.axhspan(-E_H, E_H, color=K.NEN_XAM, lw=0)
+    e.plot(ta, a["h"] - a["h_c"], color=XANH, label="đủ giới hạn")
+    e.plot(tb, b["h"] - b["h_c"], color=LUC, ls=K.NET[1], label="bỏ trần ga")
+    e.set_ylabel("Lệch độ cao (m)")
+    e.set_ylim(-36, 36)
+    e.text(2, -E_H - 2, f"ngoài vùng xám (± {E_H:g} m) là hỏng", va="top", fontsize=7)
+    K.khung(e.legend(loc="upper right", ncols=2))
+    K.nhan_tren(e, "(c) cao hơn (+) hay thấp hơn (−) yêu cầu")
+    g = A[2]
     g.plot(ta, 100 * a["ga"], color=XANH)
     g.plot(tb, 100 * b["ga"], color=LUC, ls=K.NET[1])
     g.axhline(100, color=K.DO_GH, ls="--", lw=1.0)
     g.text(204, 103, "trần ga", color=K.DO_GH, ha="right", va="bottom", fontsize=7)
     g.set_ylabel("Ga (%)")
-    K.nhan_tren(g, "(c) ga")
-    s = A[2]
-    s.plot(ta, a["Va"], color=XANH)
-    s.plot(tb, b["Va"], color=LUC, ls=K.NET[1])
-    s.axhline(24.0, color=K.XAM, lw=1.0, ls=":")
-    s.set_ylabel("Tốc độ (m/s)")
-    s.set_xlabel("Thời gian (s)")
-    K.nhan_tren(s, "(d) tốc độ so với không khí, yêu cầu 24 m/s")
+    g.set_xlabel("Thời gian (s)")
+    K.nhan_tren(g, "(d) ga")
+    K.dau_phay(e.yaxis)
     for x in A:
         x.axvline(th, color=K.DO_GH, lw=0.8, ls=(0, (1, 1)))
         x.set_xlim(0, max(ta[-1], tb[-1]))
