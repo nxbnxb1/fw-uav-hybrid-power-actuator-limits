@@ -342,7 +342,7 @@ Các nguồn dưới đây trước ngày 30/12/2026 chỉ có mã chữ, nên k
 | 178 | A123 2009 | A123 Systems, datasheet ANR26650M1A, MD100001-02, 4/2009 | [bản lưu ở robocore.net](https://www.robocore.net/upload/lojavirtual/ANR26650M1A_Datasheet_APRIL_2009.pdf) | mục 6 |
 | 179 | Simmons 2023 | B. M. Simmons, J. L. Gresham, C. A. Woolsey, J. Aircraft 60(5) (2023) 1503–1521 | [kho Virginia Tech](https://vtechworks.lib.vt.edu/items/22740cb4-3bcc-4590-a895-36051a7aabfa) | mục 4 |
 
-## 17. Nguồn thêm khi lập bảng nghiên cứu liên quan (180–184, đã đọc toàn văn)
+## 17. Nguồn thêm khi lập bảng nghiên cứu liên quan (180–185, 187–189, đã đọc toàn văn)
 
 Đọc ngày 31/12/2026. Bảng so sánh: [BANG_LIEN_QUAN.md](BANG_LIEN_QUAN.md).
 
@@ -353,3 +353,9 @@ Các nguồn dưới đây trước ngày 30/12/2026 chỉ có mã chữ, nên k
 | 182 | S. Schopferer, "Extensions to the Dubins Airplane Method – Flight Performance Constraints in Uniform Wind", IEEE TAES 62 (2026) 22165–22182, doi:10.1109/TAES.2026.3752426; đọc bản arXiv:2611.08004v2 | Vạch đường trong giới hạn lực đẩy khi có gió đều. Không cánh lái, không nguồn, không bay vòng kín. |
 | 183 | G. Ryou, G. Wang, S. Karaman, "Multi-fidelity reinforcement learning for time-optimal quadrotor re-planning", Int. J. Robotics Research 45(4) 645–669, doi:10.1177/02783649251364393; đọc bản arXiv:2403.08152v2 | Học khả năng bay được rồi chỉnh thời gian từng đoạn; quadrotor, trong phòng. |
 | 184 | T. Darrah, M. Quiñones-Grueiro, G. Biswas, J. Frank, "A Health-Aware Framework for Online Replanning of Unmanned Aerial Vehicles Missions under Faulty Conditions", hội thảo IntEx tại ICAPS 2023, [bản toàn văn](https://icaps23.icaps-conference.org/papers/intex/IntEx2023_paper_5.pdf) | Đoán thời gian bay còn lại khi hỏng một cell pin rồi bỏ bớt điểm. Bằng chứng yếu: một UAV, một quỹ đạo. |
+| 185 | G. Zogopoulos-Papaliakos, G. C. Karras, K. J. Kyriakopoulos, "A Fault-Tolerant Control Scheme for Fixed-Wing UAVs with Flight Envelope Awareness", J. Intelligent & Robotic Systems 102 (2021) 46, doi:10.1007/s10846-021-01393-3 | **Gần đề tài nhất, phải trích.** Tính vùng bay được từ giới hạn cánh lái và ga ngay khi bay (0,6 s mỗi lần, tr. 6); hỏng thì xét lại đường cũ và tìm đường mới. Chỉ mô phỏng, UAV 2 kg; không nguồn điện. |
+| 187 | H.-S. Shin, E. Casaban-Lillo Conekt, A. Tsourdos, V. Lappas, "Integrated reconfigurable control and guidance based on evaluation of degraded performance", ICUAS 2016, 974–979, doi:10.1109/ICUAS.2016.7502636 | Cùng khung Aerosonde, 25 m/s. Kẹt cánh lái đuôi thì bán kính rẽ nhỏ nhất tăng từ 100 lên 240 m (Bảng I, tr. 3), bộ dẫn đường rẽ sớm hơn. Không gió. |
+| 188 | P. F. A. Di Donato, S. Balachandran, K. McDonough, E. Atkins, I. Kolmanovsky, "Envelope-Aware Flight Management for Loss of Control Prevention Given Rudder Jam", JGCD 40(4) (2017) 1027–1041, doi:10.2514/1.G000252 | Tập trạng thái an toàn cho biết trước có vượt giới hạn không; giành quyền điều khiển rồi lập đường hạ cánh mới. Twin Otter, không gió, một ca kẹt 8°. |
+| 189 | T. Uppal, S. Raha, S. Srivastava, "Trajectory feasibility evaluation using path prescribed control of unmanned aerial vehicle in differential algebraic equations framework", The Aeronautical Journal 121(1240) (2017) 770–789, doi:10.1017/aer.2017.36 | Kiểm trước đường đặt sẵn có bay được trong giới hạn cánh lái và ga không, bằng mô phỏng ngược 6 bậc tự do. Không gió, không tự sửa đường, không tính trễ cơ cấu. Đồ thị chuẩn hóa nên không lấy được số. |
+
+Số 186 để trống: bản hội nghị cùng nhóm với 185, chưa đọc.

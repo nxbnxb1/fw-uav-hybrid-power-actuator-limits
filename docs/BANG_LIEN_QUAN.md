@@ -1,6 +1,6 @@
 # Bảng các nghiên cứu liên quan
 
-Lập ngày 31/12/2026. 29 bài đã đọc toàn văn (27 dòng, hai dòng gộp hai bài), chấm cùng một bộ tiêu chí; số trang là trang của file PDF. Số trong ngoặc vuông là số ở [LITERATURE.md](LITERATURE.md).
+Lập ngày 31/12/2026. 33 bài đã đọc toàn văn (31 dòng, hai dòng gộp hai bài), chấm cùng một bộ tiêu chí; số trang là trang của file PDF. Số trong ngoặc vuông là số ở [LITERATURE.md](LITERATURE.md).
 
 ✓: có. (✓): chỉ một phần, ví dụ chỉ chặn lệnh, chỉ có gió đều, hoặc chỉ nhìn trước vài giây. –: không thấy trong bài. Không ghi gì thêm thì là mô phỏng.
 
@@ -26,9 +26,13 @@ Lập ngày 31/12/2026. 29 bài đã đọc toàn văn (27 dòng, hai dòng gộ
 | *Đoán trước giới hạn hoặc đổi quỹ đạo: máy bay cánh bằng* | | | | | | | |
 | Osborne 2005 [151] | khung Aerosonde | (✓) | – | (✓) | – | (✓) | (✓) |
 | Oland 2014 [158] | UAV cánh bằng | (✓) | – | (✓) | – | – | ✓ |
+| Shin 2016 [187] | khung Aerosonde, kẹt cánh lái đuôi | (✓) | – | – | (✓) | (✓) | ✓ |
+| Di Donato 2017 [188] | máy bay Twin Otter, kẹt cánh lái hướng | ✓ | – | – | – | ✓ | ✓ |
+| Uppal 2017 [189] | UAV khoảng 800 kg | ✓ | – | – | (✓) | ✓ | – |
+| Zogopoulos 2021 [185] | UAV 2 kg, có hỏng hóc | ✓ | – | (✓) | (✓) | ✓ | ✓ |
 | Norouzi 2024 [180] | máy bay thu nhỏ 26 kg, kẹt cánh lái | ✓ | – | – | (✓) | (✓) | ✓ |
 | Deal 2024 [181] | UAV 0,27 kg, mất động cơ | (✓) | – | (✓) | – | (✓) | (✓) |
-| Schopferer 2026 [182] | máy bay 4 kg | (✓) | – | (✓) | – | (✓) | ✓ |
+| Schopferer 2026 [182] | máy bay 4 kg | (✓) | – | (✓) | – | ✓ | ✓ |
 | Iscan 2026 [164] | UAV 1,6 kg | ✓ | – | ✓ | – | (✓) | (✓) |
 | *Đoán trước giới hạn hoặc đổi quỹ đạo: đối tượng khác* | | | | | | | |
 | Nguyen 2022 [165] | quadrotor 1,2 kg, bay thật | – | – | – | – | (✓) | (✓) |
@@ -47,7 +51,7 @@ Lập ngày 31/12/2026. 29 bài đã đọc toàn văn (27 dòng, hai dòng gộ
 - **Giới hạn nguồn điện:** ✓ khi giới hạn nguồn có thể làm chuyến bay thay đổi. Chỉ dùng để chia công suất: (✓).
 - **Có gió:** ✓ khi có kết quả trong gió rối, gió giật, hoặc bay thật có tách ảnh hưởng của gió. Chỉ gió đều: (✓).
 - **Chỉ rõ giới hạn gây hỏng:** ✓ khi bay lại cùng điều kiện, có và không có giới hạn đó. Chỉ quan sát thấy: (✓).
-- **Đoán trước:** ✓ khi báo được trước sẽ vượt giới hạn cơ cấu hoặc nguồn. Điều khiển dự báo có ràng buộc, hoặc đoán thứ khác: (✓).
+- **Đoán trước:** ✓ khi báo được trước sẽ vượt giới hạn cơ cấu hoặc nguồn, kể cả tính trước khi bay xem một đường có bay được không. Điều khiển dự báo có ràng buộc, hoặc đoán thứ khác: (✓).
 - **Đổi quỹ đạo để tránh:** ✓ khi hình dạng hoặc tốc độ dọc đường được quyết định bởi giới hạn cơ cấu hoặc nguồn. Vì lý do khác, hoặc chỉ sửa lệnh tức thời: (✓).
 
 ## Căn cứ từng dòng
@@ -71,6 +75,10 @@ Lập ngày 31/12/2026. 29 bài đã đọc toàn văn (27 dòng, hai dòng gộ
 | Zhao 2024 [155] | chặn lệnh, không phải cánh lái (tr. 6, 9, 11); nhiễu mô phỏng và bay ngoài trời, không đo gió (tr. 9–11) |
 | Osborne 2005 [151] | góc nghiêng lớn nhất (tr. 5); kết quả bám đường chỉ có gió đều (tr. 8–9); tra bảng chỗ phải bắt đầu rẽ (tr. 5–7); rẽ sớm vì góc nghiêng (tr. 7–8) |
 | Oland 2014 [158] | góc cánh lái 20°, lực đẩy không giới hạn (tr. 7–10); gió đều 10 m/s (tr. 8); tăng tốc độ yêu cầu khi lệnh cánh lái quá nửa giới hạn (tr. 7–8) |
+| Shin 2016 [187] | kẹt cánh lái ở nhiều góc, không cho số giới hạn (tr. 3); không nói tới gió; đo bán kính rẽ nhỏ nhất theo góc kẹt (tr. 3–4); mức thiếu mô men tính tại chỗ dùng để giảm yêu cầu rẽ (tr. 3); bắt đầu rẽ sớm hơn, giới hạn bán kính rẽ (tr. 3–5) |
+| Di Donato 2017 [188] | giới hạn cánh lái độ cao, cánh liệng, công suất (tr. 13); giả thiết không gió (tr. 8); tập trạng thái an toàn cho biết trước có vượt giới hạn không (tr. 3–4), giành quyền điều khiển trước khi mất kiểm soát (tr. 6–7, 11); lập đường hạ cánh mới (tr. 5, 10–11) |
+| Uppal 2017 [189] | giới hạn góc, tốc độ cánh lái và ga (tr. 9, 13); bỏ qua gió, trễ cơ cấu (tr. 19); vòng tròn dưới 300 m hoặc bay quá cao thì không giải được, nhưng không đối chứng (tr. 14); kiểm đường đặt sẵn có bay được không trước khi bay (tr. 1, 12, 17–18); không tự sửa đường, chỉ khuyên bo góc (tr. 18) |
+| Zogopoulos 2021 [185] | giới hạn cánh lái và ga dùng để tính vùng bay được ngay khi bay (tr. 5–6, 9, 12); một số lần chạy có gió giật (tr. 25, 30); so bật và tắt vùng bay được, không phải bỏ giới hạn thật (tr. 15–16, 21–23); hỏng thì xét lại đường cũ còn bay được không (tr. 16–17); tìm đường mới trong vùng còn lại, mới ở bước lập đường (tr. 20–22, 30) |
 | Norouzi 2024 [180] | giới hạn cánh lái và ga khi dựng vùng bay được (tr. 13); so vùng này theo góc kẹt (tr. 15–17); đường hạ cánh nằm trong vùng còn lại (tr. 26, 42–43) |
 | Deal 2024 [181] | mất lực đẩy (tr. 24); bay thật khi gió nhẹ (tr. 28–29); mô phỏng trước cả đường còn lại xem có đủ độ cao không (tr. 17–18, 21) |
 | Schopferer 2026 [182] | trần, sàn lực đẩy; không có cánh lái (tr. 15); gió đều tới 10 m/s (tr. 15); tính trước lực đẩy cần, không đủ thì thêm vòng lượn (tr. 10–12, 16) |
@@ -84,20 +92,15 @@ Lập ngày 31/12/2026. 29 bài đã đọc toàn văn (27 dòng, hai dòng gộ
 
 ## Đọc bảng này thế nào
 
-- **Không bài nào trong 29 bài có đủ sáu cột.** Không bài nào đạt ✓ ở cột "chỉ rõ giới hạn gây hỏng".
-- **Từng ý riêng lẻ đều đã có người làm,** nên không được viết là đầu tiên: lập đường bay cánh bằng trong giới hạn cánh lái [180] hoặc lực đẩy [182]; đổi tốc độ để cánh lái thoát bão hòa [158]; học khả năng bay được rồi sửa đường [154], [183]; đoán hết pin rồi đổi đường [184]; rẽ sớm theo gió [151].
-- **Phần chưa thấy ở bài nào đã đọc:** UAV cánh bằng nguồn lai còn lành lặn, trong gió rối, đoán trước cả giới hạn cánh lái, ga và nguồn, rồi sửa đường người đặt sao cho lệch ít nhất.
-- [180], [181] và [184] chỉ đổi đường sau khi máy bay đã hỏng một bộ phận.
+- **Không bài nào trong 33 bài có đủ sáu cột.** Không bài nào đạt ✓ ở cột "chỉ rõ giới hạn gây hỏng".
+- **Gần nhất là [185]:** UAV cánh bằng, tính vùng bay được từ giới hạn cánh lái và ga ngay khi bay, thấy đường cũ không còn bay được thì tìm đường mới. Khác bài này ở năm điểm:
+  - chỉ đổi đường sau khi máy bay hỏng một bộ phận;
+  - vùng bay được tính ở trạng thái bay đều, không cho biết giới hạn nào sẽ chạm và lúc nào;
+  - không có giới hạn nguồn điện;
+  - không xét lệch đường gốc ít nhất;
+  - hai lần tìm đường mới chỉ chạy bộ lập đường (Sim39, Sim40, tr. 30), chưa bay theo.
+- **Từng ý riêng lẻ đều đã có người làm,** nên không được viết là đầu tiên: kiểm trước đường đặt sẵn có bay được không với giới hạn cánh lái và ga [189]; đoán sắp mất kiểm soát rồi lập đường mới [188]; hỏng cánh lái thì rẽ sớm và rộng hơn, trên cùng khung Aerosonde [187]; lập đường trong giới hạn cánh lái [180] hoặc lực đẩy [182]; đổi tốc độ để cánh lái thoát bão hòa [158]; học khả năng bay được rồi sửa đường [154], [183]; đoán hết pin rồi đổi đường [184]; rẽ sớm theo gió [151].
+- **Phần chưa thấy ở bài nào đã đọc:** UAV cánh bằng nguồn lai còn lành lặn, trong gió rối, đoán trước cả giới hạn cánh lái, ga và nguồn trên đoạn đường sắp tới, rồi sửa đường người đặt sao cho lệch ít nhất; kèm đối chứng chỉ ra giới hạn nào gây hỏng.
+- [180], [181], [184], [185], [187], [188] chỉ đổi đường sau khi máy bay đã hỏng một bộ phận.
 - Không trích số kết quả của [24], [25]: nhiều số trong hai bài mâu thuẫn nhau.
-
-## Phải đọc trước khi viết "chưa có công trình nào"
-
-Mới biết qua tóm tắt, chưa đọc toàn văn nên chưa đưa vào bảng:
-
-| Bài | DOI | Vì sao |
-|---|---|---|
-| Zogopoulos-Papaliakos, Karras, Kyriakopoulos, "A Fault-Tolerant Control Scheme for Fixed-Wing UAVs with Flight Envelope Awareness", J. Intell. Robot. Syst. 102(2), 2021 | 10.1007/s10846-021-01393-3 | tính vùng bay được ngay khi bay; bộ lập đường biết giới hạn |
-| Cùng nhóm, "...with Flight Envelope Integration", ICUAS 2020 | 10.1109/ICUAS48674.2020.9214012 | bản hội nghị của bài trên |
-| Shin và cộng sự, "Integrated reconfigurable control and guidance based on evaluation of degraded performance", ICUAS 2016 | 10.1109/ICUAS.2016.7502636 | cùng khung Aerosonde, hỏng cánh lái thì đổi bán kính rẽ |
-| Di Donato và cộng sự, "Envelope-Aware Flight Management for Loss of Control Prevention Given Rudder Jam", JGCD 40(4), 2017 | 10.2514/1.G000252 | đoán nguy cơ rồi lập đường mới |
-| Uppal, Raha, Srivastava, "Trajectory feasibility evaluation using path prescribed control...", Aeronautical Journal 121(1240), 2017 | 10.1017/aer.2017.36 | kiểm trước đường đặt sẵn có bay được không |
+- Chưa đọc: bản hội nghị cùng nhóm với [185], "...with Flight Envelope Integration", ICUAS 2020, doi:10.1109/ICUAS48674.2020.9214012. Trưởng nhóm quyết định dùng bản tạp chí [185] là đủ.

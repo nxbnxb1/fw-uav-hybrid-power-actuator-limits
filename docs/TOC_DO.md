@@ -10,6 +10,7 @@ Trước ngày 30/12/2026 repo dùng 25 m/s mà không ghi lý do. Trang này gh
 |---|---|---|---|
 | Mã nguồn đi kèm sách BM, [aerosonde_parameters.py](https://github.com/byu-magicc/mavsim_public/blob/main/mavsim_python/parameters/aerosonde_parameters.py) | Aerosonde 11 kg | 25 m/s (`u0 = 25.`) | cùng khung với nhóm, nhẹ hơn 5,65 kg |
 | [[163]](tom_tat/163.md) Bảng 1 | ScanEagle, cất cánh tối đa 20 kg, sải 3,11 m | 48 knot = 25 m/s | số trong bảng thông số, không phải tốc độ đo khi khảo sát |
+| [187] tr. 3 | khung Aerosonde (không ghi khối lượng) | 25 m/s | mô phỏng |
 | [[156]](tom_tat/156.md) | hai máy bay 9,1 kg và 20 kg | khoảng 25 m/s | bay thật |
 | [[131]](tom_tat/131.md) Bảng 1 | UAV giao hàng 19,96 kg, tải trên cánh 29,0 kg/m² | 28 m/s | mô phỏng, dựng từ ảnh; tải trên cánh gần của nhóm (30,3 kg/m²) |
 
