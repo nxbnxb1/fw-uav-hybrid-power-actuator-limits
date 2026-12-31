@@ -341,3 +341,15 @@ Các nguồn dưới đây trước ngày 30/12/2026 chỉ có mã chữ, nên k
 | 177 | IE-SOAR | Intelligent Energy, datasheet IE-SOAR 800 W Gen2, 12/2025 | [intelligent-energy.com](https://www.intelligent-energy.com/wp-content/uploads/2024/02/IE-SOAR-800W-Gen2-DEC-2025.pdf) | [KE_HOACH.md](KE_HOACH.md) mục 1 |
 | 178 | A123 2009 | A123 Systems, datasheet ANR26650M1A, MD100001-02, 4/2009 | [bản lưu ở robocore.net](https://www.robocore.net/upload/lojavirtual/ANR26650M1A_Datasheet_APRIL_2009.pdf) | mục 6 |
 | 179 | Simmons 2023 | B. M. Simmons, J. L. Gresham, C. A. Woolsey, J. Aircraft 60(5) (2023) 1503–1521 | [kho Virginia Tech](https://vtechworks.lib.vt.edu/items/22740cb4-3bcc-4590-a895-36051a7aabfa) | mục 4 |
+
+## 17. Nguồn thêm khi lập bảng nghiên cứu liên quan (180–184, đã đọc toàn văn)
+
+Đọc ngày 31/12/2026. Bảng so sánh: [BANG_LIEN_QUAN.md](BANG_LIEN_QUAN.md).
+
+| Số | Tài liệu | Phần dùng và ghi chú |
+|---|---|---|
+| 180 | R. Norouzi, A. Kosari, M. H. Lowenberg, "Real-time Trajectory Optimization of Impaired Aircraft based on Steady State Manoeuvres", arXiv:2408.02316 (2024), bản thảo | Lập đường hạ cánh trong vùng bay được còn lại khi kẹt cánh lái hướng; có giới hạn cánh lái và ga. Không gió, không bay vòng kín. |
+| 181 | S. J. Deal, H. L. Nichols, A. Mazumdar, "Autonomous Emergency Landing for Fixed-Wing Aircraft with Energy-Constrained Closed-Loop Prediction", J. Aerospace Information Systems 21(5) (2024) 430–442, doi:10.2514/1.I011328; đọc bản thảo ở [OSTI](https://www.osti.gov/servlets/purl/2371082) | Mất động cơ thì mô phỏng trước cả đường còn lại để chọn đường tới được. "Năng lượng" là thế năng và động năng, không phải nguồn điện. |
+| 182 | S. Schopferer, "Extensions to the Dubins Airplane Method – Flight Performance Constraints in Uniform Wind", IEEE TAES 62 (2026) 22165–22182, doi:10.1109/TAES.2026.3752426; đọc bản arXiv:2611.08004v2 | Vạch đường trong giới hạn lực đẩy khi có gió đều. Không cánh lái, không nguồn, không bay vòng kín. |
+| 183 | G. Ryou, G. Wang, S. Karaman, "Multi-fidelity reinforcement learning for time-optimal quadrotor re-planning", Int. J. Robotics Research 45(4) 645–669, doi:10.1177/02783649251364393; đọc bản arXiv:2403.08152v2 | Học khả năng bay được rồi chỉnh thời gian từng đoạn; quadrotor, trong phòng. |
+| 184 | T. Darrah, M. Quiñones-Grueiro, G. Biswas, J. Frank, "A Health-Aware Framework for Online Replanning of Unmanned Aerial Vehicles Missions under Faulty Conditions", hội thảo IntEx tại ICAPS 2023, [bản toàn văn](https://icaps23.icaps-conference.org/papers/intex/IntEx2023_paper_5.pdf) | Đoán thời gian bay còn lại khi hỏng một cell pin rồi bỏ bớt điểm. Bằng chứng yếu: một UAV, một quỹ đạo. |
