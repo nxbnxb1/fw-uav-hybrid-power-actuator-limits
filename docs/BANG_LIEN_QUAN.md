@@ -62,7 +62,7 @@ Làm lại ngày 01/01/2027: trưởng nhóm thấy bảng trước gồm nhiề
 
 - **[185], [187], [188]:** chỉ đổi đường sau khi máy bay hỏng bộ phận, không đoán đoạn đường khó. [185] vẫn phải trích khi viết về việc lập lại đường trong vùng bay được của UAV cánh bằng.
 - **[158]:** chỉ phản ứng khi cánh lái đã vượt ngưỡng; dùng làm quy tắc đối chứng.
-- **[165]:** đoán va chạm với vật cản. **[164]:** chỉ phản ứng khi đã lệch. **[70]:** hạn chế lệnh phi công tức thời.
+- **[165]:** đoán va chạm từ ảnh camera, không liên quan tới việc máy bay có bám nổi quỹ đạo không (khác [195], nơi va chạm là do gió đẩy lệch khỏi quỹ đạo). **[164]:** chỉ phản ứng khi đã lệch. **[70]:** hạn chế lệnh phi công tức thời.
 - Các bài chia công suất nguồn lai và các bài thuần bám đường: dùng cho mô hình và phương pháp so sánh, không chung ý tưởng chính.
 - Đọc thêm nhưng chưa đánh số vì chỉ chung một ý: [Li 2017](https://arxiv.org/abs/1610.06283) (mạng nơ-ron chỉnh tham chiếu để giảm trễ), [Bezzo, Online Planning](https://georgejpappas.org/papers/C222.pdf) (chọn đích theo năng lượng và gió), [Toulabi 2026](https://www.nature.com/articles/s41598-026-65823-8) (sửa tham chiếu khi động cơ đã bão hòa), [Raguse 2026](https://arxiv.org/abs/2609.29319) (bù sai lệch mô hình cho cánh bằng).
 
