@@ -6,6 +6,7 @@ Làm lại ngày 01/01/2027: trưởng nhóm thấy bảng trước gồm nhiề
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
 | Osborne 2005 [151] | khung Aerosonde, mô phỏng | (✓) | (✓) | – | (✓) | ✓ | (✓) | (✓) | Rẽ sớm trước góc, khoảng rẽ tính theo gió và góc rẽ sắp tới |
 | Uppal 2017 [189] | UAV khoảng 800 kg, mô phỏng | ✓ | ✓ | – | ✓ | – | – | – | Kiểm trước đường đặt sẵn có bay được trong giới hạn cánh lái và ga không |
+| Di Franco 2020 [196] | quadrotor, bay thật | ✓ | ✓ | ✓ | – | ✓ | ✓ | (✓) | Đang bay thì AI đoán đoạn sắp tới không an toàn vì gió, dời quỹ đạo sang bên, qua chỗ khó thì trả về đường cũ |
 | Yel 2020a [195] | quadrotor, bay thật | – | ✓ | ✓ | – | ✓ | ✓ | (✓) | Mạng nơ-ron đoán quỹ đạo sắp bay có an toàn trong gió không; không an toàn thì lập lại cho tới khi an toàn |
 | Yel 2020b [197] | quadrotor, bay thật | (✓) | ✓ | ✓ | (✓) | – | ✓ | (✓) | Mô hình học đoán độ tụt độ cao theo tải và tốc độ rồi chọn tốc độ vừa sức trước khi bay |
 | Yel 2021 [192] | quadrotor, bay thật | ✓ | (✓) | ✓ | (✓) | (✓) | (✓) | (✓) | AI đoán độ lệch rồi dời điểm tham chiếu để máy bay vẫn bám đường gốc |
@@ -38,6 +39,7 @@ Làm lại ngày 01/01/2027: trưởng nhóm thấy bảng trước gồm nhiề
 |---|---|---|
 | Osborne 2005 [151] | Góc nào cũng rẽ sớm theo bảng tra; giới hạn chính là góc nghiêng | bảng tra khoảng rẽ sớm (tr. 2, 6); gió 10 m/s thì không văng khỏi đường (tr. 8); nghiêng tối đa là giới hạn chính (tr. 2) |
 | Uppal 2017 [189] | Chỉ trả lời được hay không, không tự sửa đường; không gió | đường bay cho sẵn là ràng buộc (tr. 1); hết cánh lái độ cao nên không bay được (tr. 14); kết luận dựa vào lời giải không hội tụ (tr. 12) |
+| Di Franco 2020 [196] | Lý do là gió đẩy vào vật cản, không phải giới hạn máy bay; dời một khoảng đặt sẵn, không tìm mức lệch ít nhất | cây quyết định học từ các chuyến bay mẫu (tr. 2, 4); quỹ đạo mới = quỹ đạo gốc + một khoảng dời đặt sẵn, sửa trước vật cản 0,5 m, qua rồi thì bỏ phần dời (tr. 6); gió từ quạt (tr. 7); 150 lần mô phỏng không va, 28/134 lần sửa là thừa (tr. 7) |
 | Yel 2020a [195] | Lý do là gió đẩy vào vật cản, không phải giới hạn máy bay; cho điểm đầu và điểm đích rồi tự lập đường; gió coi như không đổi | đoán an toàn hay không trước khi bay (tr. 1, 2); tăng khoảng né từng 0,1 m tới khi an toàn, vài mili giây mỗi lần (tr. 10); gió từ quạt (tr. 10); bỏ qua cảnh báo thì va vật cản (tr. 11) |
 | Yel 2020b [197] | Nhiễu là tải chưa biết, không có gió; chỉ đổi tốc độ cả chuyến, không chỉ ra đoạn khó; mục tiêu là không va cửa sổ | đoán độ lệch cao lớn nhất (tr. 3); chọn tốc độ lớn nhất mà độ lệch còn dưới ngưỡng (tr. 4); tụt do lực đẩy có hạn (tr. 3); gió là việc sau này (tr. 8) |
 | Yel 2021 [192] | Chỉ đoán một bước; lý do là động cơ hỏng, không phải đoạn đường khó | đoán vị trí bước kế tiếp (tr. 4); tham chiếu mới = đường gốc + phần bù (tr. 4); hỏng cánh quạt (tr. 5) |
@@ -53,10 +55,10 @@ Làm lại ngày 01/01/2027: trưởng nhóm thấy bảng trước gồm nhiề
 
 ## Rút ra
 
-- **Chưa bài nào trong 14 bài có ✓ ở cả bảy cột.** Hai bài có ✓ ở cả bốn cột "đoán trước, bằng AI, do giới hạn, đổi quỹ đạo" là [154] và [184]; cả hai là máy bay nhiều cánh quạt, không báo cáo kết quả đổi quỹ đạo theo gió, và không bám sát đường gốc rồi quay về.
+- **Chưa bài nào trong 15 bài có ✓ ở cả bảy cột.** Hai bài có ✓ ở cả bốn cột "đoán trước, bằng AI, do giới hạn, đổi quỹ đạo" là [154] và [184]; cả hai là máy bay nhiều cánh quạt, không báo cáo kết quả đổi quỹ đạo theo gió, và không bám sát đường gốc rồi quay về.
 - **Trong bảng này chưa có bài UAV cánh bằng nào dùng AI đoán giới hạn cơ cấu chấp hành hoặc nguồn.** Bài cánh bằng duy nhất có AI là [194], đoán nguy hiểm cho người dưới đất.
-- **Không được viết:** "đầu tiên dùng AI đoán quỹ đạo bay không nổi rồi sửa". [154], [183], [190] đã làm trên quadrotor. Cũng không nhận là mới cách làm "mạng nơ-ron đoán quỹ đạo sắp bay có an toàn trong gió không, không thì lập lại": [195] đã làm từ năm 2020, trên quadrotor, để khỏi va vật cản.
-- **Phần còn mới, so với các bài đã đọc:** làm việc đó cho UAV cánh bằng nguồn lai trong gió; chỉ ra đoạn nào khó và do giới hạn nào; đoạn dễ giữ nguyên; lệch ít nhất rồi quay về đường cũ. Các phần này là mục tiêu, chưa có kết quả.
+- **Không được viết:** "đầu tiên dùng AI đoán quỹ đạo bay không nổi rồi sửa". [154], [183], [190] đã làm trên quadrotor. Cũng không nhận là mới cách làm "mạng nơ-ron đoán quỹ đạo sắp bay có an toàn trong gió không, không thì lập lại": [195], [196] đã làm từ năm 2020, trên quadrotor, để khỏi va vật cản. [196] còn theo dõi khi bay, chỉ dời quỹ đạo khi cần, qua chỗ khó thì trả về đường cũ và nêu lý do đoán.
+- **Phần còn mới, so với các bài đã đọc:** (1) lý do phải đổi là giới hạn cánh lái, ga và nguồn của UAV cánh bằng nguồn lai; (2) chỉ ra giới hạn nào sẽ chạm và lúc nào; (3) tính mức lệch ít nhất cần có, thay vì dời một khoảng đặt sẵn. Việc "chỉ đổi khi cần rồi quay về đường cũ" không còn là điểm mới. Các phần (2), (3) là mục tiêu, chưa có kết quả.
 
 ## Đã đọc nhưng không đưa vào bảng chính
 
@@ -66,7 +68,7 @@ Làm lại ngày 01/01/2027: trưởng nhóm thấy bảng trước gồm nhiề
 - Các bài chia công suất nguồn lai và các bài thuần bám đường: dùng cho mô hình và phương pháp so sánh, không chung ý tưởng chính.
 - Đọc thêm nhưng chưa đánh số vì chỉ chung một ý: [Li 2017](https://arxiv.org/abs/1610.06283) (mạng nơ-ron chỉnh tham chiếu để giảm trễ), [Bezzo, Online Planning](https://georgejpappas.org/papers/C222.pdf) (chọn đích theo năng lượng và gió), [Toulabi 2026](https://www.nature.com/articles/s41598-026-65823-8) (sửa tham chiếu khi động cơ đã bão hòa), [Raguse 2026](https://arxiv.org/abs/2609.29319) (bù sai lệch mô hình cho cánh bằng).
 
-**Chưa đọc:** [196], cần tải (LITERATURE.md mục 18). Chưa được viết "chưa có công trình nào" khi chưa đọc bài này.
+Chỉ viết "trong các bài đã đọc, chưa bài nào…", không viết "chưa có công trình nào": nhóm chưa tìm kiếm có hệ thống.
 
 ---
 
