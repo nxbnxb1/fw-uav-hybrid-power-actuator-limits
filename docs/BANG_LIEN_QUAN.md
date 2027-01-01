@@ -4,21 +4,18 @@ Làm lại ngày 01/01/2027: trưởng nhóm thấy bảng trước gồm nhiề
 
 | Nghiên cứu | Đối tượng | Có quỹ đạo đặt sẵn | Đoán trước đoạn khó | Đoán bằng AI | Do giới hạn cơ cấu, nguồn | Có gió | Đổi quỹ đạo từ trước | Lệch ít, quay về | Giống ý tưởng của nhóm ở chỗ nào |
 |---|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
-| *Dùng AI để đoán rồi sửa quỹ đạo* | | | | | | | | | |
-| Srikanthan 2025 [154] | quadrotor, chủ yếu mô phỏng | (✓) | ✓ | ✓ | ✓ | – | ✓ | – | AI đoán quỹ đạo nào sẽ làm động cơ bão hòa rồi đổi sang quỹ đạo bay được |
-| Sanghvi 2025 [190] | quadrotor, sửa quỹ đạo chỉ mô phỏng | ✓ | (✓) | ✓ | (✓) | – | ✓ | (✓) | AI nhận trạng thái và đoạn đường sắp tới, đoán sai số bám, rồi uốn lại đoạn đó |
-| Darrah 2023 [184] | UAV 8 động cơ, mô phỏng | (✓) | ✓ | ✓ | ✓ | (✓) | ✓ | (✓) | AI đoán không đủ điện để bay hết đường rồi đổi đường trước khi cạn |
-| Ren 2026 [191] | quadrotor, bay thật | ✓ | (✓) | ✓ | (✓) | ✓ | ✓ | (✓) | Giữ nguyên hình đường bay; mô hình học đoán sai số bám khi có gió rồi chỉnh tốc độ bay trên đường |
-| Ryou 2025 [183] | quadrotor, bay thật | (✓) | (✓) | ✓ | (✓) | – | ✓ | – | Mô hình học đoán quỹ đạo có bay nổi không; đổi tốc độ đoạn phía trước ngay khi đang bay |
-| Yel 2021 [192] | quadrotor, bay thật | ✓ | (✓) | ✓ | (✓) | (✓) | (✓) | (✓) | AI đoán độ lệch rồi dời điểm tham chiếu để máy bay vẫn bám đường gốc |
-| *Đoán trước bằng tính toán, không dùng AI* | | | | | | | | | |
-| Mao 2024 [193] | quadrotor, bay thật | ✓ | ✓ | – | ✓ | – | ✓ | (✓) | Tính trước chỗ nào trên đường cho sẵn vượt lực đẩy động cơ rồi chọn lại tốc độ cho vừa sức |
-| Gupta 2026 [79] | quadrotor đua, lập lại chỉ mô phỏng | (✓) | (✓) | – | ✓ | (✓) | ✓ | – | Pin yếu làm lực đẩy giảm thì lập lại phần đường phía trước cho vừa sức |
-| *UAV cánh bằng, chung một phần ý tưởng* | | | | | | | | | |
-| Bérard 2022 [194] | UAV cánh bằng, mô phỏng | ✓ | (✓) | (✓) | – | (✓) | (✓) | ✓ | Mạng nơ-ron báo trước đoạn có vấn đề; máy bay chỉ lệch khi vượt ngưỡng rồi quay về đường cũ |
-| Bobbili 2026 [71] | UAV cánh bằng, bay thật | ✓ | (✓) | – | (✓) | ✓ | (✓) | ✓ | Gặp chỗ không bay nổi trên đường cho sẵn thì cắt góc, bám sát rồi nhập lại đường cũ |
 | Osborne 2005 [151] | khung Aerosonde, mô phỏng | (✓) | (✓) | – | (✓) | ✓ | (✓) | (✓) | Rẽ sớm trước góc, khoảng rẽ tính theo gió và góc rẽ sắp tới |
 | Uppal 2017 [189] | UAV khoảng 800 kg, mô phỏng | ✓ | ✓ | – | ✓ | – | – | – | Kiểm trước đường đặt sẵn có bay được trong giới hạn cánh lái và ga không |
+| Yel 2021 [192] | quadrotor, bay thật | ✓ | (✓) | ✓ | (✓) | (✓) | (✓) | (✓) | AI đoán độ lệch rồi dời điểm tham chiếu để máy bay vẫn bám đường gốc |
+| Bérard 2022 [194] | UAV cánh bằng, mô phỏng | ✓ | (✓) | (✓) | – | (✓) | (✓) | ✓ | Mạng nơ-ron báo trước đoạn có vấn đề; máy bay chỉ lệch khi vượt ngưỡng rồi quay về đường cũ |
+| Darrah 2023 [184] | UAV 8 động cơ, mô phỏng | (✓) | ✓ | ✓ | ✓ | (✓) | ✓ | (✓) | AI đoán không đủ điện để bay hết đường rồi đổi đường trước khi cạn |
+| Mao 2024 [193] | quadrotor, bay thật | ✓ | ✓ | – | ✓ | – | ✓ | (✓) | Tính trước chỗ nào trên đường cho sẵn vượt lực đẩy động cơ rồi chọn lại tốc độ cho vừa sức |
+| Ryou 2025 [183] | quadrotor, bay thật | (✓) | (✓) | ✓ | (✓) | – | ✓ | – | Mô hình học đoán quỹ đạo có bay nổi không; đổi tốc độ đoạn phía trước ngay khi đang bay |
+| Sanghvi 2025 [190] | quadrotor, sửa quỹ đạo chỉ mô phỏng | ✓ | (✓) | ✓ | (✓) | – | ✓ | (✓) | AI nhận trạng thái và đoạn đường sắp tới, đoán sai số bám, rồi uốn lại đoạn đó |
+| Srikanthan 2025 [154] | quadrotor, chủ yếu mô phỏng | (✓) | ✓ | ✓ | ✓ | – | ✓ | – | AI đoán quỹ đạo nào sẽ làm động cơ bão hòa rồi đổi sang quỹ đạo bay được |
+| Bobbili 2026 [71] | UAV cánh bằng, bay thật | ✓ | (✓) | – | (✓) | ✓ | (✓) | ✓ | Gặp chỗ không bay nổi trên đường cho sẵn thì cắt góc, bám sát rồi nhập lại đường cũ |
+| Gupta 2026 [79] | quadrotor đua, lập lại chỉ mô phỏng | (✓) | (✓) | – | ✓ | (✓) | ✓ | – | Pin yếu làm lực đẩy giảm thì lập lại phần đường phía trước cho vừa sức |
+| Ren 2026 [191] | quadrotor, bay thật | ✓ | (✓) | ✓ | (✓) | ✓ | ✓ | (✓) | Giữ nguyên hình đường bay; mô hình học đoán sai số bám khi có gió rồi chỉnh tốc độ bay trên đường |
 | **Đề tài này** | **UAV cánh bằng 16,65 kg, nguồn lai** | **✓** | **○** | **○** | **✓** | **✓** | **○** | **○** | |
 
 ✓: có. (✓): chỉ một phần. –: không có. ○: mục tiêu của đề tài, chưa xong. "bay thật": phương pháp chính có bay thật; không phải cột nào cũng được kiểm bằng bay thật.
@@ -37,18 +34,18 @@ Làm lại ngày 01/01/2027: trưởng nhóm thấy bảng trước gồm nhiề
 
 | Nghiên cứu | Khác đề tài ở chỗ nào | Căn cứ (trang PDF) |
 |---|---|---|
-| Srikanthan 2025 [154] | Làm một lần trước khi bay, chấm cả quỹ đạo chứ không chỉ ra đoạn khó; không gió; không giữ đường gốc | đoán tổng sai số bám từ quỹ đạo, học từ 200 000 chuyến mô phỏng (tr. 2); lý do là động cơ bão hòa (tr. 1); rơi 6 % so với 41 % của cách thông dụng (tr. 3) |
-| Sanghvi 2025 [190] | Chỉ nhìn trước 1 giây; sửa mọi đoạn, không báo đoạn nào quá sức; không gió | mạng học từ dữ liệu đoán sai số bám (tr. 3), nhìn trước 1 giây (tr. 5); không đưa giới hạn cơ cấu vào thẳng (tr. 4); uốn lại đoạn sắp tới, vẫn qua các điểm mốc (tr. 7) |
-| Darrah 2023 [184] | Chỉ khi pin hỏng một cell; bỏ bớt điểm ghé rồi bay về, không sửa từng đoạn | Bi-LSTM đoán thời gian bay còn lại (tr. 4); ngắn hơn đường cũ thì lập lại (tr. 5); ưu tiên điểm cũ (tr. 4); gió chỉ có trong dữ liệu học (tr. 6) |
-| Ren 2026 [191] | Chỉnh tốc độ của cả quỹ đạo, không báo đoạn nào khó; mục tiêu là bay nhanh nhất | chỉnh hệ số thời gian α bằng mô hình lai học được, ngưỡng sai số 0,35 m (tr. 5, 8); bay trong gió quạt (tr. 7), mô phỏng gió 5 m/s (tr. 8); chỉ đổi thời gian, giữ hình đường (tr. 9); giới hạn là của lệnh điều khiển, không phải của động cơ (tr. 9) |
-| Ryou 2025 [183] | Mô hình đoán chỉ dùng lúc huấn luyện; đổi vì điểm mốc bị dời | bộ đoán khả thi (tr. 6, 10), chỉ dùng khi huấn luyện (tr. 19); động cơ chạm giới hạn thì sai số tăng (tr. 7); chỉnh thời gian từng đoạn (tr. 13) |
-| Yel 2021 [192] | Chỉ đoán một bước; lý do là động cơ hỏng, không phải đoạn đường khó | đoán vị trí bước kế tiếp (tr. 4); tham chiếu mới = đường gốc + phần bù (tr. 4); hỏng cánh quạt (tr. 5) |
-| Mao 2024 [193] | Tính trước khi bay, không theo trạng thái thật và gió; mục tiêu là bay nhanh nhất | giữ nguyên hình đường (tr. 3); tính lực đẩy từng động cơ, nhiều đường vượt giới hạn (tr. 5); đổi tốc độ dọc đường (tr. 1); mất cỡ nửa phút (tr. 7) |
-| Gupta 2026 [79] | Lập lại đều ở mỗi điểm mốc, không đoán đoạn nào khó; không giữ đường cũ | đoán giới hạn lực đẩy trong 1 giây tới (tr. 2, 8); lập lại phần còn lại theo lực đẩy mới (tr. 13); sai số giảm 88 % cuối dung lượng pin (tr. 16) |
-| Bérard 2022 [194] | Lý do lệch là nguy hiểm cho người dưới đất, không phải giới hạn máy bay | đoán rủi ro của đường sắp tới (tr. 1); lệch cục bộ rồi trở lại, khoảng 160 m (tr. 7, 8); gió đều 5 m/s, chỉ tác động lên vùng rơi (tr. 6) |
-| Bobbili 2026 [71] | Chỉ nhìn trước 2 giây; không AI; không báo trước và không sửa đường | nhìn trước 2 giây (tr. 5); chỗ gãy vượt độ cong và giới hạn cơ cấu, vẫn bám gần đường gốc (tr. 7); gió 3–10 m/s (tr. 7) |
 | Osborne 2005 [151] | Góc nào cũng rẽ sớm theo bảng tra; giới hạn chính là góc nghiêng | bảng tra khoảng rẽ sớm (tr. 2, 6); gió 10 m/s thì không văng khỏi đường (tr. 8); nghiêng tối đa là giới hạn chính (tr. 2) |
 | Uppal 2017 [189] | Chỉ trả lời được hay không, không tự sửa đường; không gió | đường bay cho sẵn là ràng buộc (tr. 1); hết cánh lái độ cao nên không bay được (tr. 14); kết luận dựa vào lời giải không hội tụ (tr. 12) |
+| Yel 2021 [192] | Chỉ đoán một bước; lý do là động cơ hỏng, không phải đoạn đường khó | đoán vị trí bước kế tiếp (tr. 4); tham chiếu mới = đường gốc + phần bù (tr. 4); hỏng cánh quạt (tr. 5) |
+| Bérard 2022 [194] | Lý do lệch là nguy hiểm cho người dưới đất, không phải giới hạn máy bay | đoán rủi ro của đường sắp tới (tr. 1); lệch cục bộ rồi trở lại, khoảng 160 m (tr. 7, 8); gió đều 5 m/s, chỉ tác động lên vùng rơi (tr. 6) |
+| Darrah 2023 [184] | Chỉ khi pin hỏng một cell; bỏ bớt điểm ghé rồi bay về, không sửa từng đoạn | Bi-LSTM đoán thời gian bay còn lại (tr. 4); ngắn hơn đường cũ thì lập lại (tr. 5); ưu tiên điểm cũ (tr. 4); gió chỉ có trong dữ liệu học (tr. 6) |
+| Mao 2024 [193] | Tính trước khi bay, không theo trạng thái thật và gió; mục tiêu là bay nhanh nhất | giữ nguyên hình đường (tr. 3); tính lực đẩy từng động cơ, nhiều đường vượt giới hạn (tr. 5); đổi tốc độ dọc đường (tr. 1); mất cỡ nửa phút (tr. 7) |
+| Ryou 2025 [183] | Mô hình đoán chỉ dùng lúc huấn luyện; đổi vì điểm mốc bị dời | bộ đoán khả thi (tr. 6, 10), chỉ dùng khi huấn luyện (tr. 19); động cơ chạm giới hạn thì sai số tăng (tr. 7); chỉnh thời gian từng đoạn (tr. 13) |
+| Sanghvi 2025 [190] | Chỉ nhìn trước 1 giây; sửa mọi đoạn, không báo đoạn nào quá sức; không gió | mạng học từ dữ liệu đoán sai số bám (tr. 3), nhìn trước 1 giây (tr. 5); không đưa giới hạn cơ cấu vào thẳng (tr. 4); uốn lại đoạn sắp tới, vẫn qua các điểm mốc (tr. 7) |
+| Srikanthan 2025 [154] | Làm một lần trước khi bay, chấm cả quỹ đạo chứ không chỉ ra đoạn khó; không gió; không giữ đường gốc | đoán tổng sai số bám từ quỹ đạo, học từ 200 000 chuyến mô phỏng (tr. 2); lý do là động cơ bão hòa (tr. 1); rơi 6 % so với 41 % của cách thông dụng (tr. 3) |
+| Bobbili 2026 [71] | Chỉ nhìn trước 2 giây; không AI; không báo trước và không sửa đường | nhìn trước 2 giây (tr. 5); chỗ gãy vượt độ cong và giới hạn cơ cấu, vẫn bám gần đường gốc (tr. 7); gió 3–10 m/s (tr. 7) |
+| Gupta 2026 [79] | Lập lại đều ở mỗi điểm mốc, không đoán đoạn nào khó; không giữ đường cũ | đoán giới hạn lực đẩy trong 1 giây tới (tr. 2, 8); lập lại phần còn lại theo lực đẩy mới (tr. 13); sai số giảm 88 % cuối dung lượng pin (tr. 16) |
+| Ren 2026 [191] | Chỉnh tốc độ của cả quỹ đạo, không báo đoạn nào khó; mục tiêu là bay nhanh nhất | chỉnh hệ số thời gian α bằng mô hình lai học được, ngưỡng sai số 0,35 m (tr. 5, 8); bay trong gió quạt (tr. 7), mô phỏng gió 5 m/s (tr. 8); chỉ đổi thời gian, giữ hình đường (tr. 9); giới hạn là của lệnh điều khiển, không phải của động cơ (tr. 9) |
 
 ## Rút ra
 
