@@ -360,7 +360,7 @@ Các nguồn dưới đây trước ngày 30/12/2026 chỉ có mã chữ, nên k
 
 Số 186 để trống: bản hội nghị cùng nhóm với 185, chưa đọc.
 
-## 18. Nguồn theo ý tưởng chính: đoán trước rồi đổi quỹ đạo (190–194, đã đọc toàn văn; 195–197 chưa đọc)
+## 18. Nguồn theo ý tưởng chính: đoán trước rồi đổi quỹ đạo (190–195, 197, đã đọc toàn văn; 196 chưa đọc)
 
 Đọc ngày 01/01/2027. Bảng so sánh: [BANG_LIEN_QUAN.md](BANG_LIEN_QUAN.md).
 
@@ -371,6 +371,6 @@ Số 186 để trống: bản hội nghị cùng nhóm với 185, chưa đọc.
 | 192 | E. Yel, N. Bezzo, "A Meta-Learning-based Trajectory Tracking Framework for UAVs under Degraded Conditions", IROS 2021, đọc bản arXiv:2104.15081v2 | Đoán độ lệch bước kế tiếp rồi dời điểm tham chiếu; động cơ hỏng, không gió. |
 | 193 | K. Mao, I. Spasojevic, M. A. Hsieh, V. Kumar, "TOPPQuad: Dynamically-Feasible Time-Optimal Path Parametrization for Quadrotors", arXiv:2309.11637v2 (2024) | Tính trước lực đẩy trên đường cho sẵn rồi chọn lại tốc độ. Không AI, không gió. Hợp làm phương pháp đối chiếu không dùng học. |
 | 194 | P. Bérard, S. Bertrand, B. Levasseur, "Risk-Aware Guidance of a Fixed-Wing UAV using Neural Network Model Predictive Control", ICUAS 2022, [bản của ONERA](https://w3.onera.fr/copernic/sites/default/files/2022_icuas_risk_aware_nn_mpc.pdf) | UAV cánh bằng lệch khỏi đường cho sẵn khi mạng nơ-ron báo nguy hiểm rồi quay về. Lý do là rủi ro dưới đất. |
-| 195 | E. Yel và cộng sự, "Assured Runtime Monitoring and Planning: Toward Verification of Neural Networks for Safe Autonomous Operations", IEEE Robotics & Automation Magazine (2020), doi:10.1109/MRA.2020.2981114 | **Chưa đọc, cần tải.** |
+| 195 | E. Yel và cộng sự, "Assured Runtime Monitoring and Planning: Toward Verification of Neural Networks for Safe Autonomous Operations", IEEE Robotics & Automation Magazine (2020), doi:10.1109/MRA.2020.2981114 | Khung gần đề tài nhất: mạng nơ-ron học trước từ mô phỏng xấu nhất, khi bay đoán quỹ đạo có an toàn không, không thì lập lại. Chọn mạng thà báo nhầm chứ không bỏ sót (trên tập huấn luyện: 0 % bỏ sót, báo nhầm khoảng 0,2–16 % tùy mạng, tr. 7, 11, 13). Lý do là vật cản, không phải giới hạn máy bay; gió coi như không đổi (tr. 6). |
 | 196 | C. Di Franco, N. Bezzo, "Interpretable Run-Time Monitoring and Replanning for Safe Autonomous Systems Operations", IEEE Robotics and Automation Letters (2020), doi:10.1109/LRA.2020.2972828 | **Chưa đọc, cần tải.** |
-| 197 | E. Yel, N. Bezzo, "GP-based Runtime Planning, Learning, and Recovery for Safe UAV Operations under Unforeseen Disturbances", IROS 2020, doi:10.1109/IROS45743.2020.9341641 | **Chưa đọc, cần tải.** |
+| 197 | E. Yel, N. Bezzo, "GP-based Runtime Planning, Learning, and Recovery for Safe UAV Operations under Unforeseen Disturbances", IROS 2020, doi:10.1109/IROS45743.2020.9341641 | Hồi quy Gauss đoán độ tụt độ cao theo tải và tốc độ, lấy mép trên khoảng tin cậy 95 % (tr. 3), rồi chọn tốc độ lớn nhất còn an toàn (tr. 4). Không có gió. |
