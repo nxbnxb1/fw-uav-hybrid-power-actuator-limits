@@ -22,7 +22,7 @@ Bộ lái thông dụng là các vòng PID nối tầng. Bộ này phản hồi 
 
 Tài liệu và các vụ thực tế xem [LUAN_DIEM.md](LUAN_DIEM.md) và [SU_CO.md](SU_CO.md).
 
-Nhóm đã so 33 bài đọc toàn văn ở [BANG_LIEN_QUAN.md](BANG_LIEN_QUAN.md):
+Nhóm đã so 33 bài đọc toàn văn ở phụ lục của [BANG_LIEN_QUAN.md](BANG_LIEN_QUAN.md); bảng chính ở trang đó so 12 bài gần ý tưởng nhất:
 - Các bài về UAV nguồn lai chủ yếu lo chia công suất; giới hạn cánh lái và ga chỉ được xét một phần hoặc không xét.
 - Các bài về bám đường không xét giới hạn nguồn điện.
 - Chưa bài nào trong số này gộp giới hạn cánh lái, ga và nguồn trong gió rối, chỉ rõ giới hạn nào gây hỏng, đoán trước, rồi đổi quỹ đạo để tránh.
@@ -140,4 +140,4 @@ Mọi thí nghiệm ở Phần A báo cáo cả tỉ lệ lần bay thất bại
 2. **Bằng chứng có đối chứng** trên UAV nhỏ nguồn lai: giới hạn nào gây hỏng, trong điều kiện nào. Đã có kết quả mô phỏng; trong 33 bài đã so, chưa bài nào làm đủ đối chứng này.
 3. **Bộ đoán trước và đổi quỹ đạo** cho UAV cánh bằng nguồn lai còn lành lặn, trong gió rối: đoán giới hạn cánh lái, ga hay nguồn sẽ chạm và lúc nào, rồi sửa đường người đặt sao cho lệch ít nhất; kèm ablation. **Chưa có kết quả, mới là dự kiến.**
 
-Không viết "đầu tiên đoán trước rồi đổi quỹ đạo cho UAV cánh bằng": [185] đã làm cho máy bay bị hỏng bộ phận. Các ý riêng lẻ khác đã có người làm được liệt kê ở [BANG_LIEN_QUAN.md](BANG_LIEN_QUAN.md).
+Không viết "đầu tiên đoán trước rồi đổi quỹ đạo cho UAV cánh bằng": [185] đã làm cho máy bay bị hỏng bộ phận. Cũng không viết "đầu tiên dùng AI đoán quỹ đạo bay không nổi rồi sửa": [154], [183], [190] đã làm trên quadrotor. Các ý riêng lẻ khác đã có người làm được liệt kê ở [BANG_LIEN_QUAN.md](BANG_LIEN_QUAN.md).

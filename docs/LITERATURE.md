@@ -359,3 +359,18 @@ Các nguồn dưới đây trước ngày 30/12/2026 chỉ có mã chữ, nên k
 | 189 | T. Uppal, S. Raha, S. Srivastava, "Trajectory feasibility evaluation using path prescribed control of unmanned aerial vehicle in differential algebraic equations framework", The Aeronautical Journal 121(1240) (2017) 770–789, doi:10.1017/aer.2017.36 | Kiểm trước đường đặt sẵn có bay được trong giới hạn cánh lái và ga không, bằng mô phỏng ngược 6 bậc tự do. Không gió, không tự sửa đường, không tính trễ cơ cấu. Đồ thị chuẩn hóa nên không lấy được số. |
 
 Số 186 để trống: bản hội nghị cùng nhóm với 185, chưa đọc.
+
+## 18. Nguồn theo ý tưởng chính: đoán trước rồi đổi quỹ đạo (190–194, đã đọc toàn văn; 195–197 chưa đọc)
+
+Đọc ngày 01/01/2027. Bảng so sánh: [BANG_LIEN_QUAN.md](BANG_LIEN_QUAN.md).
+
+| Số | Tài liệu | Phần dùng và ghi chú |
+|---|---|---|
+| 190 | H. Sanghvi, S. Folk, V. Kumar và cộng sự, "TACO: Trajectory-Aware Controller Optimization for Quadrotors", arXiv:2511.02060v1 (2025), bản thảo | Đầu vào của mạng gần đề tài nhất: trạng thái và đoạn đường 1 giây sắp tới. Phần sửa quỹ đạo chỉ mô phỏng, chưa kịp thời gian thực. |
+| 191 | Y. Ren, Z. Zhu, J. Xing, D. Scaramuzza, "Learning Agile Quadrotor Flight in the Real World", RSS 2026, arXiv:2602.10111v2 | Giữ hình đường bay, chỉnh tốc độ theo sai số bám đoán được; bay thật có gió. |
+| 192 | E. Yel, N. Bezzo, "A Meta-Learning-based Trajectory Tracking Framework for UAVs under Degraded Conditions", IROS 2021, đọc bản arXiv:2104.15081v2 | Đoán độ lệch bước kế tiếp rồi dời điểm tham chiếu; động cơ hỏng, không gió. |
+| 193 | K. Mao, I. Spasojevic, M. A. Hsieh, V. Kumar, "TOPPQuad: Dynamically-Feasible Time-Optimal Path Parametrization for Quadrotors", arXiv:2309.11637v2 (2024) | Tính trước lực đẩy trên đường cho sẵn rồi chọn lại tốc độ. Không AI, không gió. Hợp làm phương pháp đối chiếu không dùng học. |
+| 194 | P. Bérard, S. Bertrand, B. Levasseur, "Risk-Aware Guidance of a Fixed-Wing UAV using Neural Network Model Predictive Control", ICUAS 2022, [bản của ONERA](https://w3.onera.fr/copernic/sites/default/files/2022_icuas_risk_aware_nn_mpc.pdf) | UAV cánh bằng lệch khỏi đường cho sẵn khi mạng nơ-ron báo nguy hiểm rồi quay về. Lý do là rủi ro dưới đất. |
+| 195 | E. Yel và cộng sự, "Assured Runtime Monitoring and Planning: Toward Verification of Neural Networks for Safe Autonomous Operations", IEEE Robotics & Automation Magazine (2020), doi:10.1109/MRA.2020.2981114 | **Chưa đọc, cần tải.** |
+| 196 | C. Di Franco, N. Bezzo, "Interpretable Run-Time Monitoring and Replanning for Safe Autonomous Systems Operations", IEEE Robotics and Automation Letters (2020), doi:10.1109/LRA.2020.2972828 | **Chưa đọc, cần tải.** |
+| 197 | E. Yel, N. Bezzo, "GP-based Runtime Planning, Learning, and Recovery for Safe UAV Operations under Unforeseen Disturbances", IROS 2020, doi:10.1109/IROS45743.2020.9341641 | **Chưa đọc, cần tải.** |
